@@ -2378,7 +2378,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Kind:** formula\_units
     - **Formula units:** 4
     - **Molar mass g mol:** 196.96657
-- **Errors from the Peritheos refit:** confidence level not stated; used as 1 sigma
+- **Errors from the Peritheos refit:** 1 sigma
 - **Parameter covariance:** supplied in the EOSMAT source
 
 <details markdown="1">

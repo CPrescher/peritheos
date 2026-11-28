@@ -3,7 +3,7 @@
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
-  "catalog_scientific_sha256": "f65cf033803e4d37f05f4f96598d575adc0f97cb7bbf82923aa62f9dd50ce4a0",
+  "catalog_scientific_sha256": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
   "material_sha256": {
     "peritheos/data/materials/akimotoite.eosmat": "9e0ad696feedc66584a70850fa2b058ec2aea22013116f9e4fd8a3727d8f7334",
     "peritheos/data/materials/al2o3_perovskite.eosmat": "6a1981f1cc4766644d4c60c99719e76f7dc1fd7deaf04f9c4677f89c978b0b2f",
@@ -86,7 +86,7 @@
     "peritheos/data/materials/forsterite.eosmat": "727e409c4bda350705c9991a1ec67ad51699184b174587b4455e0c42ff68645f",
     "peritheos/data/materials/geo2_rutile.eosmat": "50f70ee6eaf48de5f0d9e77fc8c4c8fa92ffc86f717a9234a5f7260bf45b2e15",
     "peritheos/data/materials/goethite.eosmat": "e08637a1fc4e71718c059042cc5553f60ac843d96a0a8ce376829d08d7a5d8d7",
-    "peritheos/data/materials/gold.eosmat": "07ac947d46889ec635132abc4646a30800d661aaf87cf31db8333a575848c82a",
+    "peritheos/data/materials/gold.eosmat": "24ae74d8e87b817c7975c0203ddf100068d252a93ddc964db0cb60688d92bde7",
     "peritheos/data/materials/graphite.eosmat": "047575d489710ef8b26d2cc5e5c09d84211e03c6f843c635d9c72972dee8d5f2",
     "peritheos/data/materials/grossular.eosmat": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
     "peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat": "1802d6f805cc15b11da3fe25f9f16657354eee6f193648ced8b756d39c39c37c",
@@ -483,7 +483,8 @@
       ],
       "gold": [
         "2026-11-28-gold-dorfman-hirose-reassess",
-        "2026-11-28-gold-hirose-fei-speziale-refit-thermal-covariance"
+        "2026-11-28-gold-hirose-fei-speziale-refit-thermal-covariance",
+        "2026-11-28-gold-hirose-fei-speziale-refit-one-sigma"
       ],
       "hydrous_silica_cacl2_nisr_2017": [
         "2026-11-21-hydrous-silica-cacl2-nisr-2017-one-sigma",
