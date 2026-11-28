@@ -90,7 +90,9 @@ stored in J bar⁻¹ mol⁻¹ and `a_*` in (J bar⁻¹ mol⁻¹)⁻¹.
 `default_records` names each default once. Each value must name a record of
 this file in that category. The per-record flags `default: true` and
 `default_for` remain valid; when both forms are present they must agree.
-Without either, `Material.default_record()` uses the first record.
+Without either, `Material.default_record()` uses the first record. In a
+bundled material, `default_records` changes only through a `set_default`
+catalog revision ([Changing a bundled material](adding-materials-and-eos.md#changing-a-bundled-material)).
 
 ## EOS record fields
 

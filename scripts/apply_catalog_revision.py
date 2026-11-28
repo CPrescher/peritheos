@@ -26,9 +26,16 @@ One request file (JSON) describes one revision of one material, of one kind:
     nor an assessment is refused (``no_change``). The replaced rows are kept
     in the revision (``refit_rows``) and the replaced assessments in its
     reverse operations, so ``--undo`` restores both.
+``set_default``
+    name the default record of one category in the material's
+    ``default_records``, with the currently named one (``null``: none) as
+    ``expected``. A record whose ``check.warning`` is set needs that exact
+    warning as ``acknowledge_warning``. Records, ``check`` blocks and the
+    scientific snapshot do not change; the pre-split reference changes the
+    default flags of the two records (``scripts/catalog_revisions.py``).
 
-``remove_record`` and material-level fields (``default_records``, structure,
-datasets) are not supported. Request format::
+``remove_record`` and other material-level fields (structure, datasets) are
+not supported. Request format::
 
     {"id": "<date>-<material>-<what>", "material": "<material>",
      "kind": "set_fields", "date": "YYYY-MM-DD",
@@ -42,6 +49,8 @@ datasets) are not supported. Request format::
                   "value": 0.6826894921370859}]} # or "remove": true
     # add_record: "record": {...} instead of "changes"
     # reassess: "records": ["<record id>", ...] instead of "changes"
+    # set_default: "default": {"category": "equilibrium",
+    #                          "expected": null, "record": "<record id>"}
 
 ``rights`` is required for every revision because the rights review
 (``docs/data/eos-structure-rights-policy.json``) pins the whole reviewed
@@ -108,17 +117,20 @@ from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
 from scripts.catalog_revisions import (  # noqa: E402
     ABSENT,
+    DEFAULT_CATEGORIES,
     HEAD_KEY,
     LEDGER,
     SPLIT_RECEIPT_STATEMENT,
     apply_operations,
     content_sha256,
     fingerprint,
+    is_default_flagged,
     ledger_text,
     ordered_keys,
     prior_revision_snapshot,
     read_ledger,
     read_path,
+    record_flags,
     reverse_operations,
     verify_ledger,
 )
@@ -131,6 +143,7 @@ from scripts.scientific_source_snapshot import scientific_snapshot  # noqa: E402
 from scripts.split_eosmat_audits import (  # noqa: E402
     LAYOUTS,
     RECEIPT,
+    REVISED_DEFAULT_FLAGS,
     pre_split_bytes,
     receipt_text,
     recover_pre_split,
@@ -152,11 +165,21 @@ COMMON_KEYS = (
     "source",
     "rights",
 )
-KIND_KEYS = {"add_record": "record", "set_fields": "changes", "reassess": "records"}
+KIND_KEYS = {
+    "add_record": "record",
+    "set_fields": "changes",
+    "reassess": "records",
+    "set_default": "default",
+}
 #: Optional request key: the exact changes of the ``check`` headline fields
 #: (:data:`HEADLINE_FIELDS`) a revision causes on existing records,
 #: ``{record: {field: {"from": old, "to": new}}}``.
 ACKNOWLEDGE = "acknowledge_check_change"
+#: Optional ``set_default`` request key: the exact ``check.warning`` of a
+#: record named default although it carries a warning. It is stored in the
+#: forward operation as ``acknowledged_warning``.
+ACKNOWLEDGE_WARNING = "acknowledge_warning"
+DEFAULT_KEYS = ("category", "expected", "record")
 HEADLINE_FIELDS = ("reproduction", "compared", "warning", "source_check")
 CHANGE_KEYS = ("record", "path", "expected", "expected_absent", "value", "remove")
 #: Settable fields of an existing reference-isotherm or thermal parameter. A
@@ -316,7 +339,10 @@ def check_request(request: Any) -> None:
     if kind not in KIND_KEYS:
         raise Refused("request", f"kind must be one of {sorted(KIND_KEYS)}")
     allowed = {*COMMON_KEYS, KIND_KEYS[kind]}
-    extra = sorted(set(request) - allowed - {ACKNOWLEDGE})
+    optional_keys = {ACKNOWLEDGE}
+    if kind == "set_default":
+        optional_keys.add(ACKNOWLEDGE_WARNING)
+    extra = sorted(set(request) - allowed - optional_keys)
     if extra:
         raise Refused("undeclared_change", f"{kind} does not take {extra}")
     missing = sorted(allowed - set(request))
@@ -390,6 +416,25 @@ def check_request(request: Any) -> None:
         ):
             raise Refused(
                 "request", "records must be a non-empty list of distinct record ids"
+            )
+    elif kind == "set_default":
+        default = request["default"]
+        if (
+            not isinstance(default, dict)
+            or set(default) != set(DEFAULT_KEYS)
+            or default["category"] not in DEFAULT_CATEGORIES
+            or not _text(default["record"])
+            or not (default["expected"] is None or _text(default["expected"]))
+        ):
+            raise Refused(
+                "request",
+                "default needs exactly category ("
+                + " or ".join(DEFAULT_CATEGORIES)
+                + "), expected (the record named now, or null) and record",
+            )
+        if ACKNOWLEDGE_WARNING in request and not _text(request[ACKNOWLEDGE_WARNING]):
+            raise Refused(
+                "request", f"{ACKNOWLEDGE_WARNING} must be the record's check.warning"
             )
     elif not isinstance(request["record"], dict):
         raise Refused("request", "record must be an object")
@@ -1341,11 +1386,195 @@ def _set_fields(document: dict, changes: list[dict]) -> list[dict]:
     return forward
 
 
+def _set_default(
+    request: Mapping[str, Any],
+    document: dict,
+    binding: Mapping[str, Any],
+    reference: bytes,
+) -> list[dict]:
+    """Name a default record in the record file; return the operation.
+
+    The operation records the ``default_records`` entry before and after and
+    the default flags of the old and the new default record in the
+    pre-split reference: the new default takes the old one's flags and the
+    old default the new one's, so the reference keeps its own spelling; with
+    no default named in the category, the new record gets
+    ``default_for: <category>``.
+    """
+    from peritheos._eosmat_v4 import default_category
+
+    default = request["default"]
+    category, identifier = default["category"], default["record"]
+    records = {r["identifier"]: r for r in document["eos_records"]}
+    record = records.get(identifier)
+    if record is None:
+        raise Refused("unknown_record", f"{identifier!r} is not in the material")
+    if default_category(record) != category:
+        raise Refused(
+            "wrong_category",
+            f"{identifier} is a {default_category(record)} record, not a "
+            f"{category} record",
+        )
+    if record.get("pressure_scale_variant_of") is not None:
+        raise Refused(
+            "wrong_category",
+            f"{identifier} is a pressure-scale reference variant of "
+            f"{record['pressure_scale_variant_of']}; a variant cannot be a default",
+        )
+    if record.get("catalog_access") == "explicit_selection":
+        raise Refused(
+            "explicit_selection",
+            f"{identifier} is never chosen automatically (catalog_access "
+            "explicit_selection), so it cannot be a default",
+        )
+    hold = document.get("recommendation_hold")
+    if (
+        category == "equilibrium"
+        and isinstance(hold, dict)
+        and hold.get("status") == "on_hold"
+        and hold.get("scope") == "equilibrium_default"
+    ):
+        raise Refused(
+            "recommendation_hold",
+            "the material's recommendation_hold puts its equilibrium default on "
+            "hold; resolve the hold first",
+        )
+    current = (document.get("default_records") or {}).get(category)
+    if default["expected"] != current:
+        raise Refused(
+            "expected_mismatch",
+            f"default_records.{category} is "
+            + (json.dumps(current) if current is not None else "absent"),
+        )
+    if current == identifier:
+        raise Refused("no_change", f"{identifier} is already the {category} default")
+    warning = (record.get("check") or {}).get("warning")
+    acknowledged = request.get(ACKNOWLEDGE_WARNING)
+    if warning is not None and acknowledged != warning:
+        raise Refused(
+            "warning",
+            f"{identifier} carries the warning {json.dumps(warning)}; a request "
+            f"naming it default must carry exactly this as {ACKNOWLEDGE_WARNING}",
+        )
+    if warning is None and acknowledged is not None:
+        raise Refused(
+            "undeclared_change",
+            f"{identifier} carries no warning; leave {ACKNOWLEDGE_WARNING} out",
+        )
+    if (
+        "default_records" in document
+        and not binding.get("added_default_records")
+        and REVISED_DEFAULT_FLAGS not in binding
+    ):
+        raise Refused(
+            "not_bindable",
+            "the pre-split file holds its own default_records map; the default "
+            "flags of the audit-split binding cannot express the change",
+        )
+    flags = {
+        r["identifier"]: record_flags(r) for r in json.loads(reference)["eos_records"]
+    }
+    new = flags[identifier]
+    flagged = [
+        i
+        for i, f in flags.items()
+        if is_default_flagged(f) and default_category(records[i]) == category
+    ]
+    if flagged != ([] if current is None else [current]) or is_default_flagged(new):
+        raise Refused(
+            "not_bindable",
+            f"the default flags of the pre-split reference ({flagged}) do not match "
+            f"default_records.{category}",
+        )
+    if current is None:
+        entries = [
+            {"record": identifier, "before": new, "after": {"default_for": category}}
+        ]
+    else:
+        old = flags[current]
+        entries = [
+            {"record": current, "before": old, "after": new},
+            {"record": identifier, "before": new, "after": old},
+        ]
+    operation: dict[str, Any] = {
+        "op": "set_default",
+        "category": category,
+        "before": current,
+        "after": identifier,
+        "reference_flags": entries,
+    }
+    if warning is not None:
+        operation["acknowledged_warning"] = warning
+    apply_operations(
+        document["eos_records"], [operation], "document", material=document
+    )
+    return [operation]
+
+
+def _flag_key_order(keys: list[str], flags: Mapping[str, Any], binding: dict) -> list:
+    """A record's recorded key order with exactly ``flags`` as default flags.
+
+    A flag is placed where the binding's layout puts it (the recorded orders
+    are those of formatted files), so removing and re-adding it is exact.
+    """
+    from scripts.catalog_revisions import DEFAULT_FLAGS
+
+    layout = LAYOUTS[binding.get("layout")].record_keys
+    result = [k for k in keys if k not in DEFAULT_FLAGS or k in flags]
+    for key in DEFAULT_FLAGS:
+        if key not in flags or key in result:
+            continue
+        rank = layout.index(key)
+        position = next(
+            (
+                i
+                for i, other in enumerate(result)
+                if other in layout and layout.index(other) > rank
+            ),
+            len(result),
+        )
+        result.insert(position, key)
+    return result
+
+
+def _revised_default_binding(binding: dict, flags: list[list]) -> dict:
+    """``binding`` whose ``revised_default_flags`` describes ``flags``.
+
+    ``flags`` is the complete ``[index, flags]`` list of the revised
+    reference. The split-time ``default_flags`` and ``added_default_records``
+    are never changed (:func:`scripts.split_eosmat_audits.pre_split_view`
+    reads them for frozen fingerprints); the revised list is present only
+    while it differs from them, directly after them.
+    """
+    items = [(k, v) for k, v in binding.items() if k != REVISED_DEFAULT_FLAGS]
+    if flags == binding.get("default_flags", []):
+        return dict(items)
+    keys = [k for k, _ in items]
+    anchor = next(
+        (
+            k
+            for k in (
+                "default_flags",
+                "added_default_records",
+                "generic_qualifications",
+            )
+            if k in keys
+        ),
+        None,
+    )
+    position = len(items) if anchor is None else keys.index(anchor) + 1
+    return dict(items[:position] + [(REVISED_DEFAULT_FLAGS, flags)] + items[position:])
+
+
 def _apply_to_files(document: dict, sidecar: dict, operations: list[dict]) -> None:
     """Apply operations to a record file and sidecar (audit paths: sidecar)."""
     material = str(document["identifier"])
     for operation in operations:
-        if operation["op"] == "add_record":
+        if operation["op"] == "set_default":
+            apply_operations(
+                document["eos_records"], [operation], "document", material=document
+            )
+        elif operation["op"] == "add_record":
             record = copy.deepcopy(operation["record"])
             identifier = record["identifier"]
             audit = {k: record.pop(k) for k in AUDIT_RECORD_KEYS if k in record}
@@ -1611,7 +1840,34 @@ def _revised_binding(
     result["after_audit_sha256"] = _sha(files[1])
     order = [r["identifier"] for r in document["eos_records"]]
     for operation in forward:
-        if operation["op"] == "add_record":
+        if operation["op"] == "set_default":
+            # The binding's default flags are the reference's: restoring the
+            # files gives the reference with the flags moved.
+            flags = {
+                i: f
+                for i, f in result.get(
+                    REVISED_DEFAULT_FLAGS, result.get("default_flags", [])
+                )
+            }
+            for entry in operation["reference_flags"]:
+                index = order.index(entry["record"])
+                if flags.get(index, {}) != entry["before"]:
+                    raise Refused(
+                        "not_bindable",
+                        f"the binding's default flags of {entry['record']} differ "
+                        "from the pre-split reference",
+                    )
+                flags[index] = copy.deepcopy(entry["after"])
+                # A recorded key order of the record must name its flags.
+                for ordering in result.get("object_orders", []):
+                    if ordering["path"] == ["eos_records", index]:
+                        ordering["keys"] = _flag_key_order(
+                            ordering["keys"], entry["after"], binding
+                        )
+            result = _revised_default_binding(
+                result, [[i, flags[i]] for i in sorted(flags) if flags[i]]
+            )
+        elif operation["op"] == "add_record":
             # Its check block is generated, not part of the reference.
             index = order.index(operation["record"]["identifier"])
             result["added_check"] = sorted({*result.get("added_check", []), index})
@@ -1742,12 +1998,19 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
             raise Refused("unknown_record", f"{unknown} are not in the material")
         forward = []
         touched = list(request["records"])
+    elif kind == "set_default":
+        forward = _set_default(request, document, binding, reference_before)
+        touched = []
     else:
         forward = _set_fields(document, request["changes"])
         touched = _set_records(forward)
     _refresh_checks(document, sidecar, set(touched))
     _merged(_files(copy.deepcopy(document), copy.deepcopy(sidecar)))
     with _stage(root) as stage:
+        effective: tuple[str | None, str | None] | None = None
+        if kind == "set_default":
+            category = request["default"]["category"]
+            effective = (_effective_default(stage, material, category), None)
         snapshot_before = scientific_snapshot(stage)
         refits = _refit_ledger(stage)
         saved_rows = {r["record_identifier"]: r for r in refits["records"]}
@@ -1788,7 +2051,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
             files,
             reference_before,
         )
-        rows = _fresh_rows(stage, material)
+        rows = _fresh_rows(stage, material) if touched else {}
         refit_rows: dict[str, dict] = {}
         derive: dict[str, dict] = {}
         for identifier in touched:
@@ -1906,6 +2169,8 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         reference_after = format_eosmat(reference_document, layout=layout).encode(
             "utf-8"
         )
+        if kind == "set_default":
+            _check_default_reference(reference_document, merged_after)
         # The undo walks the reference back byte for byte (prior_revision_bytes).
         reference_back = json.loads(reference_after)
         apply_operations(reference_back["eos_records"], reverse, "reference")
@@ -1973,6 +2238,13 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         if derived:
             _generate(stage)
         _load_catalog(stage, material, touched)
+        if effective is not None:
+            effective = (effective[0], _effective_default(stage, material, category))
+            if effective[1] != request["default"]["record"]:
+                raise Refused(
+                    "not_loadable",
+                    f"the library would use {effective[1]} as the {category} default",
+                )
         previous = [r for r in ledger["revisions"] if r["material"] == material]
         files_changed = _changed_files(stage, root)
         own = {record_path, audit_path, RECEIPT_PATH, LEDGER}
@@ -2056,7 +2328,46 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         plan = Plan(revision=revision, undo=False)
         plan.files = _changed_files(stage, root)
     plan.shown = _show(revision, merged_before, merged_after, touched, validity)
+    if effective is not None:
+        plan.shown = _show_default(revision, merged_after, effective) + plan.shown
     return plan
+
+
+def _check_default_reference(reference: dict, merged: dict) -> None:
+    """The revised reference is a valid file whose flags give the v5 map."""
+    from peritheos._eosmat_v4 import collect_default_records
+
+    try:
+        validate_eosmat_document(reference)
+        collected = collect_default_records(copy.deepcopy(reference))
+    except Exception as error:  # noqa: BLE001 - reported as a refusal
+        raise Refused(
+            "not_bindable", f"the revised pre-split reference is invalid: {error}"
+        ) from None
+    if collected.get("default_records") != merged.get("default_records"):
+        raise Refused(
+            "not_bindable",
+            "the default flags of the revised pre-split reference do not give "
+            "the record file's default_records",
+        )
+
+
+_DEFAULT = """
+import json, sys
+from peritheos import get_material
+material = get_material(sys.argv[1])
+record = (
+    material.default_equilibrium_record()
+    if sys.argv[2] == "equilibrium"
+    else material.default_hugoniot_record()
+)
+print(json.dumps(None if record is None else record.identifier))
+"""
+
+
+def _effective_default(stage: Path, material: str, category: str) -> str | None:
+    """The record ``get_material`` uses as the category's default, in the stage."""
+    return json.loads(_run(stage, ["-c", _DEFAULT, material, category], "not_loadable"))
 
 
 def _reference_values(
@@ -2176,11 +2487,11 @@ def _check_declared(
         return format_eosmat(result)
 
     trial = copy.deepcopy(before)
-    apply_operations(trial["eos_records"], forward, "document")
+    apply_operations(trial["eos_records"], forward, "document", material=trial)
     if text(trial) != text(after):
         raise Refused("undeclared_change", "the files differ beyond the operations")
     back = copy.deepcopy(after)
-    apply_operations(back["eos_records"], reverse, "document")
+    apply_operations(back["eos_records"], reverse, "document", material=back)
     if text(back) != text(before):
         raise Refused(
             "not_reversible",
@@ -2324,6 +2635,33 @@ def _row_lines(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[str]
     if not lines:
         lines.append(
             "  refit row: recomputed values outside the parameter table changed"
+        )
+    return lines
+
+
+def _show_default(
+    revision: dict, after: dict, effective: tuple[str | None, str | None]
+) -> list[str]:
+    """What a default change does: the map entry, the library's choice, flags."""
+    operation = revision["forward"][0]
+    category = operation["category"]
+    record = next(
+        r for r in after["eos_records"] if r["identifier"] == operation["after"]
+    )
+    was, now = effective
+    lines = [
+        f"default_records.{category}: {json.dumps(operation['before'])} -> "
+        f"{json.dumps(operation['after'])}",
+        f"  {record.get('label')}",
+        f"  get_material(...).default_{category}_record(): {was} -> {now} "
+        + ("(unchanged)" if was == now else "(CHANGES the default calculation)"),
+        f"  check: {json.dumps({k: record['check'].get(k) for k in HEADLINE_FIELDS})}",
+        "  pre-split reference default flags:",
+    ]
+    for entry in operation["reference_flags"]:
+        lines.append(
+            f"    {entry['record']}: {json.dumps(entry['before'])} -> "
+            f"{json.dumps(entry['after'])}"
         )
     return lines
 
@@ -2564,6 +2902,11 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
         + ("" if unchanged else "; later text revisions of the material are kept"),
         *(f"  removes record {i}" for i in added),
         *(
+            f"  default_records.{o['category']} returns to " + json.dumps(o["after"])
+            for o in revision["reverse"]
+            if o["op"] == "set_default"
+        ),
+        *(
             f"  {o['record']}/{'.'.join(o['path'])} returns to "
             + (json.dumps(o["after"]) if o["after_present"] else "absent")
             for o in revision["reverse"]
@@ -2672,10 +3015,19 @@ def _report(plan: Plan, check: bool) -> None:
         print(f"{group}:")
         for path in paths:
             print(f"  {path}")
-    print(
-        "No hand edits are needed except tests that pin a material's record "
-        "count. Run the full checks in CONTRIBUTING.md."
-    )
+    if revision["kind"] == "set_default":
+        print(
+            "Hand edits may be needed: tests that pin this material's default "
+            "record or the default a calculation uses, and hand-written pages "
+            "(literature reproductions, audits) that name the default; the "
+            "generated files above are rewritten. Run the full checks in "
+            "CONTRIBUTING.md."
+        )
+    else:
+        print(
+            "No hand edits are needed except tests that pin a material's record "
+            "count. Run the full checks in CONTRIBUTING.md."
+        )
 
 
 def main(

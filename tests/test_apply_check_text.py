@@ -73,14 +73,9 @@ def root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
-    # The catalog revisions of these materials, which their bindings pin.
-    revisions = json.loads((ROOT / REVISIONS).read_bytes())
-    revisions["revisions"] = [
-        r for r in revisions["revisions"] if r["material"] in materials
-    ]
-    (tmp_path / REVISIONS).write_text(
-        json.dumps(revisions, indent=2, ensure_ascii=False) + "\n"
-    )
+    # The catalog revisions of these materials, whichever they have, so a
+    # binding that names one still resolves.
+    _write_ledger(tmp_path, materials)
     # Start from the uncurated state: remove the bundled curated texts, so
     # each check shows the verbatim finding and no check_text is bound.
     removal = {
@@ -100,6 +95,18 @@ def root(tmp_path):
         binding = json.loads(target.read_bytes())["materials"][material]
         assert "check_text" not in binding
     return tmp_path
+
+
+def _write_ledger(root, materials):
+    """The bundled catalog-revision ledger, restricted to ``materials``."""
+    from scripts.catalog_revisions import LEDGER, ledger_text, read_ledger
+
+    ledger = read_ledger()
+    ledger["revisions"] = [
+        r for r in ledger["revisions"] if r["material"] in set(materials)
+    ]
+    (root / LEDGER).parent.mkdir(parents=True, exist_ok=True)
+    (root / LEDGER).write_text(ledger_text(ledger), encoding="utf-8")
 
 
 def files(root, material):
@@ -338,10 +345,12 @@ def test_added_inline_file_with_the_fields_splits_and_recovers(root, monkeypatch
     receipt_path = root / RECEIPT.relative_to(ROOT)
     with pytest.raises(ValueError, match="only for new materials"):
         split_added_materials(["mgal2o4_cati2o4"], root=root, check_snapshot=False)
-    # As a new material (no binding yet) the same file splits and recovers.
+    # As a new material (no binding and no catalog revision yet) the same
+    # file splits and recovers.
     receipt = json.loads(receipt_path.read_bytes())
     del receipt["materials"]["mgal2o4_cati2o4"]
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    _write_ledger(root, ["coesite_iv"])
     assert split_added_materials(
         ["mgal2o4_cati2o4"], root=root, check_snapshot=False
     ) == ["mgal2o4_cati2o4"]
@@ -380,7 +389,10 @@ def test_a_failure_on_a_later_material_writes_nothing(root):
     # material's files nor the receipt.
     receipt_path = root / RECEIPT.relative_to(ROOT)
     receipt = json.loads(receipt_path.read_bytes())
-    receipt["materials"]["mgal2o4_cati2o4"]["before_sha256"] = "0" * 64
+    binding = receipt["materials"]["mgal2o4_cati2o4"]
+    # The other key-order layout renders a different file, whether recovery
+    # checks the original file or the reference a catalog revision pins.
+    binding["layout"] = "v4" if binding.get("layout") is None else None
     receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
     before = _tree(root)
     result = plan(BATCH, root)
@@ -511,13 +523,7 @@ def usage_root(tmp_path):
     shutil.copy2(ROOT / LEDGER, tmp_path / LEDGER)
     shutil.copy2(ROOT / LEDGER_MARKDOWN, tmp_path / LEDGER_MARKDOWN)
     # The catalog revisions of these materials, which their bindings pin.
-    revisions = json.loads((ROOT / REVISIONS).read_bytes())
-    revisions["revisions"] = [
-        r for r in revisions["revisions"] if r["material"] in materials
-    ]
-    (tmp_path / REVISIONS).write_text(
-        json.dumps(revisions, indent=2, ensure_ascii=False) + "\n"
-    )
+    _write_ledger(tmp_path, materials)
     # Start argon from its original free-text recommendation, whatever code the
     # bundled record carries now: the tool itself returns the copy to the
     # stored original, and no usage binding remains.
@@ -872,6 +878,7 @@ def stale_root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    _write_ledger(tmp_path, REFRESH_MATERIALS)
     return tmp_path
 
 
