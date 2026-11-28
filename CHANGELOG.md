@@ -117,6 +117,12 @@ All notable changes to Peritheos are documented here. The project follows
   needs that warning as `acknowledge_warning`. `scripts/split_eosmat_audits.py
   --verify` now checks each record file's `default_records` against its
   pre-split reference. No bundled default changes.
+- Fifteen materials now name their default record explicitly in
+  `default_records`, each the record already used as the default, so no
+  default calculation changes: alpha quartz, alumina, hcp beryllium, boron
+  nitride, bridgmanite, tetragonal CaSiO3 perovskite, delta-AlOOH, FeO,
+  forsterite, KCl-B1, (Mg,Fe)O (`mgfe60o`), Mo2C, niobium, seifertite and
+  cubic SrSiO3 perovskite.
 - `scripts/apply_catalog_revision.py` can set `parameter_uncertainty_convention`
   on a record that already carries it. The three Nisr et al. (2017) records
   now say that their 0.683 confidence level assumes a normal distribution,
