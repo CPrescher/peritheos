@@ -31,6 +31,10 @@ NAMES = ("V0", "K0", "K0_prime", "gamma0", "q", "theta0")
 PDF_SHA256 = "19109c9685f6862c733ffc14ada22077d61553152b18dab13eb295e8d1da3306"
 REFIT_ID = "nacl_b2_fei_2007_staged_thermal_refit"
 MATERIAL = DATA.parent / "materials/nacl_b2.eosmat"
+# REFIT_NOTE and the covariance_scaling text below are archived audit evidence
+# (sidecar, ledger row) and keep the audit's choice to leave catalog errors
+# unset. By maintainer decision of 2026-11-28 the record stores the final
+# stage's error of q, conditional on K0 and K0' being held at their 300 K values.
 REFIT_NOTE = (
     "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study "
     "markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; "
@@ -629,12 +633,15 @@ def ledger_outcome(record):
         ("q", 0.5, 0.3, hot),
     ]:
         if is_refit:
+            # The stored refit value and the record's own error, if any (since
+            # 2026-11-28 the record may store q's thermal-stage error).
+            stage = record["thermal"] if name == "q" else record
             published = (
                 record["thermal"]["parameters"][name]
                 if name == "q"
                 else record["eos"]["parameters"][name]
             )
-            error = None
+            error = (stage.get("parameter_errors") or {}).get(name)
         value = fit["parameters"][name]
         parameters.append(
             {

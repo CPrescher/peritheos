@@ -18,16 +18,50 @@ from scripts.eosmat_io import read_material
 from scripts.generate_reconstruction_reports import report_page
 from scripts.standardize_reconstruction_metadata import assessment_for_record
 
+V0_FORMAL_ERROR = 0.08425558245083585  # audit refit_error of V0, Å^3
+
 
 def document():
     return load_eosmat(audit.ROOT / "peritheos/data/materials/coesite_iv.eosmat")
 
 
+def test_ledger_row_takes_the_v0_error_the_record_stores():
+    from scripts.validate_primary_eos_refits import DEFAULT_JSON, check_ledger_values
+
+    legacy = read_material(audit.ROOT / "peritheos/data/materials/coesite_iv.eosmat")
+    record = legacy["eos_records"][0]
+    saved = next(
+        row
+        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        if row["record_identifier"] == audit.RECORD_ID
+    )
+    # The bundled record's row is the saved row, whatever error it stores.
+    check_ledger_values(saved["parameters"], audit.ledger_outcome(record)["parameters"])
+    unset = copy.deepcopy(record)
+    unset["parameter_errors"]["V0"] = None
+    without = audit.ledger_outcome(unset)["parameters"][0]
+    assert without["published_error"] is None
+    stored = copy.deepcopy(unset)
+    stored["parameter_errors"]["V0"] = V0_FORMAL_ERROR
+    row = audit.ledger_outcome(stored)["parameters"][0]
+    assert row["published_error"] == V0_FORMAL_ERROR
+    assert row["refit_error"] == pytest.approx(V0_FORMAL_ERROR, rel=1e-6)
+    assert {k: v for k, v in row.items() if k != "published_error"} == {
+        k: v for k, v in without.items() if k != "published_error"
+    }
+
+
 def test_original_coefficients_and_source_table_are_preserved():
     native = document()
     record = native["eos_records"][0]
+    # V0 may store the refit's formal error (maintainer decision of
+    # 2026-11-28), without a confidence level: none is established.
+    v0_error = record["parameters"]["V0"]["error"]
+    assert v0_error in (None, V0_FORMAL_ERROR)
+    assert record["parameter_error_confidence"] is None
+    assert record["parameter_covariance"] is None
     assert record["parameters"] == {
-        "V0": {"value": 438.6702, "error": None},
+        "V0": {"value": 438.6702, "error": v0_error},
         "K0": {"value": 168.52, "error": None, "fixed": True},
         "K0_prime": {"value": 3.34, "error": None, "fixed": True},
     }
@@ -42,7 +76,6 @@ def test_original_coefficients_and_source_table_are_preserved():
     assert record["record_kind"] == "refit"
     assert record["fit_datasets"] == [audit.TABLE_ID]
     assert native["datasets"][1]["used_by_eos_records"] == []
-    assert record["parameters"]["V0"]["error"] is None
     validate_eosmat_document(native)
     recovered = convert_eosmat(convert_eosmat(native, version=3), version=4)
     # The v5 check headline is derived from evidence; older layouts omit it.

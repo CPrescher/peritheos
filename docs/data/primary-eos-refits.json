@@ -12194,7 +12194,7 @@
           "difference": 1.8517358796543704e-05,
           "parameter": "V0",
           "published": 438.6702,
-          "published_error": null,
+          "published_error": 0.08425558245083585,
           "refit": 438.6702185173588,
           "refit_error": 0.08425558245083585,
           "relative_difference": 4.2212483994909395e-08,
@@ -22566,17 +22566,17 @@
         {
           "parameter": "beta1",
           "published": 1.0917527108795146e-06,
-          "published_error": null,
-          "refit": 1.0917527108795146e-06,
+          "published_error": 4.060873824366569e-07,
+          "refit": 1.0917589226596143e-06,
           "refit_error": null,
-          "relative_difference": 0.0,
+          "relative_difference": 5.689731784354716e-06,
           "similar": true,
           "within_combined_2sigma": null
         },
         {
           "parameter": "beta2",
           "published": 3.9664802649941097e-10,
-          "published_error": null,
+          "published_error": 3.5734409133861563e-10,
           "refit": 3.966425201012182e-10,
           "refit_error": null,
           "relative_difference": 1.3882328474846988e-05,
@@ -22586,20 +22586,20 @@
         {
           "parameter": "beta3",
           "published": 1.6537830789802096e-13,
-          "published_error": null,
-          "refit": 1.6537830789802096e-13,
+          "published_error": 8.924068369965784e-14,
+          "refit": 1.6537969753564092e-13,
           "refit_error": null,
-          "relative_difference": 0.0,
+          "relative_difference": 8.402780495343515e-06,
           "similar": true,
           "within_combined_2sigma": null
         },
         {
           "parameter": "kprime_log_coefficient",
           "published": 0.0003583216931587801,
-          "published_error": null,
-          "refit": 0.0003583216931587801,
+          "published_error": 2.0495000910985764e-05,
+          "refit": 0.00035832174142973633,
           "refit_error": null,
-          "relative_difference": 0.0,
+          "relative_difference": 1.347140214064136e-07,
           "similar": true,
           "within_combined_2sigma": null
         }
@@ -22786,9 +22786,9 @@
         "uncertainty_scope": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity."
       },
       "reproduction_status": "independent_refit_reproduced",
-      "rmse_gpa": 0.3964628457007681,
+      "rmse_gpa": 0.39646284569240897,
       "solver_success": true,
-      "source_notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', which is then held fixed while Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Parameter errors are unset because calibrant, fixed-anchor and inter-stage uncertainties are not propagated.",
+      "source_notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', then Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Errors and covariance cover only those coefficients, with K0' held fixed, and omit calibrant, fixed-anchor and inter-stage uncertainties.",
       "status": "parity"
     },
     {
@@ -43692,9 +43692,9 @@
           "parameter": "K0",
           "published": 26.88910688628862,
           "published_error": null,
-          "refit": 26.88910688628862,
-          "refit_error": 2.129618146414732,
-          "relative_difference": 0.0,
+          "refit": 26.88910684272275,
+          "refit_error": 2.1296181357073074,
+          "relative_difference": 1.6202051380393563e-09,
           "similar": true,
           "within_combined_2sigma": null
         },
@@ -43702,19 +43702,19 @@
           "parameter": "K0_prime",
           "published": 5.246912395711911,
           "published_error": null,
-          "refit": 5.246912395711911,
-          "refit_error": 0.2700688894059465,
-          "relative_difference": 0.0,
+          "refit": 5.2469124012106825,
+          "refit_error": 0.27006889403636436,
+          "relative_difference": 1.0480013389651975e-09,
           "similar": true,
           "within_combined_2sigma": null
         },
         {
           "parameter": "q",
           "published": 0.9933854990920269,
-          "published_error": null,
-          "refit": 0.9933854990920269,
-          "refit_error": 0.4388146078612062,
-          "relative_difference": 0.0,
+          "published_error": 0.4388146078612062,
+          "refit": 0.9933853990496189,
+          "refit_error": 0.43881448265358847,
+          "relative_difference": 1.0070854478533771e-07,
           "similar": true,
           "within_combined_2sigma": null
         }
@@ -43729,8 +43729,8 @@
         "author_fit_reproduced": false,
         "cold_fit_figure3": {
           "conditional_standard_errors": {
-            "K0": 2.129618146414732,
-            "K0_prime": 0.2700688894059465
+            "K0": 2.1296181357073074,
+            "K0_prime": 0.27006889403636436
           },
           "fixed_parameters": {
             "V0": 41.35,
@@ -43745,11 +43745,11 @@
           "law": "printed",
           "observations": 12,
           "parameters": {
-            "K0": 26.88910688628862,
-            "K0_prime": 5.246912395711911
+            "K0": 26.88910684272275,
+            "K0_prime": 5.2469124012106825
           },
           "residual_direction": "pressure",
-          "rmse_gpa": 1.8729577722867148,
+          "rmse_gpa": 1.872957772286715,
           "solver_success": true,
           "weighting": "equal pressure weights; no experimental error weights recovered"
         },
@@ -43782,8 +43782,8 @@
         "coordinate_sensitivity": {
           "bound_pt": 0.357,
           "common_offset_q_range": [
-            0.310261600551717,
-            2.001436116436609
+            0.3102616711125015,
+            2.001435807337506
           ],
           "meaning": "One printed stroke-width coordinate perturbations; not source errors, statistical interval, or confidence on q.",
           "pressure_bound_gpa": 0.2868926234040091,
@@ -43837,10 +43837,10 @@
           {
             "figure": 4,
             "law": "printed",
-            "max_abs_residual_gpa": 0.16785995246158336,
-            "max_horizontal_difference_pt": 0.20887955332471556,
+            "max_abs_residual_gpa": 0.16785995252141106,
+            "max_horizontal_difference_pt": 0.20887955339916323,
             "printed_linewidth_pt": 0.357,
-            "rmse_gpa": 0.05538917951688756,
+            "rmse_gpa": 0.05538917954661642,
             "role": "calculated curve, excluded from fits",
             "temperature_k": 1000,
             "vertices": 24
@@ -43848,10 +43848,10 @@
           {
             "figure": 4,
             "law": "integrated",
-            "max_abs_residual_gpa": 0.0755343910607138,
-            "max_horizontal_difference_pt": 0.0939925791354383,
+            "max_abs_residual_gpa": 0.07553439111686089,
+            "max_horizontal_difference_pt": 0.09399257920530595,
             "printed_linewidth_pt": 0.357,
-            "rmse_gpa": 0.024177193482154795,
+            "rmse_gpa": 0.024177193496968126,
             "role": "calculated curve, excluded from fits",
             "temperature_k": 1000,
             "vertices": 24
@@ -43859,10 +43859,10 @@
           {
             "figure": 4,
             "law": "printed",
-            "max_abs_residual_gpa": 0.18096971366122716,
-            "max_horizontal_difference_pt": 0.2251929206491939,
+            "max_abs_residual_gpa": 0.18096971380589366,
+            "max_horizontal_difference_pt": 0.22519292082921227,
             "printed_linewidth_pt": 0.357,
-            "rmse_gpa": 0.06153415930046399,
+            "rmse_gpa": 0.06153415936681445,
             "role": "calculated curve, excluded from fits",
             "temperature_k": 2000,
             "vertices": 24
@@ -43870,10 +43870,10 @@
           {
             "figure": 4,
             "law": "integrated",
-            "max_abs_residual_gpa": 0.08786710693161126,
-            "max_horizontal_difference_pt": 0.10933901611827523,
+            "max_abs_residual_gpa": 0.08786710707455825,
+            "max_horizontal_difference_pt": 0.10933901629615389,
             "printed_linewidth_pt": 0.357,
-            "rmse_gpa": 0.023703273704173407,
+            "rmse_gpa": 0.023703273706960067,
             "role": "calculated curve, excluded from fits",
             "temperature_k": 2000,
             "vertices": 24
@@ -43887,7 +43887,7 @@
         },
         "hot_excluding_touching_points_sensitivity": {
           "conditional_standard_errors": {
-            "q": 0.4026122915967163
+            "q": 0.40261228875604466
           },
           "fixed_parameters": {
             "K0": 26.86,
@@ -43902,16 +43902,16 @@
           "law": "printed",
           "observations": 10,
           "parameters": {
-            "q": 0.6715189318200832
+            "q": 0.6715189377405272
           },
           "residual_direction": "pressure",
-          "rmse_gpa": 1.7840097272713265,
+          "rmse_gpa": 1.7840097272718185,
           "solver_success": true,
           "weighting": "equal pressure weights; no experimental error weights recovered"
         },
         "hot_q_only_integrated_law_sensitivity": {
           "conditional_standard_errors": {
-            "q": 0.4353887705712372
+            "q": 0.43538873100494413
           },
           "fixed_parameters": {
             "K0": 26.86,
@@ -43926,16 +43926,16 @@
           "law": "integrated",
           "observations": 12,
           "parameters": {
-            "q": 0.946104706307448
+            "q": 0.9461044161677808
           },
           "residual_direction": "pressure",
-          "rmse_gpa": 1.873744077556127,
+          "rmse_gpa": 1.8737440775557666,
           "solver_success": true,
           "weighting": "equal pressure weights; no experimental error weights recovered"
         },
         "hot_q_only_published_cold": {
           "conditional_standard_errors": {
-            "q": 0.4359799805751579
+            "q": 0.4359800244069485
           },
           "fixed_parameters": {
             "K0": 26.86,
@@ -43950,16 +43950,16 @@
           "law": "printed",
           "observations": 12,
           "parameters": {
-            "q": 0.9812191728750327
+            "q": 0.9812193423087391
           },
           "residual_direction": "pressure",
-          "rmse_gpa": 1.8735510606987282,
+          "rmse_gpa": 1.873551060698402,
           "solver_success": true,
           "weighting": "equal pressure weights; no experimental error weights recovered"
         },
         "hot_q_only_volume_residual_sensitivity": {
           "conditional_standard_errors": {
-            "q": 0.3469895321221099
+            "q": 0.34699015211720463
           },
           "fixed_parameters": {
             "K0": 26.86,
@@ -43974,10 +43974,10 @@
           "law": "printed",
           "observations": 12,
           "parameters": {
-            "q": 0.8548425226780204
+            "q": 0.8548431468339167
           },
           "residual_direction": "volume",
-          "rmse_a3": 0.14642116189307092,
+          "rmse_a3": 0.1464211618927991,
           "solver_success": true,
           "weighting": "equal volume weights; no experimental error weights recovered"
         },
@@ -44011,24 +44011,24 @@
             "rmse_gpa": 1.873020137884707
           },
           "figure4_1000k": {
-            "max_abs_residual_gpa": 3.4959463081891187,
-            "mean_residual_gpa": 0.6803014211046078,
+            "max_abs_residual_gpa": 3.4959463082453084,
+            "mean_residual_gpa": 0.680301421160026,
             "observations": 12,
             "pressure_residuals_gpa": [
-              -0.8604952638337267,
-              0.5885388360264727,
-              0.028811411154897826,
-              0.1215548870687897,
-              0.9196279965956222,
-              2.5270412519421654,
-              3.4959463081891187,
-              3.4377570767700263,
-              1.9242270587966601,
-              0.12541324166926415,
-              -0.7768049083306181,
-              -3.3680008427933785
+              -0.8604952637819281,
+              0.5885388360793584,
+              0.028811411208224058,
+              0.12155488712326701,
+              0.9196279966511725,
+              2.527041251998085,
+              3.4959463082453084,
+              3.4377570768266708,
+              1.9242270588533472,
+              0.12541324172612178,
+              -0.7768049082733626,
+              -3.3680008427359525
             ],
-            "rmse_gpa": 2.0008151879503355
+            "rmse_gpa": 2.0008151879693523
           },
           "figure4_300k": {
             "max_abs_residual_gpa": 4.03429061753755,
@@ -44067,14 +44067,14 @@
         "source_sha256": "eab6fc6fd74ad84df6fcf4188d7337c5cd32dc10b62328580d0242d709eeeb8a",
         "staged_cold_then_hot": {
           "cold_stage_parameters": {
-            "K0": 26.88910688628862,
-            "K0_prime": 5.246912395711911,
+            "K0": 26.88910684272275,
+            "K0_prime": 5.2469124012106825,
             "V0": 41.35,
             "gamma0": 1.7,
             "theta0": 290.0
           },
           "conditional_standard_errors": {
-            "q": 0.4388146078612062
+            "q": 0.43881448265358847
           },
           "free_parameters": [
             "q"
@@ -44082,17 +44082,17 @@
           "law": "printed",
           "observations": 12,
           "parameters": {
-            "q": 0.9933854990920269
+            "q": 0.9933853990496189
           },
           "residual_direction": "pressure",
-          "rmse_gpa": 1.8740067298343606,
+          "rmse_gpa": 1.8740067288353497,
           "solver_success": true,
           "weighting": "equal pressure weights; no experimental error weights recovered"
         }
       },
       "reproduction_status": "independent_refit_reproduced",
       "solver_success": true,
-      "source_notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q with the cold fit frozen. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
+      "source_notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q, the only parameter with an error, with K0 and K0' held fixed. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
       "status": "parity"
     },
     {

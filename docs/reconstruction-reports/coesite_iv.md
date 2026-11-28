@@ -85,7 +85,7 @@ Both fits use the same 3 recovered audit input rows. **Volume coordinate:** volu
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| V0 | 438.67 | Not reported | 438.67 | 0.08 | Free |
+| V0 | 438.67 | 0.08 | 438.67 | 0.08 | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>

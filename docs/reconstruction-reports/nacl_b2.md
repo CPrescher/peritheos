@@ -753,7 +753,7 @@ Both fits use the same 24 recovered audit input rows. **Volume coordinate:** vol
 | --- | --- | --- | --- | --- | --- |
 | K0 | 26.8891 | Not reported | 26.9 | 2.1 | Free |
 | K0\_prime | 5.24691 | Not reported | 5.25 | 0.27 | Free |
-| q | 0.993385 | Not reported | 1.0 | 0.4 | Free |
+| q | 1.0 | 0.4 | 1.0 | 0.4 | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>

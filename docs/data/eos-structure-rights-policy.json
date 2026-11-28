@@ -3,7 +3,7 @@
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
-  "catalog_scientific_sha256": "b72467e14100b6b5e3a372c6032748470ee6487170ecd4af9971f5222c3d6f6d",
+  "catalog_scientific_sha256": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
   "material_sha256": {
     "peritheos/data/materials/akimotoite.eosmat": "9e0ad696feedc66584a70850fa2b058ec2aea22013116f9e4fd8a3727d8f7334",
     "peritheos/data/materials/al2o3_perovskite.eosmat": "6a1981f1cc4766644d4c60c99719e76f7dc1fd7deaf04f9c4677f89c978b0b2f",
@@ -45,7 +45,7 @@
     "peritheos/data/materials/chromium.eosmat": "2b571ee41b2b74595e3e84eeca7775987bb7e6d3afbf3b4e8b21720a7910eebe",
     "peritheos/data/materials/cobalt_hcp.eosmat": "abf546b5e6ce6cd59f84bf9ce6ed2dfae87d8e3823e4b582c6ad01cb4ab2aff7",
     "peritheos/data/materials/coesite.eosmat": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
-    "peritheos/data/materials/coesite_iv.eosmat": "94f4a7490027dfaf9e70c9e39a89e8d668c2e93f97c44ad56f31ddd76b3d5caf",
+    "peritheos/data/materials/coesite_iv.eosmat": "e7f8d3c15519bfaa6300d5feb2c8b57258836e638446eb1b49084c409a877c34",
     "peritheos/data/materials/coesite_v.eosmat": "e589a2cbff1cba2aeee57981641e50b05842540e51769cf1fc0ed05c7dd474ce",
     "peritheos/data/materials/coo.eosmat": "49caab0f61ae8b7d39c684c3ee61976ba1a741193c0b018c554fb8ec293299f3",
     "peritheos/data/materials/copper.eosmat": "24bba87db6989784f7bf6c0cd82d1d1529247bfc5d80b30b0bdbee0498f791d2",
@@ -86,7 +86,7 @@
     "peritheos/data/materials/forsterite.eosmat": "727e409c4bda350705c9991a1ec67ad51699184b174587b4455e0c42ff68645f",
     "peritheos/data/materials/geo2_rutile.eosmat": "50f70ee6eaf48de5f0d9e77fc8c4c8fa92ffc86f717a9234a5f7260bf45b2e15",
     "peritheos/data/materials/goethite.eosmat": "e08637a1fc4e71718c059042cc5553f60ac843d96a0a8ce376829d08d7a5d8d7",
-    "peritheos/data/materials/gold.eosmat": "e28a37819458881eba50a7efeb92060f44d66279b97147d288c75ed21a860ce2",
+    "peritheos/data/materials/gold.eosmat": "24ae74d8e87b817c7975c0203ddf100068d252a93ddc964db0cb60688d92bde7",
     "peritheos/data/materials/graphite.eosmat": "047575d489710ef8b26d2cc5e5c09d84211e03c6f843c635d9c72972dee8d5f2",
     "peritheos/data/materials/grossular.eosmat": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
     "peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat": "1802d6f805cc15b11da3fe25f9f16657354eee6f193648ced8b756d39c39c37c",
@@ -175,7 +175,7 @@
     "peritheos/data/materials/naalsi2o6.eosmat": "3880c815db9e96064be29ad4d9b929247c90ec03608f39984712f62b77f1a0ed",
     "peritheos/data/materials/naalsio4_calcium_ferrite.eosmat": "b3c3e2ff96b34dfccef61f7d2ad9b393374306aa6e944b86ea3306f5af403742",
     "peritheos/data/materials/nacl_b1.eosmat": "11be6cec3488eb7bf54dbeead4dd5a0e68e94c37c3147b90b1698b24bbf52c85",
-    "peritheos/data/materials/nacl_b2.eosmat": "08db059ca95531bd2546cc9b6a7f52ecf132a31c4ee005a3cfa4b84b07742291",
+    "peritheos/data/materials/nacl_b2.eosmat": "9f5269560c8f28bcf26a1f32f9c6142fb45f7e52b97b4200e1849c183ef8387b",
     "peritheos/data/materials/namg2al5sio12_cf.eosmat": "23b6e7a82de77d58cac005780090e6d377cb057ba29fbe81a19bfb5e0ce56a2b",
     "peritheos/data/materials/namg2al5sio12_nal.eosmat": "583e6393e9a2766aae3311cd8efdc56bc19a7f3b23a76fe6e02ca305f72859bf",
     "peritheos/data/materials/neon_fcc.eosmat": "264e18cf5d41fd09a0a1704edc29c73d1db550b71eda894b346fbd5e75f40552",
@@ -455,6 +455,9 @@
       "cairo3_post_perovskite": [
         "2026-11-21-cairo3-post-perovskite-one-sigma"
       ],
+      "coesite_iv": [
+        "2026-11-28-coesite-iv-bykova-2018-refit-v0-error"
+      ],
       "diamond": [
         "2026-11-28-diamond-dewaele-anchored-one-sigma",
         "2026-11-28-diamond-dewaele-anchored-k0-fixed"
@@ -479,7 +482,9 @@
         "2026-11-28-forsterite-katsura-2022-validity"
       ],
       "gold": [
-        "2026-11-28-gold-dorfman-hirose-reassess"
+        "2026-11-28-gold-dorfman-hirose-reassess",
+        "2026-11-28-gold-hirose-fei-speziale-refit-thermal-covariance",
+        "2026-11-28-gold-hirose-fei-speziale-refit-one-sigma"
       ],
       "hydrous_silica_cacl2_nisr_2017": [
         "2026-11-21-hydrous-silica-cacl2-nisr-2017-one-sigma",
@@ -530,7 +535,8 @@
         "2026-11-28-mo2c-haines-refit-one-sigma"
       ],
       "nacl_b2": [
-        "2026-11-28-nacl-b2-fei-2007-cold-stage-key"
+        "2026-11-28-nacl-b2-fei-2007-cold-stage-key",
+        "2026-11-28-nacl-b2-fei-2007-staged-refit-q-error"
       ],
       "neon_fcc": [
         "2026-11-28-neon-fcc-fei-2007-cold-stage-key"

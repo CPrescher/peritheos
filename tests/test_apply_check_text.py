@@ -73,6 +73,14 @@ def root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The catalog revisions of these materials, which their bindings pin.
+    revisions = json.loads((ROOT / REVISIONS).read_bytes())
+    revisions["revisions"] = [
+        r for r in revisions["revisions"] if r["material"] in materials
+    ]
+    (tmp_path / REVISIONS).write_text(
+        json.dumps(revisions, indent=2, ensure_ascii=False) + "\n"
+    )
     # Start from the uncurated state: remove the bundled curated texts, so
     # each check shows the verbatim finding and no check_text is bound.
     removal = {
