@@ -156,6 +156,13 @@ published error, but the joint fit does not reproduce the published
 coefficients." The Dorfman et al. (2012) co-compression records follow this
 rule.
 
+The rule has a limit that belongs to its reading: the objective is evaluated
+on the data the replay has. Where those differ from the authors' data (a run
+that is not published, rounded inputs), the replay finds a lower minimum
+than the published coefficients give, so the rule can only report "not
+reproduced"; it says that the published coefficients are not the minimum for
+the available data, not that the authors' fit is wrong.
+
 **Similar** means each free coefficient passes either the combined-error
 comparison or its agreement limit; **parity** requires both. Agreement within printed widths without a reconstruction covariance, or
 at printed precision, is not a formal combined-error result.
