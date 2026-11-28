@@ -535,14 +535,16 @@ Both fits use the same 49 recovered audit input rows. **Volume coordinate:** vol
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| V0 | 138.833 | Not reported | 138.833 | Not reported | See protocol |
-| K0 | 7.32768 | Not reported | 7.32768 | Not reported | See protocol |
-| K0\_prime | 5.01861 | Not reported | 5.01861 | Not reported | See protocol |
+| V0 | 138.833 | Not reported | 139 | 9 | See protocol |
+| K0 | 7.32768 | Not reported | 7.3 | 2.6 | See protocol |
+| K0\_prime | 5.01861 | Not reported | 5.02 | 0.29 | See protocol |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
 
+- **Degrees of freedom:** 46
 - **Solver success:** True
 - **Rmse gpa:** 1.20282
+- **Covariance convention:** Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection
 
 </details>

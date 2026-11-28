@@ -34,7 +34,8 @@ errors and says nothing they do not:
   published value, its unit (volume in Å³ per conventional cell) and the
   signed relative difference of the refit, then what the difference exceeds:
   *twice the combined error*, *the agreement limit* or *the published error*
-  ([defined below](#what-parity-compares)). Example: "Refit vs published: K0
+  ([defined below](#what-parity-compares)), or an audit's own relative limit;
+  a row's `similar_criterion` says which criterion its agreement screen was. Example: "Refit vs published: K0
   263.7 vs 256 GPa (+3.0%) differs by more than twice the combined error."
   Names and published values print as the record summary prints them (`dK/dT`,
   `9.224e-05`); the refit has at most one more digit.
@@ -53,8 +54,9 @@ errors and says nothing they do not:
   not be tested against the combined error and why: the paper gives no error,
   the refit gives none, or neither does. Example: "All coefficients are within
   the agreement limit; the paper gives no error for V0, so it could not be
-  tested against twice the combined error." A coefficient the record holds
-  fixed is not a candidate for the test and is not named.
+  tested against twice the combined error." Where the published error decided
+  the screen, the line says "within the published error". A coefficient the
+  record holds fixed is not a candidate for the test and is not named.
 
 ## Warning
 
@@ -128,9 +130,34 @@ because a comparison keeps them fixed.
 A coefficient's **agreement limit** is its limit in this table, or the
 criterion a dedicated source audit records instead: a stricter or explicitly
 documented alternative, such as agreement within the printed source error width
-(the **published error**). **Similar** means each free coefficient passes
-either the combined-error comparison or its agreement limit; **parity** requires
-both. Agreement within printed widths without a reconstruction covariance, or
+(the **published error**). The published error is not always the stricter
+test: a small error can be wider than a table limit (Yamazaki 2012 beta, 0.541
+vs 0.8 ± 0.3, passes it and fails the 20% limit). A comparison row records the
+criterion that decided its `similar` flag in `similar_criterion`, and `why`
+names it:
+
+| `similar_criterion` | Decided by | `why` names |
+|---|---|---|
+| absent or `agreement_limit` | this table | the agreement limit |
+| `published_error` | the printed source error | the published error |
+| `relative_limit` | one relative limit the audit applies to every coefficient, stored in `similar_relative_limit` | the audit's 5% limit (for 0.05) |
+| `joint_fit` | the joint-fit rule below | see below |
+
+**Joint fits.** When the published coefficients come from one simultaneous
+fit of several materials, a record's coefficients are judged with the whole
+fit. The joint fit is reproduced only when the replay's minimum of the source
+objective is not lower than the objective at the published coefficients; if
+the replay finds a lower minimum it has found a different solution, and no
+coefficient of it is similar, whatever its own difference. Each
+coefficient's own agreement with its printed error is still recorded
+(`within_reported_error`), and a record none of whose coefficients fails on
+its own says so: "Refit vs published: K0' 5.86 vs 5.88 (-0.3%) is within the
+published error, but the joint fit does not reproduce the published
+coefficients." The Dorfman et al. (2012) co-compression records follow this
+rule.
+
+**Similar** means each free coefficient passes either the combined-error
+comparison or its agreement limit; **parity** requires both. Agreement within printed widths without a reconstruction covariance, or
 at printed precision, is not a formal combined-error result.
 
 ## Qualified results and comparison scope

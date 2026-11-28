@@ -1779,6 +1779,119 @@ def test_a_stale_refit_row_is_refused_with_its_difference(repo):
     assert "on this machine" in str(refusal.value)
 
 
+def reassess_request(revision, material, records) -> dict:
+    return {**_common(revision, material, "reassess"), "records": records}
+
+
+def _stale_row(root: Path) -> tuple[str, str, float]:
+    """Make one generic refit-ledger row differ from a fresh computation.
+
+    Stands in for a changed reproduction: the saved refit of the record's first
+    float coefficient moves by 0.1%. Returns material, record and the value
+    a fresh computation gives back (the saved one before the change).
+    """
+    from scripts.validate_primary_eos_refits import render_markdown
+
+    request = confidence_request(root)
+    identifier = request["changes"][0]["record"]
+    ledger = json.loads((root / tool.REFITS).read_bytes())
+    row = next(r for r in ledger["records"] if r["record_identifier"] == identifier)
+    entry = next(e for e in row["parameters"] if isinstance(e.get("refit"), float))
+    original = entry["refit"]
+    entry["refit"] *= 1.001
+    (root / tool.REFITS).write_bytes(tool._json_bytes(ledger))
+    (root / tool.REFITS_PAGE).write_text(render_markdown(ledger), encoding="utf-8")
+    return request["material"], identifier, original
+
+
+def _saved_row(root: Path, identifier: str) -> dict:
+    ledger = json.loads((root / tool.REFITS).read_bytes())
+    return next(r for r in ledger["records"] if r["record_identifier"] == identifier)
+
+
+def test_reassess_recomputes_a_stale_row_and_undoes_exactly(repo):
+    material, identifier, original = _stale_row(repo)
+    before = _tree(repo)
+    request = reassess_request("t-reassess", material, [identifier])
+    plan = apply(repo, request)
+    revision = plan.revision
+    assert revision["kind"] == "reassess"
+    # Only derived operations: no record field changes.
+    assert all(o.get("derived") for o in revision["forward"])
+    pair = revision["refit_rows"][identifier]
+    stale = next(
+        e for e in pair["before"]["parameters"] if isinstance(e.get("refit"), float)
+    )
+    fresh = next(
+        e
+        for e in _saved_row(repo, identifier)["parameters"]
+        if e["parameter"] == stale["parameter"]
+    )
+    assert fresh["refit"] == pytest.approx(original, rel=1e-6)
+    assert _saved_row(repo, identifier) == pair["after"]
+    assert_history(repo, [material])
+    # A second reassessment finds nothing to change.
+    with pytest.raises(tool.Refused, match="no_change"):
+        tool.plan_revision(
+            reassess_request("t-reassess-2", material, [identifier]),
+            repo,
+            derived=False,
+        )
+    undo(repo, "t-reassess")
+    assert _tree(repo) == before
+
+
+def test_reassess_keeps_saved_roundoff_and_takes_what_changed():
+    from scripts.validate_primary_eos_refits import retain_saved_values
+
+    saved = {
+        "status": "similar",
+        "parameters": [
+            {"parameter": "V0", "refit": 74.70000000001, "relative_difference": 0.0},
+            {"parameter": "K0", "refit": 160.0, "relative_difference": 0.0},
+        ],
+        "fixed_parameters": ["K0"],
+    }
+    current = {
+        "status": "parity",
+        "parameters": [
+            {"parameter": "V0", "refit": 74.7, "relative_difference": 0.0},
+            {"parameter": "K0", "refit": 161.0, "relative_difference": 0.00625},
+        ],
+        "fixed_parameters": ["V0"],
+        "similar_criterion": "published_error",
+    }
+    merged = retain_saved_values(saved, current)
+    # Roundoff keeps the saved digits; a changed entry is taken whole.
+    assert merged["parameters"][0] == saved["parameters"][0]
+    assert merged["parameters"][1] == current["parameters"][1]
+    assert merged["status"] == "parity"
+    assert merged["fixed_parameters"] == ["V0"]
+    assert merged["similar_criterion"] == "published_error"
+    # A renamed block keeps its saved values where they agree.
+    renamed = retain_saved_values(
+        {"stage": {"fixed_parameters": {"K0": 26.88910688628862}, "q": 0.5}},
+        {"stage": {"cold_stage_parameters": {"K0": 26.88910684272275}, "q": 0.5}},
+    )
+    assert renamed == {
+        "stage": {"cold_stage_parameters": {"K0": 26.88910688628862}, "q": 0.5}
+    }
+
+
+def test_reassess_requests_are_checked(pristine):
+    material = confidence_request(pristine)["material"]
+    with pytest.raises(tool.Refused, match="records must be"):
+        tool.check_request(reassess_request("t-r", material, []))
+    with pytest.raises(tool.Refused, match="records must be"):
+        tool.check_request(reassess_request("t-r", material, ["a", "a"]))
+    with pytest.raises(tool.Refused, match="unknown_record"):
+        tool.plan_revision(
+            reassess_request("t-r", material, ["not_a_record"]), pristine, derived=False
+        )
+    with pytest.raises(tool.Refused, match="undeclared_change"):
+        tool.check_request({**reassess_request("t-r", material, ["x"]), "changes": []})
+
+
 def test_requests_need_a_complete_rights_statement(pristine):
     request = add_request(pristine)
     del request["rights"]

@@ -574,17 +574,82 @@ fn join(items: &[String]) -> String {
     join_with(items, "and")
 }
 
+/// `similar_criterion` of one coefficient of a joint fit, judged with the
+/// whole fit (docs/eos-labels.md).
+const JOINT_FIT: &str = "joint_fit";
+/// The verdict of a joint fit none of whose coefficients in this record fails
+/// a criterion of its own.
+const JOINT_VERDICT: &str = "the joint fit does not reproduce the published coefficients";
+
+/// `0.05` as `5%`: six decimals at most, trailing zeros dropped.
+fn limit_percent(limit: f64) -> String {
+    let text = format!("{:.6}", limit * 100.0);
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    format!("{text}%")
+}
+
+/// What the row's `similar` flag was decided by, as `why` names it: "the
+/// published error" for `published_error` (and a reproduced `joint_fit`),
+/// "the audit's N% limit" for `relative_limit` with its
+/// `similar_relative_limit`, otherwise "the agreement limit". Mirrors
+/// `_similar_phrase` in `peritheos/_eosmat_audit.py`.
+fn similar_phrase(row: &Map<String, Value>) -> String {
+    match row.get("similar_criterion").and_then(Value::as_str) {
+        Some("published_error" | JOINT_FIT) => "the published error".to_owned(),
+        Some("relative_limit") => match number(row.get("similar_relative_limit")) {
+            Some(limit) if limit > 0.0 => format!("the audit's {} limit", limit_percent(limit)),
+            _ => "the agreement limit".to_owned(),
+        },
+        _ => "the agreement limit".to_owned(),
+    }
+}
+
 /// What the refit exceeds, for each stored criterion flag that is `false`.
 ///
-/// `similar` is the audit's own agreement screen (the generic limits or the
-/// criterion recorded in the assessment basis), so it is reported as "the
-/// agreement limit" without naming a limit.
+/// `similar` is the audit's own agreement screen, named by
+/// [`similar_phrase`]. A `joint_fit` flag is the joint fit's verdict and
+/// names no exceedance. A criterion failed through two flags is named once.
 fn failed_criteria(row: &Map<String, Value>) -> Vec<String> {
-    WHY_CRITERIA
+    let mut failed: Vec<String> = Vec::new();
+    for (flag, phrase) in WHY_CRITERIA {
+        if row.get(flag) != Some(&Value::Bool(false)) {
+            continue;
+        }
+        let phrase = if flag == "similar" {
+            if row.get("similar_criterion").and_then(Value::as_str) == Some(JOINT_FIT) {
+                continue;
+            }
+            similar_phrase(row)
+        } else {
+            phrase.to_owned()
+        };
+        if !failed.contains(&phrase) {
+            failed.push(phrase);
+        }
+    }
+    failed
+}
+
+/// The distinct `phrases` in the order `why` names criteria: twice the
+/// combined error, the agreement limit, any audit-specific relative limit,
+/// the published error.
+fn criteria_order(phrases: &[String]) -> Vec<String> {
+    let base: Vec<&str> = WHY_CRITERIA.iter().map(|(_, phrase)| *phrase).collect();
+    let extra: BTreeSet<&String> = phrases
+        .iter()
+        .filter(|phrase| !base.contains(&phrase.as_str()))
+        .collect();
+    let mut order: Vec<String> = base[..2].iter().map(|p| (*p).to_owned()).collect();
+    order.extend(extra.into_iter().cloned());
+    order.push(base[2].to_owned());
+    order
         .into_iter()
-        .filter(|(flag, _)| row.get(*flag) == Some(&Value::Bool(false)))
-        .map(|(_, phrase)| phrase.to_owned())
+        .filter(|phrase| phrases.contains(phrase))
         .collect()
+}
+
+fn failed_phrases(items: &[&Item]) -> Vec<String> {
+    items.iter().flat_map(|item| item.failed.clone()).collect()
 }
 
 fn relative_change(row: &Map<String, Value>) -> Option<f64> {
@@ -667,12 +732,7 @@ impl Item {
 
 /// Every criterion some item fails, once each, joined by "or".
 fn union_criteria(items: &[&Item]) -> String {
-    let failed: Vec<String> = WHY_CRITERIA
-        .into_iter()
-        .map(|(_, phrase)| phrase.to_owned())
-        .filter(|phrase| items.iter().any(|item| item.failed.contains(phrase)))
-        .collect();
-    join_with(&failed, "or")
+    join_with(&criteria_order(&failed_phrases(items)), "or")
 }
 
 fn verb<'a>(count: usize, one: &'a str, several: &'a str) -> &'a str {
@@ -702,19 +762,19 @@ fn grouped(items: &[&Item], texts: &[String], union: bool) -> String {
         ));
     } else {
         let mut groups: Vec<(Vec<String>, Vec<usize>)> = Vec::new();
-        for (_, phrase) in WHY_CRITERIA {
+        for phrase in criteria_order(&failed_phrases(items)) {
             let members: Vec<usize> = items
                 .iter()
                 .enumerate()
-                .filter(|(_, item)| item.failed.iter().any(|failed| failed == phrase))
+                .filter(|(_, item)| item.failed.contains(&phrase))
                 .map(|(index, _)| index)
                 .collect();
             if members.is_empty() {
                 continue;
             }
             match groups.iter_mut().find(|(_, shared)| *shared == members) {
-                Some((phrases, _)) => phrases.push(phrase.to_owned()),
-                None => groups.push((vec![phrase.to_owned()], members)),
+                Some((phrases, _)) => phrases.push(phrase),
+                None => groups.push((vec![phrase], members)),
             }
         }
         // Stable, like Python's sort.
@@ -897,8 +957,9 @@ fn untested_reason(reason: &str) -> (&'static str, &'static str) {
 /// One reason: "the paper gives no error for V0 and K0, so they could not be
 /// tested ...", or shorter "no published error for V0 and K0, so ...".
 /// Several: "K0 has no published or refit error and `alpha_KT` no refit
-/// error, so neither could be tested ...".
-fn untested_lines(rows: &[&Map<String, Value>], within: bool) -> Vec<String> {
+/// error, so neither could be tested ...". `within` names the criteria every
+/// coefficient meets ("the agreement limit"), if any.
+fn untested_lines(rows: &[&Map<String, Value>], within: Option<&str>) -> Vec<String> {
     let mut reasons: Vec<(&str, Vec<String>)> = Vec::new();
     for row in rows {
         let reason = missing_error(row);
@@ -908,11 +969,9 @@ fn untested_lines(rows: &[&Map<String, Value>], within: bool) -> Vec<String> {
             None => reasons.push((reason, vec![name])),
         }
     }
-    let head = if within {
-        "All coefficients are within the agreement limit; "
-    } else {
-        ""
-    };
+    let head = within.map_or_else(String::new, |criteria| {
+        format!("All coefficients are within {criteria}; ")
+    });
     let (result, bodies) = if let [(reason, names)] = reasons.as_slice() {
         let (opening, lacking) = untested_reason(reason);
         let pronoun = if rows.len() == 1 { "it" } else { "they" };
@@ -945,7 +1004,7 @@ fn untested_lines(rows: &[&Map<String, Value>], within: bool) -> Vec<String> {
         .iter()
         .map(|body| format!("{head}{body}{tail}"))
         .collect();
-    if within {
+    if within.is_some() {
         if let Some(last) = bodies.last() {
             texts.push(format!("{last}{tail}"));
         }
@@ -1002,8 +1061,8 @@ fn is_fixed(record: &Value, parameter: &str) -> bool {
 ///
 /// Only for [`Reproduction::Close`] and [`Reproduction::Disagrees`]. Built
 /// from the stored `assessment.parameters` rows and their criterion flags
-/// (`within_combined_2sigma`, `similar`, `within_reported_error`) and the
-/// stored errors; no prose is interpreted. Failing coefficients are named
+/// (`within_combined_2sigma`, `similar` with its `similar_criterion`,
+/// `within_reported_error`) and the stored errors; no prose is interpreted. Failing coefficients are named
 /// with their refit and published values, unit and relative difference (a
 /// difference of 100% or more by the two values alone), grouped by what the
 /// difference exceeds; a too-long line falls back to percentages, then names.
@@ -1046,18 +1105,65 @@ pub(super) fn reproduction_why(record: &Value) -> Option<String> {
         if untested.is_empty() {
             return None;
         }
-        let within = !rows.is_empty()
+        let within = (!rows.is_empty()
             && rows
                 .iter()
-                .all(|row| row.get("similar") == Some(&Value::Bool(true)));
-        untested_lines(&untested, within)
+                .all(|row| row.get("similar") == Some(&Value::Bool(true))))
+        .then(|| {
+            let phrases: Vec<String> = rows.iter().map(|row| similar_phrase(row)).collect();
+            join_with(&criteria_order(&phrases), "or")
+        });
+        untested_lines(&untested, within.as_deref())
     } else {
-        return None;
+        let joint: Vec<&Map<String, Value>> = rows
+            .iter()
+            .copied()
+            .filter(|row| {
+                row.get("similar_criterion").and_then(Value::as_str) == Some(JOINT_FIT)
+                    && row.get("similar") == Some(&Value::Bool(false))
+            })
+            .collect();
+        if joint.is_empty() {
+            return None;
+        }
+        joint_lines(record, &joint)
     };
     candidates
         .into_iter()
         .find(|text| text.chars().count() < WHY_MAX_LENGTH)
         .map(|text| text + ".")
+}
+
+/// Candidate texts for a disagreeing coefficient set of a joint fit: each
+/// coefficient passed its own criteria; when every one lies within its
+/// published error the line says so before the joint verdict. Mirrors
+/// `_joint_lines` in `peritheos/_eosmat_audit.py`.
+fn joint_lines(record: &Value, rows: &[&Map<String, Value>]) -> Vec<String> {
+    let mut characters = JOINT_VERDICT.chars();
+    let verdict = characters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().collect::<String>() + characters.as_str()
+    });
+    if !rows
+        .iter()
+        .all(|row| row.get("within_reported_error") == Some(&Value::Bool(true)))
+    {
+        return vec![verdict];
+    }
+    let items: Vec<Item> = rows.iter().map(|row| Item::new(record, row)).collect();
+    let full: Vec<String> = items.iter().map(|item| item.full.clone()).collect();
+    let short: Vec<String> = items.iter().map(|item| item.short.clone()).collect();
+    let mut candidates: Vec<String> = [full, short]
+        .iter()
+        .map(|texts| {
+            format!(
+                "Refit vs published: {} {} within the published error, but {JOINT_VERDICT}",
+                join(texts),
+                verb(texts.len(), "is", "are")
+            )
+        })
+        .collect();
+    candidates.push(verdict);
+    candidates
 }
 
 fn hold_covers(hold: &Value, identifier: &str) -> bool {

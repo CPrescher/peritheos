@@ -84,7 +84,8 @@ def inverse(pressure, pars):
     )
 
 
-def fit(rows, objective):
+def _solve(rows, objective):
+    """The best of the two bounded least-squares solutions."""
     p = np.array([r["pressure_gpa"] for r in rows])
     v = np.array([r["volume_a3"] for r in rows])
     residual = (
@@ -106,7 +107,40 @@ def fit(rows, objective):
         )
         for start in ([143, 6.5, 5.1], [180, 1.5, 7])
     ]
-    best = min(solutions, key=lambda f: np.sum(f.fun**2))
+    return min(solutions, key=lambda f: np.sum(f.fun**2))
+
+
+def covariance(rows, objective):
+    """Residual-scaled covariance of the fit: s^2 (J^T J)^-1, s^2 = RSS/(n-3).
+
+    J is the solver's Jacobian of the residuals at the solution. The equal
+    weights carry no stated experimental variance, so the covariance is
+    scaled by the residual variance (``absolute_sigma`` false); the square
+    roots of its diagonal are one-standard-deviation errors conditional on
+    this objective and row selection. Undefined at an active bound.
+    """
+    best = _solve(rows, objective)
+    if any(best.active_mask):
+        raise ValueError("A bound is active; the covariance is not defined")
+    degrees = len(rows) - len(best.x)
+    variance = float(np.sum(best.fun**2)) / degrees
+    matrix = variance * np.linalg.inv(best.jac.T @ best.jac)
+    matrix = (matrix + matrix.T) / 2
+    return dict(
+        parameter_order=["V0", "K0", "K0_prime"],
+        matrix=matrix.tolist(),
+        standard_errors=dict(
+            zip(("V0", "K0", "K0_prime"), np.sqrt(np.diag(matrix)).tolist())
+        ),
+        degrees_of_freedom=degrees,
+        residual_variance_gpa2=variance,
+    )
+
+
+def fit(rows, objective):
+    p = np.array([r["pressure_gpa"] for r in rows])
+    v = np.array([r["volume_a3"] for r in rows])
+    best = _solve(rows, objective)
     pars = best.x
     return dict(
         objective=f"equal_{objective}_weights",

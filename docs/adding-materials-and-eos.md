@@ -413,6 +413,7 @@ no longer be verified. Use the repository tool for the kind of change:
 | `record_note`, `warning_reason`, coded `usage_recommendation` | `python scripts/apply_check_text.py` |
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
 | Add an EOS record to an existing material; set or correct the fields listed below | `python scripts/apply_catalog_revision.py` |
+| Re-derive existing records' refit-ledger rows, assessments and `check` after their reproduction code changed | `python scripts/apply_catalog_revision.py` with `"kind": "reassess"` |
 
 `apply_catalog_revision.py` takes one request file per revision and records it
 in the ledger `docs/data/catalog-revisions.json`: who decided it and why, the
@@ -550,6 +551,36 @@ record's row of the registered refit ledger with
 derives `evidence.reproduction.assessment` (status and scope included) from
 it and generates `check`. The material's `default_records` never changes.
 
+When a reproduction script or the refit validator changes what it computes
+for existing records (a fixed/free protocol corrected, a criterion recorded,
+a calculated value moved to another key), the records' saved rows and
+assessments are updated by a reassessment, one material per request. It
+names the records instead of giving `changes`:
+
+```json
+{"id": "2026-11-28-platinum-dorfman-reassess", "material": "platinum",
+ "kind": "reassess", "date": "2026-11-28", "decided_by": "<name>",
+ "reason": "<what changed in the reproduction and what it now gives>",
+ "source": {"citation": "<reference>", "location": "<table, page>"},
+ "rights": {"reviewed_by": "<name>", "date": "2026-11-28",
+            "statement": "Recomputes Peritheos's own reproduction rows and assessments; no third-party content is added."},
+ "records": ["platinum_dorfman_2012_tange_mgo_k0_fixed_vinet"]}
+```
+
+No record field changes. The tool computes each named record's row with the
+validator, keeps the saved value of every number the `--check` comparison
+accepts (a parameter entry or array with any changed value is taken whole
+from the fresh row; a block under a renamed key keeps its saved values too),
+derives the assessment and `check`, and stores the old
+rows in the revision and the old assessments in its reverse operations, so
+`--undo` restores both. A fresh row must still take the record's published
+values and errors, and must not compare a coefficient the record holds fixed
+(`row_disagrees`); a request that changes neither a row nor an assessment is
+refused (`no_change`); a changed headline needs the acknowledgement described
+above. Decide first, from the code and the numbers, that the fresh row is the
+right one: a reassessment of a `refit_ledger_stale` row replaces the saved
+numbers with this machine's.
+
 The **rights statement** is required because the rights review
 (`docs/data/eos-structure-rights-policy.json`) pins the whole reviewed content
 of each material. It names who reviewed and when, and states what was
@@ -577,10 +608,12 @@ staged catalog through the library (every material, the pressure-calibration
 graph and the revised records with primary validation) and runs every
 recovery check; a failure writes nothing. Do not run the full
 `python scripts/validate_primary_eos_refits.py` for a revision: it refits every
-record and rewrites the whole ledger, and its `--check` currently fails: the
-saved ledger lacks one policy sentence the script generates, and many saved
-rows differ from a fresh computation in copied record text and in the last
-digits of fitted numbers. Nothing needs a hand edit, except
+record and rewrites the whole ledger with this machine's roundoff. Its
+`--check` compares the saved rows with a fresh computation (calculated numbers
+to 1e-5 relative, source facts exactly) and lists every row that differs; it
+currently lists only the two rank-deficient diamond double-Debye joint fits,
+whose 14 and 16 free coefficients are not determined by their data and move
+by up to 12% between numerical builds. Nothing needs a hand edit, except
 a test that pins a material's record count.
 
 `python scripts/apply_catalog_revision.py --undo <id>` reverses a material's
@@ -604,7 +637,8 @@ someone with commit access; that is visible only in the git history.
 Not supported yet: correcting a published coefficient `value` (raise it with
 the maintainer), removing a record, material-level fields
 (`default_records`, structure, datasets), changes to the audit evidence of an
-existing record other than through the two text tools, and new materials
+existing record other than through the two text tools and a reassessment, and
+new materials
 (use `--add`). Propose default changes to the maintainer.
 
 Write both briefly. State each finding once, not again in basis, notes and

@@ -3823,9 +3823,11 @@
     },
     {
       "absolute_sigma": false,
+      "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
       "dataset_identifiers": [
         "argon_fcc_ross_errandonea_selected49"
       ],
+      "degrees_of_freedom": 46,
       "experimental_pressure_range_gpa": [
         1.6,
         114.1347
@@ -3843,35 +3845,35 @@
       "observations": 49,
       "parameters": [
         {
-          "difference": -3.434845240235518e-06,
+          "difference": 2.123217370808561e-07,
           "parameter": "V0",
           "published": 138.83326594378107,
           "published_error": null,
-          "refit": 138.83326250893583,
-          "refit_error": null,
-          "relative_difference": -2.474079405166784e-08,
+          "refit": 138.8332661561028,
+          "refit_error": 9.337358309798619,
+          "relative_difference": 1.5293289806121347e-09,
           "similar": true,
           "within_combined_2sigma": null
         },
         {
-          "difference": 9.432909040540949e-07,
+          "difference": -5.7197627967298104e-08,
           "parameter": "K0",
           "published": 7.3276753422964385,
           "published_error": null,
-          "refit": 7.3276762855873425,
-          "refit_error": null,
-          "relative_difference": 1.2872989863637635e-07,
+          "refit": 7.3276752850988105,
+          "refit_error": 2.5960878079100294,
+          "relative_difference": -7.805698983024648e-09,
           "similar": true,
           "within_combined_2sigma": null
         },
         {
-          "difference": -9.640146814149375e-08,
+          "difference": 5.558178806097658e-09,
           "parameter": "K0_prime",
           "published": 5.018612278319878,
           "published_error": null,
-          "refit": 5.01861218191841,
-          "refit_error": null,
-          "relative_difference": -1.9208789760058303e-08,
+          "refit": 5.018612283878057,
+          "refit_error": 0.2853933942748412,
+          "relative_difference": 1.1075130928341838e-09,
           "similar": true,
           "within_combined_2sigma": null
         }
@@ -3882,7 +3884,7 @@
       "primary_source": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.73.092106/fulltext",
       "qualification": "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations.",
       "record_identifier": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
-      "rmse_gpa": 1.2028193647740388,
+      "rmse_gpa": 1.202819364774037,
       "solver_success": true,
       "source_notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.",
       "status": "parity"
@@ -15927,19 +15929,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 4.734378326610795,
-          "fitted": 200.0343783266108,
+          "absolute_difference": 4.734378286022206,
+          "fitted": 200.03437828602222,
           "parameter": "K0",
           "published": 195.3,
           "published_error": 1.6,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.14567157698115363,
-          "fitted": 4.2243284230188465,
+          "absolute_difference": 0.14567157606856007,
+          "fitted": 4.22432842393144,
           "parameter": "K0_prime",
           "published": 4.37,
           "published_error": 0.05,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -15949,20 +15955,22 @@
           "parameter": "K0",
           "published": 195.3,
           "published_error": 1.6,
-          "refit": 200.0343783266108,
+          "refit": 200.03437828602222,
           "refit_error": null,
-          "relative_difference": 0.024241568492630795,
+          "relative_difference": 0.02424156828480392,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.37,
           "published_error": 0.05,
-          "refit": 4.2243284230188465,
+          "refit": 4.22432842393144,
           "refit_error": null,
-          "relative_difference": 0.03333445697509236,
+          "relative_difference": 0.033334456766260886,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16004,10 +16012,10 @@
         300
       ],
       "fixed_parameters": [
-        "K0"
+        "V0"
       ],
       "free_parameters": [
-        "V0",
+        "K0",
         "K0_prime"
       ],
       "label": "Sakai et al. (2014), BM3, Matsui Pt scale, Dewaele V0",
@@ -16016,53 +16024,59 @@
       "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
       "observations": 45,
       "parameter_bounds": {
+        "K0": [
+          30,
+          500
+        ],
         "K0_prime": [
           1,
           10
-        ],
-        "V0": [
-          20,
-          25
         ]
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.12286269559718122,
-          "fitted": 22.59086269559718,
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "within_reported_error": null
+          "absolute_difference": 8.690294198323244,
+          "fitted": 179.69029419832324,
+          "parameter": "K0",
+          "published": 171.0,
+          "published_error": 1.7,
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         },
         {
-          "absolute_difference": 0.1920295262439673,
-          "fitted": 4.537970473756033,
+          "absolute_difference": 0.2987124941538628,
+          "fitted": 4.431287505846138,
           "parameter": "K0_prime",
           "published": 4.73,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
       "parameter_covariance": null,
       "parameters": [
         {
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "refit": 22.59086269559718,
+          "parameter": "K0",
+          "published": 171.0,
+          "published_error": 1.7,
+          "refit": 179.69029419832324,
           "refit_error": null,
-          "relative_difference": 0.005468341445486078,
+          "relative_difference": 0.05082043390832306,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.73,
           "published_error": 0.06,
-          "refit": 4.537970473756033,
+          "refit": 4.431287505846138,
           "refit_error": null,
-          "relative_difference": 0.04059820850823832,
+          "relative_difference": 0.06315274717840651,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16076,8 +16090,8 @@
       "qualification": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "reason": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "record_identifier": "fe09ni01_hcp_sakai_2014_p1_v0_dewaele_bm3",
-      "refitted_pressure_rmse_gpa": 1.7349314547623915,
-      "rmse_gpa": 1.7349314547623915,
+      "refitted_pressure_rmse_gpa": 1.6619866111455395,
+      "rmse_gpa": 1.6619866111455395,
       "rmse_shock_velocity_km_s": null,
       "solver_success": true,
       "source_notes": "Alternative Table 4 fit with V0 fixed at the Dewaele choice instead of the preliminary g-G value; K0 and K0' were fitted. Rows in the NaCl-B1 stability field use the Brown (1999) scale in every pressure-scale variant; the variants differ in their NaCl-B2 calibration.",
@@ -16104,10 +16118,10 @@
         300
       ],
       "fixed_parameters": [
-        "K0"
+        "V0"
       ],
       "free_parameters": [
-        "V0",
+        "K0",
         "K0_prime"
       ],
       "label": "Sakai et al. (2014), Vinet, Matsui Pt scale, Dewaele V0",
@@ -16116,53 +16130,59 @@
       "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
       "observations": 45,
       "parameter_bounds": {
+        "K0": [
+          30,
+          500
+        ],
         "K0_prime": [
           1,
           10
-        ],
-        "V0": [
-          20,
-          25
         ]
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.08822039029470119,
-          "fitted": 22.5562203902947,
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "within_reported_error": null
+          "absolute_difference": 6.104623026490515,
+          "fitted": 171.3046230264905,
+          "parameter": "K0",
+          "published": 165.2,
+          "published_error": 1.5,
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         },
         {
-          "absolute_difference": 0.15086695765787983,
-          "fitted": 5.079133042342121,
+          "absolute_difference": 0.2406824900466562,
+          "fitted": 4.989317509953344,
           "parameter": "K0_prime",
           "published": 5.23,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
       "parameter_covariance": null,
       "parameters": [
         {
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "refit": 22.5562203902947,
+          "parameter": "K0",
+          "published": 165.2,
+          "published_error": 1.5,
+          "refit": 171.3046230264905,
           "refit_error": null,
-          "relative_difference": 0.003926490577474684,
+          "relative_difference": 0.036952923889167766,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.23,
           "published_error": 0.06,
-          "refit": 5.079133042342121,
+          "refit": 4.989317509953344,
           "refit_error": null,
-          "relative_difference": 0.02884645461909748,
+          "relative_difference": 0.04601959656723827,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16176,8 +16196,8 @@
       "qualification": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "reason": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "record_identifier": "fe09ni01_hcp_sakai_2014_p1_v0_dewaele_vinet",
-      "refitted_pressure_rmse_gpa": 1.66732485758244,
-      "rmse_gpa": 1.66732485758244,
+      "refitted_pressure_rmse_gpa": 1.6529072080145975,
+      "rmse_gpa": 1.6529072080145975,
       "rmse_shock_velocity_km_s": null,
       "solver_success": true,
       "source_notes": "Alternative Table 4 fit with V0 fixed at the Dewaele choice instead of the preliminary g-G value; K0 and K0' were fitted. Rows in the NaCl-B1 stability field use the Brown (1999) scale in every pressure-scale variant; the variants differ in their NaCl-B2 calibration.",
@@ -16227,19 +16247,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 7.232968987969798,
-          "fitted": 187.0329689879698,
+          "absolute_difference": 7.232969063118844,
+          "fitted": 187.03296906311886,
           "parameter": "K0",
           "published": 179.8,
           "published_error": 1.6,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.23611248999164047,
-          "fitted": 4.353887510008359,
+          "absolute_difference": 0.23611249179629823,
+          "fitted": 4.353887508203702,
           "parameter": "K0_prime",
           "published": 4.59,
           "published_error": 0.05,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16249,20 +16273,22 @@
           "parameter": "K0",
           "published": 179.8,
           "published_error": 1.6,
-          "refit": 187.0329689879698,
+          "refit": 187.03296906311886,
           "refit_error": null,
-          "relative_difference": 0.04022785866501556,
+          "relative_difference": 0.04022785908297466,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.59,
           "published_error": 0.05,
-          "refit": 4.353887510008359,
+          "refit": 4.353887508203702,
           "refit_error": null,
-          "relative_difference": 0.05144062962780838,
+          "relative_difference": 0.05144063002098001,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16332,6 +16358,8 @@
           "parameter": "K0",
           "published": 173.9,
           "published_error": 1.6,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
@@ -16340,6 +16368,8 @@
           "parameter": "K0_prime",
           "published": 5.07,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16353,6 +16383,7 @@
           "refit_error": null,
           "relative_difference": 0.028295432225728646,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
@@ -16363,6 +16394,7 @@
           "refit_error": null,
           "relative_difference": 0.036315764081651464,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16427,19 +16459,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 2.674355097201925,
-          "fitted": 192.27435509720192,
+          "absolute_difference": 2.6743546822083317,
+          "fitted": 192.27435468220833,
           "parameter": "K0",
           "published": 189.6,
           "published_error": 1.7,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.10344338803935305,
-          "fitted": 4.706556611960647,
+          "absolute_difference": 0.10344337670895243,
+          "fitted": 4.706556623291047,
           "parameter": "K0_prime",
           "published": 4.81,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16449,20 +16485,22 @@
           "parameter": "K0",
           "published": 189.6,
           "published_error": 1.7,
-          "refit": 192.27435509720192,
+          "refit": 192.27435468220833,
           "refit_error": null,
-          "relative_difference": 0.01410524840296374,
+          "relative_difference": 0.014105246214178965,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.81,
           "published_error": 0.06,
-          "refit": 4.706556611960647,
+          "refit": 4.706556623291047,
           "refit_error": null,
-          "relative_difference": 0.02150590187928338,
+          "relative_difference": 0.021505899523690735,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16680,6 +16718,8 @@
           "parameter": "K0",
           "published": 213.0,
           "published_error": 1.8,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
@@ -16688,6 +16728,8 @@
           "parameter": "K0_prime",
           "published": 4.41,
           "published_error": 0.05,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16701,6 +16743,7 @@
           "refit_error": null,
           "relative_difference": 0.025416974776846058,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
@@ -16711,6 +16754,7 @@
           "refit_error": null,
           "relative_difference": 0.03504243745447548,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16775,19 +16819,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 3.035866602745841,
-          "fitted": 210.03586660274584,
+          "absolute_difference": 3.035867162077153,
+          "fitted": 210.03586716207715,
           "parameter": "K0",
           "published": 207.0,
           "published_error": 1.8,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.11061573346734566,
-          "fitted": 4.739384266532654,
+          "absolute_difference": 0.11061574757550208,
+          "fitted": 4.739384252424498,
           "parameter": "K0_prime",
           "published": 4.85,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16797,20 +16845,22 @@
           "parameter": "K0",
           "published": 207.0,
           "published_error": 1.8,
-          "refit": 210.03586660274584,
+          "refit": 210.03586716207715,
           "refit_error": null,
-          "relative_difference": 0.014666022235487155,
+          "relative_difference": 0.014666024937570788,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.85,
           "published_error": 0.06,
-          "refit": 4.739384266532654,
+          "refit": 4.739384252424498,
           "refit_error": null,
-          "relative_difference": 0.02280736772522591,
+          "relative_difference": 0.022807370634124143,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -16875,19 +16925,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 3.4151214647974086,
-          "fitted": 214.9151214647974,
+          "absolute_difference": 3.415121158778561,
+          "fitted": 214.91512115877856,
           "parameter": "K0",
           "published": 211.5,
           "published_error": 1.8,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.10645525162214842,
-          "fitted": 4.3135447483778515,
+          "absolute_difference": 0.10645524499757375,
+          "fitted": 4.313544755002426,
           "parameter": "K0_prime",
           "published": 4.42,
           "published_error": 0.05,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -16897,20 +16951,22 @@
           "parameter": "K0",
           "published": 211.5,
           "published_error": 1.8,
-          "refit": 214.9151214647974,
+          "refit": 214.91512115877856,
           "refit_error": null,
-          "relative_difference": 0.016147146405661505,
+          "relative_difference": 0.016147144958763883,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.42,
           "published_error": 0.05,
-          "refit": 4.3135447483778515,
+          "refit": 4.313544755002426,
           "refit_error": null,
-          "relative_difference": 0.024084898557047152,
+          "relative_difference": 0.024084897058274605,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17043,6 +17099,8 @@
           "parameter": "K0",
           "published": 205.4,
           "published_error": 1.9,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -17051,6 +17109,8 @@
           "parameter": "K0_prime",
           "published": 4.86,
           "published_error": 0.06,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -17154,6 +17214,8 @@
           "parameter": "K0",
           "published": 191.2,
           "published_error": 1.8,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
@@ -17162,6 +17224,8 @@
           "parameter": "K0_prime",
           "published": 4.82,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17175,6 +17239,7 @@
           "refit_error": null,
           "relative_difference": 0.02818673361971857,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
@@ -17185,6 +17250,7 @@
           "refit_error": null,
           "relative_difference": 0.0377160518183467,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17254,6 +17320,8 @@
           "parameter": "K0",
           "published": 185.1,
           "published_error": 1.7,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
@@ -17262,6 +17330,8 @@
           "parameter": "K0_prime",
           "published": 5.31,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17275,6 +17345,7 @@
           "refit_error": null,
           "relative_difference": 0.012844136626571804,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
@@ -17285,6 +17356,7 @@
           "refit_error": null,
           "relative_difference": 0.018489638645192562,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17330,12 +17402,12 @@
         "K0",
         "K0_prime",
         "Tr",
-        "beta",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "beta"
       ],
       "free_parameters": [
         "gamma0",
@@ -17358,19 +17430,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 3.049611619598649,
-          "fitted": 5.218611619598649,
+          "absolute_difference": 3.04961166948596,
+          "fitted": 5.21861166948596,
           "parameter": "gamma0",
           "published": 2.169,
           "published_error": 0.207,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 1052.815336047005,
-          "fitted": 2214.815336047005,
+          "absolute_difference": 1052.8153175490106,
+          "fitted": 2214.8153175490106,
           "parameter": "theta0",
           "published": 1162,
           "published_error": 204,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17380,20 +17456,22 @@
           "parameter": "gamma0",
           "published": 2.169,
           "published_error": 0.207,
-          "refit": 5.218611619598649,
+          "refit": 5.21861166948596,
           "refit_error": null,
-          "relative_difference": 1.4059989025351078,
+          "relative_difference": 1.4059989255352512,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "theta0",
           "published": 1162,
           "published_error": 204,
-          "refit": 2214.815336047005,
+          "refit": 2214.8153175490106,
           "refit_error": null,
-          "relative_difference": 0.9060372943605896,
+          "relative_difference": 0.9060372784414893,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17447,12 +17525,12 @@
         "K0",
         "K0_prime",
         "Tr",
-        "gamma_inf",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "gamma_inf"
       ],
       "free_parameters": [
         "gamma0",
@@ -17485,22 +17563,28 @@
           "parameter": "gamma0",
           "published": 2.609,
           "published_error": 0.35,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.9018417548372908,
-          "fitted": 2.2108417548372907,
+          "absolute_difference": 0.901841342644085,
+          "fitted": 2.210841342644085,
           "parameter": "beta",
           "published": 1.309,
           "published_error": 0.679,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 1036.9776211198046,
-          "fitted": 1636.9776211198046,
+          "absolute_difference": 1036.9775907654823,
+          "fitted": 1636.9775907654823,
           "parameter": "theta0",
           "published": 600,
           "published_error": 474,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17514,26 +17598,29 @@
           "refit_error": null,
           "relative_difference": 2.06630893062476,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "beta",
           "published": 1.309,
           "published_error": 0.679,
-          "refit": 2.2108417548372907,
+          "refit": 2.210841342644085,
           "refit_error": null,
-          "relative_difference": 0.6889547401354399,
+          "relative_difference": 0.6889544252437625,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "theta0",
           "published": 600,
           "published_error": 474,
-          "refit": 1636.9776211198046,
+          "refit": 1636.9775907654823,
           "refit_error": null,
-          "relative_difference": 1.7282960351996743,
+          "relative_difference": 1.7282959846091372,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17585,12 +17672,12 @@
         "K0",
         "K0_prime",
         "Tr",
-        "beta",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "beta"
       ],
       "free_parameters": [
         "gamma0",
@@ -17623,22 +17710,28 @@
           "parameter": "gamma0",
           "published": 2.882,
           "published_error": 0.394,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 1.107773957257107,
-          "fitted": 2.194773957257107,
+          "absolute_difference": 1.107774102463859,
+          "fitted": 2.194774102463859,
           "parameter": "gamma_inf",
           "published": 1.087,
           "published_error": 0.487,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 1087.4773035616872,
-          "fitted": 1664.4773035616872,
+          "absolute_difference": 1087.4772994165455,
+          "fitted": 1664.4772994165455,
           "parameter": "theta0",
           "published": 577,
           "published_error": 471,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17652,26 +17745,29 @@
           "refit_error": null,
           "relative_difference": 1.775850104094377,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma_inf",
           "published": 1.087,
           "published_error": 0.487,
-          "refit": 2.194773957257107,
+          "refit": 2.194774102463859,
           "refit_error": null,
-          "relative_difference": 1.0191112762254895,
+          "relative_difference": 1.019111409810358,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "theta0",
           "published": 577,
           "published_error": 471,
-          "refit": 1664.4773035616872,
+          "refit": 1664.4772994165455,
           "refit_error": null,
-          "relative_difference": 1.8847093649249345,
+          "relative_difference": 1.8847093577409801,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17723,13 +17819,13 @@
         "K0",
         "K0_prime",
         "Tr",
-        "theta0",
-        "beta",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "beta",
+        "theta0"
       ],
       "free_parameters": [
         "gamma0",
@@ -17752,19 +17848,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.6203865069164314,
-          "fitted": 2.2626134930835686,
+          "absolute_difference": 0.6203865340816446,
+          "fitted": 2.2626134659183554,
           "parameter": "gamma0",
           "published": 2.883,
           "published_error": 0.374,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
           "absolute_difference": 0.968,
-          "fitted": 8.521054711807216e-22,
+          "fitted": 1.2062314329553447e-25,
           "parameter": "gamma_inf",
           "published": 0.968,
           "published_error": 0.242,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17774,20 +17874,22 @@
           "parameter": "gamma0",
           "published": 2.883,
           "published_error": 0.374,
-          "refit": 2.2626134930835686,
+          "refit": 2.2626134659183554,
           "refit_error": null,
-          "relative_difference": 0.21518782758114166,
+          "relative_difference": 0.21518783700369218,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma_inf",
           "published": 0.968,
           "published_error": 0.242,
-          "refit": 8.521054711807216e-22,
+          "refit": 1.2062314329553447e-25,
           "refit_error": null,
           "relative_difference": 1.0,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -17839,14 +17941,14 @@
         "K0",
         "K0_prime",
         "Tr",
-        "theta0",
-        "gamma0",
-        "gamma_inf",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "gamma0",
+        "gamma_inf",
+        "theta0"
       ],
       "free_parameters": [
         "beta"
@@ -17869,6 +17971,8 @@
           "parameter": "beta",
           "published": 1.161,
           "published_error": 0.237,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -17882,6 +17986,7 @@
           "refit_error": null,
           "relative_difference": 7.613264427217914,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -19344,18 +19449,18 @@
       "parity_basis": "conditional_combined_error_parameter_agreement",
       "partial_validation": {
         "integrated_gruneisen:effective_variance": {
-          "conditional_standard_error": 0.03430212067016503,
-          "conditional_variance": 0.0011766354824705632,
+          "conditional_standard_error": 0.03430125878403105,
+          "conditional_variance": 0.0011765763541690673,
           "converged": true,
           "error_convention": "Local Jacobian covariance scaled by residual variance; printed cold coefficients fixed. Source confidence and cross-row covariance unknown.",
-          "gamma0": 2.318086410552403,
+          "gamma0": 2.3180850817572947,
           "observations": 146,
           "residuals": {
-            "max_abs_gpa": 5.662558413736662,
-            "max_gpa": 5.662558413736662,
-            "mean_gpa": 0.1741985176819053,
-            "min_gpa": -4.22571638269897,
-            "rmse_gpa": 1.8107558880785253,
+            "max_abs_gpa": 5.662552029655842,
+            "max_gpa": 5.662552029655842,
+            "mean_gpa": 0.17419255309719486,
+            "min_gpa": -4.225722229300423,
+            "rmse_gpa": 1.810755326999072,
             "rows_exceeding_3_gpa": [
               3,
               4,
@@ -19449,18 +19554,18 @@
           }
         },
         "variable_exponent:effective_variance": {
-          "conditional_standard_error": 0.03421701783212514,
-          "conditional_variance": 0.00117080430932397,
+          "conditional_standard_error": 0.03421868558419844,
+          "conditional_variance": 0.00117091844311023,
           "converged": true,
           "error_convention": "Local Jacobian covariance scaled by residual variance; printed cold coefficients fixed. Source confidence and cross-row covariance unknown.",
-          "gamma0": 2.2975920670206027,
+          "gamma0": 2.297593177120734,
           "observations": 146,
           "residuals": {
-            "max_abs_gpa": 5.708968576225047,
-            "max_gpa": 5.708968576225047,
-            "mean_gpa": 0.15673977240543496,
-            "min_gpa": -4.310146577102568,
-            "rmse_gpa": 1.8452856349916067,
+            "max_abs_gpa": 5.708973530835365,
+            "max_gpa": 5.708973530835365,
+            "mean_gpa": 0.15674487065874454,
+            "min_gpa": -4.310141684510963,
+            "rmse_gpa": 1.845286102664206,
             "rows_exceeding_3_gpa": [
               3,
               4,
@@ -21496,6 +21601,7 @@
       "free_parameters": [
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Au K0-fixed Vinet",
       "material_identifier": "gold",
       "model": "Vinet",
@@ -21516,7 +21622,9 @@
           "refit_error": null,
           "relative_difference": 0.0033560360507549113,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": true
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -21550,6 +21658,7 @@
         "K0",
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Au K0-free Vinet",
       "material_identifier": "gold",
       "model": "Vinet",
@@ -21570,7 +21679,9 @@
           "refit_error": null,
           "relative_difference": 0.07013889576424368,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         },
         {
           "difference": -0.37166793019622446,
@@ -21581,7 +21692,9 @@
           "refit_error": null,
           "relative_difference": 0.06364176886921652,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -21628,10 +21741,11 @@
           "parameter": "q",
           "published": 0.7,
           "published_error": 0.3,
-          "refit": 0.36269762382732457,
-          "refit_error": 0.10660429662399096,
-          "relative_difference": 0.4818605373895363,
+          "refit": 0.36269764005814925,
+          "refit_error": 0.10660430387125128,
+          "relative_difference": 0.4818605142026439,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -22292,7 +22406,7 @@
               6.817959140939751e-13,
               0.000103393012501173
             ],
-            "mae_gpa": 1.847258101890042,
+            "mae_gpa": 1.8472536369011785,
             "parameter_names": [
               "beta1",
               "beta2",
@@ -22300,13 +22414,13 @@
               "kprime_log_coefficient"
             ],
             "parameters": [
-              2.6749680142935113e-06,
-              -6.353127586789147e-10,
-              2.4364671625214765e-13,
-              0.0001341603036662158
+              2.6751641510436886e-06,
+              -6.354905038585128e-10,
+              2.4369272458174403e-13,
+              0.00013416238562363473
             ],
-            "rmse_gpa": 2.828986193007397,
-            "scaled_jacobian_condition_number": 1315.187862654719,
+            "rmse_gpa": 2.8289780573532086,
+            "scaled_jacobian_condition_number": 1315.2021431146102,
             "solver_success": true
           },
           "unweighted_pressure": {
@@ -22463,9 +22577,9 @@
           "parameter": "beta2",
           "published": 3.9664802649941097e-10,
           "published_error": null,
-          "refit": 3.9664802649941097e-10,
+          "refit": 3.966425201012182e-10,
           "refit_error": null,
-          "relative_difference": 0.0,
+          "relative_difference": 1.3882328474846988e-05,
           "similar": true,
           "within_combined_2sigma": null
         },
@@ -24102,6 +24216,8 @@
           "parameter": "V0",
           "published": 22.468,
           "published_error": 0.024,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -24110,6 +24226,8 @@
           "parameter": "K0_prime",
           "published": 4.97,
           "published_error": 0.04,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -24804,38 +24922,44 @@
       "observations": 35,
       "parameters": [
         {
-          "difference": -0.3284512178684835,
+          "difference": -0.3284512240258728,
           "parameter": "V0",
           "published": 22.8,
           "published_error": 0.02,
-          "refit": 22.471548782131517,
-          "refit_error": 0.15771533565922902,
-          "relative_difference": 0.014405755169670329,
+          "refit": 22.471548775974128,
+          "refit_error": 0.15771534921260721,
+          "relative_difference": 0.014405755439731263,
           "similar": true,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": 34.35711117068155,
+          "difference": 34.35711187176463,
           "parameter": "K0",
           "published": 129.0,
           "published_error": 6,
-          "refit": 163.35711117068155,
-          "refit_error": 14.434520085191155,
-          "relative_difference": 0.26633419512156237,
+          "refit": 163.35711187176463,
+          "refit_error": 14.434521286782575,
+          "relative_difference": 0.26633420055631496,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": -0.7013098602261891,
+          "difference": -0.7013098814918131,
           "parameter": "K0_prime",
           "published": 6.2,
           "published_error": 0.2,
-          "refit": 5.498690139773811,
-          "refit_error": 0.3526624514676353,
-          "relative_difference": 0.1131144935848692,
+          "refit": 5.498690118508187,
+          "refit_error": 0.3526624717568833,
+          "relative_difference": 0.11311449701480855,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         }
@@ -24877,50 +25001,58 @@
       "observations": 131,
       "parameters": [
         {
-          "difference": 4.040674737274145,
+          "difference": 4.040675039421359,
           "parameter": "K0",
           "published": 129.0,
           "published_error": 1,
-          "refit": 133.04067473727414,
-          "refit_error": 0.9837200969774551,
-          "relative_difference": 0.03132305997886934,
+          "refit": 133.04067503942136,
+          "refit_error": 0.9837200901913652,
+          "relative_difference": 0.03132306232109581,
           "similar": true,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": 0.10536532060375237,
+          "difference": 0.10536529962305874,
           "parameter": "K0_prime",
           "published": 6.24,
           "published_error": 0.04,
-          "refit": 6.345365320603753,
-          "refit_error": 0.06932060134337106,
-          "relative_difference": 0.016885468045473136,
+          "refit": 6.345365299623059,
+          "refit_error": 0.06932060041870287,
+          "relative_difference": 0.01688546468318249,
           "similar": true,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": 0.11373826321602465,
+          "difference": 0.11373865855980703,
           "parameter": "gamma0",
           "published": 1.11,
           "published_error": 0.01,
-          "refit": 1.2237382632160247,
-          "refit_error": 0.30817605012538957,
-          "relative_difference": 0.10246690379822039,
+          "refit": 1.2237386585598071,
+          "refit_error": 0.30817616907141954,
+          "relative_difference": 0.10246725996379011,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": 1.061264413996994,
+          "difference": 1.0612656727614032,
           "parameter": "q",
           "published": 0.3,
           "published_error": 0.3,
-          "refit": 1.361264413996994,
-          "refit_error": 0.9734404073480587,
-          "relative_difference": 3.5375480466566467,
+          "refit": 1.3612656727614032,
+          "refit_error": 0.9734403996981965,
+          "relative_difference": 3.537552242538011,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         }
@@ -25174,38 +25306,44 @@
       "observations": 35,
       "parameters": [
         {
-          "difference": -0.29152760664928934,
+          "difference": -0.2915277093485109,
           "parameter": "V0",
           "published": 22.81,
           "published_error": null,
-          "refit": 22.51847239335071,
-          "refit_error": 0.16092869275010824,
-          "relative_difference": 0.012780692970157359,
+          "refit": 22.518472290651488,
+          "refit_error": 0.16092866914157553,
+          "relative_difference": 0.012780697472534455,
           "similar": true,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": null
         },
         {
-          "difference": 31.193107771822582,
+          "difference": 31.19311650761628,
           "parameter": "K0",
           "published": 125.0,
           "published_error": 5,
-          "refit": 156.19310777182258,
-          "refit_error": 13.869114709590853,
-          "relative_difference": 0.24954486217458066,
+          "refit": 156.19311650761628,
+          "refit_error": 13.869113101436355,
+          "relative_difference": 0.24954493206093026,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         },
         {
-          "difference": -0.5570840855034751,
+          "difference": -0.5570842839752714,
           "parameter": "K0_prime",
           "published": 6.5,
           "published_error": 0.2,
-          "refit": 5.942915914496525,
-          "refit_error": 0.32514944746177216,
-          "relative_difference": 0.08570524392361155,
+          "refit": 5.942915716024729,
+          "refit_error": 0.32514939751777805,
+          "relative_difference": 0.08570527445773407,
           "similar": false,
+          "similar_criterion": "relative_limit",
+          "similar_relative_limit": 0.05,
           "within_combined_2sigma": null,
           "within_reported_error": false
         }
@@ -25265,14 +25403,18 @@
           "parameter": "K0",
           "published": 179.6,
           "published_error": 2.2,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.0963002119249996,
-          "fitted": 4.8136997880750005,
+          "absolute_difference": 0.09630021192499871,
+          "fitted": 4.813699788075001,
           "parameter": "K0_prime",
           "published": 4.91,
           "published_error": 0.12,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -25286,16 +25428,18 @@
           "refit_error": null,
           "relative_difference": 0.023068320233026147,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.91,
           "published_error": 0.12,
-          "refit": 4.8136997880750005,
+          "refit": 4.813699788075001,
           "refit_error": null,
-          "relative_difference": 0.019613077785132303,
+          "relative_difference": 0.01961307778513212,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -25337,10 +25481,10 @@
         300
       ],
       "fixed_parameters": [
-        "K0"
+        "V0"
       ],
       "free_parameters": [
-        "V0",
+        "K0",
         "K0_prime"
       ],
       "label": "Sakai et al. (2014), BM3, Matsui Pt scale, Dewaele V0",
@@ -25349,53 +25493,59 @@
       "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
       "observations": 27,
       "parameter_bounds": {
+        "K0": [
+          30,
+          500
+        ],
         "K0_prime": [
           1,
           10
-        ],
-        "V0": [
-          20,
-          25
         ]
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.08368286081114462,
-          "fitted": 22.551682860811145,
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "within_reported_error": null
+          "absolute_difference": 6.828760990950599,
+          "fitted": 162.1287609909506,
+          "parameter": "K0",
+          "published": 155.3,
+          "published_error": 2.2,
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         },
         {
-          "absolute_difference": 0.1263680336212616,
-          "fitted": 5.2436319663787385,
+          "absolute_difference": 0.2513317009937399,
+          "fitted": 5.11866829900626,
           "parameter": "K0_prime",
           "published": 5.37,
           "published_error": 0.14,
-          "within_reported_error": true
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         }
       ],
       "parameter_covariance": null,
       "parameters": [
         {
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "refit": 22.551682860811145,
+          "parameter": "K0",
+          "published": 155.3,
+          "published_error": 2.2,
+          "refit": 162.1287609909506,
           "refit_error": null,
-          "relative_difference": 0.0037245353752512296,
+          "relative_difference": 0.04397141655473663,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.37,
           "published_error": 0.14,
-          "refit": 5.2436319663787385,
+          "refit": 5.11866829900626,
           "refit_error": null,
-          "relative_difference": 0.023532222275840148,
-          "similar": true,
+          "relative_difference": 0.046802923834960874,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -25409,8 +25559,8 @@
       "qualification": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "reason": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "record_identifier": "iron_sakai_2014_p1_v0_dewaele_bm3",
-      "refitted_pressure_rmse_gpa": 1.8680023527394627,
-      "rmse_gpa": 1.8680023527394627,
+      "refitted_pressure_rmse_gpa": 1.7868319785441853,
+      "rmse_gpa": 1.7868319785441853,
       "rmse_shock_velocity_km_s": null,
       "solver_success": true,
       "source_notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Dewaele value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -25437,10 +25587,10 @@
         300
       ],
       "fixed_parameters": [
-        "K0"
+        "V0"
       ],
       "free_parameters": [
-        "V0",
+        "K0",
         "K0_prime"
       ],
       "label": "Sakai et al. (2014), Vinet, Matsui Pt scale, Dewaele V0",
@@ -25449,53 +25599,59 @@
       "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
       "observations": 27,
       "parameter_bounds": {
+        "K0": [
+          30,
+          500
+        ],
         "K0_prime": [
           1,
           10
-        ],
-        "V0": [
-          20,
-          25
         ]
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.05502608140570686,
-          "fitted": 22.523026081405707,
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "within_reported_error": null
+          "absolute_difference": 4.337959454125183,
+          "fitted": 155.1379594541252,
+          "parameter": "K0",
+          "published": 150.8,
+          "published_error": 2.0,
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         },
         {
-          "absolute_difference": 0.06931159212971405,
-          "fitted": 5.770688407870286,
+          "absolute_difference": 0.14932380569021841,
+          "fitted": 5.690676194309781,
           "parameter": "K0_prime",
           "published": 5.84,
           "published_error": 0.12,
-          "within_reported_error": true
+          "similar": false,
+          "similar_criterion": "published_error",
+          "within_reported_error": false
         }
       ],
       "parameter_covariance": null,
       "parameters": [
         {
-          "parameter": "V0",
-          "published": 22.468,
-          "published_error": null,
-          "refit": 22.523026081405707,
+          "parameter": "K0",
+          "published": 150.8,
+          "published_error": 2.0,
+          "refit": 155.1379594541252,
           "refit_error": null,
-          "relative_difference": 0.0024490867636508306,
+          "relative_difference": 0.02876630937748795,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.84,
           "published_error": 0.12,
-          "refit": 5.770688407870286,
+          "refit": 5.690676194309781,
           "refit_error": null,
-          "relative_difference": 0.011868423309882543,
-          "similar": true,
+          "relative_difference": 0.025569144809968906,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -25509,8 +25665,8 @@
       "qualification": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "reason": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
       "record_identifier": "iron_sakai_2014_p1_v0_dewaele_vinet",
-      "refitted_pressure_rmse_gpa": 1.5325591600243258,
-      "rmse_gpa": 1.5325591600243258,
+      "refitted_pressure_rmse_gpa": 1.489185987780055,
+      "rmse_gpa": 1.489185987780055,
       "rmse_shock_velocity_km_s": null,
       "solver_success": true,
       "source_notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Dewaele value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -25560,19 +25716,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 5.828752346289718,
-          "fitted": 170.62875234628973,
+          "absolute_difference": 5.8287524566752325,
+          "fitted": 170.62875245667524,
           "parameter": "K0",
           "published": 164.8,
           "published_error": 2.2,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.18677759010491268,
-          "fitted": 4.993222409895087,
+          "absolute_difference": 0.18677759335703126,
+          "fitted": 4.9932224066429685,
           "parameter": "K0_prime",
           "published": 5.18,
           "published_error": 0.13,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         }
       ],
@@ -25582,20 +25742,22 @@
           "parameter": "K0",
           "published": 164.8,
           "published_error": 2.2,
-          "refit": 170.62875234628973,
+          "refit": 170.62875245667524,
           "refit_error": null,
-          "relative_difference": 0.03536864287797159,
+          "relative_difference": 0.0353686435477866,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.18,
           "published_error": 0.13,
-          "refit": 4.993222409895087,
+          "refit": 4.9932224066429685,
           "refit_error": null,
-          "relative_difference": 0.03605744982720322,
+          "relative_difference": 0.03605745045502534,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -25660,19 +25822,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 3.3044369842280332,
-          "fitted": 163.40443698422803,
+          "absolute_difference": 3.304436711349581,
+          "fitted": 163.40443671134958,
           "parameter": "K0",
           "published": 160.1,
           "published_error": 2.1,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.08849984865354266,
-          "fitted": 5.561500151346458,
+          "absolute_difference": 0.08849984008699074,
+          "fitted": 5.56150015991301,
           "parameter": "K0_prime",
           "published": 5.65,
           "published_error": 0.12,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -25682,20 +25848,22 @@
           "parameter": "K0",
           "published": 160.1,
           "published_error": 2.1,
-          "refit": 163.40443698422803,
+          "refit": 163.40443671134958,
           "refit_error": null,
-          "relative_difference": 0.020639831256889653,
+          "relative_difference": 0.02063982955246459,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.65,
           "published_error": 0.12,
-          "refit": 5.561500151346458,
+          "refit": 5.56150015991301,
           "refit_error": null,
-          "relative_difference": 0.01566369002717569,
+          "relative_difference": 0.015663688510971812,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -25828,6 +25996,8 @@
           "parameter": "K0",
           "published": 174.7,
           "published_error": 2.2,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -25836,6 +26006,8 @@
           "parameter": "K0_prime",
           "published": 5.37,
           "published_error": 0.12,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26087,6 +26259,8 @@
           "parameter": "K0",
           "published": 195.1,
           "published_error": 2.4,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
@@ -26095,6 +26269,8 @@
           "parameter": "K0_prime",
           "published": 4.93,
           "published_error": 0.12,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26108,6 +26284,7 @@
           "refit_error": null,
           "relative_difference": 0.01788434420295858,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
@@ -26118,6 +26295,7 @@
           "refit_error": null,
           "relative_difference": 0.010399817100119677,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -26250,6 +26428,8 @@
           "parameter": "K0",
           "published": 189.9,
           "published_error": 2.4,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -26258,6 +26438,8 @@
           "parameter": "K0_prime",
           "published": 5.39,
           "published_error": 0.13,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26419,19 +26601,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 2.3842874763412283,
-          "fitted": 198.38428747634123,
+          "absolute_difference": 2.384287381256229,
+          "fitted": 198.38428738125623,
           "parameter": "K0",
           "published": 196.0,
           "published_error": 2.5,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
-          "absolute_difference": 0.0264527990322172,
-          "fitted": 4.9035472009677825,
+          "absolute_difference": 0.02645279648832055,
+          "fitted": 4.903547203511679,
           "parameter": "K0_prime",
           "published": 4.93,
           "published_error": 0.13,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26598,6 +26784,8 @@
           "parameter": "K0",
           "published": 190.8,
           "published_error": 2.4,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -26606,6 +26794,8 @@
           "parameter": "K0_prime",
           "published": 5.39,
           "published_error": 0.13,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26704,19 +26894,23 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 3.8505878926771686,
-          "fitted": 175.55058789267716,
+          "absolute_difference": 3.8505877976891156,
+          "fitted": 175.5505877976891,
           "parameter": "K0",
           "published": 171.7,
           "published_error": 2.4,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.08774583122020818,
-          "fitted": 5.402254168779792,
+          "absolute_difference": 0.08774582814342935,
+          "fitted": 5.402254171856571,
           "parameter": "K0_prime",
           "published": 5.49,
           "published_error": 0.15,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -26726,20 +26920,22 @@
           "parameter": "K0",
           "published": 171.7,
           "published_error": 2.4,
-          "refit": 175.55058789267716,
+          "refit": 175.5505877976891,
           "refit_error": null,
-          "relative_difference": 0.022426254471037674,
+          "relative_difference": 0.022426253917816632,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 5.49,
           "published_error": 0.15,
-          "refit": 5.402254168779792,
+          "refit": 5.402254171856571,
           "refit_error": null,
-          "relative_difference": 0.01598284721679566,
+          "relative_difference": 0.01598284665636236,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -26872,6 +27068,8 @@
           "parameter": "K0",
           "published": 167.2,
           "published_error": 2.2,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
@@ -26880,6 +27078,8 @@
           "parameter": "K0_prime",
           "published": 5.93,
           "published_error": 0.13,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -27082,12 +27282,12 @@
       ],
       "fixed_parameters": [
         "Tr",
-        "gamma_inf",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "gamma_inf"
       ],
       "free_parameters": [
         "V0",
@@ -27130,51 +27330,63 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.11270272684303606,
-          "fitted": 22.262702726843035,
+          "absolute_difference": 0.11270262528685038,
+          "fitted": 22.26270262528685,
           "parameter": "V0",
           "published": 22.15,
           "published_error": 0.05,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 13.463630077524641,
-          "fitted": 188.53636992247536,
+          "absolute_difference": 13.463618103229976,
+          "fitted": 188.53638189677002,
           "parameter": "K0",
           "published": 202,
           "published_error": 7,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.2625253570385846,
-          "fitted": 4.762525357038585,
+          "absolute_difference": 0.2625250626657838,
+          "fitted": 4.762525062665784,
           "parameter": "K0_prime",
           "published": 4.5,
           "published_error": 0.2,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.0012154472434287023,
-          "fitted": 3.201215447243429,
+          "absolute_difference": 0.0012155501581325723,
+          "fitted": 3.2012155501581327,
           "parameter": "gamma0",
           "published": 3.2,
           "published_error": 0.2,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
-          "absolute_difference": 0.25882249991740547,
-          "fitted": 0.5411775000825946,
+          "absolute_difference": 0.2588222209522987,
+          "fitted": 0.5411777790477014,
           "parameter": "beta",
           "published": 0.8,
           "published_error": 0.3,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
-          "absolute_difference": 19.271070046366958,
-          "fitted": 1192.271070046367,
+          "absolute_difference": 19.271057040874666,
+          "fitted": 1192.2710570408747,
           "parameter": "theta0",
           "published": 1173,
           "published_error": 62,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -27184,60 +27396,66 @@
           "parameter": "V0",
           "published": 22.15,
           "published_error": 0.05,
-          "refit": 22.262702726843035,
+          "refit": 22.26270262528685,
           "refit_error": null,
-          "relative_difference": 0.0050881592254192354,
+          "relative_difference": 0.005088154640489859,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0",
           "published": 202,
           "published_error": 7,
-          "refit": 188.53636992247536,
+          "refit": 188.53638189677002,
           "refit_error": null,
-          "relative_difference": 0.06665163404715169,
+          "relative_difference": 0.06665157476846523,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.5,
           "published_error": 0.2,
-          "refit": 4.762525357038585,
+          "refit": 4.762525062665784,
           "refit_error": null,
-          "relative_difference": 0.058338968230796574,
+          "relative_difference": 0.05833890281461862,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma0",
           "published": 3.2,
           "published_error": 0.2,
-          "refit": 3.201215447243429,
+          "refit": 3.2012155501581327,
           "refit_error": null,
-          "relative_difference": 0.00037982726357146945,
+          "relative_difference": 0.00037985942441642884,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "beta",
           "published": 0.8,
           "published_error": 0.3,
-          "refit": 0.5411775000825946,
+          "refit": 0.5411777790477014,
           "refit_error": null,
-          "relative_difference": 0.3235281248967568,
+          "relative_difference": 0.3235277761903733,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "theta0",
           "published": 1173,
           "published_error": 62,
-          "refit": 1192.271070046367,
+          "refit": 1192.2710570408747,
           "refit_error": null,
-          "relative_difference": 0.01642887471983543,
+          "relative_difference": 0.016428863632459222,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -27280,12 +27498,12 @@
       ],
       "fixed_parameters": [
         "Tr",
-        "gamma_inf",
         "anharmonic_a",
         "anharmonic_m",
         "electronic_e",
         "electronic_g",
-        "n"
+        "n",
+        "gamma_inf"
       ],
       "free_parameters": [
         "V0",
@@ -27328,51 +27546,63 @@
       },
       "parameter_comparisons": [
         {
-          "absolute_difference": 0.12484041436977122,
-          "fitted": 22.294840414369773,
+          "absolute_difference": 0.12484040310663502,
+          "fitted": 22.294840403106637,
           "parameter": "V0",
           "published": 22.17,
           "published_error": 0.06,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 13.698391917183898,
-          "fitted": 182.3016080828161,
+          "absolute_difference": 13.698389531378552,
+          "fitted": 182.30161046862145,
           "parameter": "K0",
           "published": 196,
           "published_error": 8,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.35618760621000956,
-          "fitted": 5.156187606210009,
+          "absolute_difference": 0.3561875214331707,
+          "fitted": 5.1561875214331705,
           "parameter": "K0_prime",
           "published": 4.8,
           "published_error": 0.2,
+          "similar": false,
+          "similar_criterion": "published_error",
           "within_reported_error": false
         },
         {
-          "absolute_difference": 0.014351673223088834,
-          "fitted": 3.214351673223089,
+          "absolute_difference": 0.014351629575005465,
+          "fitted": 3.2143516295750056,
           "parameter": "gamma0",
           "published": 3.2,
           "published_error": 0.2,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
-          "absolute_difference": 0.2421415388963456,
-          "fitted": 0.5578584611036544,
+          "absolute_difference": 0.24214169248138262,
+          "fitted": 0.5578583075186174,
           "parameter": "beta",
           "published": 0.8,
           "published_error": 0.3,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         },
         {
-          "absolute_difference": 18.3796635597148,
-          "fitted": 1186.3796635597148,
+          "absolute_difference": 18.379713262411087,
+          "fitted": 1186.379713262411,
           "parameter": "theta0",
           "published": 1168,
           "published_error": 61,
+          "similar": true,
+          "similar_criterion": "published_error",
           "within_reported_error": true
         }
       ],
@@ -27382,60 +27612,66 @@
           "parameter": "V0",
           "published": 22.17,
           "published_error": 0.06,
-          "refit": 22.294840414369773,
+          "refit": 22.294840403106637,
           "refit_error": null,
-          "relative_difference": 0.0056310516179418684,
+          "relative_difference": 0.005631051109906857,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0",
           "published": 196,
           "published_error": 8,
-          "refit": 182.3016080828161,
+          "refit": 182.30161046862145,
           "refit_error": null,
-          "relative_difference": 0.06988975467950968,
+          "relative_difference": 0.06988974250703343,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.8,
           "published_error": 0.2,
-          "refit": 5.156187606210009,
+          "refit": 5.1561875214331705,
           "refit_error": null,
-          "relative_difference": 0.074205751293752,
+          "relative_difference": 0.07420573363191056,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma0",
           "published": 3.2,
           "published_error": 0.2,
-          "refit": 3.214351673223089,
+          "refit": 3.2143516295750056,
           "refit_error": null,
-          "relative_difference": 0.004484897882215261,
+          "relative_difference": 0.004484884242189208,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "beta",
           "published": 0.8,
           "published_error": 0.3,
-          "refit": 0.5578584611036544,
+          "refit": 0.5578583075186174,
           "refit_error": null,
-          "relative_difference": 0.30267692362043197,
+          "relative_difference": 0.3026771156017283,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "theta0",
           "published": 1168,
           "published_error": 61,
-          "refit": 1186.3796635597148,
+          "refit": 1186.379713262411,
           "refit_error": null,
-          "relative_difference": 0.01573601332167363,
+          "relative_difference": 0.01573605587535196,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -38061,9 +38297,9 @@
           "parameter": "V0",
           "published": 74.0741025123,
           "published_error": 0.0267705466,
-          "refit": 83.87551837049959,
-          "refit_error": 2.427454441898007,
-          "relative_difference": 0.13231906328628235,
+          "refit": 83.87570193442825,
+          "refit_error": 2.427502778407178,
+          "relative_difference": 0.13232154139836785,
           "similar": false,
           "within_combined_2sigma": null
         },
@@ -38071,9 +38307,9 @@
           "parameter": "K0",
           "published": 169.8,
           "published_error": 0.5,
-          "refit": 58.09245166395956,
-          "refit_error": 13.198121781751428,
-          "relative_difference": 0.6578771986810391,
+          "refit": 58.091456201786116,
+          "refit_error": 13.198112638175017,
+          "relative_difference": 0.6578830612380088,
           "similar": false,
           "within_combined_2sigma": null
         },
@@ -38081,9 +38317,9 @@
           "parameter": "K0_prime",
           "published": 4.501,
           "published_error": 0.007,
-          "refit": 6.579214294528745,
-          "refit_error": 0.34836786999591157,
-          "relative_difference": 0.4617227937188945,
+          "refit": 6.5792403473949355,
+          "refit_error": 0.34837174175902086,
+          "relative_difference": 0.46172858195843924,
           "similar": false,
           "within_combined_2sigma": null
         }
@@ -42083,6 +42319,7 @@
       "free_parameters": [
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Mo K0-fixed Vinet",
       "material_identifier": "molybdenum",
       "model": "Vinet",
@@ -42103,7 +42340,9 @@
           "refit_error": null,
           "relative_difference": 0.012387098832880854,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -42137,6 +42376,7 @@
         "K0",
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Mo K0-free Vinet",
       "material_identifier": "molybdenum",
       "model": "Vinet",
@@ -42157,7 +42397,9 @@
           "refit_error": null,
           "relative_difference": 0.057342526985149744,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         },
         {
           "difference": 0.4050992083395548,
@@ -42168,7 +42410,9 @@
           "refit_error": null,
           "relative_difference": 0.10413861396903723,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -43383,15 +43627,15 @@
         },
         "source_sha256": "eab6fc6fd74ad84df6fcf4188d7337c5cd32dc10b62328580d0242d709eeeb8a",
         "staged_cold_then_hot": {
-          "conditional_standard_errors": {
-            "q": 0.4388146078612062
-          },
-          "fixed_parameters": {
+          "cold_stage_parameters": {
             "K0": 26.88910688628862,
             "K0_prime": 5.246912395711911,
             "V0": 41.35,
             "gamma0": 1.7,
             "theta0": 290.0
+          },
+          "conditional_standard_errors": {
+            "q": 0.4388146078612062
           },
           "free_parameters": [
             "q"
@@ -43822,15 +44066,15 @@
         },
         "source_sha256": "eab6fc6fd74ad84df6fcf4188d7337c5cd32dc10b62328580d0242d709eeeb8a",
         "staged_cold_then_hot": {
-          "conditional_standard_errors": {
-            "q": 0.4388146078612062
-          },
-          "fixed_parameters": {
+          "cold_stage_parameters": {
             "K0": 26.88910688628862,
             "K0_prime": 5.246912395711911,
             "V0": 41.35,
             "gamma0": 1.7,
             "theta0": 290.0
+          },
+          "conditional_standard_errors": {
+            "q": 0.4388146078612062
           },
           "free_parameters": [
             "q"
@@ -45223,6 +45467,13 @@
           "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated."
         },
         "staged_48_cold_then_6_hot": {
+          "cold_stage_parameters": {
+            "K0": 1.4962580133197914,
+            "K0_prime": 7.7857005984358745,
+            "V0": 88.967,
+            "gamma0": 2.05,
+            "theta0": 75.1
+          },
           "conditional_parameter_correlation": [
             [
               1.0
@@ -45230,13 +45481,6 @@
           ],
           "conditional_residual_scaled_standard_errors": {
             "q": 0.10657829078196464
-          },
-          "fixed_parameters": {
-            "K0": 1.4962580133197914,
-            "K0_prime": 7.7857005984358745,
-            "V0": 88.967,
-            "gamma0": 2.05,
-            "theta0": 75.1
           },
           "free_parameters": [
             "q"
@@ -45717,6 +45961,13 @@
           "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated."
         },
         "staged_48_cold_then_6_hot": {
+          "cold_stage_parameters": {
+            "K0": 1.1826864485269348,
+            "K0_prime": 8.190357608036159,
+            "V0": 88.967,
+            "gamma0": 2.05,
+            "theta0": 75.1
+          },
           "conditional_parameter_correlation": [
             [
               1.0
@@ -45724,13 +45975,6 @@
           ],
           "conditional_residual_scaled_standard_errors": {
             "q": 0.12839699375937028
-          },
-          "fixed_parameters": {
-            "K0": 1.1826864485269348,
-            "K0_prime": 8.190357608036159,
-            "V0": 88.967,
-            "gamma0": 2.05,
-            "theta0": 75.1
           },
           "free_parameters": [
             "q"
@@ -49130,6 +49374,7 @@
       "free_parameters": [
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Pt K0-fixed Vinet",
       "material_identifier": "platinum",
       "model": "Vinet",
@@ -49150,7 +49395,9 @@
           "refit_error": null,
           "relative_difference": 0.011894237546320997,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -49184,6 +49431,7 @@
         "K0",
         "K0_prime"
       ],
+      "joint_fit_reproduced": false,
       "label": "Dorfman et al. (2012), Pt K0-free Vinet",
       "material_identifier": "platinum",
       "model": "Vinet",
@@ -49204,7 +49452,9 @@
           "refit_error": null,
           "relative_difference": 0.05110474975663989,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         },
         {
           "difference": -0.3911550469693088,
@@ -49215,7 +49465,9 @@
           "refit_error": null,
           "relative_difference": 0.07394235292425497,
           "similar": false,
-          "within_combined_2sigma": null
+          "similar_criterion": "joint_fit",
+          "within_combined_2sigma": null,
+          "within_reported_error": false
         }
       ],
       "primary_data_finding": "The checksummed official PDF yields 165 rows, 368 volume values, and 241 simultaneous material pairs. A lossless CSV transcription is bundled under a scoped CC0 dedication. A literal Equation (3) refit converges but does not recover the printed Table 2 coefficients.",
@@ -49412,40 +49664,44 @@
           "parameter": "K0",
           "published": 273.0,
           "published_error": 3.0,
-          "refit": 289.73852218026184,
-          "refit_error": 10.372674277963979,
-          "relative_difference": 0.061313268059567175,
+          "refit": 289.73851001882406,
+          "refit_error": 10.372676251048947,
+          "relative_difference": 0.06131322351217604,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "K0_prime",
           "published": 4.8,
           "published_error": 0.3,
-          "refit": 2.636293963510851,
-          "refit_error": 1.153900452484886,
-          "relative_difference": 0.4507720909352394,
+          "refit": 2.6362953170036603,
+          "refit_error": 1.1539007458341801,
+          "relative_difference": 0.45077180895757074,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma0",
           "published": 2.69,
           "published_error": 0.03,
-          "refit": 2.5593955119705374,
-          "refit_error": 0.04364356243678907,
-          "relative_difference": 0.04855185428604556,
+          "refit": 2.5593955321777973,
+          "refit_error": 0.04364355965814646,
+          "relative_difference": 0.04855184677405305,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "q",
           "published": 0.5,
           "published_error": 0.5,
-          "refit": -0.9772047375935908,
-          "refit_error": 0.5358516024238034,
-          "relative_difference": 2.9544094751871817,
+          "refit": -0.9772049259465695,
+          "refit_error": 0.535851694179673,
+          "relative_difference": 2.954409851893139,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -49670,30 +49926,33 @@
           "parameter": "K0_prime",
           "published": 5.08,
           "published_error": 0.02,
-          "refit": 5.0869600966080855,
-          "refit_error": 0.016015984951392562,
-          "relative_difference": 0.0013700977574971232,
+          "refit": 5.086960096163651,
+          "refit_error": 0.016015984866724446,
+          "relative_difference": 0.0013700976700099755,
           "similar": true,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "gamma0",
           "published": 2.72,
           "published_error": 0.03,
-          "refit": 2.612403030560318,
-          "refit_error": 0.03143005487794812,
-          "relative_difference": 0.039557709352824384,
+          "refit": 2.6124030210002385,
+          "refit_error": 0.031430046968065985,
+          "relative_difference": 0.03955771286755946,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         },
         {
           "parameter": "q",
           "published": 0.5,
           "published_error": 0.5,
-          "refit": -1.660642403777131,
-          "refit_error": 0.3793990491205905,
-          "relative_difference": 4.321284807554262,
+          "refit": -1.6606425331713914,
+          "refit_error": 0.3793989517999561,
+          "relative_difference": 4.321285066342783,
           "similar": false,
+          "similar_criterion": "published_error",
           "within_combined_2sigma": null
         }
       ],
@@ -54576,13 +54835,13 @@
           "within_combined_2sigma": true
         },
         {
-          "difference": 7.589602313916011e-14,
+          "difference": 0.0,
           "parameter": "alpha1",
           "published": 1.0132344225608927e-09,
           "published_error": 1.9588122131294773e-09,
-          "refit": 1.0133103185840319e-09,
-          "refit_error": 1.958811150464104e-09,
-          "relative_difference": 7.490470265245944e-05,
+          "refit": 1.0132344225608927e-09,
+          "refit_error": 1.9588122131294773e-09,
+          "relative_difference": 0.0,
           "similar": true,
           "within_combined_2sigma": true
         },

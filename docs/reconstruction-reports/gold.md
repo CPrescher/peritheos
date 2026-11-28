@@ -1317,7 +1317,7 @@ Both fits use the same 47 recovered audit input rows. **Volume coordinate:** vol
 | --- | --- | --- | --- | --- | --- |
 | rt\_eos.K0\_prime | 5.58115 | Not reported | 5.58115 | Not reported | See protocol |
 | beta1 | 1.09175e-06 | Not reported | 1.09175e-06 | Not reported | See protocol |
-| beta2 | 3.96648e-10 | Not reported | 3.96648e-10 | Not reported | See protocol |
+| beta2 | 3.96648e-10 | Not reported | 3.96643e-10 | Not reported | See protocol |
 | beta3 | 1.65378e-13 | Not reported | 1.65378e-13 | Not reported | See protocol |
 | kprime\_log\_coefficient | 0.000358322 | Not reported | 0.000358322 | Not reported | See protocol |
 

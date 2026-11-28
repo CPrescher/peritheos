@@ -228,6 +228,34 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- Correct reproductions that were wrong as reproductions; no published
+  coefficient, error or range changes. The four Sakai et al. (2014) records
+  with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0
+  fixed, K0 and K0' free): all four still disagree, now for K0 and K0' outside
+  the published error instead of a refit V0. Comparison rows record which
+  criterion decided their `similar` flag in `similar_criterion`: the printed
+  source error (Sakai 2014, Yamazaki 2012, Fei 2004 and Fei 2007 platinum),
+  the Miozzi (2020) audit's 5% relative limit, or the new joint-fit rule; and
+  `check.why` names that criterion, identically in Python and Rust, where it
+  said "the agreement limit" before. The six Dorfman (2012) co-compression
+  records replace a hard-coded failure by the joint-fit rule (the replay finds
+  a lower Equation (3) minimum than the published coefficients, so the joint
+  fit is not reproduced); all six still disagree, and the gold K0-fixed line
+  now says its K0' is within the published error but the joint fit does not
+  reproduce the published coefficients. No verdict changes. The registered
+  Ross/Errandonea argon refit row carries the refit's residual-scaled errors.
+  The staged Fei (2007) NaCl-B2 and neon diagnostics store the calculated
+  cold-stage values under `cold_stage_parameters` instead of the source-fact
+  key `fixed_parameters`. Five rows whose saved diagnostic numbers had
+  drifted (up to 2.8e-4 relative in an ill-conditioned diagnostic) are
+  refreshed. `validate_primary_eos_refits.py --check` now lists only the two
+  rank-deficient diamond double-Debye fits.
+- `scripts/apply_catalog_revision.py` takes a `reassess` request: it
+  recomputes the refit-ledger rows of named existing records after their
+  reproduction code changed and re-derives their assessments and `check`,
+  with no record field changed, the same receipts, acknowledgement, `--verify`
+  and exact `--undo` as other revisions. Values the `--check` comparison
+  accepts keep their saved digits.
 - Correct volume-uncertainty propagation at EOSMAT boundaries. Read historical
   public/model annotations without reinterpretation, use parameter units in
   native v5, and restore model units in legacy exports. Preserve physical

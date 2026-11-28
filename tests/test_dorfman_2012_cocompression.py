@@ -178,6 +178,19 @@ def test_dorfman_records_link_coupled_refit_and_tange_anchor():
     ]
     assert len(outcomes) == 6
     assert {item["status"] for item in outcomes} == {"parity_not_achieved"}
+    # Joint-fit rule: the replay's Equation (3) minimum lies below the
+    # objective at the published coefficients, so no coefficient is similar;
+    # each coefficient's own agreement with its printed error is kept.
+    for item in outcomes:
+        assert item["joint_fit_reproduced"] is False
+        assert item["refit_objective"] < item["published_objective"]
+        for parameter in item["parameters"]:
+            assert parameter["similar_criterion"] == "joint_fit"
+            assert parameter["similar"] is False
+            assert parameter["within_reported_error"] == (
+                abs(parameter["refit"] - parameter["published"])
+                <= parameter["published_error"]
+            )
     assert {item["comparison_scope"] for item in outcomes} == {"joint_system"}
 
 

@@ -185,6 +185,10 @@ def reproduce():
     return output
 
 
+#: Relative difference within which this audit calls a coefficient similar.
+RELATIVE_LIMIT = 0.05
+
+
 def ledger_outcome(record):
     result = reproduce()[record["identifier"]]
     thermal = "thermal" in record
@@ -208,7 +212,11 @@ def ledger_outcome(record):
             "within_reported_error": None
             if errors[n] is None
             else abs(f - p) <= errors[n],
-            "similar": abs(f - p) <= 0.05 * abs(p),
+            # This audit's screen is a uniform 5% relative limit, not the
+            # per-coefficient agreement table; the row says so.
+            "similar": abs(f - p) <= RELATIVE_LIMIT * abs(p),
+            "similar_criterion": "relative_limit",
+            "similar_relative_limit": RELATIVE_LIMIT,
         }
         for n, p, f in zip(names, result["published_parameters"], fitted)
         if n not in (record.get("fixed_parameters", []) + (["V0"] if thermal else []))

@@ -38,20 +38,22 @@
                 "parameter": "K0",
                 "published": 195.3,
                 "published_error": 1.6,
-                "refit": 200.0343783266108,
+                "refit": 200.03437828602222,
                 "refit_error": null,
-                "relative_difference": 0.024241568492630795,
+                "relative_difference": 0.02424156828480392,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.37,
                 "published_error": 0.05,
-                "refit": 4.2243284230188465,
+                "refit": 4.22432842393144,
                 "refit_error": null,
-                "relative_difference": 0.03333445697509236,
+                "relative_difference": 0.033334456766260886,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -142,20 +144,22 @@
                 "parameter": "K0",
                 "published": 189.6,
                 "published_error": 1.7,
-                "refit": 192.27435509720192,
+                "refit": 192.27435468220833,
                 "refit_error": null,
-                "relative_difference": 0.01410524840296374,
+                "relative_difference": 0.014105246214178965,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.81,
                 "published_error": 0.06,
-                "refit": 4.706556611960647,
+                "refit": 4.706556623291047,
                 "refit_error": null,
-                "relative_difference": 0.02150590187928338,
+                "relative_difference": 0.021505899523690735,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -246,20 +250,22 @@
                 "parameter": "K0",
                 "published": 179.8,
                 "published_error": 1.6,
-                "refit": 187.0329689879698,
+                "refit": 187.03296906311886,
                 "refit_error": null,
-                "relative_difference": 0.04022785866501556,
+                "relative_difference": 0.04022785908297466,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.59,
                 "published_error": 0.05,
-                "refit": 4.353887510008359,
+                "refit": 4.353887508203702,
                 "refit_error": null,
-                "relative_difference": 0.05144062962780838,
+                "relative_difference": 0.05144063002098001,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -354,6 +360,7 @@
                 "refit_error": null,
                 "relative_difference": 0.028295432225728646,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
@@ -364,6 +371,7 @@
                 "refit_error": null,
                 "relative_difference": 0.036315764081651464,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -451,38 +459,40 @@
             "basis": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
             "parameters": [
               {
-                "parameter": "V0",
-                "published": 22.468,
-                "published_error": null,
-                "refit": 22.59086269559718,
+                "parameter": "K0",
+                "published": 171.0,
+                "published_error": 1.7,
+                "refit": 179.69029419832324,
                 "refit_error": null,
-                "relative_difference": 0.005468341445486078,
+                "relative_difference": 0.05082043390832306,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.73,
                 "published_error": 0.06,
-                "refit": 4.537970473756033,
+                "refit": 4.431287505846138,
                 "refit_error": null,
-                "relative_difference": 0.04059820850823832,
+                "relative_difference": 0.06315274717840651,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
             "fit": {
               "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
               "weighting": "unweighted; published coefficient constraints retained",
-              "free_parameters": ["V0", "K0_prime"],
-              "fixed_parameters": ["K0"],
+              "free_parameters": ["K0", "K0_prime"],
+              "fixed_parameters": ["V0"],
               "tied_parameters": {},
               "observations": 45,
               "solver_success": true,
-              "rmse_gpa": 1.7349314547623915,
+              "rmse_gpa": 1.6619866111455395,
               "published_rmse_gpa": 3.1922874500456198,
               "published_pressure_rmse_gpa": 3.1922874500456198,
-              "refitted_pressure_rmse_gpa": 1.7349314547623915,
+              "refitted_pressure_rmse_gpa": 1.6619866111455395,
               "rmse_shock_velocity_km_s": null,
               "parameter_covariance": null,
               "dataset_identifiers": ["sakai_2014_table2_pvt"]
@@ -555,38 +565,40 @@
             "basis": "Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.",
             "parameters": [
               {
-                "parameter": "V0",
-                "published": 22.468,
-                "published_error": null,
-                "refit": 22.5562203902947,
+                "parameter": "K0",
+                "published": 165.2,
+                "published_error": 1.5,
+                "refit": 171.3046230264905,
                 "refit_error": null,
-                "relative_difference": 0.003926490577474684,
+                "relative_difference": 0.036952923889167766,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 5.23,
                 "published_error": 0.06,
-                "refit": 5.079133042342121,
+                "refit": 4.989317509953344,
                 "refit_error": null,
-                "relative_difference": 0.02884645461909748,
+                "relative_difference": 0.04601959656723827,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
             "fit": {
               "objective": "Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.",
               "weighting": "unweighted; published coefficient constraints retained",
-              "free_parameters": ["V0", "K0_prime"],
-              "fixed_parameters": ["K0"],
+              "free_parameters": ["K0", "K0_prime"],
+              "fixed_parameters": ["V0"],
               "tied_parameters": {},
               "observations": 45,
               "solver_success": true,
-              "rmse_gpa": 1.66732485758244,
+              "rmse_gpa": 1.6529072080145975,
               "published_rmse_gpa": 2.612050295823673,
               "published_pressure_rmse_gpa": 2.612050295823673,
-              "refitted_pressure_rmse_gpa": 1.66732485758244,
+              "refitted_pressure_rmse_gpa": 1.6529072080145975,
               "rmse_shock_velocity_km_s": null,
               "parameter_covariance": null,
               "dataset_identifiers": ["sakai_2014_table2_pvt"]
@@ -984,6 +996,7 @@
                 "refit_error": null,
                 "relative_difference": 0.025416974776846058,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
@@ -994,6 +1007,7 @@
                 "refit_error": null,
                 "relative_difference": 0.03504243745447548,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1084,20 +1098,22 @@
                 "parameter": "K0",
                 "published": 207.0,
                 "published_error": 1.8,
-                "refit": 210.03586660274584,
+                "refit": 210.03586716207715,
                 "refit_error": null,
-                "relative_difference": 0.014666022235487155,
+                "relative_difference": 0.014666024937570788,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.85,
                 "published_error": 0.06,
-                "refit": 4.739384266532654,
+                "refit": 4.739384252424498,
                 "refit_error": null,
-                "relative_difference": 0.02280736772522591,
+                "relative_difference": 0.022807370634124143,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1188,20 +1204,22 @@
                 "parameter": "K0",
                 "published": 211.5,
                 "published_error": 1.8,
-                "refit": 214.9151214647974,
+                "refit": 214.91512115877856,
                 "refit_error": null,
-                "relative_difference": 0.016147146405661505,
+                "relative_difference": 0.016147144958763883,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "K0_prime",
                 "published": 4.42,
                 "published_error": 0.05,
-                "refit": 4.3135447483778515,
+                "refit": 4.313544755002426,
                 "refit_error": null,
-                "relative_difference": 0.024084898557047152,
+                "relative_difference": 0.024084897058274605,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1455,6 +1473,7 @@
                 "refit_error": null,
                 "relative_difference": 0.02818673361971857,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
@@ -1465,6 +1484,7 @@
                 "refit_error": null,
                 "relative_difference": 0.0377160518183467,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1559,6 +1579,7 @@
                 "refit_error": null,
                 "relative_difference": 0.012844136626571804,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
@@ -1569,6 +1590,7 @@
                 "refit_error": null,
                 "relative_difference": 0.018489638645192562,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1664,20 +1686,22 @@
                 "parameter": "gamma0",
                 "published": 2.169,
                 "published_error": 0.207,
-                "refit": 5.218611619598649,
+                "refit": 5.21861166948596,
                 "refit_error": null,
-                "relative_difference": 1.4059989025351078,
+                "relative_difference": 1.4059989255352512,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "theta0",
                 "published": 1162,
                 "published_error": 204,
-                "refit": 2214.815336047005,
+                "refit": 2214.8153175490106,
                 "refit_error": null,
-                "relative_difference": 0.9060372943605896,
+                "relative_difference": 0.9060372784414893,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1690,12 +1714,12 @@
                 "K0",
                 "K0_prime",
                 "Tr",
-                "beta",
                 "anharmonic_a",
                 "anharmonic_m",
                 "electronic_e",
                 "electronic_g",
-                "n"
+                "n",
+                "beta"
               ],
               "tied_parameters": {"gamma_inf": "gamma0"},
               "observations": 32,
@@ -1811,26 +1835,29 @@
                 "refit_error": null,
                 "relative_difference": 2.06630893062476,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "beta",
                 "published": 1.309,
                 "published_error": 0.679,
-                "refit": 2.2108417548372907,
+                "refit": 2.210841342644085,
                 "refit_error": null,
-                "relative_difference": 0.6889547401354399,
+                "relative_difference": 0.6889544252437625,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "theta0",
                 "published": 600,
                 "published_error": 474,
-                "refit": 1636.9776211198046,
+                "refit": 1636.9775907654823,
                 "refit_error": null,
-                "relative_difference": 1.7282960351996743,
+                "relative_difference": 1.7282959846091372,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1843,12 +1870,12 @@
                 "K0",
                 "K0_prime",
                 "Tr",
-                "gamma_inf",
                 "anharmonic_a",
                 "anharmonic_m",
                 "electronic_e",
                 "electronic_g",
-                "n"
+                "n",
+                "gamma_inf"
               ],
               "tied_parameters": {},
               "observations": 32,
@@ -1964,26 +1991,29 @@
                 "refit_error": null,
                 "relative_difference": 1.775850104094377,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "gamma_inf",
                 "published": 1.087,
                 "published_error": 0.487,
-                "refit": 2.194773957257107,
+                "refit": 2.194774102463859,
                 "refit_error": null,
-                "relative_difference": 1.0191112762254895,
+                "relative_difference": 1.019111409810358,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "theta0",
                 "published": 577,
                 "published_error": 471,
-                "refit": 1664.4773035616872,
+                "refit": 1664.4772994165455,
                 "refit_error": null,
-                "relative_difference": 1.8847093649249345,
+                "relative_difference": 1.8847093577409801,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -1996,12 +2026,12 @@
                 "K0",
                 "K0_prime",
                 "Tr",
-                "beta",
                 "anharmonic_a",
                 "anharmonic_m",
                 "electronic_e",
                 "electronic_g",
-                "n"
+                "n",
+                "beta"
               ],
               "tied_parameters": {},
               "observations": 32,
@@ -2113,20 +2143,22 @@
                 "parameter": "gamma0",
                 "published": 2.883,
                 "published_error": 0.374,
-                "refit": 2.2626134930835686,
+                "refit": 2.2626134659183554,
                 "refit_error": null,
-                "relative_difference": 0.21518782758114166,
+                "relative_difference": 0.21518783700369218,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "gamma_inf",
                 "published": 0.968,
                 "published_error": 0.242,
-                "refit": 8.521054711807216e-22,
+                "refit": 1.2062314329553447e-25,
                 "refit_error": null,
                 "relative_difference": 1.0,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -2139,13 +2171,13 @@
                 "K0",
                 "K0_prime",
                 "Tr",
-                "theta0",
-                "beta",
                 "anharmonic_a",
                 "anharmonic_m",
                 "electronic_e",
                 "electronic_g",
-                "n"
+                "n",
+                "beta",
+                "theta0"
               ],
               "tied_parameters": {},
               "observations": 32,
@@ -2261,6 +2293,7 @@
                 "refit_error": null,
                 "relative_difference": 7.613264427217914,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -2273,14 +2306,14 @@
                 "K0",
                 "K0_prime",
                 "Tr",
-                "theta0",
-                "gamma0",
-                "gamma_inf",
                 "anharmonic_a",
                 "anharmonic_m",
                 "electronic_e",
                 "electronic_g",
-                "n"
+                "n",
+                "gamma0",
+                "gamma_inf",
+                "theta0"
               ],
               "tied_parameters": {},
               "observations": 32,

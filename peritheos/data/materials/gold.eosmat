@@ -500,7 +500,7 @@
       "check": {
         "reproduction": "disagrees",
         "compared": "published_fit",
-        "why": "Refit vs published: K0' 5.86 vs 5.88 (-0.3%) differs by more than the agreement limit.",
+        "why": "Refit vs published: K0' 5.86 vs 5.88 (-0.3%) is within the published error, but the joint fit does not reproduce the published coefficients.",
         "warning": null,
         "source_check": "verified",
         "source_checked_on": "2026-09-07",
@@ -545,7 +545,7 @@
       "check": {
         "reproduction": "disagrees",
         "compared": "published_fit",
-        "why": "Refit vs published: K0 178.7 vs 167 GPa (+7.0%) and K0' 5.468 vs 5.84 (-6.4%) differ by more than the agreement limit.",
+        "why": "Refit vs published: K0 178.7 vs 167 GPa (+7.0%) and K0' 5.468 vs 5.84 (-6.4%) differ by more than the published error.",
         "warning": null,
         "source_check": "verified",
         "source_checked_on": "2026-09-07",

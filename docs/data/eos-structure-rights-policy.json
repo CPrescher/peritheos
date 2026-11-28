@@ -15,7 +15,7 @@
     "peritheos/data/materials/alumina_rh2o3_ii.eosmat": "3682d216033a935799abd1d9b13e6799bee354a9adf0c819ef0ce95bacd9e9a6",
     "peritheos/data/materials/aluminum.eosmat": "4b16946d93620465074c97d696830929ddb6fd61fd0f83e7b5a048ab414f8f97",
     "peritheos/data/materials/aragonite.eosmat": "dd271299745d7871e076ef22ec11704f0e9d57a4ab9d009a9915e8334e428bbb",
-    "peritheos/data/materials/argon_fcc.eosmat": "6341ecb1fc132c51aace7542cf308a437ef074204878aa1db3b1d56f72800d3d",
+    "peritheos/data/materials/argon_fcc.eosmat": "985f93acb7ce0cdc9f52687ad2a9c67dc9256f2a088bd75cbf0f9c8731c87eab",
     "peritheos/data/materials/argon_hcp.eosmat": "b2f43b2fe36fc3e0da65784b068c5e718f6524ef5a746ddc07542a744be11e50",
     "peritheos/data/materials/b4c.eosmat": "95c03e333735821cd36aad57305ef2d91f059a79525d1c596b93bb4046f82688",
     "peritheos/data/materials/beryllium_hcp.eosmat": "3985e308b3b34828f7439f21c28ac7febe3d2f4c80674ac69375871a5019c9f1",
@@ -63,7 +63,7 @@
     "peritheos/data/materials/fe084si016_hcp.eosmat": "04dfaf27527a6f180774c2829dd2f5ef4fe3f0ba9c3a5596357237e97fd11e36",
     "peritheos/data/materials/fe088sio3_bridgmanite.eosmat": "03d702a07f9fd5df268b4cca7f39474dbcd20dd285ffe387a20935c2a83ca8a1",
     "peritheos/data/materials/fe093o_rhombohedral.eosmat": "3242d068098311cf15e968bdc691ac6039bf6735fff9a70c5d236772c90af24e",
-    "peritheos/data/materials/fe09ni01_hcp.eosmat": "8cfff539d6f017b103ca8f438537ee0d8255488a69f47b5c5f5fec4b9c3e5043",
+    "peritheos/data/materials/fe09ni01_hcp.eosmat": "2ae60e20927b679f002ac173ed900915a86dfe83c97523dce32a9a0491e798a3",
     "peritheos/data/materials/fe2o3.eosmat": "6491132b83befa378612accbe59422e98893fa3da0b325193d4bfa4ee592595a",
     "peritheos/data/materials/fe3o4.eosmat": "ac0d649f9629834c458b321e4565496c29840555334b0cc0f0d13dab8ba1cd80",
     "peritheos/data/materials/fe3s.eosmat": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
@@ -86,7 +86,7 @@
     "peritheos/data/materials/forsterite.eosmat": "727e409c4bda350705c9991a1ec67ad51699184b174587b4455e0c42ff68645f",
     "peritheos/data/materials/geo2_rutile.eosmat": "50f70ee6eaf48de5f0d9e77fc8c4c8fa92ffc86f717a9234a5f7260bf45b2e15",
     "peritheos/data/materials/goethite.eosmat": "e08637a1fc4e71718c059042cc5553f60ac843d96a0a8ce376829d08d7a5d8d7",
-    "peritheos/data/materials/gold.eosmat": "4080811e1a7f001c662757a244b0d171f2eb00775651377d20228cd91ed9b13f",
+    "peritheos/data/materials/gold.eosmat": "e28a37819458881eba50a7efeb92060f44d66279b97147d288c75ed21a860ce2",
     "peritheos/data/materials/graphite.eosmat": "047575d489710ef8b26d2cc5e5c09d84211e03c6f843c635d9c72972dee8d5f2",
     "peritheos/data/materials/grossular.eosmat": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
     "peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat": "1802d6f805cc15b11da3fe25f9f16657354eee6f193648ced8b756d39c39c37c",
@@ -96,7 +96,7 @@
     "peritheos/data/materials/iceviii.eosmat": "f39ace4247af35608cbe94cad405fe1f1f0e4dd32085ac93f7e3a68265813bc6",
     "peritheos/data/materials/indium_nitride.eosmat": "54d38446b4b729d90e54933ae729b55aff5dedee16d32d50e683e399a7f05e0c",
     "peritheos/data/materials/iridium.eosmat": "2bdb0815f1608da1bf17e5a476ef6f02ac3ce303b584a26021e9667f567087d6",
-    "peritheos/data/materials/iron.eosmat": "07d2dc4dfe32fc16f640468f06f74b1614d189bd2e462ea5e92a8982aab83d65",
+    "peritheos/data/materials/iron.eosmat": "c393268ab62bee2cb21e59b48f68739bc4f73cc1a1d1cb86264f281ce5537dd0",
     "peritheos/data/materials/iron_carbide_fe7c3.eosmat": "c89c3e15a0df96d33efadbc4359b3cab1d1b3f1228de3e7d40bf38ab6095b227",
     "peritheos/data/materials/kbr_b1.eosmat": "6433aeaef7c02c0df778885c777bd0e2144ecfc433ec25391f7e52e862c0cf8b",
     "peritheos/data/materials/kbr_b2.eosmat": "fa33f47ceb9542879438f2cf322f3a6a9ec14359165b609b9895eb4e701a6dff",
@@ -162,13 +162,13 @@
     "peritheos/data/materials/mgfe94o_b1.eosmat": "04fff3e1521e83ccc3ad7c15cff567e180c43a917b570c4362a31b86c338018f",
     "peritheos/data/materials/mgfe94o_rhombohedral.eosmat": "890280ff369accccc9a1760634aee692feb6bdd34bb914b3299787671623de10",
     "peritheos/data/materials/mggeo3_post_perovskite.eosmat": "46557c2f7241674a97edf59a82b818b57f3f37fa17078817a1267589335fe2b4",
-    "peritheos/data/materials/mgo.eosmat": "551a87058bc2b57540740074aecc95fd6be52e1311f9abf7eb0b276d0ce01253",
+    "peritheos/data/materials/mgo.eosmat": "5bbbea4fd6a06b66e78a88f2a37482b070170965467a575ff9bd3e2fd00bff72",
     "peritheos/data/materials/mgo_b2.eosmat": "d29d1b6ad8ffe563fe7a040f3496da2d492b75d252675a0f0501c8d899411e4f",
     "peritheos/data/materials/mgo_liquid.eosmat": "60a6a3bf7c70564d6e9f9e919da70bb48d264055f8c55de3bf4fdbe013bab3d4",
     "peritheos/data/materials/mgsio3_liquid.eosmat": "482aaf9ba18ef56de0552f6ba3a8d970136dd372aed163cb2b715286624077c0",
     "peritheos/data/materials/mgsio3_post_perovskite.eosmat": "466f019b8a72289ddaf7da1e11b35935ff716779a0b5b3fc5eb635d44ab940ac",
     "peritheos/data/materials/mgsioh6_365a_phase.eosmat": "349c51e3a34fc7813f19c525f2e3c48263c7c5af1fc4ac1f080ce7fd7fa6ca28",
-    "peritheos/data/materials/molybdenum.eosmat": "69fcc4e7d496a97dc9c8d798e57ece2b20c0699d678fca53f2dac1786d3e40cd",
+    "peritheos/data/materials/molybdenum.eosmat": "74404d1b7913b2124c2d103382de15f5fe544622c99ff982611f2c68793db9b0",
     "peritheos/data/materials/molybenum_carbide_mo2c.eosmat": "2968a79380850f479ccf2ea637e4a5f13d8bd61ea27de1bdf942c0ef4019c901",
     "peritheos/data/materials/na088al099fe013si094o4_calcium_ferrite.eosmat": "612a181b3ab21ef8e4cd92ce1996f95c6d26f81c2b2e8497deed4e718f919666",
     "peritheos/data/materials/na093al102si100o4_calcium_ferrite.eosmat": "cfb97e155eeb1a0db649a4d35e9c2c65292c004e04e28138c7f2487ba9ea9588",
@@ -193,7 +193,7 @@
     "peritheos/data/materials/phase_e_fe0072.eosmat": "1c3a29dbf7c600fd9782e5c5e667f714524471d5a0161166e7345637e8faa0f4",
     "peritheos/data/materials/phase_egg.eosmat": "df85fbe8e720ed567252a50a9aeb1a5525c33df5ee3a66d80af25b93ef8b57b4",
     "peritheos/data/materials/phase_h.eosmat": "59c89e301ad3bb1d6ce0c89695c629feae690bfa2cbcf57cf72d0f2c7886af2d",
-    "peritheos/data/materials/platinum.eosmat": "16a8bd3f2096f6e493a9972c497831460a862fddc1ffe92284fd6fbb4cbfcddf",
+    "peritheos/data/materials/platinum.eosmat": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
     "peritheos/data/materials/praseodymium_dioxide.eosmat": "44b95ad839ec1b40667e0b7bdfce3ffc48bb792657127436eef7f12c736a5132",
     "peritheos/data/materials/pseudowollastonite.eosmat": "3a7bcb290433113474936fc3ed4423e413b6b9341425461ecea5ef77a23bfce6",
     "peritheos/data/materials/pyrope.eosmat": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
@@ -206,7 +206,7 @@
     "peritheos/data/materials/ringwoodite.eosmat": "8073b53eefc3cd33fdf9df469aba6d999da465b7569b62eca46d6029cf7c982b",
     "peritheos/data/materials/ruthenium.eosmat": "233e638402d3439076d8fc6de4c83b30f7858573eb49eba58df688e26fb89278",
     "peritheos/data/materials/seifertite.eosmat": "008a0a6c66cd01e610fc29997d96234dccf3d78834b396772eca2bcb3ff5c19d",
-    "peritheos/data/materials/siderite_fe095mn005.eosmat": "b4d0546a3ff13b3d8fe03da15d6e96326ae497e85f198a9877c399ab125203f0",
+    "peritheos/data/materials/siderite_fe095mn005.eosmat": "e003ae1ad6c5b7dd38a40e51f2cb4ac2d70b5928b0d57f6f7cb39a6bfa88d42b",
     "peritheos/data/materials/silica_cacl2.eosmat": "8e211b414489fba0bbde0510b723ebb9b7481fb184bfa05e3f09c7e2b77428f7",
     "peritheos/data/materials/silicon.eosmat": "05e692da1ef2525c55240f89cc80cc87e641c74fcb41cea812ee8bf659d105a0",
     "peritheos/data/materials/silicon_carbide_b1.eosmat": "2fbbc17c670ea4771739ff494359cf543e0410985078560ae4a5a84e21eecb1c",
@@ -434,7 +434,8 @@
     "ledger": "docs/data/catalog-revisions.json",
     "materials": {
       "argon_fcc": [
-        "2026-11-27-argon-fcc-ono-2020-one-sigma"
+        "2026-11-27-argon-fcc-ono-2020-one-sigma",
+        "2026-11-28-argon-fcc-ross-errandonea-refit-errors-reassess"
       ],
       "b4c": [
         "2026-11-28-b4c-somayazulu-refit-one-sigma",
@@ -461,14 +462,23 @@
         "2026-11-21-e-feooh-one-sigma",
         "2026-11-28-e-feooh-gleason-2008-validity-temperature"
       ],
+      "fe09ni01_hcp": [
+        "2026-11-28-fe09ni01-hcp-sakai-reassess"
+      ],
       "ferropericlase_fe27": [
         "2026-11-21-ferropericlase-fe27-one-sigma"
+      ],
+      "fes_vi": [
+        "2026-11-28-fes-vi-morard-2026-refresh"
       ],
       "fesi_b2": [
         "2026-11-21-fesi-b2-one-sigma"
       ],
       "forsterite": [
         "2026-11-28-forsterite-katsura-2022-validity"
+      ],
+      "gold": [
+        "2026-11-28-gold-dorfman-hirose-reassess"
       ],
       "hydrous_silica_cacl2_nisr_2017": [
         "2026-11-21-hydrous-silica-cacl2-nisr-2017-one-sigma",
@@ -483,7 +493,8 @@
       ],
       "iron": [
         "2026-11-21-iron-one-sigma",
-        "2026-11-28-iron-miozzi-speziale-refit-one-sigma"
+        "2026-11-28-iron-miozzi-speziale-refit-one-sigma",
+        "2026-11-28-iron-sakai-yamazaki-reassess"
       ],
       "kcl": [
         "2026-11-28-kcl-ma-2024-validity-pressure"
@@ -508,10 +519,20 @@
         "2026-11-28-mggeo3-post-perovskite-hirose-2005-molar-mass"
       ],
       "mgo": [
-        "2026-11-21-mgo-one-sigma"
+        "2026-11-21-mgo-one-sigma",
+        "2026-11-28-mgo-luo-2023-refresh"
+      ],
+      "molybdenum": [
+        "2026-11-28-molybdenum-dorfman-reassess"
       ],
       "molybenum_carbide_mo2c": [
         "2026-11-28-mo2c-haines-refit-one-sigma"
+      ],
+      "nacl_b2": [
+        "2026-11-28-nacl-b2-fei-2007-cold-stage-key"
+      ],
+      "neon_fcc": [
+        "2026-11-28-neon-fcc-fei-2007-cold-stage-key"
       ],
       "nickel": [
         "2026-11-28-nickel-campbell-2009-validity"
@@ -521,6 +542,9 @@
       ],
       "osmium": [
         "2026-11-28-osmium-takemura-2004-v0-fixed"
+      ],
+      "platinum": [
+        "2026-11-28-platinum-dorfman-reassess"
       ],
       "pseudowollastonite": [
         "2026-11-28-pseudowollastonite-sagatova-2021-validity-temperature"
@@ -532,7 +556,8 @@
         "2026-11-27-rbcl-farla-2025-one-sigma"
       ],
       "siderite_fe095mn005": [
-        "2026-11-23-siderite-litasov-2013-thermal"
+        "2026-11-23-siderite-litasov-2013-thermal",
+        "2026-11-28-siderite-litasov-2013-joint-refit-refresh"
       ],
       "sio2_stv_andr": [
         "2026-11-21-sio2-stv-andr-one-sigma",

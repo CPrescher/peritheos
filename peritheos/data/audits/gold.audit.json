@@ -1651,7 +1651,9 @@
                 "difference": -0.019733491978438877,
                 "relative_difference": 0.0033560360507549113,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "joint_fit",
+                "within_combined_2sigma": null,
+                "within_reported_error": true
               }
             ],
             "fit": {
@@ -1801,7 +1803,9 @@
                 "difference": 11.713195592628693,
                 "relative_difference": 0.07013889576424368,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "joint_fit",
+                "within_combined_2sigma": null,
+                "within_reported_error": false
               },
               {
                 "parameter": "K0_prime",
@@ -1812,7 +1816,9 @@
                 "difference": -0.37166793019622446,
                 "relative_difference": 0.06364176886921652,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "joint_fit",
+                "within_combined_2sigma": null,
+                "within_reported_error": false
               }
             ],
             "fit": {
@@ -2682,10 +2688,11 @@
                 "parameter": "q",
                 "published": 0.7,
                 "published_error": 0.3,
-                "refit": 0.36269762382732457,
-                "refit_error": 0.10660429662399096,
-                "relative_difference": 0.4818605373895363,
+                "refit": 0.36269764005814925,
+                "refit_error": 0.10660430387125128,
+                "relative_difference": 0.4818605142026439,
                 "similar": false,
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": null
               }
             ],
@@ -3138,9 +3145,9 @@
                 "parameter": "beta2",
                 "published": 3.9664802649941097e-10,
                 "published_error": null,
-                "refit": 3.9664802649941097e-10,
+                "refit": 3.966425201012182e-10,
                 "refit_error": null,
-                "relative_difference": 0.0,
+                "relative_difference": 1.3882328474846988e-05,
                 "similar": true,
                 "within_combined_2sigma": null
               },
