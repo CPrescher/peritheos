@@ -42,7 +42,7 @@ Metastable high-pressure silica polymorph containing tetra-, penta- and hexa-coo
 
 | Record | V0 (Å³ per cell) | K0 (GPa) | K0′ |
 | --- | --- | --- | --- |
-| [Peritheos refit of Bykova et al. (2018), calculated BM3](#record-coesite_iv_bykova_2018_am05_static_bm3_refit) | 438.6702 | 168.52 (fixed) | 3.34 (fixed) |
+| [Peritheos refit of Bykova et al. (2018), calculated BM3](#record-coesite_iv_bykova_2018_am05_static_bm3_refit) | 438.6702 ± 0.08425558245083585 | 168.52 (fixed) | 3.34 (fixed) |
 | [Bykova et al. (2018), combined coesite-IV/V experimental BM2 at 32.7 GPa](#record-coesite_iv_v_bykova_2018_experimental_bm2_reference) | 375.04 ± 0.48 | 254.0 ± 9.0 | — |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
@@ -67,7 +67,7 @@ Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
-| Primary | V0 | 438.6702 | Not reported | Not listed |
+| Primary | V0 | 438.6702 | 0.08425558245083585 | Not listed |
 | Primary | K0 | 168.52 | Not reported | Yes |
 | Primary | K0\_prime | 3.34 | Not reported | Yes |
 

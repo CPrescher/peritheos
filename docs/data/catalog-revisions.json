@@ -60180,6 +60180,4489 @@
       "created_files": [],
       "previous_sha256": "4f7e3fb489c5683c0308ccca009999577f44fe885bb0b27d6a401d0cc7cf94a1",
       "content_sha256": "2baea2555d8974e3b83e826f45d5df8ba5521e2053c130a706c0460e5865a692"
+    },
+    {
+      "id": "2026-11-28-coesite-iv-bykova-2018-refit-v0-error",
+      "material": "coesite_iv",
+      "kind": "set_fields",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "Maintainer decision: every Peritheos refit reports its uncertainty. This refit fits V0 alone to the three coesite-IV Table 10 states with K0 and K0' fixed at the Supplementary Table 11 values, so its covariance is 1x1 and carries no correlation; the error of V0 says everything the matrix would, and no single-free-parameter refit stores a 1x1 parameter_covariance, so none is added. The audit records the V0 error at evidence.reproduction.assessment.parameters[0].refit_error = 0.08425558245083585 A^3, described in evidence.fit_provenance.uncertainty_treatment as \"Formal V0 error from residual-scaled, one-parameter local covariance with both moduli and volumes fixed.\" No confidence level is set because the audit states \"No statistical reduced chi-square or confidence interval is established.\"",
+      "source": {
+        "citation": "Bykova, Bykov, Cernok, Tidholm, Simak, Hellman, Belov, Abrikosov, Liermann, Hanfland, Prakapenka, Prescher, Dubrovinskaia and Dubrovinsky (2018), Metastable silica high pressure polymorphs as structural proxies of deep Earth silicate melts, Nature Communications 9, 4789, doi:10.1038/s41467-018-07265-z",
+        "location": "Peritheos refit of Supplementary Table 10 calculated states (Supplementary Table 11 K0, K0' fixed); error from peritheos/data/audits/coesite_iv.audit.json records.coesite_iv_bykova_2018_am05_static_bm3_refit.evidence.reproduction.assessment.parameters[0].refit_error"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Sets a parameter error recorded in the audit of a Peritheos refit; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+          "path": [
+            "parameters",
+            "V0",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 0.08425558245083585
+        },
+        {
+          "op": "set",
+          "record": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations."
+            ],
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": null,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "difference": 1.8517358796543704e-05,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_refit_reproduction",
+              "objective": "pressure_residuals",
+              "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": null,
+                "volume": "volume_a3_conventional_cell"
+              },
+              "weighting": "Equal pressure weights; no source standard deviations supplied.",
+              "absolute_sigma": false,
+              "free_parameters": [
+                "V0"
+              ],
+              "fixed_parameters": [
+                "K0",
+                "K0_prime"
+              ],
+              "fixed_values": {
+                "K0": 168.52,
+                "K0_prime": 3.34
+              },
+              "observations": 3,
+              "observed_pressure_range_gpa": [
+                39.0,
+                48.0
+              ],
+              "observed_volume_range": [
+                357.8274,
+                368.5011
+              ],
+              "degrees_of_freedom": 2,
+              "solver_success": true,
+              "rmse_gpa": 0.08081140944031408,
+              "published_rmse_gpa": 0.08081141041630033,
+              "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+              "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+              "dataset_identifiers": [
+                "coesite_iv_bykova_2018_table10_calc_pv"
+              ],
+              "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md"
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/coesite_iv/#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report_path": "docs/reconstruction-reports/coesite_iv.md#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations."
+            ],
+            "parameters": [
+              {
+                "difference": 1.8517358796543704e-05,
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": 0.08425558245083585,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_refit_reproduction",
+              "objective": "pressure_residuals",
+              "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": null,
+                "volume": "volume_a3_conventional_cell"
+              },
+              "weighting": "Equal pressure weights; no source standard deviations supplied.",
+              "absolute_sigma": false,
+              "free_parameters": [
+                "V0"
+              ],
+              "fixed_parameters": [
+                "K0",
+                "K0_prime"
+              ],
+              "fixed_values": {
+                "K0": 168.52,
+                "K0_prime": 3.34
+              },
+              "observations": 3,
+              "observed_pressure_range_gpa": [
+                39.0,
+                48.0
+              ],
+              "observed_volume_range": [
+                357.8274,
+                368.5011
+              ],
+              "degrees_of_freedom": 2,
+              "solver_success": true,
+              "rmse_gpa": 0.08081140944031408,
+              "published_rmse_gpa": 0.08081141041630033,
+              "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+              "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+              "dataset_identifiers": [
+                "coesite_iv_bykova_2018_table10_calc_pv"
+              ],
+              "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md"
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/coesite_iv/#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report_path": "docs/reconstruction-reports/coesite_iv.md#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations."
+            ],
+            "parameters": [
+              {
+                "difference": 1.8517358796543704e-05,
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": 0.08425558245083585,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_refit_reproduction",
+              "objective": "pressure_residuals",
+              "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": null,
+                "volume": "volume_a3_conventional_cell"
+              },
+              "weighting": "Equal pressure weights; no source standard deviations supplied.",
+              "absolute_sigma": false,
+              "free_parameters": [
+                "V0"
+              ],
+              "fixed_parameters": [
+                "K0",
+                "K0_prime"
+              ],
+              "fixed_values": {
+                "K0": 168.52,
+                "K0_prime": 3.34
+              },
+              "observations": 3,
+              "observed_pressure_range_gpa": [
+                39.0,
+                48.0
+              ],
+              "observed_volume_range": [
+                357.8274,
+                368.5011
+              ],
+              "degrees_of_freedom": 2,
+              "solver_success": true,
+              "rmse_gpa": 0.08081140944031408,
+              "published_rmse_gpa": 0.08081141041630033,
+              "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+              "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+              "dataset_identifiers": [
+                "coesite_iv_bykova_2018_table10_calc_pv"
+              ],
+              "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md"
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/coesite_iv/#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report_path": "docs/reconstruction-reports/coesite_iv.md#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations."
+            ],
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": null,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "difference": 1.8517358796543704e-05,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_refit_reproduction",
+              "objective": "pressure_residuals",
+              "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": null,
+                "volume": "volume_a3_conventional_cell"
+              },
+              "weighting": "Equal pressure weights; no source standard deviations supplied.",
+              "absolute_sigma": false,
+              "free_parameters": [
+                "V0"
+              ],
+              "fixed_parameters": [
+                "K0",
+                "K0_prime"
+              ],
+              "fixed_values": {
+                "K0": 168.52,
+                "K0_prime": 3.34
+              },
+              "observations": 3,
+              "observed_pressure_range_gpa": [
+                39.0,
+                48.0
+              ],
+              "observed_volume_range": [
+                357.8274,
+                368.5011
+              ],
+              "degrees_of_freedom": 2,
+              "solver_success": true,
+              "rmse_gpa": 0.08081140944031408,
+              "published_rmse_gpa": 0.08081141041630033,
+              "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+              "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+              "dataset_identifiers": [
+                "coesite_iv_bykova_2018_table10_calc_pv"
+              ],
+              "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md"
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/coesite_iv/#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report_path": "docs/reconstruction-reports/coesite_iv.md#record-coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        },
+        {
+          "op": "set",
+          "record": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+          "path": [
+            "parameters",
+            "V0",
+            "error"
+          ],
+          "before_present": true,
+          "before": 0.08425558245083585,
+          "after_present": true,
+          "after": null
+        }
+      ],
+      "document_sha256": {
+        "before": "8a4a13a819317291720d649b67e0b6ea414aa9a7cb2a0ce45381a2c87ef0fa06",
+        "after": "8e7c0f6680e0eb2617ea4f9b36a8420623a05b10322fe4df2b5d765852e1a103"
+      },
+      "reference_sha256": {
+        "before": "94f4a7490027dfaf9e70c9e39a89e8d668c2e93f97c44ad56f31ddd76b3d5caf",
+        "after": "e7f8d3c15519bfaa6300d5feb2c8b57258836e638446eb1b49084c409a877c34"
+      },
+      "scientific": {
+        "records_before": "60cc149b66f81777041260bb30c74b8a419a58de43668317ce4051b0b504b121",
+        "records_after": "78b503628cee6c99c38e79885649db688f5ac5465fb1afdf06c486579879f5cb",
+        "added_records": {},
+        "catalog_before": "b72467e14100b6b5e3a372c6032748470ee6487170ecd4af9971f5222c3d6f6d",
+        "catalog_after": "001c94e314e9e6b76718a538570d39aa461a36f21ac170721605b0c169a67bfa"
+      },
+      "files": {
+        "peritheos/data/materials/coesite_iv.eosmat": {
+          "before": "0d42b139fa2f78378c0d94cb37375454b12700c56417415a2bb788064a68ff44",
+          "after": "e7454bb126424b926a91f990514fa66fa52cc41aca663d0a6ca659852cdf489e"
+        },
+        "peritheos/data/audits/coesite_iv.audit.json": {
+          "before": "a601fe452307b46082cf72062f614ef49368b0a84c5e8b52d0a7e43b3bc33664",
+          "after": "843c2cd3f2b2ff853fcfd680b5c9ad3ca863d18c6305e28edbc0b32d281100a9"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "94f4a7490027dfaf9e70c9e39a89e8d668c2e93f97c44ad56f31ddd76b3d5caf",
+          "after_record_sha256": "0d42b139fa2f78378c0d94cb37375454b12700c56417415a2bb788064a68ff44",
+          "after_audit_sha256": "a601fe452307b46082cf72062f614ef49368b0a84c5e8b52d0a7e43b3bc33664",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              1,
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "default_flags": [
+            [
+              1,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "volume_basis",
+                "sample_composition",
+                "notes",
+                "derivation",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                1
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "default",
+                "phase_scope",
+                "sample_composition",
+                "notes",
+                "temperature_ref_provenance",
+                "published_reference_state",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0,
+            1
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "94f4a7490027dfaf9e70c9e39a89e8d668c2e93f97c44ad56f31ddd76b3d5caf",
+          "after": "e7f8d3c15519bfaa6300d5feb2c8b57258836e638446eb1b49084c409a877c34"
+        },
+        "catalog_scientific_sha256": {
+          "before": "b72467e14100b6b5e3a372c6032748470ee6487170ecd4af9971f5222c3d6f6d",
+          "after": "001c94e314e9e6b76718a538570d39aa461a36f21ac170721605b0c169a67bfa"
+        }
+      },
+      "refit_rows": {
+        "coesite_iv_bykova_2018_am05_static_bm3_refit": {
+          "before": {
+            "absolute_sigma": false,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": null,
+              "volume": "volume_a3_conventional_cell"
+            },
+            "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+            "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+            "dataset_identifiers": [
+              "coesite_iv_bykova_2018_table10_calc_pv"
+            ],
+            "degrees_of_freedom": 2,
+            "experimental_pressure_range_gpa": [
+              27.0,
+              48.0
+            ],
+            "experimental_temperature_range_k": [
+              0.0,
+              0.0
+            ],
+            "figure_check": {
+              "additional_markers_only": {
+                "all_within_reading_bounds": true,
+                "max_absolute_pressure_residual_gpa": 0.354423469646747,
+                "points": 5,
+                "pressure_rmse_gpa": 0.2259419082530521
+              },
+              "all_markers": {
+                "all_within_reading_bounds": true,
+                "max_absolute_pressure_residual_gpa": 0.354423469646747,
+                "points": 8,
+                "pressure_rmse_gpa": 0.18774096732817255
+              },
+              "coefficients_fitted_to_figure": false,
+              "points": [
+                {
+                  "figure_x_pixel": 198,
+                  "figure_y_pixel": 90,
+                  "marker": 1,
+                  "model_pressure_gpa": 27.023566601369865,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 27.010906340349823,
+                  "pressure_residual_gpa": 0.012660261020041474,
+                  "residual_interval_gpa": [
+                    -0.35730340326912113,
+                    0.38333350490735896
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 385.38366730397485,
+                  "volume_a3_per_formula_unit": 24.086479206498428,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 277,
+                  "figure_y_pixel": 149,
+                  "marker": 2,
+                  "model_pressure_gpa": 30.250604182328246,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 30.10894379145128,
+                  "pressure_residual_gpa": 0.14166039087696447,
+                  "residual_interval_gpa": [
+                    -0.23903273060320984,
+                    0.5231017819572408
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 380.5813518680877,
+                  "volume_a3_per_formula_unit": 23.786334491755483,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 377,
+                  "figure_y_pixel": 220,
+                  "marker": 3,
+                  "model_pressure_gpa": 34.350668711514565,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 34.03051018525059,
+                  "pressure_residual_gpa": 0.3201585262639739,
+                  "residual_interval_gpa": [
+                    -0.07422772134637512,
+                    0.7153427946989268
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 374.8022943096473,
+                  "volume_a3_per_formula_unit": 23.425143394352958,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 430,
+                  "figure_y_pixel": 255,
+                  "marker": 4,
+                  "model_pressure_gpa": 36.46336384361098,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 36.10894037396423,
+                  "pressure_residual_gpa": 0.354423469646747,
+                  "residual_interval_gpa": [
+                    -0.047045115064968,
+                    0.7567159656552391
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 371.9534631188668,
+                  "volume_a3_per_formula_unit": 23.247091444929175,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 503,
+                  "figure_y_pixel": 295,
+                  "marker": 5,
+                  "model_pressure_gpa": 38.95524048919756,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 38.971683841437724,
+                  "pressure_residual_gpa": -0.016443352240166575,
+                  "residual_interval_gpa": [
+                    -0.4262884020290869,
+                    0.3942563644320174
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 368.6976560436891,
+                  "volume_a3_per_formula_unit": 23.04360350273057,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 534,
+                  "figure_y_pixel": 313,
+                  "marker": 6,
+                  "model_pressure_gpa": 40.10428330435783,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 40.18736942351551,
+                  "pressure_residual_gpa": -0.08308611915768438,
+                  "residual_interval_gpa": [
+                    -0.4968020310240533,
+                    0.3314987200962918
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 367.2325428598591,
+                  "volume_a3_per_formula_unit": 22.952033928741194,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 554,
+                  "figure_y_pixel": 325,
+                  "marker": 7,
+                  "model_pressure_gpa": 40.88006947150005,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 40.97168270227537,
+                  "pressure_residual_gpa": -0.09161323077532302,
+                  "residual_interval_gpa": [
+                    -0.5079455539909148,
+                    0.32559767572683285
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 366.2558007373058,
+                  "volume_a3_per_formula_unit": 22.89098754608161,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 732,
+                  "figure_y_pixel": 431,
+                  "marker": 8,
+                  "model_pressure_gpa": 48.0864631043501,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 47.95207088323815,
+                  "pressure_residual_gpa": 0.13439222111195193,
+                  "residual_interval_gpa": [
+                    -0.30635741741602374,
+                    0.5761111875392899
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 357.62791198808486,
+                  "volume_a3_per_formula_unit": 22.351744499255304,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                }
+              ],
+              "qualification": "Agreement within analyst graphical reading bounds only; not author-fit reproduction or physical validation.",
+              "two_pixel_sensitivity": {
+                "markers_outside_bounds": [
+                  3,
+                  4
+                ],
+                "qualification": "The agreement conclusion depends on the stated analyst reading bound. A tighter +/-2 pixel total bound excludes markers 3 and 4; no sub-resolution or exact-curve agreement is established."
+              }
+            },
+            "fit_kind": "stored_refit_reproduction",
+            "fixed_parameters": [
+              "K0",
+              "K0_prime"
+            ],
+            "fixed_values": {
+              "K0": 168.52,
+              "K0_prime": 3.34
+            },
+            "free_parameters": [
+              "V0"
+            ],
+            "label": "Peritheos refit of Bykova et al. (2018), calculated BM3",
+            "material_identifier": "coesite_iv",
+            "model": "BM3",
+            "objective": "pressure_residuals",
+            "observations": 3,
+            "observed_pressure_range_gpa": [
+              39.0,
+              48.0
+            ],
+            "observed_volume_range": [
+              357.8274,
+              368.5011
+            ],
+            "parameters": [
+              {
+                "difference": 1.8517358796543704e-05,
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": null,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Three calculated coesite-IV Table 10 rows are preserved verbatim, including their whole-GPa pressure precision. Figure 6 digitization is a separate graphical check and is not a fit dataset.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://www.nature.com/articles/s41467-018-07265-z",
+            "published_rmse_gpa": 0.08081141041630033,
+            "qualification": "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations.",
+            "record_identifier": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md",
+            "rmse_gpa": 0.08081140944031408,
+            "rounding_diagnostic": {
+              "assumption": "Nearest-integer pressure rounding +/-0.5 GPa, with printed volumes and moduli held fixed; not a reported uncertainty model.",
+              "confidence_interval": false,
+              "intersection_V0_interval_a3": [
+                438.08947212677515,
+                439.2672041486377
+              ],
+              "per_row_V0_intervals_a3": [
+                [
+                  437.73980813427454,
+                  439.2672041486377
+                ],
+                [
+                  437.93936673647977,
+                  439.43806702412644
+                ],
+                [
+                  438.08947212677515,
+                  439.4953056722768
+                ]
+              ]
+            },
+            "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+            "solver_success": true,
+            "source_notes": "Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. V0 is fitted to the three calculated Table 10 states, whose pressures are printed as whole GPa and so are not exact, with K0 and K0' adopted from Supplementary Table 11.",
+            "status": "parity",
+            "weighting": "Equal pressure weights; no source standard deviations supplied."
+          },
+          "after": {
+            "absolute_sigma": false,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": null,
+              "volume": "volume_a3_conventional_cell"
+            },
+            "comparison_scope": "Stored Peritheos V0 at its registered four-decimal precision; not a published coefficient.",
+            "covariance_convention": "Residual-scaled conditional one-parameter covariance. Formal V0 error excludes pressure rounding, fixed-modulus uncertainty, DFT systematics and model inadequacy; not a source error or confidence interval.",
+            "dataset_identifiers": [
+              "coesite_iv_bykova_2018_table10_calc_pv"
+            ],
+            "degrees_of_freedom": 2,
+            "experimental_pressure_range_gpa": [
+              27.0,
+              48.0
+            ],
+            "experimental_temperature_range_k": [
+              0.0,
+              0.0
+            ],
+            "figure_check": {
+              "additional_markers_only": {
+                "all_within_reading_bounds": true,
+                "max_absolute_pressure_residual_gpa": 0.354423469646747,
+                "points": 5,
+                "pressure_rmse_gpa": 0.2259419082530521
+              },
+              "all_markers": {
+                "all_within_reading_bounds": true,
+                "max_absolute_pressure_residual_gpa": 0.354423469646747,
+                "points": 8,
+                "pressure_rmse_gpa": 0.18774096732817255
+              },
+              "coefficients_fitted_to_figure": false,
+              "points": [
+                {
+                  "figure_x_pixel": 198,
+                  "figure_y_pixel": 90,
+                  "marker": 1,
+                  "model_pressure_gpa": 27.023566601369865,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 27.010906340349823,
+                  "pressure_residual_gpa": 0.012660261020041474,
+                  "residual_interval_gpa": [
+                    -0.35730340326912113,
+                    0.38333350490735896
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 385.38366730397485,
+                  "volume_a3_per_formula_unit": 24.086479206498428,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 277,
+                  "figure_y_pixel": 149,
+                  "marker": 2,
+                  "model_pressure_gpa": 30.250604182328246,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 30.10894379145128,
+                  "pressure_residual_gpa": 0.14166039087696447,
+                  "residual_interval_gpa": [
+                    -0.23903273060320984,
+                    0.5231017819572408
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 380.5813518680877,
+                  "volume_a3_per_formula_unit": 23.786334491755483,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 377,
+                  "figure_y_pixel": 220,
+                  "marker": 3,
+                  "model_pressure_gpa": 34.350668711514565,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 34.03051018525059,
+                  "pressure_residual_gpa": 0.3201585262639739,
+                  "residual_interval_gpa": [
+                    -0.07422772134637512,
+                    0.7153427946989268
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 374.8022943096473,
+                  "volume_a3_per_formula_unit": 23.425143394352958,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 430,
+                  "figure_y_pixel": 255,
+                  "marker": 4,
+                  "model_pressure_gpa": 36.46336384361098,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 36.10894037396423,
+                  "pressure_residual_gpa": 0.354423469646747,
+                  "residual_interval_gpa": [
+                    -0.047045115064968,
+                    0.7567159656552391
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 371.9534631188668,
+                  "volume_a3_per_formula_unit": 23.247091444929175,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 503,
+                  "figure_y_pixel": 295,
+                  "marker": 5,
+                  "model_pressure_gpa": 38.95524048919756,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 38.971683841437724,
+                  "pressure_residual_gpa": -0.016443352240166575,
+                  "residual_interval_gpa": [
+                    -0.4262884020290869,
+                    0.3942563644320174
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 368.6976560436891,
+                  "volume_a3_per_formula_unit": 23.04360350273057,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 534,
+                  "figure_y_pixel": 313,
+                  "marker": 6,
+                  "model_pressure_gpa": 40.10428330435783,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 40.18736942351551,
+                  "pressure_residual_gpa": -0.08308611915768438,
+                  "residual_interval_gpa": [
+                    -0.4968020310240533,
+                    0.3314987200962918
+                  ],
+                  "table10_counterpart": 0,
+                  "volume_a3_conventional_cell": 367.2325428598591,
+                  "volume_a3_per_formula_unit": 22.952033928741194,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 554,
+                  "figure_y_pixel": 325,
+                  "marker": 7,
+                  "model_pressure_gpa": 40.88006947150005,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 40.97168270227537,
+                  "pressure_residual_gpa": -0.09161323077532302,
+                  "residual_interval_gpa": [
+                    -0.5079455539909148,
+                    0.32559767572683285
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 366.2558007373058,
+                  "volume_a3_per_formula_unit": 22.89098754608161,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                },
+                {
+                  "figure_x_pixel": 732,
+                  "figure_y_pixel": 431,
+                  "marker": 8,
+                  "model_pressure_gpa": 48.0864631043501,
+                  "pressure_digitization_bound_gpa": 0.15686265575197247,
+                  "pressure_gpa": 47.95207088323815,
+                  "pressure_residual_gpa": 0.13439222111195193,
+                  "residual_interval_gpa": [
+                    -0.30635741741602374,
+                    0.5761111875392899
+                  ],
+                  "table10_counterpart": 1,
+                  "volume_a3_conventional_cell": 357.62791198808486,
+                  "volume_a3_per_formula_unit": 22.351744499255304,
+                  "volume_digitization_bound_a3_per_formula_unit": 0.020348794219860713,
+                  "within_reading_bounds": true
+                }
+              ],
+              "qualification": "Agreement within analyst graphical reading bounds only; not author-fit reproduction or physical validation.",
+              "two_pixel_sensitivity": {
+                "markers_outside_bounds": [
+                  3,
+                  4
+                ],
+                "qualification": "The agreement conclusion depends on the stated analyst reading bound. A tighter +/-2 pixel total bound excludes markers 3 and 4; no sub-resolution or exact-curve agreement is established."
+              }
+            },
+            "fit_kind": "stored_refit_reproduction",
+            "fixed_parameters": [
+              "K0",
+              "K0_prime"
+            ],
+            "fixed_values": {
+              "K0": 168.52,
+              "K0_prime": 3.34
+            },
+            "free_parameters": [
+              "V0"
+            ],
+            "label": "Peritheos refit of Bykova et al. (2018), calculated BM3",
+            "material_identifier": "coesite_iv",
+            "model": "BM3",
+            "objective": "pressure_residuals",
+            "observations": 3,
+            "observed_pressure_range_gpa": [
+              39.0,
+              48.0
+            ],
+            "observed_volume_range": [
+              357.8274,
+              368.5011
+            ],
+            "parameters": [
+              {
+                "difference": 1.8517358796543704e-05,
+                "parameter": "V0",
+                "published": 438.6702,
+                "published_error": 0.08425558245083585,
+                "refit": 438.6702185173588,
+                "refit_error": 0.08425558245083585,
+                "relative_difference": 4.2212483994909395e-08,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Three calculated coesite-IV Table 10 rows are preserved verbatim, including their whole-GPa pressure precision. Figure 6 digitization is a separate graphical check and is not a fit dataset.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://www.nature.com/articles/s41467-018-07265-z",
+            "published_rmse_gpa": 0.08081141041630033,
+            "qualification": "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations.",
+            "record_identifier": "coesite_iv_bykova_2018_am05_static_bm3_refit",
+            "reproduction_report": "docs/literature-reproductions/coesite-iv-bykova-2018.md",
+            "rmse_gpa": 0.08081140944031408,
+            "rounding_diagnostic": {
+              "assumption": "Nearest-integer pressure rounding +/-0.5 GPa, with printed volumes and moduli held fixed; not a reported uncertainty model.",
+              "confidence_interval": false,
+              "intersection_V0_interval_a3": [
+                438.08947212677515,
+                439.2672041486377
+              ],
+              "per_row_V0_intervals_a3": [
+                [
+                  437.73980813427454,
+                  439.2672041486377
+                ],
+                [
+                  437.93936673647977,
+                  439.43806702412644
+                ],
+                [
+                  438.08947212677515,
+                  439.4953056722768
+                ]
+              ]
+            },
+            "selection": "all three coesite-IV Table 10 rows; Figure 6 excluded",
+            "solver_success": true,
+            "source_notes": "Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. V0 is fitted to the three calculated Table 10 states, whose pressures are printed as whole GPa and so are not exact, with K0 and K0' adopted from Supplementary Table 11.",
+            "status": "parity",
+            "weighting": "Equal pressure weights; no source standard deviations supplied."
+          }
+        }
+      },
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/coesite_iv.md",
+        "docs/reconstruction-reports/coesite_iv.md",
+        "docs/reconstruction-reports/figures/coesite_iv_bykova_2018_am05_static_bm3_refit-dark.svg",
+        "docs/reconstruction-reports/figures/coesite_iv_bykova_2018_am05_static_bm3_refit.svg",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "1c5b8b2f3d22f91fe749258427758e0fd4570711208dd5887c71b7559641bb00"
+    },
+    {
+      "id": "2026-11-28-gold-hirose-fei-speziale-refit-thermal-covariance",
+      "material": "gold",
+      "kind": "set_fields",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "Maintainer decision: every Peritheos refit reports its covariance; for a staged fit only the final stage's free parameters are covered. The final (thermal) stage of this refit fits beta1, beta2, beta3 and kprime_log_coefficient to 38 recalculated hot observations (34 degrees of freedom) with K0' held at its cold-stage value and V0, K0, Tr, alpha0, alpha1 and dK_dT fixed. The matrix is that stage's recorded conditional covariance s^2 (J^T J)^-1 with s^2 = SSE/(38-4), equal pressure weights, residual-scaled and conditional on that objective and on every parameter held fixed; no cross-stage correlation with K0' is claimed, and calibrant, fixed-anchor and inter-stage uncertainties are not propagated. The errors are the square roots of its diagonal (equal to the recorded conditional standard errors); they are set because every other refit record with a covariance stores errors equal to sqrt(diagonal). This reverses the audit's earlier choice that 'catalog parameter errors remain unset'. The recorded matrix is symmetrized ((C+C^T)/2; the largest asymmetry is 2.4e-14 in correlation units). Largest correlation beta1-beta2 -0.997.",
+      "source": {
+        "citation": "Peritheos staged refit of Hirose et al. (2008), doi:10.1016/j.pepi.2008.03.002, Table 1, and Fei et al. (2004), doi:10.1016/j.pepi.2003.09.018, Table 1, with Speziale et al. (2001) pressures",
+        "location": "docs/data/hirose-2008-fei-2004-gold-speziale-2001-refit.json thermal_stage.conditional_covariance (produced by stage_report() in scripts/refit_hirose_fei_gold_speziale.py); gold.audit.json records.gold_hirose_2008_fei_2004_speziale_2001_bm3_refit.evidence.fit_provenance and evidence.parameter_provenance.uncertainties"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Adds the errors and covariance of a Peritheos refit computed from bundled data; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta1",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 4.060873824366569e-07
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta2",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 3.5734409133861563e-10
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta3",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 8.924068369965784e-14
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "kprime_log_coefficient",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 2.0495000910985764e-05
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "parameter_covariance"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": {
+            "parameter_order": [
+              "beta1",
+              "beta2",
+              "beta3",
+              "kprime_log_coefficient"
+            ],
+            "matrix": [
+              [
+                1.6490696217425564e-13,
+                -1.4461795088612927e-16,
+                3.5548696120930676e-20,
+                2.577236064360357e-13
+              ],
+              [
+                -1.4461795088612927e-16,
+                1.2769479961462087e-19,
+                -3.156278650215525e-23,
+                -1.5263038910508888e-16
+              ],
+              [
+                3.5548696120930676e-20,
+                -3.156278650215525e-23,
+                7.963899627182378e-27,
+                2.503590516403447e-19
+              ],
+              [
+                2.577236064360357e-13,
+                -1.5263038910508888e-16,
+                2.503590516403447e-19,
+                4.2004506234130725e-10
+              ]
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": null,
+                "refit": 1.0917527108795146e-06,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": null,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": null,
+                "refit": 1.6537830789802096e-13,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": null,
+                "refit": 0.0003583216931587801,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "fixed_parameters": [
+                "V0",
+                "K0",
+                "Tr",
+                "alpha0",
+                "alpha1",
+                "dK_dT"
+              ],
+              "observations": 47,
+              "solver_success": true,
+              "rmse_gpa": 0.3964628457007681,
+              "dataset_identifiers": [
+                "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/gold/#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report_path": "docs/reconstruction-reports/gold.md#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": 4.060873824366569e-07,
+                "refit": 1.0917589226596143e-06,
+                "refit_error": null,
+                "relative_difference": 5.689731784354716e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": 3.5734409133861563e-10,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": 8.924068369965784e-14,
+                "refit": 1.6537969753564092e-13,
+                "refit_error": null,
+                "relative_difference": 8.402780495343515e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": 2.0495000910985764e-05,
+                "refit": 0.00035832174142973633,
+                "refit_error": null,
+                "relative_difference": 1.347140214064136e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "fixed_parameters": [
+                "V0",
+                "K0",
+                "Tr",
+                "alpha0",
+                "alpha1",
+                "dK_dT"
+              ],
+              "observations": 47,
+              "solver_success": true,
+              "rmse_gpa": 0.39646284569240897,
+              "dataset_identifiers": [
+                "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/gold/#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report_path": "docs/reconstruction-reports/gold.md#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": 4.060873824366569e-07,
+                "refit": 1.0917589226596143e-06,
+                "refit_error": null,
+                "relative_difference": 5.689731784354716e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": 3.5734409133861563e-10,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": 8.924068369965784e-14,
+                "refit": 1.6537969753564092e-13,
+                "refit_error": null,
+                "relative_difference": 8.402780495343515e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": 2.0495000910985764e-05,
+                "refit": 0.00035832174142973633,
+                "refit_error": null,
+                "relative_difference": 1.347140214064136e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "fixed_parameters": [
+                "V0",
+                "K0",
+                "Tr",
+                "alpha0",
+                "alpha1",
+                "dK_dT"
+              ],
+              "observations": 47,
+              "solver_success": true,
+              "rmse_gpa": 0.39646284569240897,
+              "dataset_identifiers": [
+                "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/gold/#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report_path": "docs/reconstruction-reports/gold.md#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": null,
+                "refit": 1.0917527108795146e-06,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": null,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": null,
+                "refit": 1.6537830789802096e-13,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": null,
+                "refit": 0.0003583216931587801,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "fixed_parameters": [
+                "V0",
+                "K0",
+                "Tr",
+                "alpha0",
+                "alpha1",
+                "dK_dT"
+              ],
+              "observations": 47,
+              "solver_success": true,
+              "rmse_gpa": 0.3964628457007681,
+              "dataset_identifiers": [
+                "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/gold/#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report_path": "docs/reconstruction-reports/gold.md#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "parameter_covariance"
+          ],
+          "before_present": true,
+          "before": {
+            "parameter_order": [
+              "beta1",
+              "beta2",
+              "beta3",
+              "kprime_log_coefficient"
+            ],
+            "matrix": [
+              [
+                1.6490696217425564e-13,
+                -1.4461795088612927e-16,
+                3.5548696120930676e-20,
+                2.577236064360357e-13
+              ],
+              [
+                -1.4461795088612927e-16,
+                1.2769479961462087e-19,
+                -3.156278650215525e-23,
+                -1.5263038910508888e-16
+              ],
+              [
+                3.5548696120930676e-20,
+                -3.156278650215525e-23,
+                7.963899627182378e-27,
+                2.503590516403447e-19
+              ],
+              [
+                2.577236064360357e-13,
+                -1.5263038910508888e-16,
+                2.503590516403447e-19,
+                4.2004506234130725e-10
+              ]
+            ]
+          },
+          "after_present": true,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "kprime_log_coefficient",
+            "error"
+          ],
+          "before_present": true,
+          "before": 2.0495000910985764e-05,
+          "after_present": true,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta3",
+            "error"
+          ],
+          "before_present": true,
+          "before": 8.924068369965784e-14,
+          "after_present": true,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta2",
+            "error"
+          ],
+          "before_present": true,
+          "before": 3.5734409133861563e-10,
+          "after_present": true,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "beta1",
+            "error"
+          ],
+          "before_present": true,
+          "before": 4.060873824366569e-07,
+          "after_present": true,
+          "after": null
+        }
+      ],
+      "document_sha256": {
+        "before": "c115854753c8e495048f4900c5449eb463e5bb582b8b72a989053c9a42ffb3d0",
+        "after": "0c1c2845ea09295621198fd244c4f7d9384ec271c8d0bb60d409aafaaabb027e"
+      },
+      "reference_sha256": {
+        "before": "e28a37819458881eba50a7efeb92060f44d66279b97147d288c75ed21a860ce2",
+        "after": "07ac947d46889ec635132abc4646a30800d661aaf87cf31db8333a575848c82a"
+      },
+      "scientific": {
+        "records_before": "48be9a32b7c986e4b9560f1b38309d487825cfbe6ebb3e3f476568562a3a3d17",
+        "records_after": "ce3d8ba88efb9659c8cc20201c5b077fe91b99cc16de2c3737b5d8402b786632",
+        "added_records": {},
+        "catalog_before": "001c94e314e9e6b76718a538570d39aa461a36f21ac170721605b0c169a67bfa",
+        "catalog_after": "17ace497f7b1d3e79f9b1703a4549ba1f3b8386a24ebac50fe016725c64d4c51"
+      },
+      "files": {
+        "peritheos/data/materials/gold.eosmat": {
+          "before": "5a318ea652b4ed7b4673cc77e92ada432a006ec14b854735a96e30a960c9e1aa",
+          "after": "e33eef0bdbfd2b4d8f21157d8eef7196e1a790179a7065bfe7d5abf1ec08c52e"
+        },
+        "peritheos/data/audits/gold.audit.json": {
+          "before": "bb853b51d411fc632dbc7f1d3e2a68df90f94d4d8778fe2c4f7cf015dac44e6a",
+          "after": "63e6213c45e51f35dbc9f156a2260fd30a44467c59db3571a3cc4d9d6a1ebd4a"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "4080811e1a7f001c662757a244b0d171f2eb00775651377d20228cd91ed9b13f",
+          "catalog_revision_sha256": "e28a37819458881eba50a7efeb92060f44d66279b97147d288c75ed21a860ce2",
+          "catalog_revision_content_sha256": "5faf8a8498116a350438e3e04a750b54a9e74e6c2a0fdbe9401cab676b4417fd",
+          "after_record_sha256": "5a318ea652b4ed7b4673cc77e92ada432a006ec14b854735a96e30a960c9e1aa",
+          "after_audit_sha256": "bb853b51d411fc632dbc7f1d3e2a68df90f94d4d8778fe2c4f7cf015dac44e6a",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "generic_notes": [
+            [
+              1,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              13,
+              0
+            ],
+            [
+              14,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              12,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              13,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              14,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              15,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              16,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              17,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              18,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              19,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              20,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              21,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              4,
+              {
+                "default": true
+              }
+            ],
+            [
+              21,
+              {
+                "default": false
+              }
+            ],
+            [
+              22,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                1,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                5,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                6,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "source_reconstruction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                10,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                13,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                14,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check",
+                "reproduction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                15
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "thermal",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "volume_basis",
+                "notes",
+                "source_coefficient_rounding",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                22
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "thermal",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "default",
+                "volume_basis",
+                "notes",
+                "supporting_references",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              7,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              8,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              9,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              10,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              11,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              12,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              13,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              14,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              15,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              16,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              17,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              18,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              19,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              20,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              21,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              22,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "e28a37819458881eba50a7efeb92060f44d66279b97147d288c75ed21a860ce2",
+          "after": "07ac947d46889ec635132abc4646a30800d661aaf87cf31db8333a575848c82a"
+        },
+        "catalog_scientific_sha256": {
+          "before": "001c94e314e9e6b76718a538570d39aa461a36f21ac170721605b0c169a67bfa",
+          "after": "17ace497f7b1d3e79f9b1703a4549ba1f3b8386a24ebac50fe016725c64d4c51"
+        }
+      },
+      "refit_rows": {
+        "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit": {
+          "before": {
+            "dataset_identifiers": [
+              "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+            ],
+            "experimental_pressure_range_gpa": [
+              8.628704299040267,
+              140.54513210399975
+            ],
+            "experimental_temperature_range_k": [
+              300.0,
+              2330.0
+            ],
+            "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+            "fixed_parameters": [
+              "V0",
+              "K0",
+              "Tr",
+              "alpha0",
+              "alpha1",
+              "dK_dT"
+            ],
+            "label": "Peritheos refit of Hirose et al. (2008) + Fei (2004), BM3",
+            "material_identifier": "gold",
+            "model": "BM3",
+            "objective": "sum of squared pressure residuals with equal weights at each stage",
+            "observations": 47,
+            "original_publication_reproduction_status": "not_reproduced",
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": null,
+                "refit": 1.0917527108795146e-06,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": null,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": null,
+                "refit": 1.6537830789802096e-13,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": null,
+                "refit": 0.0003583216931587801,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "All 47 source observations are retained with paired MgO volumes; the pressure targets are explicitly recalculated, not historical author pressures.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://doi.org/10.1016/j.pepi.2008.03.002",
+            "qualification": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+            "reason": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+            "record_identifier": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "reproduction": {
+              "calibration": {
+                "gamma_law": "Speziale Equation 11",
+                "native_equation_max_difference_gpa": 2.7918645173485857e-10,
+                "reference_eos_record": "mgo_speziale_2001_bm3_2",
+                "reference_temperature_k": 300,
+                "theta_law": "integral of d ln(theta) = -gamma(V) d ln(V)"
+              },
+              "cold_stage": {
+                "conditional_covariance": [
+                  [
+                    0.0004980523608099253
+                  ]
+                ],
+                "conditional_standard_errors": [
+                  0.022317086745584094
+                ],
+                "degrees_of_freedom": 8,
+                "observations": 9,
+                "parameters": [
+                  5.581150323572888
+                ],
+                "pressure_mae_gpa": 0.542341992757631,
+                "pressure_rmse_gpa": 0.6641146079944168,
+                "scaled_jacobian_condition_number": 1.0,
+                "solver_success": true
+              },
+              "dataset_identifier": "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt",
+              "derived_csv_sha256": "0cbe94de992f1563bf638c621a5516a3e283144a74920f4834fa0d9062ba4cd7",
+              "fei_eos_work_paused": true,
+              "fixed_anchors": {
+                "K0": 167,
+                "Tr": 300,
+                "V0": 67.85,
+                "alpha0": 3.824e-05,
+                "alpha1": 1.499e-08
+              },
+              "implementation_sha256": "d835483c692044031f0c3ce2f2dcee72813667e3b2f8f2f19062e21efb5fd306",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "observed_ranges": {
+                "hot_pressure_gpa": [
+                  8.628704299040267,
+                  117.44474550589783
+                ],
+                "hot_temperature_k": [
+                  1273.0,
+                  2330.0
+                ],
+                "pressure_gpa": [
+                  8.628704299040267,
+                  140.54513210399975
+                ],
+                "temperature_k": [
+                  300.0,
+                  2330.0
+                ]
+              },
+              "original_author_fit_reproduced": false,
+              "record_identifier": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+              "residuals_gpa": [
+                -0.43429500202927507,
+                -0.5471943190105435,
+                -0.14723521496826208,
+                0.2434459332175365,
+                -0.1968541156820649,
+                -1.2064666042162457,
+                -0.618628236830105,
+                -0.2863583177010156,
+                1.2006001911636304,
+                -0.44814834485724475,
+                -0.8675300875854077,
+                -0.8296370311319095,
+                -0.37502559735098373,
+                0.5146375227630671,
+                -0.5448402725378827,
+                0.04163231284933033,
+                0.2527772305731446,
+                0.0659572215303399,
+                -0.20584250405815396,
+                0.9249402796278758,
+                0.24584491780434803,
+                -0.018974414840261744,
+                -0.07172561305150715,
+                0.21119159869885173,
+                -0.2174189399583888,
+                -0.16868934726449325,
+                0.4728480477599568,
+                0.3144052508865478,
+                0.573941840714955,
+                0.07438880958071792,
+                -0.1602158926701378,
+                -0.07843858362411993,
+                0.2541674782598058,
+                -0.5976313311260917,
+                0.28402153530466734,
+                -0.00020425199078744072,
+                0.3584998903767236,
+                -0.4143705134844602,
+                -0.3460162256085084,
+                0.05405866312128893,
+                0.5750428340756777,
+                -0.26362365024722934,
+                0.06832804664885828,
+                0.3893208023741259,
+                0.531244788894977,
+                0.13895011971971272,
+                -0.04764489088083934
+              ],
+              "selection": "All nine cold Hirose rows first, then all 26 Fei2004 plus 12 hot Hirose2008 rows; 8.64 GPa Fei source row retained; repeated Hirose2006 rows not added",
+              "software": {
+                "name": "Peritheos / scipy.optimize.least_squares",
+                "numpy": "2.0.2",
+                "scipy": "1.13.1",
+                "version": "0.12.0",
+                "version_date": "2026-10-12"
+              },
+              "source_hashes": {
+                "gold-fei-2004-table1.csv": "9341ee703e18ce373ebc409c11b217479c5f92fc0464147b459307944cd440ef",
+                "gold-hirose-2008-table1.csv": "f1586c78f200d06bdfa35ce7d4c00da270706d44202f142b1b5ca56f832102b9"
+              },
+              "thermal_parameter_names": [
+                "beta1",
+                "beta2",
+                "beta3",
+                "kprime_log_coefficient"
+              ],
+              "thermal_stage": {
+                "conditional_covariance": [
+                  [
+                    1.6490696217425564e-13,
+                    -1.446179508861293e-16,
+                    3.554869612093062e-20,
+                    2.5772360643593716e-13
+                  ],
+                  [
+                    -1.4461795088612927e-16,
+                    1.2769479961462087e-19,
+                    -3.1562786502155195e-23,
+                    -1.5263038910499999e-16
+                  ],
+                  [
+                    3.5548696120930724e-20,
+                    -3.1562786502155295e-23,
+                    7.963899627182378e-27,
+                    2.503590516403223e-19
+                  ],
+                  [
+                    2.5772360643613427e-13,
+                    -1.5263038910517778e-16,
+                    2.5035905164036705e-19,
+                    4.2004506234130725e-10
+                  ]
+                ],
+                "conditional_standard_errors": [
+                  4.060873824366569e-07,
+                  3.5734409133861563e-10,
+                  8.924068369965784e-14,
+                  2.0495000910985764e-05
+                ],
+                "degrees_of_freedom": 34,
+                "observations": 38,
+                "parameters": [
+                  1.0917527108795146e-06,
+                  3.9664802649941097e-10,
+                  1.6537830789802096e-13,
+                  0.0003583216931587801
+                ],
+                "pressure_mae_gpa": 0.3158467548377205,
+                "pressure_rmse_gpa": 0.3964628457007681,
+                "scaled_jacobian_condition_number": 579.65228454237,
+                "solver_success": true
+              },
+              "uncertainty_scope": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity."
+            },
+            "reproduction_status": "independent_refit_reproduced",
+            "rmse_gpa": 0.3964628457007681,
+            "solver_success": true,
+            "source_notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', which is then held fixed while Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Parameter errors are unset because calibrant, fixed-anchor and inter-stage uncertainties are not propagated.",
+            "status": "parity"
+          },
+          "after": {
+            "dataset_identifiers": [
+              "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"
+            ],
+            "experimental_pressure_range_gpa": [
+              8.628704299040267,
+              140.54513210399975
+            ],
+            "experimental_temperature_range_k": [
+              300.0,
+              2330.0
+            ],
+            "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
+            "fixed_parameters": [
+              "V0",
+              "K0",
+              "Tr",
+              "alpha0",
+              "alpha1",
+              "dK_dT"
+            ],
+            "label": "Peritheos refit of Hirose et al. (2008) + Fei (2004), BM3",
+            "material_identifier": "gold",
+            "model": "BM3",
+            "objective": "sum of squared pressure residuals with equal weights at each stage",
+            "observations": 47,
+            "original_publication_reproduction_status": "not_reproduced",
+            "parameters": [
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 5.581150323572888,
+                "published_error": null,
+                "refit": 5.581150323572888,
+                "refit_error": null,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta1",
+                "published": 1.0917527108795146e-06,
+                "published_error": 4.060873824366569e-07,
+                "refit": 1.0917589226596143e-06,
+                "refit_error": null,
+                "relative_difference": 5.689731784354716e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta2",
+                "published": 3.9664802649941097e-10,
+                "published_error": 3.5734409133861563e-10,
+                "refit": 3.966425201012182e-10,
+                "refit_error": null,
+                "relative_difference": 1.3882328474846988e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "beta3",
+                "published": 1.6537830789802096e-13,
+                "published_error": 8.924068369965784e-14,
+                "refit": 1.6537969753564092e-13,
+                "refit_error": null,
+                "relative_difference": 8.402780495343515e-06,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kprime_log_coefficient",
+                "published": 0.0003583216931587801,
+                "published_error": 2.0495000910985764e-05,
+                "refit": 0.00035832174142973633,
+                "refit_error": null,
+                "relative_difference": 1.347140214064136e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "All 47 source observations are retained with paired MgO volumes; the pressure targets are explicitly recalculated, not historical author pressures.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://doi.org/10.1016/j.pepi.2008.03.002",
+            "qualification": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+            "reason": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity.",
+            "record_identifier": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+            "reproduction": {
+              "calibration": {
+                "gamma_law": "Speziale Equation 11",
+                "native_equation_max_difference_gpa": 2.7918645173485857e-10,
+                "reference_eos_record": "mgo_speziale_2001_bm3_2",
+                "reference_temperature_k": 300,
+                "theta_law": "integral of d ln(theta) = -gamma(V) d ln(V)"
+              },
+              "cold_stage": {
+                "conditional_covariance": [
+                  [
+                    0.0004980523608099253
+                  ]
+                ],
+                "conditional_standard_errors": [
+                  0.022317086745584094
+                ],
+                "degrees_of_freedom": 8,
+                "observations": 9,
+                "parameters": [
+                  5.581150323572888
+                ],
+                "pressure_mae_gpa": 0.542341992757631,
+                "pressure_rmse_gpa": 0.6641146079944168,
+                "scaled_jacobian_condition_number": 1.0,
+                "solver_success": true
+              },
+              "dataset_identifier": "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt",
+              "derived_csv_sha256": "0cbe94de992f1563bf638c621a5516a3e283144a74920f4834fa0d9062ba4cd7",
+              "fei_eos_work_paused": true,
+              "fixed_anchors": {
+                "K0": 167,
+                "Tr": 300,
+                "V0": 67.85,
+                "alpha0": 3.824e-05,
+                "alpha1": 1.499e-08
+              },
+              "implementation_sha256": "d835483c692044031f0c3ce2f2dcee72813667e3b2f8f2f19062e21efb5fd306",
+              "objective": "sum of squared pressure residuals with equal weights at each stage",
+              "observed_ranges": {
+                "hot_pressure_gpa": [
+                  8.628704299040267,
+                  117.44474550589783
+                ],
+                "hot_temperature_k": [
+                  1273.0,
+                  2330.0
+                ],
+                "pressure_gpa": [
+                  8.628704299040267,
+                  140.54513210399975
+                ],
+                "temperature_k": [
+                  300.0,
+                  2330.0
+                ]
+              },
+              "original_author_fit_reproduced": false,
+              "record_identifier": "gold_hirose_2008_fei_2004_speziale_2001_bm3_refit",
+              "residuals_gpa": [
+                -0.43429500202927507,
+                -0.5471943190105435,
+                -0.14723521496826208,
+                0.2434459332175365,
+                -0.1968541156820649,
+                -1.2064666042162457,
+                -0.618628236830105,
+                -0.2863583177010156,
+                1.2006001911636304,
+                -0.44814834485724475,
+                -0.8675300875854077,
+                -0.8296370311319095,
+                -0.37502559735098373,
+                0.5146375227630671,
+                -0.5448402725378827,
+                0.04163231284933033,
+                0.2527772305731446,
+                0.0659572215303399,
+                -0.20584250405815396,
+                0.9249402796278758,
+                0.24584491780434803,
+                -0.018974414840261744,
+                -0.07172561305150715,
+                0.21119159869885173,
+                -0.2174189399583888,
+                -0.16868934726449325,
+                0.4728480477599568,
+                0.3144052508865478,
+                0.573941840714955,
+                0.07438880958071792,
+                -0.1602158926701378,
+                -0.07843858362411993,
+                0.2541674782598058,
+                -0.5976313311260917,
+                0.28402153530466734,
+                -0.00020425199078744072,
+                0.3584998903767236,
+                -0.4143705134844602,
+                -0.3460162256085084,
+                0.05405866312128893,
+                0.5750428340756777,
+                -0.26362365024722934,
+                0.06832804664885828,
+                0.3893208023741259,
+                0.531244788894977,
+                0.13895011971971272,
+                -0.04764489088083934
+              ],
+              "selection": "All nine cold Hirose rows first, then all 26 Fei2004 plus 12 hot Hirose2008 rows; 8.64 GPa Fei source row retained; repeated Hirose2006 rows not added",
+              "software": {
+                "name": "Peritheos / scipy.optimize.least_squares",
+                "numpy": "2.0.2",
+                "scipy": "1.13.1",
+                "version": "0.12.0",
+                "version_date": "2026-10-12"
+              },
+              "source_hashes": {
+                "gold-fei-2004-table1.csv": "9341ee703e18ce373ebc409c11b217479c5f92fc0464147b459307944cd440ef",
+                "gold-hirose-2008-table1.csv": "f1586c78f200d06bdfa35ce7d4c00da270706d44202f142b1b5ca56f832102b9"
+              },
+              "thermal_parameter_names": [
+                "beta1",
+                "beta2",
+                "beta3",
+                "kprime_log_coefficient"
+              ],
+              "thermal_stage": {
+                "conditional_covariance": [
+                  [
+                    1.6490696217425564e-13,
+                    -1.446179508861293e-16,
+                    3.554869612093062e-20,
+                    2.5772360643593716e-13
+                  ],
+                  [
+                    -1.4461795088612927e-16,
+                    1.2769479961462087e-19,
+                    -3.1562786502155195e-23,
+                    -1.5263038910499999e-16
+                  ],
+                  [
+                    3.5548696120930724e-20,
+                    -3.1562786502155295e-23,
+                    7.963899627182378e-27,
+                    2.503590516403223e-19
+                  ],
+                  [
+                    2.5772360643613427e-13,
+                    -1.5263038910517778e-16,
+                    2.5035905164036705e-19,
+                    4.2004506234130725e-10
+                  ]
+                ],
+                "conditional_standard_errors": [
+                  4.060873824366569e-07,
+                  3.5734409133861563e-10,
+                  8.924068369965784e-14,
+                  2.0495000910985764e-05
+                ],
+                "degrees_of_freedom": 34,
+                "observations": 38,
+                "parameters": [
+                  1.0917527108795146e-06,
+                  3.9664802649941097e-10,
+                  1.6537830789802096e-13,
+                  0.0003583216931587801
+                ],
+                "pressure_mae_gpa": 0.3158467548377205,
+                "pressure_rmse_gpa": 0.3964628457007681,
+                "scaled_jacobian_condition_number": 579.65228454237,
+                "solver_success": true
+              },
+              "uncertainty_scope": "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO measurements. All 47 pressure targets are recalculated with the published, author-confirmed Speziale (2001) variable-q Debye EOS. Nine 300 K Hirose rows determine K0-prime with V0=67.85 A^3 and K0=167 GPa fixed; K0-prime is then fixed while 26 Fei and 12 hot Hirose rows determine beta1,beta2,beta3 and the logarithmic Kprime coefficient. Ambient expansivity remains source-fixed. Equal pressure-residual weights are an analyst choice. This is not a Hirose/Fei author fit or a Fei EOS refit. Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated. Numerical reproducibility does not establish absolute pressure accuracy or independent predictive validity."
+            },
+            "reproduction_status": "independent_refit_reproduced",
+            "rmse_gpa": 0.39646284569240897,
+            "solver_success": true,
+            "source_notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', which is then held fixed while Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Parameter errors are unset because calibrant, fixed-anchor and inter-stage uncertainties are not propagated.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/gold.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/figures/gold_hirose_2008_fei_2004_speziale_2001_bm3_refit-curves-dark.svg",
+        "docs/reconstruction-reports/figures/gold_hirose_2008_fei_2004_speziale_2001_bm3_refit-curves.svg",
+        "docs/reconstruction-reports/figures/gold_hirose_2008_fei_2004_speziale_2001_bm3_refit-dark.svg",
+        "docs/reconstruction-reports/figures/gold_hirose_2008_fei_2004_speziale_2001_bm3_refit.svg",
+        "docs/reconstruction-reports/gold.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "6e8fddf48f21f22b492b8352eaedb25bf7b5e160c24d77782f221bd5056141ba",
+      "content_sha256": "de655518d79242817cc2a84428c8de6c7b4fbe46d835134b275309ce843962cd"
+    },
+    {
+      "id": "2026-11-28-nacl-b2-fei-2007-staged-refit-q-error",
+      "material": "nacl_b2",
+      "kind": "set_fields",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "Maintainer decision: every Peritheos refit reports its final-stage uncertainty; for a staged fit only the final stage's free parameters are covered. The final stage of this refit fits q alone to the 12 digitized 1000 K Figure 4 markers with K0 and K0' held at their 300 K stage values and V0, gamma0, theta0, n and Tr fixed, so its covariance is 1x1 and carries no correlation; the error of q (the square root of that variance) says everything the matrix would. The audit records it as the thermal-stage conditional standard error 0.4388146078612062 (stage-local inv(J^T J) SSE/(N-N_free), equal pressure weights, residual-scaled, conditional on that objective and on every parameter held fixed; no inter-stage propagation); a read-only rerun of fit() reproduces it to 3e-7. No single-free-parameter refit stores a 1x1 parameter_covariance, so none is added. The confidence is set to one standard deviation because the audit's covariance_scaling calls these 'conditional standard errors'. This reverses the audit's earlier choice 'Not stored as catalog parameter errors or joint covariance' for q only; K0 and K0' keep no error.",
+      "source": {
+        "citation": "Peritheos staged refit of data digitized from Fei et al. (2007), PNAS 104, 9182-9186, doi:10.1073/pnas.0609013104, Figures 3 and 4",
+        "location": "nacl_b2.audit.json records.nacl_b2_fei_2007_staged_thermal_refit.evidence.fit_provenance.statistics.thermal_stage.conditional_standard_errors.q and .covariance_scaling; scripts/reproduce_fei_2007_nacl_b2.py fit()"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Adds the error of a Peritheos refit computed from bundled data; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "q",
+            "error"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 0.4388146078612062
+        },
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 0.6826894921370859
+        },
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910688628862,
+                "refit_error": 2.129618146414732,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.246912395711911,
+                "refit_error": 0.2700688894059465,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": null,
+                "refit": 0.9933854990920269,
+                "refit_error": 0.4388146078612062,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_staged_thermal_refit_reproduction",
+              "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+              "free_parameters": [
+                "K0",
+                "K0_prime",
+                "q"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "gamma0",
+                "theta0",
+                "n",
+                "Tr"
+              ],
+              "observations": 24,
+              "solver_success": true,
+              "dataset_identifiers": [
+                "nacl_b2_fei_2007_figure3_digitized",
+                "nacl_b2_fei_2007_figure4_digitized"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nacl_b2/#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report_path": "docs/reconstruction-reports/nacl_b2.md#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910684272275,
+                "refit_error": 2.1296181357073074,
+                "relative_difference": 1.6202051380393563e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.2469124012106825,
+                "refit_error": 0.27006889403636436,
+                "relative_difference": 1.0480013389651975e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": 0.4388146078612062,
+                "refit": 0.9933853990496189,
+                "refit_error": 0.43881448265358847,
+                "relative_difference": 1.0070854478533771e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_staged_thermal_refit_reproduction",
+              "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+              "free_parameters": [
+                "K0",
+                "K0_prime",
+                "q"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "gamma0",
+                "theta0",
+                "n",
+                "Tr"
+              ],
+              "observations": 24,
+              "solver_success": true,
+              "dataset_identifiers": [
+                "nacl_b2_fei_2007_figure3_digitized",
+                "nacl_b2_fei_2007_figure4_digitized"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nacl_b2/#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report_path": "docs/reconstruction-reports/nacl_b2.md#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910684272275,
+                "refit_error": 2.1296181357073074,
+                "relative_difference": 1.6202051380393563e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.2469124012106825,
+                "refit_error": 0.27006889403636436,
+                "relative_difference": 1.0480013389651975e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": 0.4388146078612062,
+                "refit": 0.9933853990496189,
+                "refit_error": 0.43881448265358847,
+                "relative_difference": 1.0070854478533771e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_staged_thermal_refit_reproduction",
+              "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+              "free_parameters": [
+                "K0",
+                "K0_prime",
+                "q"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "gamma0",
+                "theta0",
+                "n",
+                "Tr"
+              ],
+              "observations": 24,
+              "solver_success": true,
+              "dataset_identifiers": [
+                "nacl_b2_fei_2007_figure3_digitized",
+                "nacl_b2_fei_2007_figure4_digitized"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nacl_b2/#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report_path": "docs/reconstruction-reports/nacl_b2.md#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+              "Original publication reproduction status: not_reproduced"
+            ],
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910688628862,
+                "refit_error": 2.129618146414732,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.246912395711911,
+                "refit_error": 0.2700688894059465,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": null,
+                "refit": 0.9933854990920269,
+                "refit_error": 0.4388146078612062,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "stored_staged_thermal_refit_reproduction",
+              "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+              "free_parameters": [
+                "K0",
+                "K0_prime",
+                "q"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "gamma0",
+                "theta0",
+                "n",
+                "Tr"
+              ],
+              "observations": 24,
+              "solver_success": true,
+              "dataset_identifiers": [
+                "nacl_b2_fei_2007_figure3_digitized",
+                "nacl_b2_fei_2007_figure4_digitized"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nacl_b2/#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report_path": "docs/reconstruction-reports/nacl_b2.md#record-nacl_b2_fei_2007_staged_thermal_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        },
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": true,
+          "before": 0.6826894921370859,
+          "after_present": true,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "nacl_b2_fei_2007_staged_thermal_refit",
+          "path": [
+            "thermal",
+            "parameters",
+            "q",
+            "error"
+          ],
+          "before_present": true,
+          "before": 0.4388146078612062,
+          "after_present": true,
+          "after": null
+        }
+      ],
+      "document_sha256": {
+        "before": "a401ad1490727cb97e4918eca1d9d1b52e093fae7052188658ce334f9714a09e",
+        "after": "57a7be5bbc7e4d450b32607a18c157097f9f1ee70743dcd9da67868f4b745153"
+      },
+      "reference_sha256": {
+        "before": "08db059ca95531bd2546cc9b6a7f52ecf132a31c4ee005a3cfa4b84b07742291",
+        "after": "9f5269560c8f28bcf26a1f32f9c6142fb45f7e52b97b4200e1849c183ef8387b"
+      },
+      "scientific": {
+        "records_before": "09acbaa3182186fa44d7981aa0cbe59fe9fd48999e6284f778e0bf9dbf5253f5",
+        "records_after": "4d044ab79a697f632f5ba9d5351560a370d2f9a79a0ac950beb1a8eca0785ee3",
+        "added_records": {},
+        "catalog_before": "17ace497f7b1d3e79f9b1703a4549ba1f3b8386a24ebac50fe016725c64d4c51",
+        "catalog_after": "f65cf033803e4d37f05f4f96598d575adc0f97cb7bbf82923aa62f9dd50ce4a0"
+      },
+      "files": {
+        "peritheos/data/materials/nacl_b2.eosmat": {
+          "before": "289af443c839eaf738dd68dfbadff545429f791d294876416b6a7065519ae039",
+          "after": "36d658cc6f52338af9f45dfd3a589e85fa4b4dc317fdd1e7ea5709284936d680"
+        },
+        "peritheos/data/audits/nacl_b2.audit.json": {
+          "before": "dd6d5adb7e2f03c06c41ec9277592f75cf4983308c4bd8ceb49a7134705b7810",
+          "after": "5b053b837955810195da0ab7d35cf5f88e661e478f874955e031de8b7fd66b48"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "08db059ca95531bd2546cc9b6a7f52ecf132a31c4ee005a3cfa4b84b07742291",
+          "catalog_revision_sha256": "08db059ca95531bd2546cc9b6a7f52ecf132a31c4ee005a3cfa4b84b07742291",
+          "catalog_revision_content_sha256": "4f93440944cbe3384fd761975a1781561112949450fa44460f35ff64e76279c4",
+          "after_record_sha256": "289af443c839eaf738dd68dfbadff545429f791d294876416b6a7065519ae039",
+          "after_audit_sha256": "dd6d5adb7e2f03c06c41ec9277592f75cf4983308c4bd8ceb49a7134705b7810",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  4,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              12,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "default_flags": [
+            [
+              2,
+              {
+                "default": false
+              }
+            ],
+            [
+              13,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                1,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              7,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              8,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              9,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              10,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              11,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              12,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              13,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "08db059ca95531bd2546cc9b6a7f52ecf132a31c4ee005a3cfa4b84b07742291",
+          "after": "9f5269560c8f28bcf26a1f32f9c6142fb45f7e52b97b4200e1849c183ef8387b"
+        },
+        "catalog_scientific_sha256": {
+          "before": "17ace497f7b1d3e79f9b1703a4549ba1f3b8386a24ebac50fe016725c64d4c51",
+          "after": "f65cf033803e4d37f05f4f96598d575adc0f97cb7bbf82923aa62f9dd50ce4a0"
+        }
+      },
+      "refit_rows": {
+        "nacl_b2_fei_2007_staged_thermal_refit": {
+          "before": {
+            "dataset_identifiers": [
+              "nacl_b2_fei_2007_figure3_digitized",
+              "nacl_b2_fei_2007_figure4_digitized"
+            ],
+            "experimental_pressure_range_gpa": [
+              31.46241121667742,
+              107.53915690434465
+            ],
+            "experimental_temperature_range_k": [
+              300.0,
+              1000.0
+            ],
+            "fit_kind": "stored_staged_thermal_refit_reproduction",
+            "fixed_parameters": [
+              "V0",
+              "gamma0",
+              "theta0",
+              "n",
+              "Tr"
+            ],
+            "free_parameters": [
+              "K0",
+              "K0_prime",
+              "q"
+            ],
+            "label": "Peritheos refit of Fei et al. (2007), digitized Vinet thermal",
+            "material_identifier": "nacl_b2",
+            "model": "Vinet",
+            "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+            "observations": 24,
+            "original_publication_reproduction_status": "not_reproduced",
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910688628862,
+                "refit_error": 2.129618146414732,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.246912395711911,
+                "refit_error": 0.2700688894059465,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": null,
+                "refit": 0.9933854990920269,
+                "refit_error": 0.4388146078612062,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Vector marker centers recovered with exact path and axis coordinates, including both touching hot markers. Figure 3/4 cold rows are duplicates and are not pooled. Original unrounded measurements, P/V/T errors and measured Pt cells are missing. Sata/Ono comparison paths and calculated curve vertices are excluded from fits.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://www.pnas.org/doi/10.1073/pnas.0609013104",
+            "reason": "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+            "record_identifier": "nacl_b2_fei_2007_staged_thermal_refit",
+            "reproduction": {
+              "author_fit_reproduced": false,
+              "cold_fit_figure3": {
+                "conditional_standard_errors": {
+                  "K0": 2.129618146414732,
+                  "K0_prime": 0.2700688894059465
+                },
+                "fixed_parameters": {
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "q": 0.5,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "K0",
+                  "K0_prime"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "K0": 26.88910688628862,
+                  "K0_prime": 5.246912395711911
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.8729577722867148,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "cold_fit_figure4_sensitivity": {
+                "conditional_standard_errors": {
+                  "K0": 2.1310072694453197,
+                  "K0_prime": 0.2707589922151107
+                },
+                "fixed_parameters": {
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "q": 0.5,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "K0",
+                  "K0_prime"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "K0": 26.834139970029497,
+                  "K0_prime": 5.252541698770625
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.876155123107606,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "coordinate_sensitivity": {
+                "bound_pt": 0.357,
+                "common_offset_q_range": [
+                  0.310261600551717,
+                  2.001436116436609
+                ],
+                "meaning": "One printed stroke-width coordinate perturbations; not source errors, statistical interval, or confidence on q.",
+                "pressure_bound_gpa": 0.2868926234040091,
+                "volume_bound_a3": 0.06169532532619026
+              },
+              "curve_checks": [
+                {
+                  "figure": 3,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.0475673070843996,
+                  "max_horizontal_difference_pt": 0.06445964701274699,
+                  "printed_linewidth_pt": 0.365,
+                  "rmse_gpa": 0.017962412404369354,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 3,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.0475673070843996,
+                  "max_horizontal_difference_pt": 0.06445964701274699,
+                  "printed_linewidth_pt": 0.365,
+                  "rmse_gpa": 0.017962412404369354,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.07934913692278656,
+                  "max_horizontal_difference_pt": 0.09873952681433405,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.022631971206275366,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.07934913692278656,
+                  "max_horizontal_difference_pt": 0.09873952681433405,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.022631971206275366,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.16785995246158336,
+                  "max_horizontal_difference_pt": 0.20887955332471556,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.05538917951688756,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 1000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.0755343910607138,
+                  "max_horizontal_difference_pt": 0.0939925791354383,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.024177193482154795,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 1000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.18096971366122716,
+                  "max_horizontal_difference_pt": 0.2251929206491939,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.06153415930046399,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 2000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.08786710693161126,
+                  "max_horizontal_difference_pt": 0.10933901611827523,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.023703273704173407,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 2000,
+                  "vertices": 24
+                }
+              ],
+              "doi": "10.1073/pnas.0609013104",
+              "figure3_vs_figure4_same_cold_rows": {
+                "duplicate_observations_not_pooled": true,
+                "max_pressure_difference_gpa": 0.05576934479618245,
+                "max_volume_difference_a3": 0.010969720312417053
+              },
+              "hot_excluding_touching_points_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.4026122915967163
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 10,
+                "parameters": {
+                  "q": 0.6715189318200832
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.7840097272713265,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_integrated_law_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.4353887705712372
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "integrated",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.946104706307448
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.873744077556127,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_published_cold": {
+                "conditional_standard_errors": {
+                  "q": 0.4359799805751579
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.9812191728750327
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.8735510606987282,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_volume_residual_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.3469895321221099
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.8548425226780204
+                },
+                "residual_direction": "volume",
+                "rmse_a3": 0.14642116189307092,
+                "solver_success": true,
+                "weighting": "equal volume weights; no experimental error weights recovered"
+              },
+              "missing_for_exact_reproduction": [
+                "original unrounded NaCl cell parameters and temperatures",
+                "paired measured Pt cells for independent pressure reduction",
+                "P/V/T uncertainty columns and calibration covariance",
+                "author weights, residual direction and optimization/covariance details"
+              ],
+              "native_max_difference_gpa": 1.1368683772161603e-13,
+              "normalization": "V0 and volumes: A^3 per B2 cell, one NaCl FU, two atoms; molar volume = V*N_A*1e-30 m^3/mol(FU); Debye energy uses n=2; reference 300 K.",
+              "published_observation_comparisons": {
+                "figure3_300k": {
+                  "max_abs_residual_gpa": 3.982041377018035,
+                  "mean_residual_gpa": -0.019965818259788826,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    0.18134704719156147,
+                    -0.8338620482352255,
+                    -0.5366916131900794,
+                    0.2042533865009446,
+                    1.6136525908029427,
+                    -0.4550054110734152,
+                    1.5642085521895552,
+                    -3.009162356193201,
+                    0.7941462393091712,
+                    2.9277328471555393,
+                    1.291832323442776,
+                    -3.982041377018035
+                  ],
+                  "rmse_gpa": 1.873020137884707
+                },
+                "figure4_1000k": {
+                  "max_abs_residual_gpa": 3.4959463081891187,
+                  "mean_residual_gpa": 0.6803014211046078,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    -0.8604952638337267,
+                    0.5885388360264727,
+                    0.028811411154897826,
+                    0.1215548870687897,
+                    0.9196279965956222,
+                    2.5270412519421654,
+                    3.4959463081891187,
+                    3.4377570767700263,
+                    1.9242270587966601,
+                    0.12541324166926415,
+                    -0.7768049083306181,
+                    -3.3680008427933785
+                  ],
+                  "rmse_gpa": 2.0008151879503355
+                },
+                "figure4_300k": {
+                  "max_abs_residual_gpa": 4.03429061753755,
+                  "mean_residual_gpa": 0.011593262801575873,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    0.20697207140130658,
+                    -0.8474984166900299,
+                    -0.5255950322300151,
+                    0.17136175179296487,
+                    1.6997463481594224,
+                    -0.33720694611265856,
+                    1.5768538854816398,
+                    -2.8730580402269794,
+                    0.7468363850880451,
+                    2.9246445450105796,
+                    1.4303532194821855,
+                    -4.03429061753755
+                  ],
+                  "rmse_gpa": 1.8762374641766457
+                }
+              },
+              "published_parameters": {
+                "K0": 26.86,
+                "K0_prime": 5.25,
+                "V0": 41.35,
+                "gamma0": 1.7,
+                "q": 0.5,
+                "theta0": 290.0
+              },
+              "qualification": "The source describes a least-squares cold EOS and Mie-Gruneisen thermal fit. q is the remaining thermal parameter once source-adopted gamma0/theta0 are fixed. These diagnostics use only study markers, fixed V0, cold K0/K0_prime free followed by hot q free. Conditional errors omit cold-stage and Pt-calibration covariance. Graphical agreement and q proximity do not establish author-fit parity, theta convention uniqueness or absolute pressure accuracy.",
+              "source_error_weighted_fit": {
+                "reason": "No P/V/T experimental uncertainties recovered; graphical stroke widths are not source-error weights.",
+                "status": "not_possible"
+              },
+              "source_sha256": "eab6fc6fd74ad84df6fcf4188d7337c5cd32dc10b62328580d0242d709eeeb8a",
+              "staged_cold_then_hot": {
+                "cold_stage_parameters": {
+                  "K0": 26.88910688628862,
+                  "K0_prime": 5.246912395711911,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "conditional_standard_errors": {
+                  "q": 0.4388146078612062
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.9933854990920269
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.8740067298343606,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              }
+            },
+            "reproduction_status": "independent_refit_reproduced",
+            "solver_success": true,
+            "source_notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q with the cold fit frozen. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
+            "status": "parity"
+          },
+          "after": {
+            "dataset_identifiers": [
+              "nacl_b2_fei_2007_figure3_digitized",
+              "nacl_b2_fei_2007_figure4_digitized"
+            ],
+            "experimental_pressure_range_gpa": [
+              31.46241121667742,
+              107.53915690434465
+            ],
+            "experimental_temperature_range_k": [
+              300.0,
+              1000.0
+            ],
+            "fit_kind": "stored_staged_thermal_refit_reproduction",
+            "fixed_parameters": [
+              "V0",
+              "gamma0",
+              "theta0",
+              "n",
+              "Tr"
+            ],
+            "free_parameters": [
+              "K0",
+              "K0_prime",
+              "q"
+            ],
+            "label": "Peritheos refit of Fei et al. (2007), digitized Vinet thermal",
+            "material_identifier": "nacl_b2",
+            "model": "Vinet",
+            "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+            "observations": 24,
+            "original_publication_reproduction_status": "not_reproduced",
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 26.88910688628862,
+                "published_error": null,
+                "refit": 26.88910684272275,
+                "refit_error": 2.1296181357073074,
+                "relative_difference": 1.6202051380393563e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.246912395711911,
+                "published_error": null,
+                "refit": 5.2469124012106825,
+                "refit_error": 0.27006889403636436,
+                "relative_difference": 1.0480013389651975e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "q",
+                "published": 0.9933854990920269,
+                "published_error": 0.4388146078612062,
+                "refit": 0.9933853990496189,
+                "refit_error": 0.43881448265358847,
+                "relative_difference": 1.0070854478533771e-07,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Vector marker centers recovered with exact path and axis coordinates, including both touching hot markers. Figure 3/4 cold rows are duplicates and are not pooled. Original unrounded measurements, P/V/T errors and measured Pt cells are missing. Sata/Ono comparison paths and calculated curve vertices are excluded from fits.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://www.pnas.org/doi/10.1073/pnas.0609013104",
+            "reason": "Independent Peritheos staged refit of digitized Fei (2007) NaCl-B2 study markers: 12 Figure 3 rows at 300 K determine K0/K0-prime with V0 fixed; then all 12 Figure 4 rows at 1000 K determine q with the cold fit frozen. The printed variable-exponent Debye law, V0, gamma0 and theta0 are inherited from the published record. Equal pressure weights are an analyst choice. Duplicate Figure 4 cold markers, other-paper comparisons and calculated curve vertices are excluded. This is a conditional figure-data refit, not reproduction of the authors' fit or independent validation of pressure accuracy. Original unrounded measurements, P/V/T errors, measured Pt cells, source weights and calibration covariance remain unavailable. Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated. Coverage consists of separate 300 and 1000 K series, not a validated P-T rectangle.",
+            "record_identifier": "nacl_b2_fei_2007_staged_thermal_refit",
+            "reproduction": {
+              "author_fit_reproduced": false,
+              "cold_fit_figure3": {
+                "conditional_standard_errors": {
+                  "K0": 2.1296181357073074,
+                  "K0_prime": 0.27006889403636436
+                },
+                "fixed_parameters": {
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "q": 0.5,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "K0",
+                  "K0_prime"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "K0": 26.88910684272275,
+                  "K0_prime": 5.2469124012106825
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.872957772286715,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "cold_fit_figure4_sensitivity": {
+                "conditional_standard_errors": {
+                  "K0": 2.1310072694453197,
+                  "K0_prime": 0.2707589922151107
+                },
+                "fixed_parameters": {
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "q": 0.5,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "K0",
+                  "K0_prime"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "K0": 26.834139970029497,
+                  "K0_prime": 5.252541698770625
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.876155123107606,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "coordinate_sensitivity": {
+                "bound_pt": 0.357,
+                "common_offset_q_range": [
+                  0.3102616711125015,
+                  2.001435807337506
+                ],
+                "meaning": "One printed stroke-width coordinate perturbations; not source errors, statistical interval, or confidence on q.",
+                "pressure_bound_gpa": 0.2868926234040091,
+                "volume_bound_a3": 0.06169532532619026
+              },
+              "curve_checks": [
+                {
+                  "figure": 3,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.0475673070843996,
+                  "max_horizontal_difference_pt": 0.06445964701274699,
+                  "printed_linewidth_pt": 0.365,
+                  "rmse_gpa": 0.017962412404369354,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 3,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.0475673070843996,
+                  "max_horizontal_difference_pt": 0.06445964701274699,
+                  "printed_linewidth_pt": 0.365,
+                  "rmse_gpa": 0.017962412404369354,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.07934913692278656,
+                  "max_horizontal_difference_pt": 0.09873952681433405,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.022631971206275366,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.07934913692278656,
+                  "max_horizontal_difference_pt": 0.09873952681433405,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.022631971206275366,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 300,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.16785995252141106,
+                  "max_horizontal_difference_pt": 0.20887955339916323,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.05538917954661642,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 1000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.07553439111686089,
+                  "max_horizontal_difference_pt": 0.09399257920530595,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.024177193496968126,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 1000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "printed",
+                  "max_abs_residual_gpa": 0.18096971380589366,
+                  "max_horizontal_difference_pt": 0.22519292082921227,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.06153415936681445,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 2000,
+                  "vertices": 24
+                },
+                {
+                  "figure": 4,
+                  "law": "integrated",
+                  "max_abs_residual_gpa": 0.08786710707455825,
+                  "max_horizontal_difference_pt": 0.10933901629615389,
+                  "printed_linewidth_pt": 0.357,
+                  "rmse_gpa": 0.023703273706960067,
+                  "role": "calculated curve, excluded from fits",
+                  "temperature_k": 2000,
+                  "vertices": 24
+                }
+              ],
+              "doi": "10.1073/pnas.0609013104",
+              "figure3_vs_figure4_same_cold_rows": {
+                "duplicate_observations_not_pooled": true,
+                "max_pressure_difference_gpa": 0.05576934479618245,
+                "max_volume_difference_a3": 0.010969720312417053
+              },
+              "hot_excluding_touching_points_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.40261228875604466
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 10,
+                "parameters": {
+                  "q": 0.6715189377405272
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.7840097272718185,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_integrated_law_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.43538873100494413
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "integrated",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.9461044161677808
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.8737440775557666,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_published_cold": {
+                "conditional_standard_errors": {
+                  "q": 0.4359800244069485
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.9812193423087391
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.873551060698402,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              },
+              "hot_q_only_volume_residual_sensitivity": {
+                "conditional_standard_errors": {
+                  "q": 0.34699015211720463
+                },
+                "fixed_parameters": {
+                  "K0": 26.86,
+                  "K0_prime": 5.25,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.8548431468339167
+                },
+                "residual_direction": "volume",
+                "rmse_a3": 0.1464211618927991,
+                "solver_success": true,
+                "weighting": "equal volume weights; no experimental error weights recovered"
+              },
+              "missing_for_exact_reproduction": [
+                "original unrounded NaCl cell parameters and temperatures",
+                "paired measured Pt cells for independent pressure reduction",
+                "P/V/T uncertainty columns and calibration covariance",
+                "author weights, residual direction and optimization/covariance details"
+              ],
+              "native_max_difference_gpa": 1.1368683772161603e-13,
+              "normalization": "V0 and volumes: A^3 per B2 cell, one NaCl FU, two atoms; molar volume = V*N_A*1e-30 m^3/mol(FU); Debye energy uses n=2; reference 300 K.",
+              "published_observation_comparisons": {
+                "figure3_300k": {
+                  "max_abs_residual_gpa": 3.982041377018035,
+                  "mean_residual_gpa": -0.019965818259788826,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    0.18134704719156147,
+                    -0.8338620482352255,
+                    -0.5366916131900794,
+                    0.2042533865009446,
+                    1.6136525908029427,
+                    -0.4550054110734152,
+                    1.5642085521895552,
+                    -3.009162356193201,
+                    0.7941462393091712,
+                    2.9277328471555393,
+                    1.291832323442776,
+                    -3.982041377018035
+                  ],
+                  "rmse_gpa": 1.873020137884707
+                },
+                "figure4_1000k": {
+                  "max_abs_residual_gpa": 3.4959463082453084,
+                  "mean_residual_gpa": 0.680301421160026,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    -0.8604952637819281,
+                    0.5885388360793584,
+                    0.028811411208224058,
+                    0.12155488712326701,
+                    0.9196279966511725,
+                    2.527041251998085,
+                    3.4959463082453084,
+                    3.4377570768266708,
+                    1.9242270588533472,
+                    0.12541324172612178,
+                    -0.7768049082733626,
+                    -3.3680008427359525
+                  ],
+                  "rmse_gpa": 2.0008151879693523
+                },
+                "figure4_300k": {
+                  "max_abs_residual_gpa": 4.03429061753755,
+                  "mean_residual_gpa": 0.011593262801575873,
+                  "observations": 12,
+                  "pressure_residuals_gpa": [
+                    0.20697207140130658,
+                    -0.8474984166900299,
+                    -0.5255950322300151,
+                    0.17136175179296487,
+                    1.6997463481594224,
+                    -0.33720694611265856,
+                    1.5768538854816398,
+                    -2.8730580402269794,
+                    0.7468363850880451,
+                    2.9246445450105796,
+                    1.4303532194821855,
+                    -4.03429061753755
+                  ],
+                  "rmse_gpa": 1.8762374641766457
+                }
+              },
+              "published_parameters": {
+                "K0": 26.86,
+                "K0_prime": 5.25,
+                "V0": 41.35,
+                "gamma0": 1.7,
+                "q": 0.5,
+                "theta0": 290.0
+              },
+              "qualification": "The source describes a least-squares cold EOS and Mie-Gruneisen thermal fit. q is the remaining thermal parameter once source-adopted gamma0/theta0 are fixed. These diagnostics use only study markers, fixed V0, cold K0/K0_prime free followed by hot q free. Conditional errors omit cold-stage and Pt-calibration covariance. Graphical agreement and q proximity do not establish author-fit parity, theta convention uniqueness or absolute pressure accuracy.",
+              "source_error_weighted_fit": {
+                "reason": "No P/V/T experimental uncertainties recovered; graphical stroke widths are not source-error weights.",
+                "status": "not_possible"
+              },
+              "source_sha256": "eab6fc6fd74ad84df6fcf4188d7337c5cd32dc10b62328580d0242d709eeeb8a",
+              "staged_cold_then_hot": {
+                "cold_stage_parameters": {
+                  "K0": 26.88910684272275,
+                  "K0_prime": 5.2469124012106825,
+                  "V0": 41.35,
+                  "gamma0": 1.7,
+                  "theta0": 290.0
+                },
+                "conditional_standard_errors": {
+                  "q": 0.43881448265358847
+                },
+                "free_parameters": [
+                  "q"
+                ],
+                "law": "printed",
+                "observations": 12,
+                "parameters": {
+                  "q": 0.9933853990496189
+                },
+                "residual_direction": "pressure",
+                "rmse_gpa": 1.8740067288353497,
+                "solver_success": true,
+                "weighting": "equal pressure weights; no experimental error weights recovered"
+              }
+            },
+            "reproduction_status": "independent_refit_reproduced",
+            "solver_success": true,
+            "source_notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q with the cold fit frozen. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "crates/peritheos/tests/audits/nacl_b2.audit.json",
+        "crates/peritheos/tests/data/nacl_b2.eosmat",
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/nacl_b2.md",
+        "docs/reconstruction-reports/figures/nacl_b2_fei_2007_staged_thermal_refit-curves-dark.svg",
+        "docs/reconstruction-reports/figures/nacl_b2_fei_2007_staged_thermal_refit-curves.svg",
+        "docs/reconstruction-reports/figures/nacl_b2_fei_2007_staged_thermal_refit-dark.svg",
+        "docs/reconstruction-reports/figures/nacl_b2_fei_2007_staged_thermal_refit.svg",
+        "docs/reconstruction-reports/nacl_b2.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "5856b5337d540eda7f3cd5d5d83d18131016c598618c4bcdbdb98d381914d008",
+      "content_sha256": "44f6355d08f03274b044bd2343835f53e2fcedcf18236cfd828c3d69ef80e2c2"
     }
   ]
 }

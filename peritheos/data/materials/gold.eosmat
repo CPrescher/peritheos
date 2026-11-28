@@ -1307,16 +1307,24 @@
           "alpha0": {"value": 3.824e-05, "error": null, "fixed": true},
           "alpha1": {"value": 1.499e-08, "error": null, "fixed": true},
           "dK_dT": {"value": 0, "error": null, "fixed": true},
-          "beta1": {"value": 1.0917527108795146e-06, "error": null},
-          "beta2": {"value": 3.9664802649941097e-10, "error": null},
-          "beta3": {"value": 1.6537830789802096e-13, "error": null},
-          "kprime_log_coefficient": {"value": 0.0003583216931587801, "error": null}
+          "beta1": {"value": 1.0917527108795146e-06, "error": 4.060873824366569e-07},
+          "beta2": {"value": 3.9664802649941097e-10, "error": 3.5734409133861563e-10},
+          "beta3": {"value": 1.6537830789802096e-13, "error": 8.924068369965784e-14},
+          "kprime_log_coefficient": {"value": 0.0003583216931587801, "error": 2.0495000910985764e-05}
         },
         "thermal_expansion_law": "linear_temperature",
         "bulk_modulus_law": "reciprocal_cubic"
       },
       "parameter_error_confidence": null,
-      "parameter_covariance": null,
+      "parameter_covariance": {
+        "parameter_order": ["beta1", "beta2", "beta3", "kprime_log_coefficient"],
+        "matrix": [
+          [1.6490696217425564e-13, -1.4461795088612927e-16, 3.5548696120930676e-20, 2.577236064360357e-13],
+          [-1.4461795088612927e-16, 1.2769479961462087e-19, -3.156278650215525e-23, -1.5263038910508888e-16],
+          [3.5548696120930676e-20, -3.156278650215525e-23, 7.963899627182378e-27, 2.503590516403447e-19],
+          [2.577236064360357e-13, -1.5263038910508888e-16, 2.503590516403447e-19, 4.2004506234130725e-10]
+        ]
+      },
       "validity": {
         "pressure_gpa": [8.628704299040267, 140.54513210399975],
         "temperature_k": [300.0, 2330.0],
@@ -1329,7 +1337,7 @@
       "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "refit",
-      "notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', which is then held fixed while Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Parameter errors are unset because calibrant, fixed-anchor and inter-stage uncertainties are not propagated.",
+      "notes": "Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', then Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Errors and covariance cover only those coefficients, with K0' held fixed, and omit calibrant, fixed-anchor and inter-stage uncertainties.",
       "fit_datasets": ["gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"],
       "reference": {
         "authors": ["Hirose", "Sata", "Komabayashi", "Ohishi"],

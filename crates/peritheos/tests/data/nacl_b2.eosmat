@@ -650,12 +650,12 @@
           "Tr": {"value": 300.0, "error": null, "fixed": true},
           "theta0": {"value": 290.0, "error": null, "fixed": true},
           "gamma0": {"value": 1.7, "error": null, "fixed": true},
-          "q": {"value": 0.9933854990920269, "error": null},
+          "q": {"value": 0.9933854990920269, "error": 0.4388146078612062},
           "n": {"value": 2, "error": null, "fixed": true}
         },
         "debye_temperature_law": "variable_exponent"
       },
-      "parameter_error_confidence": null,
+      "parameter_error_confidence": 0.6826894921370859,
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [31.46241121667742, 107.53915690434465],
@@ -667,7 +667,7 @@
       "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "refit",
-      "notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q with the cold fit frozen. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
+      "notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q, the only parameter with an error, with K0 and K0' held fixed. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",
       "fit_datasets": ["nacl_b2_fei_2007_figure3_digitized", "nacl_b2_fei_2007_figure4_digitized"],
       "reference": {
         "authors": ["Fei", "Ricolleau", "Frank", "Mibe", "Shen", "Prakapenka"],

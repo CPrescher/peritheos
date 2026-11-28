@@ -1330,7 +1330,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 | Thermal | Tr | 300.0 | Not reported | Yes |
 | Thermal | theta0 | 290.0 | Not reported | Yes |
 | Thermal | gamma0 | 1.7 | Not reported | Yes |
-| Thermal | q | 0.9933854990920269 | Not reported | Not listed |
+| Thermal | q | 0.9933854990920269 | 0.4388146078612062 | Not listed |
 | Thermal | n | 2 | Not reported | Yes |
 
 - **Reproduction status:** independent\_refit\_reproduced
@@ -1359,7 +1359,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Kind:** formula\_units
     - **Formula units:** 1
     - **Molar mass g mol:** 58.44277
-- **Errors from the Peritheos refit:** confidence level not stated; used as 1 sigma
+- **Errors from the Peritheos refit:** 1 sigma
 
 <details markdown="1">
 <summary>Thermal equation choices</summary>
@@ -1368,7 +1368,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 
 </details>
 
-Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q with the cold fit frozen. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.
+Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q, the only parameter with an error, with K0 and K0' held fixed. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.
 
 <details markdown="1">
 <summary>Source review</summary>

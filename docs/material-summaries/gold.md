@@ -2347,10 +2347,10 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 | Thermal | alpha0 | 3.824e-05 | Not reported | Yes |
 | Thermal | alpha1 | 1.499e-08 | Not reported | Yes |
 | Thermal | dK\_dT | 0 | Not reported | Yes |
-| Thermal | beta1 | 1.0917527108795146e-06 | Not reported | Not listed |
-| Thermal | beta2 | 3.9664802649941097e-10 | Not reported | Not listed |
-| Thermal | beta3 | 1.6537830789802096e-13 | Not reported | Not listed |
-| Thermal | kprime\_log\_coefficient | 0.0003583216931587801 | Not reported | Not listed |
+| Thermal | beta1 | 1.0917527108795146e-06 | 4.060873824366569e-07 | Not listed |
+| Thermal | beta2 | 3.9664802649941097e-10 | 3.5734409133861563e-10 | Not listed |
+| Thermal | beta3 | 1.6537830789802096e-13 | 8.924068369965784e-14 | Not listed |
+| Thermal | kprime\_log\_coefficient | 0.0003583216931587801 | 2.0495000910985764e-05 | Not listed |
 
 - **Reproduction status:** independent\_refit\_reproduced
 - **Original publication reproduction status:** not\_reproduced
@@ -2379,6 +2379,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Formula units:** 4
     - **Molar mass g mol:** 196.96657
 - **Errors from the Peritheos refit:** confidence level not stated; used as 1 sigma
+- **Parameter covariance:** supplied in the EOSMAT source
 
 <details markdown="1">
 <summary>Thermal equation choices</summary>
@@ -2388,7 +2389,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 
 </details>
 
-Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', which is then held fixed while Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Parameter errors are unset because calibrant, fixed-anchor and inter-stage uncertainties are not propagated.
+Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the author-confirmed Speziale (2001) variable-q MgO EOS; 300 K Hirose rows determine K0', then Fei and hot Hirose rows fit the thermal coefficients with equal pressure weights. Errors and covariance cover only those coefficients, with K0' held fixed, and omit calibrant, fixed-anchor and inter-stage uncertainties.
 
 <details markdown="1">
 <summary>Source review</summary>

@@ -3134,17 +3134,17 @@
               {
                 "parameter": "beta1",
                 "published": 1.0917527108795146e-06,
-                "published_error": null,
-                "refit": 1.0917527108795146e-06,
+                "published_error": 4.060873824366569e-07,
+                "refit": 1.0917589226596143e-06,
                 "refit_error": null,
-                "relative_difference": 0.0,
+                "relative_difference": 5.689731784354716e-06,
                 "similar": true,
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "beta2",
                 "published": 3.9664802649941097e-10,
-                "published_error": null,
+                "published_error": 3.5734409133861563e-10,
                 "refit": 3.966425201012182e-10,
                 "refit_error": null,
                 "relative_difference": 1.3882328474846988e-05,
@@ -3154,20 +3154,20 @@
               {
                 "parameter": "beta3",
                 "published": 1.6537830789802096e-13,
-                "published_error": null,
-                "refit": 1.6537830789802096e-13,
+                "published_error": 8.924068369965784e-14,
+                "refit": 1.6537969753564092e-13,
                 "refit_error": null,
-                "relative_difference": 0.0,
+                "relative_difference": 8.402780495343515e-06,
                 "similar": true,
                 "within_combined_2sigma": null
               },
               {
                 "parameter": "kprime_log_coefficient",
                 "published": 0.0003583216931587801,
-                "published_error": null,
-                "refit": 0.0003583216931587801,
+                "published_error": 2.0495000910985764e-05,
+                "refit": 0.00035832174142973633,
                 "refit_error": null,
-                "relative_difference": 0.0,
+                "relative_difference": 1.347140214064136e-07,
                 "similar": true,
                 "within_combined_2sigma": null
               }
@@ -3178,7 +3178,7 @@
               "fixed_parameters": ["V0", "K0", "Tr", "alpha0", "alpha1", "dK_dT"],
               "observations": 47,
               "solver_success": true,
-              "rmse_gpa": 0.3964628457007681,
+              "rmse_gpa": 0.39646284569240897,
               "dataset_identifiers": ["gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"]
             }
           }
