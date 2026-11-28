@@ -21,8 +21,8 @@ A missing thermal EOS is a coverage gap, not a defect in a static record.
 | Source EOS choices in normal discovery | 633 |
 | Published pressure-scale reference variants | 52 |
 | Materials with an executable thermal EOS | 66 |
-| Executable records with parameter covariance | 19 |
-| Executable records with known parameter-error confidence | 116 |
+| Executable records with parameter covariance | 20 |
+| Executable records with known parameter-error confidence | 118 |
 
 ## Scientific validation of stored records
 

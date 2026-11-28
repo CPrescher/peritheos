@@ -1927,14 +1927,27 @@
       "label": "Peritheos refit of Ross (1986) + Errandonea et al. (2006), BM3",
       "model": "BM3",
       "temperature_ref": 300.0,
-      "parameters": {"V0": 138.83326594378107, "K0": 7.3276753422964385, "K0_prime": 5.018612278319878},
+      "parameters": {
+        "V0": {"value": 138.83326594378107, "error": 9.337358309798619},
+        "K0": {"value": 7.3276753422964385, "error": 2.5960878079100294},
+        "K0_prime": {"value": 5.018612278319878, "error": 0.2853933942748412}
+      },
+      "parameter_error_confidence": 0.6826894921370859,
       "experimental_pressure_range_gpa": [1.6, 114.1347],
       "experimental_temperature_range_k": [298.0, 300.0],
       "determination_method": "experimental",
       "record_kind": "refit",
       "default": false,
-      "notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.",
+      "notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective; its errors are residual-scaled for equal pressure weights.",
       "fit_datasets": ["argon_fcc_ross_errandonea_selected49"],
+      "parameter_covariance": {
+        "parameter_order": ["V0", "K0", "K0_prime"],
+        "matrix": [
+          [87.18626020556533, -24.105287184531733, 2.5035838002972293],
+          [-24.105287184531733, 6.739671906379101, -0.7188641992885674],
+          [2.5035838002972293, -0.7188641992885674, 0.08144938949571494]
+        ]
+      },
       "reference": {
         "authors": ["Errandonea", "Boehler", "Japel", "Mezouar", "Benedetti"],
         "year": 2006,
@@ -1986,35 +1999,35 @@
               {
                 "parameter": "V0",
                 "published": 138.83326594378107,
-                "published_error": null,
+                "published_error": 9.337358309798619,
                 "refit": 138.8332661561028,
                 "refit_error": 9.337358309798619,
                 "difference": 2.123217370808561e-07,
                 "relative_difference": 1.5293289806121347e-09,
                 "similar": true,
-                "within_combined_2sigma": null
+                "within_combined_2sigma": true
               },
               {
                 "parameter": "K0",
                 "published": 7.3276753422964385,
-                "published_error": null,
+                "published_error": 2.5960878079100294,
                 "refit": 7.3276752850988105,
                 "refit_error": 2.5960878079100294,
                 "difference": -5.7197627967298104e-08,
                 "relative_difference": -7.805698983024648e-09,
                 "similar": true,
-                "within_combined_2sigma": null
+                "within_combined_2sigma": true
               },
               {
                 "parameter": "K0_prime",
                 "published": 5.018612278319878,
-                "published_error": null,
+                "published_error": 0.2853933942748412,
                 "refit": 5.018612283878057,
                 "refit_error": 0.2853933942748412,
                 "difference": 5.558178806097658e-09,
                 "relative_difference": 1.1075130928341838e-09,
                 "similar": true,
-                "within_combined_2sigma": null
+                "within_combined_2sigma": true
               }
             ],
             "fit": {

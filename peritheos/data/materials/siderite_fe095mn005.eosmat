@@ -75,7 +75,7 @@
         "thermal_expansion_law": "linear_temperature",
         "reference_volume_law": "integrated_expansivity"
       },
-      "parameter_error_confidence": null,
+      "parameter_error_confidence": 0.6826894921370859,
       "parameter_covariance": {
         "parameter_order": ["rt_eos.K0", "rt_eos.K0_prime", "alpha0", "alpha1", "dK_dT"],
         "matrix": [

@@ -162,6 +162,10 @@ All notable changes to Peritheos are documented here. The project follows
   formula mass on six Mg0.9375Fe0.0625SiO3 bridgmanite records (103.8586 to
   102.35825 g/mol) and two MgGeO3 post-perovskite records (145.916 to
   144.932 g/mol). No coefficient changes.
+- The Peritheos refit of the Ross et al. (1986) and Errandonea et al. (2006)
+  argon data stores its residual-scaled errors and covariance (V0-K0
+  correlation -0.99), and the siderite joint thermal refit states its errors
+  as 1 sigma.
 - The snapshot history check tests catalog revisions once, on the current
   catalog; it failed for a revised material that also has an older recorded
   change.

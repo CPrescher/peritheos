@@ -59100,6 +59100,1086 @@
       "created_files": [],
       "previous_sha256": "644263e096e0c57229d8bbcd22d4419e89cd010b4759ea01820e6c0c8e9d8821",
       "content_sha256": "b523e2e731afa9a7f252ba7182d37024d14678fd901552cfe311837138526efd"
+    },
+    {
+      "id": "2026-11-28-argon-fcc-ross-errandonea-refit-covariance",
+      "material": "argon_fcc",
+      "kind": "set_fields",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "The Peritheos refit stores V0, K0 and K0' without errors; rerunning scripts/fit_argon_errandonea_combined.py's preferred fit (49 rows, equal pressure weights, no active bound) reproduces the stored coefficients and gives the residual-scaled covariance s^2 (J^T J)^-1 with s^2 = RSS/(49-3), whose square-root diagonal becomes the errors at one standard deviation. They are conditional on that fit objective, and the audit states that \"fits depend strongly on the residual objective\"; V0 and K0 correlate at -0.994.",
+      "source": {
+        "citation": "Peritheos refit of Ross et al. (1986), J. Chem. Phys. 85, 1028-1033, doi:10.1063/1.451346, Table I, and Errandonea, Boehler, Japel, Mezouar and Benedetti (2006), Physical Review B 73, 092106, doi:10.1103/PhysRevB.73.092106, Figure 5",
+        "location": "Bundled dataset argon_fcc_ross_errandonea_selected49; argon_fcc.audit.json records.argon_fcc_ross_1986_errandonea_2006_bm3_refit.evidence.fit_provenance (objective, uncertainty_note)"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Adds the errors and covariance of a Peritheos refit computed from bundled data; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "V0"
+          ],
+          "before_present": true,
+          "before": 138.83326594378107,
+          "after_present": true,
+          "after": {
+            "value": 138.83326594378107,
+            "error": 9.337358309798619
+          }
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "K0"
+          ],
+          "before_present": true,
+          "before": 7.3276753422964385,
+          "after_present": true,
+          "after": {
+            "value": 7.3276753422964385,
+            "error": 2.5960878079100294
+          }
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "K0_prime"
+          ],
+          "before_present": true,
+          "before": 5.018612278319878,
+          "after_present": true,
+          "after": {
+            "value": 5.018612278319878,
+            "error": 0.2853933942748412
+          }
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameter_covariance"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": {
+            "parameter_order": [
+              "V0",
+              "K0",
+              "K0_prime"
+            ],
+            "matrix": [
+              [
+                87.18626020556533,
+                -24.105287184531733,
+                2.5035838002972293
+              ],
+              [
+                -24.105287184531733,
+                6.739671906379101,
+                -0.7188641992885674
+              ],
+              [
+                2.5035838002972293,
+                -0.7188641992885674,
+                0.08144938949571494
+              ]
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": 0.6826894921370859
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations."
+            ],
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": null,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "difference": 2.123217370808561e-07,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": null,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "difference": -5.7197627967298104e-08,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": null,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "difference": 5.558178806097658e-09,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "selected_multi_source_bm3",
+              "objective": "equal pressure weights",
+              "absolute_sigma": false,
+              "fixed_parameters": [],
+              "observations": 49,
+              "degrees_of_freedom": 46,
+              "solver_success": true,
+              "rmse_gpa": 1.202819364774037,
+              "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+              "dataset_identifiers": [
+                "argon_fcc_ross_errandonea_selected49"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/argon_fcc/#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report_path": "docs/reconstruction-reports/argon_fcc.md#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations."
+            ],
+            "parameters": [
+              {
+                "difference": 2.123217370808561e-07,
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": 9.337358309798619,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": -5.7197627967298104e-08,
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": 2.5960878079100294,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": 5.558178806097658e-09,
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": 0.2853933942748412,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "selected_multi_source_bm3",
+              "objective": "equal pressure weights",
+              "absolute_sigma": false,
+              "fixed_parameters": [],
+              "observations": 49,
+              "degrees_of_freedom": 46,
+              "solver_success": true,
+              "rmse_gpa": 1.202819364774037,
+              "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+              "dataset_identifiers": [
+                "argon_fcc_ross_errandonea_selected49"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/argon_fcc/#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report_path": "docs/reconstruction-reports/argon_fcc.md#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations."
+            ],
+            "parameters": [
+              {
+                "difference": 2.123217370808561e-07,
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": 9.337358309798619,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": -5.7197627967298104e-08,
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": 2.5960878079100294,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": 5.558178806097658e-09,
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": 0.2853933942748412,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "selected_multi_source_bm3",
+              "objective": "equal pressure weights",
+              "absolute_sigma": false,
+              "fixed_parameters": [],
+              "observations": 49,
+              "degrees_of_freedom": 46,
+              "solver_success": true,
+              "rmse_gpa": 1.202819364774037,
+              "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+              "dataset_identifiers": [
+                "argon_fcc_ross_errandonea_selected49"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json",
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/argon_fcc/#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report_path": "docs/reconstruction-reports/argon_fcc.md#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "source_status": "parity",
+            "basis_code": "registered_peritheos_refit_reproduced"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Reproduction of the registered Peritheos refit's stored coefficients under its declared protocol.",
+            "basis_code": "registered_peritheos_refit_reproduced",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.",
+              "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations."
+            ],
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": null,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "difference": 2.123217370808561e-07,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": null,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "difference": -5.7197627967298104e-08,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": null,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "difference": 5.558178806097658e-09,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "selected_multi_source_bm3",
+              "objective": "equal pressure weights",
+              "absolute_sigma": false,
+              "fixed_parameters": [],
+              "observations": 49,
+              "degrees_of_freedom": 46,
+              "solver_success": true,
+              "rmse_gpa": 1.202819364774037,
+              "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+              "dataset_identifiers": [
+                "argon_fcc_ross_errandonea_selected49"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/argon_fcc/#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report_path": "docs/reconstruction-reports/argon_fcc.md#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": true,
+          "before": 0.6826894921370859,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameter_covariance"
+          ],
+          "before_present": true,
+          "before": {
+            "parameter_order": [
+              "V0",
+              "K0",
+              "K0_prime"
+            ],
+            "matrix": [
+              [
+                87.18626020556533,
+                -24.105287184531733,
+                2.5035838002972293
+              ],
+              [
+                -24.105287184531733,
+                6.739671906379101,
+                -0.7188641992885674
+              ],
+              [
+                2.5035838002972293,
+                -0.7188641992885674,
+                0.08144938949571494
+              ]
+            ]
+          },
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "K0_prime"
+          ],
+          "before_present": true,
+          "before": {
+            "value": 5.018612278319878,
+            "error": 0.2853933942748412
+          },
+          "after_present": true,
+          "after": 5.018612278319878
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "K0"
+          ],
+          "before_present": true,
+          "before": {
+            "value": 7.3276753422964385,
+            "error": 2.5960878079100294
+          },
+          "after_present": true,
+          "after": 7.3276753422964385
+        },
+        {
+          "op": "set",
+          "record": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+          "path": [
+            "parameters",
+            "V0"
+          ],
+          "before_present": true,
+          "before": {
+            "value": 138.83326594378107,
+            "error": 9.337358309798619
+          },
+          "after_present": true,
+          "after": 138.83326594378107
+        }
+      ],
+      "document_sha256": {
+        "before": "37d8077b8e39104fdb28d3a52ba1f4d348b7d0ea32d32d610ce152ce03f0ed71",
+        "after": "cd3fdd44543968bb3a047e92d1c179fb592527ca8624c7f66c8ac56bfcf435ba"
+      },
+      "reference_sha256": {
+        "before": "985f93acb7ce0cdc9f52687ad2a9c67dc9256f2a088bd75cbf0f9c8731c87eab",
+        "after": "46d90858840ab39c7a85ff3d1ecceff26365a4f07e20dc5e5c3f2a84889064f6"
+      },
+      "scientific": {
+        "records_before": "7631eb099c923c03a65c95fb1afdced8ece4aaba293ecd9745044999c44422b1",
+        "records_after": "e9a40ffe6b667428e26812aa9c89c2ab3a1ce0e5b9bd2ddae79d5c6b34b1606f",
+        "added_records": {},
+        "catalog_before": "e0d0d74f8ca80c65ae98fb67030c4b75c90940ba40184dfb1146310326bbec8c",
+        "catalog_after": "471253f067e999afc62b17db65f9de97b5e422b28f6c46e158324e004d84b507"
+      },
+      "files": {
+        "peritheos/data/materials/argon_fcc.eosmat": {
+          "before": "42cb0e59b6138a91a265febc9fa14023cab0efa336870077feb9bb981a2f3413",
+          "after": "3755d56cab4c58f83a2f9ae59b2bc715e6dc6737c1205ced82c3793a72097145"
+        },
+        "peritheos/data/audits/argon_fcc.audit.json": {
+          "before": "6c8dfd092ec8343fbfa0a1e756bacc7ada2c6fd8ba981cc37386f40c9e364fed",
+          "after": "931a192cf9d3232c724bb0f58557e7c663645d62670952197a2692269eb47a3c"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "1185c326c0a7bc1efdae33ee5945c6ed7ef8569dd5f52f2ec76fa003a2e5a469",
+          "catalog_revision_sha256": "985f93acb7ce0cdc9f52687ad2a9c67dc9256f2a088bd75cbf0f9c8731c87eab",
+          "catalog_revision_content_sha256": "8d61f329f80a88d1d772d7fc5a36f4faec6f1b0fb718f61bdb9f59a194b6f691",
+          "after_record_sha256": "42cb0e59b6138a91a265febc9fa14023cab0efa336870077feb9bb981a2f3413",
+          "after_audit_sha256": "6c8dfd092ec8343fbfa0a1e756bacc7ada2c6fd8ba981cc37386f40c9e364fed",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  1
+                ]
+              ]
+            ],
+            [
+              13,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              0,
+              {
+                "default": true
+              }
+            ],
+            [
+              11,
+              {
+                "default": false
+              }
+            ],
+            [
+              12,
+              {
+                "default": false
+              }
+            ],
+            [
+              13,
+              {
+                "default": false
+              }
+            ],
+            [
+              14,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "check_text": [
+            [
+              11,
+              {
+                "warning_reason": null
+              }
+            ],
+            [
+              13,
+              {
+                "warning_reason": null
+              }
+            ],
+            [
+              14,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "985f93acb7ce0cdc9f52687ad2a9c67dc9256f2a088bd75cbf0f9c8731c87eab",
+          "after": "46d90858840ab39c7a85ff3d1ecceff26365a4f07e20dc5e5c3f2a84889064f6"
+        },
+        "catalog_scientific_sha256": {
+          "before": "e0d0d74f8ca80c65ae98fb67030c4b75c90940ba40184dfb1146310326bbec8c",
+          "after": "471253f067e999afc62b17db65f9de97b5e422b28f6c46e158324e004d84b507"
+        }
+      },
+      "refit_rows": {
+        "argon_fcc_ross_1986_errandonea_2006_bm3_refit": {
+          "before": {
+            "absolute_sigma": false,
+            "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+            "dataset_identifiers": [
+              "argon_fcc_ross_errandonea_selected49"
+            ],
+            "degrees_of_freedom": 46,
+            "experimental_pressure_range_gpa": [
+              1.6,
+              114.1347
+            ],
+            "experimental_temperature_range_k": [
+              298.0,
+              300.0
+            ],
+            "fit_kind": "selected_multi_source_bm3",
+            "fixed_parameters": [],
+            "label": "Peritheos refit of Ross (1986) + Errandonea et al. (2006), BM3",
+            "material_identifier": "argon_fcc",
+            "model": "BM3",
+            "objective": "equal pressure weights",
+            "observations": 49,
+            "parameters": [
+              {
+                "difference": 2.123217370808561e-07,
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": null,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -5.7197627967298104e-08,
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": null,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 5.558178806097658e-09,
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": null,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Exact 49 selected observations bundled with source-row identities; 41 Ross rows and eight resolved Errandonea markers. Row17 excluded without correction, no thermal correction or source weights recovered.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.73.092106/fulltext",
+            "qualification": "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations.",
+            "record_identifier": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "rmse_gpa": 1.202819364774037,
+            "solver_success": true,
+            "source_notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.",
+            "status": "parity"
+          },
+          "after": {
+            "absolute_sigma": false,
+            "covariance_convention": "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); one standard deviation, conditional on the equal pressure weights and the 49-row selection",
+            "dataset_identifiers": [
+              "argon_fcc_ross_errandonea_selected49"
+            ],
+            "degrees_of_freedom": 46,
+            "experimental_pressure_range_gpa": [
+              1.6,
+              114.1347
+            ],
+            "experimental_temperature_range_k": [
+              298.0,
+              300.0
+            ],
+            "fit_kind": "selected_multi_source_bm3",
+            "fixed_parameters": [],
+            "label": "Peritheos refit of Ross (1986) + Errandonea et al. (2006), BM3",
+            "material_identifier": "argon_fcc",
+            "model": "BM3",
+            "objective": "equal pressure weights",
+            "observations": 49,
+            "parameters": [
+              {
+                "difference": 2.123217370808561e-07,
+                "parameter": "V0",
+                "published": 138.83326594378107,
+                "published_error": 9.337358309798619,
+                "refit": 138.8332661561028,
+                "refit_error": 9.337358309798619,
+                "relative_difference": 1.5293289806121347e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": -5.7197627967298104e-08,
+                "parameter": "K0",
+                "published": 7.3276753422964385,
+                "published_error": 2.5960878079100294,
+                "refit": 7.3276752850988105,
+                "refit_error": 2.5960878079100294,
+                "relative_difference": -7.805698983024648e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": 5.558178806097658e-09,
+                "parameter": "K0_prime",
+                "published": 5.018612278319878,
+                "published_error": 0.2853933942748412,
+                "refit": 5.018612283878057,
+                "refit_error": 0.2853933942748412,
+                "relative_difference": 1.1075130928341838e-09,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "parity_basis": "registered_peritheos_refit_reproduced",
+            "primary_data_finding": "Exact 49 selected observations bundled with source-row identities; 41 Ross rows and eight resolved Errandonea markers. Row17 excluded without correction, no thermal correction or source weights recovered.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.73.092106/fulltext",
+            "qualification": "Selected-data refit is reproducible; this is not reproduction of the original Errandonea fit or validation as a pressure standard. Source table and digitized points checked; weighting, temperature pooling, and partial recovery remain limitations.",
+            "record_identifier": "argon_fcc_ross_1986_errandonea_2006_bm3_refit",
+            "rmse_gpa": 1.202819364774037,
+            "solver_success": true,
+            "source_notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "crates/peritheos/tests/data/argon_fcc.eosmat",
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/argon_fcc.md",
+        "docs/reconstruction-reports/argon_fcc.md",
+        "docs/reconstruction-reports/figures/argon_fcc_ross_1986_errandonea_2006_bm3_refit-dark.svg",
+        "docs/reconstruction-reports/figures/argon_fcc_ross_1986_errandonea_2006_bm3_refit.svg",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "f1e8e484950ac0c2e6b789b285b8c4caec3d024e57f5be8defc0f558be6b688d",
+      "content_sha256": "649306b63700043b7d443184eb9b61b5751b4bcebb191312ca24f93a282707e4"
+    },
+    {
+      "id": "2026-11-28-siderite-litasov-2013-joint-refit-one-sigma",
+      "material": "siderite_fe095mn005",
+      "kind": "set_fields",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "The stored errors and covariance of this Peritheos joint refit are residual-scaled one-standard-deviation estimates: the audit's covariance_scaling reads 'Local inverse-Jacobian covariance scaled by RSS/(111-5), converted to physical parameter units', absolute_sigma is false, and the original notes (superseded_record_text.notes) call the square roots of its diagonal 'standard errors'. 0.6826894921370859 is the normal-equivalent level of one standard deviation, as stored on the other residual-scaled refits. The covariance itself is unchanged.",
+      "source": {
+        "citation": "Peritheos joint refit of Litasov et al. (2013), Physics of the Earth and Planetary Interiors 224, 83-87, doi:10.1016/j.pepi.2013.07.011, Table 2 data",
+        "location": "siderite_fe095mn005.audit.json records.siderite_fe095mn005_litasov_2013_joint_thermal_refit.evidence.fit_provenance.covariance_scaling and .absolute_sigma; superseded_record_text.notes"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Sets the stated error confidence; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "siderite_fe095mn005_litasov_2013_joint_thermal_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": true,
+          "before": null,
+          "after_present": true,
+          "after": 0.6826894921370859
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "siderite_fe095mn005_litasov_2013_joint_thermal_refit",
+          "path": [
+            "parameter_error_confidence"
+          ],
+          "before_present": true,
+          "before": 0.6826894921370859,
+          "after_present": true,
+          "after": null
+        }
+      ],
+      "document_sha256": {
+        "before": "9bfcb5df6efd74d61f304c8081e1ecd013e4b7a06effb1bf66639b8bb314392e",
+        "after": "e5a929b615bc51cec9ddb782ef8f678f0f5b7841c6a444aef86b319646d50fe3"
+      },
+      "reference_sha256": {
+        "before": "e003ae1ad6c5b7dd38a40e51f2cb4ac2d70b5928b0d57f6f7cb39a6bfa88d42b",
+        "after": "3740db5b2d708a45a9dd00bbc45b95839a6929050677070be123d47cee136089"
+      },
+      "scientific": {
+        "records_before": "2b8e02b10ea68d155a8f5e5286b3fe8d790a9e0a6b4aad02a7e3e652a90e61b4",
+        "records_after": "7c38b11e1fe1f17a10517edf2d7cd262e1d137f171bb027c81768308ecae9f3f",
+        "added_records": {},
+        "catalog_before": "471253f067e999afc62b17db65f9de97b5e422b28f6c46e158324e004d84b507",
+        "catalog_after": "b72467e14100b6b5e3a372c6032748470ee6487170ecd4af9971f5222c3d6f6d"
+      },
+      "files": {
+        "peritheos/data/materials/siderite_fe095mn005.eosmat": {
+          "before": "3fe5c35b233e3b92d2d22739306faa0c6f0ce320388f784347df3d9fec805acd",
+          "after": "cb020c6b15a4d3c4a3187df0d73790803d8f12fe2a780b981722f5efef2cda6e"
+        },
+        "peritheos/data/audits/siderite_fe095mn005.audit.json": {
+          "before": "2fcb2076dd869a5ca1d273c3af2eeba96f5a4a1b443f31dc2d08a8935a2e5605",
+          "after": "2fcb2076dd869a5ca1d273c3af2eeba96f5a4a1b443f31dc2d08a8935a2e5605"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "5c66a5f258a260e905a14823a7c9e1ac087e641c569dbbd43e52984a90cff786",
+          "catalog_revision_sha256": "e003ae1ad6c5b7dd38a40e51f2cb4ac2d70b5928b0d57f6f7cb39a6bfa88d42b",
+          "catalog_revision_content_sha256": "b523e2e731afa9a7f252ba7182d37024d14678fd901552cfe311837138526efd",
+          "after_record_sha256": "3fe5c35b233e3b92d2d22739306faa0c6f0ce320388f784347df3d9fec805acd",
+          "after_audit_sha256": "2fcb2076dd869a5ca1d273c3af2eeba96f5a4a1b443f31dc2d08a8935a2e5605",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              0,
+              {
+                "default": true
+              }
+            ],
+            [
+              1,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1,
+            2
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "e003ae1ad6c5b7dd38a40e51f2cb4ac2d70b5928b0d57f6f7cb39a6bfa88d42b",
+          "after": "3740db5b2d708a45a9dd00bbc45b95839a6929050677070be123d47cee136089"
+        },
+        "catalog_scientific_sha256": {
+          "before": "471253f067e999afc62b17db65f9de97b5e422b28f6c46e158324e004d84b507",
+          "after": "b72467e14100b6b5e3a372c6032748470ee6487170ecd4af9971f5222c3d6f6d"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/siderite_fe095mn005.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "4f7e3fb489c5683c0308ccca009999577f44fe885bb0b27d6a401d0cc7cf94a1",
+      "content_sha256": "2baea2555d8974e3b83e826f45d5df8ba5521e2053c130a706c0460e5865a692"
     }
   ]
 }
