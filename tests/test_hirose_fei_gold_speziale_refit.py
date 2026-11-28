@@ -113,8 +113,25 @@ def test_registered_native_fallback_and_interchange_match_staged_fit(result):
     raw = get_eos_record_document(RECORD_ID)
     assert raw["record_kind"] == "refit"
     assert raw["default"] is False
-    assert raw["parameter_covariance"] is None
-    assert all(value is None for value in raw["thermal"]["parameter_errors"].values())
+    # Errors and covariance are unset, or (maintainer decision of 2026-11-28)
+    # the thermal stage's conditional values from the archived report (the
+    # matrix symmetrized); a replay agrees with them only to ~1e-4 relative.
+    thermal_errors = raw["thermal"]["parameter_errors"]
+    if raw["parameter_covariance"] is None:
+        assert all(value is None for value in thermal_errors.values())
+    else:
+        stage = json.loads(REPORT.read_text())["thermal_stage"]
+        archived = np.array(stage["conditional_covariance"])
+        assert raw["parameter_covariance"]["parameter_order"] == NAMES
+        np.testing.assert_allclose(
+            raw["parameter_covariance"]["matrix"],
+            (archived + archived.T) / 2,
+            rtol=1e-12,
+        )
+        assert [thermal_errors[name] for name in NAMES] == stage[
+            "conditional_standard_errors"
+        ]
+    assert raw["parameter_errors"]["K0_prime"] is None
     assert report["thermal_stage"]["pressure_mae_gpa"] == pytest.approx(
         0.315847, abs=1e-6
     )
@@ -182,3 +199,33 @@ def test_archive_checks_tolerate_pressure_roundoff_and_reject_source_changes(res
     current["derived_csv_sha256"] = hashlib.sha256(changed_source.encode()).hexdigest()
     with pytest.raises(AssertionError):
         check_archives(saved, current, changed_source)
+
+
+def test_ledger_row_takes_the_errors_the_record_stores():
+    from scripts.validate_primary_eos_refits import DEFAULT_JSON, check_ledger_values
+
+    raw = get_eos_record_document(RECORD_ID)
+    saved = next(
+        row
+        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        if row["record_identifier"] == RECORD_ID
+    )
+    # The bundled record's row is the saved row, whatever errors it stores.
+    check_ledger_values(saved["parameters"], ledger_outcome(raw)["parameters"])
+    unset = copy.deepcopy(raw)
+    unset["parameter_errors"]["K0_prime"] = None
+    unset["thermal"]["parameter_errors"].update(dict.fromkeys(NAMES))
+    without = ledger_outcome(unset)["parameters"]
+    assert all(item["published_error"] is None for item in without)
+    # Stored thermal-stage errors (maintainer decision of 2026-11-28) reach
+    # the row; K0' keeps none, and the refit's own widths are not added.
+    errors = dict(zip(NAMES, [4.06e-7, 3.57e-10, 8.92e-14, 2.05e-5]))
+    stored = copy.deepcopy(unset)
+    stored["thermal"]["parameter_errors"].update(errors)
+    row = {item["parameter"]: item for item in ledger_outcome(stored)["parameters"]}
+    assert {name: row[name]["published_error"] for name in NAMES} == errors
+    assert row["rt_eos.K0_prime"]["published_error"] is None
+    assert all(item["refit_error"] is None for item in row.values())
+    assert [item["similar"] for item in row.values()] == [
+        item["similar"] for item in without
+    ]

@@ -166,6 +166,11 @@ All notable changes to Peritheos are documented here. The project follows
   argon data stores its residual-scaled errors and covariance (V0-K0
   correlation -0.99), and the siderite joint thermal refit states its errors
   as 1 sigma.
+- The refit-ledger rows of the staged Hirose/Fei gold refit, the staged Fei
+  (2007) NaCl-B2 refit and the Bykova (2018) coesite-IV refit take the
+  parameter errors their records store, so catalog revisions that set those
+  errors are no longer refused (`row_disagrees`). Rows of the unchanged
+  records, and every verdict, are unchanged.
 - The snapshot history check tests catalog revisions once, on the current
   catalog; it failed for a revised material that also has an older recorded
   change.

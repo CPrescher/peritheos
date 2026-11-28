@@ -252,8 +252,11 @@ new calibration ancestry explicitly links to `mgo_speziale_2001_bm3_2`.
 The [refit report](../data/hirose-2008-fei-2004-gold-speziale-2001-refit.json) retains
 stage-conditional residual-scaled curvature widths and covariance. They exclude
 MgO calibration systematics, coordinate uncertainty, source-fixed anchors and
-cold-to-thermal covariance propagation. Catalog parameter errors and covariance
-are therefore unset. Thermal observations cover 8.629–117.445 GPa and
+cold-to-thermal covariance propagation. The audit therefore left catalog
+parameter errors and covariance unset; by maintainer decision of 2026-11-28 the
+record stores the thermal stage's errors and 4×4 covariance (beta1, beta2,
+beta3, a), conditional on K0-prime and the fixed anchors being held at their
+values; K0-prime keeps no error. Thermal observations cover 8.629–117.445 GPa and
 1273–2330 K; cold observations extend to 140.545 GPa. These are marginal coverage
 ranges, not a validated P-T rectangle or a recommendation to extrapolate to 3000 K.
 No independent holdout validation or absolute-pressure accuracy is claimed.

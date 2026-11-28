@@ -1,5 +1,6 @@
 """NaCl-specific checks of the primary Fei (2007) equation and figure recovery."""
 
+import copy
 import csv
 import hashlib
 import json
@@ -162,11 +163,22 @@ def test_stored_thermal_refit_replays_the_two_stages_from_primary_markers():
     }
     assert cold["observations"] == hot["observations"] == 12
     assert all(value is None for value in refit["parameter_errors"].values())
-    assert all(value is None for value in refit["thermal"]["parameter_errors"].values())
+    # Only q, the final stage's one free parameter, may carry an error: the
+    # audit's conditional standard error (maintainer decision of 2026-11-28).
+    thermal_errors = refit["thermal"]["parameter_errors"]
+    assert all(v is None for k, v in thermal_errors.items() if k != "q")
+    audited_q_error = provenance["statistics"]["thermal_stage"][
+        "conditional_standard_errors"
+    ]["q"]
+    if thermal_errors["q"] is None:
+        assert refit["parameter_error_confidence"] is None
+    else:
+        assert thermal_errors["q"] == audited_q_error
+        assert refit["parameter_error_confidence"] == pytest.approx(0.6826894921370859)
     assert refit["parameter_covariance"] is None
-    assert provenance["statistics"]["thermal_stage"]["conditional_standard_errors"][
-        "q"
-    ] == pytest.approx(hot["conditional_standard_errors"]["q"], rel=1e-6)
+    assert audited_q_error == pytest.approx(
+        hot["conditional_standard_errors"]["q"], rel=1e-6
+    )
     for dataset in raw["datasets"]:
         if dataset["identifier"] in refit["fit_datasets"]:
             assert REFIT_ID in dataset["used_by_eos_records"]
@@ -219,3 +231,34 @@ def test_refit_reproducibility_does_not_change_published_nonparity():
     assert refit["status"] == "parity"
     assert refit["parity_basis"] == "registered_peritheos_refit_reproduced"
     assert refit["original_publication_reproduction_status"] == "not_reproduced"
+
+
+def test_refit_ledger_row_takes_the_errors_the_record_stores():
+    from scripts.validate_primary_eos_refits import DEFAULT_JSON, check_ledger_values
+
+    record = next(r for r in document()["eos_records"] if r["identifier"] == REFIT_ID)
+    saved = next(
+        row
+        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        if row["record_identifier"] == REFIT_ID
+    )
+    # The bundled record's row is the saved row, whatever errors it stores.
+    check_ledger_values(saved["parameters"], ledger_outcome(record)["parameters"])
+    unset = copy.deepcopy(record)
+    unset["thermal"]["parameter_errors"]["q"] = None
+    without = ledger_outcome(unset)
+    assert [p["published_error"] for p in without["parameters"]] == [None] * 3
+    stored = copy.deepcopy(unset)
+    stored["thermal"]["parameter_errors"]["q"] = 0.4388146078612062
+    row = ledger_outcome(stored)
+    assert [p["published_error"] for p in row["parameters"]] == [
+        None,
+        None,
+        0.4388146078612062,
+    ]
+    # The refit's own widths and the verdict do not depend on the stored error.
+    for key in ("refit_error", "similar", "within_combined_2sigma"):
+        assert [p[key] for p in row["parameters"]] == [
+            p[key] for p in without["parameters"]
+        ]
+    assert row["status"] == without["status"] == "parity"

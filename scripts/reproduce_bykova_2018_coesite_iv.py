@@ -248,7 +248,9 @@ def ledger_outcome(record: dict[str, Any]) -> dict[str, Any]:
             {
                 "parameter": "V0",
                 "published": stored,
-                "published_error": None,
+                # The record's own V0 error, if any (the refit's formal error
+                # may be stored without a confidence level).
+                "published_error": (record.get("parameter_errors") or {}).get("V0"),
                 "refit": fit["V0_a3"],
                 "refit_error": fit["formal_V0_standard_error_a3"],
                 "difference": difference,

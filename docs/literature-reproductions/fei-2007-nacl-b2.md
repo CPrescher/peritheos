@@ -189,9 +189,13 @@ pressure_gpa = refit.pressure(volume=22.0, temperature=1000.0)
 Its `fit_provenance` records the 24 selected row identifiers, dataset hashes,
 equal-pressure objective, software versions, solver settings and separate
 stage statistics. Duplicate cold observations and calculated curves are
-excluded. Stage-conditional errors remain in fit statistics; executable
-parameter errors and covariance are unset because predictor, calibrant,
-fixed-anchor and inter-stage uncertainty are not propagated. The separate
+excluded. Stage-conditional errors are kept in fit statistics. The audit left
+executable parameter errors and covariance unset because predictor, calibrant,
+fixed-anchor and inter-stage uncertainty are not propagated; by maintainer
+decision of 2026-11-28 the record stores the final stage's error of q (one
+standard deviation), conditional on K0 and K0-prime being held at their 300 K
+stage values. K0 and K0-prime keep no error, and a one-parameter stage has no
+covariance to store. The separate
 300 and 1000 K series establish marginal coverage only.
 
 Replaying this Peritheos refit establishes numerical reproducibility of that

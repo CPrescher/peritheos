@@ -42,6 +42,10 @@ MATERIAL = ROOT / "peritheos/data/materials/gold.eosmat"
 NAMES = ["beta1", "beta2", "beta3", "kprime_log_coefficient"]
 INITIAL = np.array([1.03e-6, 3.95e-10, 1.61e-13, 3.61e-4])
 SCALES = np.array([1e-6, 1e-10, 1e-13, 1e-4])
+# NOTE is archived audit evidence (report, sidecar, ledger row) and keeps the
+# audit's choice to leave catalog errors unset. By maintainer decision of
+# 2026-11-28 the record stores the thermal stage's errors and covariance,
+# conditional on K0' and the fixed anchors being held at their values.
 NOTE = (
     "Independent Peritheos staged refit of Hirose (2008) and Fei (2004) Au-MgO "
     "measurements. All 47 pressure targets are recalculated with the published, "
@@ -460,11 +464,20 @@ def ledger_outcome(record):
         "rt_eos.K0_prime": record["eos"]["parameters"]["K0_prime"],
         **{name: record["thermal"]["parameters"][name] for name in NAMES},
     }
+    # The record's own errors, if any: since 2026-11-28 it may store the
+    # thermal stage's conditional errors and covariance (K0' held fixed).
+    stored_errors = {
+        "rt_eos.K0_prime": (record.get("parameter_errors") or {}).get("K0_prime"),
+        **{
+            name: (record["thermal"].get("parameter_errors") or {}).get(name)
+            for name in NAMES
+        },
+    }
     comparisons = [
         {
             "parameter": name,
             "published": stored[name],
-            "published_error": None,
+            "published_error": stored_errors[name],
             "refit": value,
             "refit_error": None,
             "relative_difference": abs(value - stored[name]) / abs(stored[name]),
