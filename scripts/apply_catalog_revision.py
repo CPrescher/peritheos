@@ -16,6 +16,16 @@ One request file (JSON) describes one revision of one material, of one kind:
     expected current value. Only the paths in :data:`ALLOW_LIST` are
     settable; a changed reproduction comparison re-derives the record's
     assessment and ``check``.
+``reassess``
+    recompute the refit-ledger rows of named existing records after the
+    reproduction code changed, and re-derive their assessments and ``check``
+    from the new rows; no record field changes. The request names the
+    records (``"records": [...]``) instead of ``"changes"``. Each fresh row
+    must still take the record's published values, errors and fixed flags
+    (``row_disagrees`` otherwise), and a request that changes neither a row
+    nor an assessment is refused (``no_change``). The replaced rows are kept
+    in the revision (``refit_rows``) and the replaced assessments in its
+    reverse operations, so ``--undo`` restores both.
 
 ``remove_record`` and material-level fields (``default_records``, structure,
 datasets) are not supported. Request format::
@@ -31,6 +41,7 @@ datasets) are not supported. Request format::
                   "expected_absent": true,       # or "expected": <value>
                   "value": 0.6826894921370859}]} # or "remove": true
     # add_record: "record": {...} instead of "changes"
+    # reassess: "records": ["<record id>", ...] instead of "changes"
 
 ``rights`` is required for every revision because the rights review
 (``docs/data/eos-structure-rights-policy.json``) pins the whole reviewed
@@ -141,7 +152,7 @@ COMMON_KEYS = (
     "source",
     "rights",
 )
-KIND_KEYS = {"add_record": "record", "set_fields": "changes"}
+KIND_KEYS = {"add_record": "record", "set_fields": "changes", "reassess": "records"}
 #: Optional request key: the exact changes of the ``check`` headline fields
 #: (:data:`HEADLINE_FIELDS`) a revision causes on existing records,
 #: ``{record: {field: {"from": old, "to": new}}}``.
@@ -369,6 +380,17 @@ def check_request(request: Any) -> None:
                 raise Refused(
                     "undeclared_change", f"a change takes only {list(CHANGE_KEYS)}"
                 )
+    elif kind == "reassess":
+        records = request["records"]
+        if (
+            not isinstance(records, list)
+            or not records
+            or not all(isinstance(r, str) and _RECORD_ID.match(r) for r in records)
+            or len(set(records)) != len(records)
+        ):
+            raise Refused(
+                "request", "records must be a non-empty list of distinct record ids"
+            )
     elif not isinstance(request["record"], dict):
         raise Refused("request", "record must be an object")
 
@@ -1414,9 +1436,20 @@ def _parameter_items(record: Mapping[str, Any]) -> dict[str, dict]:
 
 
 def _row_disagreements(
-    record: Mapping[str, Any], row: Mapping[str, Any], names: set[str] | None
+    record: Mapping[str, Any],
+    row: Mapping[str, Any],
+    names: set[str] | None,
+    *,
+    compared_only: bool = False,
 ) -> list[str]:
-    """Published values, errors or fixed flags of ``row`` the record does not hold."""
+    """Published values, errors or fixed flags of ``row`` the record does not hold.
+
+    ``compared_only`` checks fixed flags only for coefficients the row
+    compares: a reassessed record keeps its fixed flags, and a staged
+    reproduction may hold free record coefficients at their published values
+    (a thermal stage on a published isotherm), but a compared coefficient
+    must be free in the record and in the reproduction alike.
+    """
     items = _parameter_items(record)
     found = []
     for entry in row.get("parameters") or []:
@@ -1442,7 +1475,9 @@ def _row_disagreements(
             str(e.get("parameter", "")).split(".")[-1] == name
             for e in row.get("parameters") or []
         )
-        if bool(item.get("fixed")) != (name in fixed) and (compared or name in fixed):
+        if bool(item.get("fixed")) != (name in fixed) and (
+            compared or (name in fixed and not compared_only)
+        ):
             found.append(f"{name} fixed {bool(item.get('fixed'))} vs row")
     return found
 
@@ -1478,7 +1513,9 @@ def _check_rows(
             }
             if not names:
                 continue
-        found = _row_disagreements(records[identifier], row, names)
+        found = _row_disagreements(
+            records[identifier], row, names, compared_only=kind == "reassess"
+        )
         if found:
             scripts = _pinning_scripts(identifier, stage) or [
                 "scripts/validate_primary_eos_refits.py"
@@ -1698,6 +1735,13 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         forward = [{"op": "add_record", "record": record}]
         _apply_to_files(document, sidecar, forward)
         touched = [record["identifier"]]
+    elif kind == "reassess":
+        known = {r["identifier"] for r in document["eos_records"]}
+        unknown = [r for r in request["records"] if r not in known]
+        if unknown:
+            raise Refused("unknown_record", f"{unknown} are not in the material")
+        forward = []
+        touched = list(request["records"])
     else:
         forward = _set_fields(document, request["changes"])
         touched = _set_records(forward)
@@ -1759,6 +1803,14 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
                 except ValueError:
                     # A new comparison; the text copies stay as the text tools left them.
                     row = copy.deepcopy(row)
+                    if kind == "reassess":
+                        # Recomputed: change only what the comparison sees as
+                        # changed, keep the saved roundoff everywhere else.
+                        from scripts.validate_primary_eos_refits import (
+                            retain_saved_values,
+                        )
+
+                        row = retain_saved_values(before, row)
                     for key in TEXT_ROW_FIELDS:
                         if key in before:
                             row[key] = copy.deepcopy(before[key])
@@ -1772,6 +1824,19 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         if kind == "add_record":
             # The added record carries its derived assessment itself.
             derived_ops = []
+        if kind == "reassess":
+            unchanged = [
+                i
+                for i in touched
+                if i not in refit_rows
+                and not any(o["record"] == i for o in derived_ops)
+            ]
+            if unchanged:
+                raise Refused(
+                    "no_change",
+                    f"{unchanged}: a fresh computation gives the saved refit-ledger "
+                    "row and the stored assessment",
+                )
         _refresh_checks(document, sidecar, set(touched))
         files = _files(document, sidecar)
         merged_after = _merged(files)
@@ -2216,6 +2281,53 @@ def _range_text(validity: Any) -> str:
     return text
 
 
+def _row_lines(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[str]:
+    """A recomputed refit-ledger row: status, free set and compared values."""
+    lines = []
+    if before.get("status") != after.get("status"):
+        lines.append(f"  refit status: {before.get('status')} -> {after.get('status')}")
+    for key in ("free_parameters", "fixed_parameters"):
+        if before.get(key) != after.get(key):
+            lines.append(
+                f"  refit {key}: {json.dumps(before.get(key))} -> "
+                f"{json.dumps(after.get(key))}"
+            )
+
+    def table(row: Mapping[str, Any]) -> dict[str, dict]:
+        return {
+            str(p.get("parameter")): p
+            for p in row.get("parameters") or []
+            if isinstance(p, dict)
+        }
+
+    old, new = table(before), table(after)
+    for name in dict.fromkeys([*old, *new]):
+        was, now = old.get(name), new.get(name)
+        if was == now:
+            continue
+
+        def text(entry: Mapping[str, Any] | None) -> str:
+            if entry is None:
+                return "not compared"
+            flags = ", ".join(
+                f"{flag} {json.dumps(entry[flag])}"
+                for flag in ("within_combined_2sigma", "similar", "similar_criterion")
+                if flag in entry
+            )
+            return (
+                f"refit {entry.get('refit')} ± {entry.get('refit_error')} vs "
+                f"{entry.get('published')} ± {entry.get('published_error')} ({flags})"
+            )
+
+        lines.append(f"  refit {name}: {text(was)}")
+        lines.append(f"  {' ' * len(name)}     -> {text(now)}")
+    if not lines:
+        lines.append(
+            "  refit row: recomputed values outside the parameter table changed"
+        )
+    return lines
+
+
 def _show(
     revision: dict,
     before: dict,
@@ -2267,6 +2379,9 @@ def _show(
                             f"  NOTE {reason}: part of the data lies outside the "
                             "enforced range"
                         )
+            pair = revision["refit_rows"].get(identifier)
+            if revision["kind"] == "reassess" and pair is not None:
+                lines += _row_lines(pair["before"], pair["after"])
             before_check = old[identifier].get("check", {})
             for key in (*HEADLINE_FIELDS, "why"):
                 if before_check.get(key) != record["check"].get(key):

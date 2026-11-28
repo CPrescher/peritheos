@@ -466,6 +466,141 @@ WHY_CASES = {
         ),
         "Refit vs published: V0 (+0.2%) differs by more than twice the combined error.",
     ),
+    # An audit whose similar flag is the printed source error says so, and a
+    # criterion failed through two flags is named once.
+    "published_error_criterion": (
+        record(
+            "not_reproduced",
+            rows=[
+                with_errors(
+                    row(
+                        "K0",
+                        160.1,
+                        163.4,
+                        similar=False,
+                        similar_criterion="published_error",
+                        within_combined_2sigma=None,
+                        within_reported_error=False,
+                    ),
+                    2.0,
+                    None,
+                ),
+                with_errors(
+                    row(
+                        "K0_prime",
+                        5.18,
+                        5.2,
+                        similar=True,
+                        similar_criterion="published_error",
+                        within_combined_2sigma=None,
+                    ),
+                    0.1,
+                    None,
+                ),
+            ],
+        ),
+        "Refit vs published: K0 163.4 vs 160.1 GPa (+2.1%) differs by more than "
+        "the published error.",
+    ),
+    "within_the_published_error": (
+        record(
+            "similar",
+            rows=[
+                with_errors(
+                    row(
+                        "K0_prime",
+                        5.88,
+                        5.8603,
+                        similar=True,
+                        similar_criterion="published_error",
+                        within_combined_2sigma=None,
+                    ),
+                    0.02,
+                    None,
+                )
+            ],
+        ),
+        "All coefficients are within the published error; the refit gives no "
+        "error for K0', so it could not be tested against twice the combined error.",
+    ),
+    # One coefficient of a joint fit that is not reproduced: true of the
+    # coefficient, and the joint verdict.
+    "joint_fit": (
+        record(
+            "not_reproduced",
+            rows=[
+                with_errors(
+                    row(
+                        "K0_prime",
+                        5.88,
+                        5.8603,
+                        similar=False,
+                        similar_criterion="joint_fit",
+                        within_combined_2sigma=None,
+                        within_reported_error=True,
+                    ),
+                    0.02,
+                    None,
+                )
+            ],
+        ),
+        "Refit vs published: K0' 5.86 vs 5.88 (-0.3%) is within the published "
+        "error, but the joint fit does not reproduce the published coefficients.",
+    ),
+    # An audit's own relative limit is named with its value.
+    "relative_limit": (
+        record(
+            "not_reproduced",
+            rows=[
+                row(
+                    "K0_prime",
+                    6.2,
+                    5.49869,
+                    similar=False,
+                    similar_criterion="relative_limit",
+                    similar_relative_limit=0.05,
+                    within_combined_2sigma=None,
+                )
+            ],
+        ),
+        "Refit vs published: K0' 5.5 vs 6.2 (-11.3%) differs by more than the "
+        "audit's 5% limit.",
+    ),
+    # Coefficients decided by different criteria name each one met.
+    "within_both_criteria": (
+        record(
+            "similar",
+            rows=[
+                with_errors(
+                    row(
+                        "q",
+                        1.5,
+                        1.6,
+                        similar=True,
+                        similar_criterion="agreement_limit",
+                        within_combined_2sigma=None,
+                    ),
+                    0.1,
+                    None,
+                ),
+                with_errors(
+                    row(
+                        "K0",
+                        160,
+                        161,
+                        similar=True,
+                        similar_criterion="published_error",
+                        within_combined_2sigma=True,
+                    ),
+                    2,
+                    1,
+                ),
+            ],
+        ),
+        "All coefficients are within the agreement limit or the published error; "
+        "no refit error for q, so it could not be tested against twice the "
+        "combined error.",
+    ),
 }
 
 

@@ -1212,6 +1212,149 @@ fn why_says_what_differs_in_plain_words() {
         why(&long).as_deref(),
         Some("Refit vs published: V0 (+0.2%) differs by more than twice the combined error.")
     );
+    // An audit whose similar flag is the printed source error says so, and a
+    // criterion failed through two flags is named once.
+    let published_error = disagrees(json!([
+        with_errors(
+            row(
+                "K0",
+                json!(160.1),
+                163.4,
+                &json!({
+                    "similar": false,
+                    "similar_criterion": "published_error",
+                    "within_combined_2sigma": null,
+                    "within_reported_error": false
+                })
+            ),
+            json!(2.0),
+            json!(null)
+        ),
+        with_errors(
+            row(
+                "K0_prime",
+                json!(5.18),
+                5.2,
+                &json!({
+                    "similar": true,
+                    "similar_criterion": "published_error",
+                    "within_combined_2sigma": null
+                })
+            ),
+            json!(0.1),
+            json!(null)
+        ),
+    ]));
+    assert_eq!(
+        why(&published_error).as_deref(),
+        Some(
+            "Refit vs published: K0 163.4 vs 160.1 GPa (+2.1%) differs by more than \
+             the published error."
+        )
+    );
+    let within_published = similar(json!([with_errors(
+        row(
+            "K0_prime",
+            json!(5.88),
+            5.8603,
+            &json!({
+                "similar": true,
+                "similar_criterion": "published_error",
+                "within_combined_2sigma": null
+            })
+        ),
+        json!(0.02),
+        json!(null)
+    )]));
+    assert_eq!(
+        why(&within_published).as_deref(),
+        Some(
+            "All coefficients are within the published error; the refit gives no \
+             error for K0', so it could not be tested against twice the combined error."
+        )
+    );
+    // One coefficient of a joint fit that is not reproduced: true of the
+    // coefficient, and the joint verdict.
+    let joint = disagrees(json!([with_errors(
+        row(
+            "K0_prime",
+            json!(5.88),
+            5.8603,
+            &json!({
+                "similar": false,
+                "similar_criterion": "joint_fit",
+                "within_combined_2sigma": null,
+                "within_reported_error": true
+            })
+        ),
+        json!(0.02),
+        json!(null)
+    )]));
+    assert_eq!(
+        why(&joint).as_deref(),
+        Some(
+            "Refit vs published: K0' 5.86 vs 5.88 (-0.3%) is within the published \
+             error, but the joint fit does not reproduce the published coefficients."
+        )
+    );
+    // An audit's own relative limit is named with its value.
+    let relative = disagrees(json!([row(
+        "K0_prime",
+        json!(6.2),
+        5.49869,
+        &json!({
+            "similar": false,
+            "similar_criterion": "relative_limit",
+            "similar_relative_limit": 0.05,
+            "within_combined_2sigma": null
+        })
+    )]));
+    assert_eq!(
+        why(&relative).as_deref(),
+        Some(
+            "Refit vs published: K0' 5.5 vs 6.2 (-11.3%) differs by more than the \
+             audit's 5% limit."
+        )
+    );
+    // Coefficients decided by different criteria name each one met.
+    let both = similar(json!([
+        with_errors(
+            row(
+                "q",
+                json!(1.5),
+                1.6,
+                &json!({
+                    "similar": true,
+                    "similar_criterion": "agreement_limit",
+                    "within_combined_2sigma": null
+                })
+            ),
+            json!(0.1),
+            json!(null)
+        ),
+        with_errors(
+            row(
+                "K0",
+                json!(160),
+                161.0,
+                &json!({
+                    "similar": true,
+                    "similar_criterion": "published_error",
+                    "within_combined_2sigma": true
+                })
+            ),
+            json!(2),
+            json!(1)
+        ),
+    ]));
+    assert_eq!(
+        why(&both).as_deref(),
+        Some(
+            "All coefficients are within the agreement limit or the published error; \
+             no refit error for q, so it could not be tested against twice the \
+             combined error."
+        )
+    );
     // Nothing failed and nothing untested, or a parity headline: no statement.
     let passing = disagrees(json!([row(
         "K0",

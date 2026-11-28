@@ -205,6 +205,7 @@ def ledger_outcome(record):
                 "relative_difference": abs(v - p) / abs(p),
                 "within_combined_2sigma": None,
                 "similar": abs(v - p) <= e,
+                "similar_criterion": "published_error",
             }
             for n, p, v, e, se in zip(
                 result["free_parameters"],

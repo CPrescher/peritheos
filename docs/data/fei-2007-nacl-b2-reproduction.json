@@ -205,13 +205,6 @@
     "free_parameters": [
       "q"
     ],
-    "fixed_parameters": {
-      "V0": 41.35,
-      "K0": 26.88910688628862,
-      "K0_prime": 5.246912395711911,
-      "gamma0": 1.7,
-      "theta0": 290.0
-    },
     "parameters": {
       "q": 0.9933854990920269
     },
@@ -219,7 +212,14 @@
       "q": 0.4388146078612062
     },
     "rmse_gpa": 1.8740067298343606,
-    "solver_success": true
+    "solver_success": true,
+    "cold_stage_parameters": {
+      "V0": 41.35,
+      "K0": 26.88910688628862,
+      "K0_prime": 5.246912395711911,
+      "gamma0": 1.7,
+      "theta0": 290.0
+    }
   },
   "hot_q_only_volume_residual_sensitivity": {
     "observations": 12,

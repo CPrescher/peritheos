@@ -323,6 +323,9 @@ def reproduce():
         staged = diagnostic_fit(
             v[48:], t[48:], p[48:], branch, free=(4,), coefficients=staged_base
         )
+        # The held values are the cold-stage refit (K0, K0') with the published
+        # rest: calculated, so not stored under the source-fact key.
+        staged["cold_stage_parameters"] = staged.pop("fixed_parameters")
         joint = diagnostic_fit(v, t, p, branch, free=(1, 2, 4))
         comparisons = []
         for name, index, source_error in (

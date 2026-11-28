@@ -10,6 +10,7 @@ or circularly reconstructed data.
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import json
 import math
@@ -17,6 +18,7 @@ import re
 import runpy
 import sys
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -3930,25 +3932,45 @@ def _dorfman_cocompression_outcome(
     source_material = {"gold": "Au", "molybdenum": "Mo", "platinum": "Pt"}[material_id]
     mode = "fixed" if "_k0_fixed_" in record["identifier"] else "free"
     fit = summary["fits"][mode]
+    # Joint-fit rule (docs/eos-labels.md): Table 2 is one simultaneous fit of
+    # Au, Mo, Pt, NaCl-B2 and Ne, so a record's coefficients are judged with
+    # the whole fit. The joint fit is reproduced only when the replay's
+    # minimum of Equation (3) does not lie below the objective at the
+    # published coefficients (relative 1e-6): otherwise the replay found a
+    # different solution and no coefficient of it is similar, whatever its
+    # own difference. Each coefficient's own agreement with its printed
+    # error is kept in within_reported_error.
+    joint_reproduced = fit["objective"] >= fit["published_objective"] * (1 - 1e-6)
     comparisons = []
     for name, comparison in fit["published_parameter_comparison"][
         source_material
     ].items():
+        error = record["parameter_errors"].get(name)
+        within = (
+            abs(comparison["refit"] - comparison["published"]) <= error
+            if error is not None
+            else None
+        )
         comparisons.append(
             {
                 "parameter": name,
                 "published": comparison["published"],
-                "published_error": record["parameter_errors"].get(name),
+                "published_error": error,
                 "refit": comparison["refit"],
                 "refit_error": None,
                 "difference": comparison["difference"],
                 "relative_difference": abs(comparison["relative_difference"]),
                 "within_combined_2sigma": None,
-                "similar": False,
+                "within_reported_error": within,
+                "similar": bool(joint_reproduced and within),
+                "similar_criterion": "joint_fit",
             }
         )
     return {
-        "status": "parity_not_achieved",
+        "status": "similar"
+        if comparisons and all(item["similar"] for item in comparisons)
+        else "parity_not_achieved",
+        "joint_fit_reproduced": joint_reproduced,
         "dataset_identifiers": [summary["source"]["supporting_filename"]],
         "observations": summary["selection"]["observation_rows"],
         "pair_count": summary["selection"]["pair_count"],
@@ -5370,23 +5392,32 @@ def _campbell_2009_outcome(material_id, record):
 
 def _argon_combined_registered_refit_outcome(record: dict[str, Any]) -> dict[str, Any]:
     """Reproduce the analyst-selected fit without claiming source-fit parity."""
-    from scripts.fit_argon_errandonea_combined import fit, observations
+    from scripts.fit_argon_errandonea_combined import covariance, fit, observations
 
     rows = [row for row in observations() if row["included_in_preferred_fit"]]
     result = fit(rows, "pressure")
+    # The refit's own errors: residual-scaled s^2 (J^T J)^-1 of the same fit.
+    uncertainty = covariance(rows, "pressure")
+    stored_errors = record.get("parameter_errors") or {}
     comparisons = []
     for name, stored in record["eos"]["parameters"].items():
         fitted = result["parameters"][name]
+        stored_error = stored_errors.get(name)
+        refit_error = uncertainty["standard_errors"][name]
         comparisons.append(
             {
                 "parameter": name,
+                # The stored refit coefficient and its stored error, if any.
                 "published": stored,
-                "published_error": None,
+                "published_error": stored_error,
                 "refit": fitted,
-                "refit_error": None,
+                "refit_error": refit_error,
                 "difference": fitted - stored,
                 "relative_difference": (fitted - stored) / stored,
-                "within_combined_2sigma": None,
+                "within_combined_2sigma": abs(fitted - stored)
+                <= 2.0 * math.hypot(stored_error, refit_error)
+                if stored_error is not None
+                else None,
                 "similar": math.isclose(stored, fitted, rel_tol=1e-6),
             }
         )
@@ -5400,6 +5431,12 @@ def _argon_combined_registered_refit_outcome(record: dict[str, Any]) -> dict[str
         "fit_kind": "selected_multi_source_bm3",
         "objective": "equal pressure weights",
         "absolute_sigma": False,
+        "covariance_convention": (
+            "Residual-scaled s^2 (J^T J)^-1 at the solution, s^2 = RSS/(n-3); "
+            "one standard deviation, conditional on the equal pressure weights "
+            f"and the {result['count']}-row selection"
+        ),
+        "degrees_of_freedom": uncertainty["degrees_of_freedom"],
         "parameters": comparisons,
         "rmse_gpa": result["pressure_rmse_gpa"],
         "solver_success": result["solver_success"],
@@ -6826,6 +6863,102 @@ def check_ledger_values(
         raise ValueError(
             f"{path}: source/assessment value differs ({saved!r}, {current!r})"
         )
+
+
+def retain_saved_values(saved: Any, current: Any) -> Any:
+    """``current`` with each value that ``check_ledger_values`` accepts kept as saved.
+
+    A leaf (number, string, boolean or null) of ``current`` whose path also
+    exists in ``saved`` keeps the saved value when the two rows, differing
+    only there, pass :func:`check_ledger_values` in their full context (key
+    rules, sibling flags, tolerances). Every other leaf, and every structure
+    that differs (added or removed keys, list lengths), comes from
+    ``current``. A recomputed row thus changes exactly where the comparison
+    sees a difference and keeps the saved roundoff elsewhere.
+    """
+    result = copy.deepcopy(current)
+
+    def leaves(node: Any, path: tuple) -> Iterator[tuple]:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                yield from leaves(value, (*path, key))
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                yield from leaves(value, (*path, index))
+        else:
+            yield path
+
+    def lookup(node: Any, path: tuple) -> tuple[bool, Any]:
+        # ``node`` is in ``saved``; ``other`` follows the same path in
+        # ``current``. A key renamed in a dict (exactly one key only in each
+        # side) is followed to its saved counterpart, so a renamed block
+        # keeps its saved values where they agree.
+        other = current
+        for part in path:
+            if (
+                isinstance(part, str)
+                and isinstance(node, dict)
+                and part not in node
+                and isinstance(other, dict)
+            ):
+                only_saved = [k for k in node if k not in other]
+                only_current = [k for k in other if k not in node]
+                if only_current == [part] and len(only_saved) == 1:
+                    node, other = node[only_saved[0]], other[part]
+                    continue
+            if isinstance(other, (dict, list)):
+                try:
+                    other = other[part]
+                except (KeyError, IndexError, TypeError):
+                    other = None
+            if isinstance(part, str) and isinstance(node, dict) and part in node:
+                node = node[part]
+            elif (
+                isinstance(part, int)
+                and isinstance(node, list)
+                and 0 <= part < len(node)
+            ):
+                node = node[part]
+            else:
+                return False, None
+        return not isinstance(node, (dict, list)), node
+
+    def assign(node: Any, path: tuple, value: Any) -> None:
+        for part in path[:-1]:
+            node = node[part]
+        node[path[-1]] = value
+
+    trial_base = None
+    kept: dict[tuple, Any] = {}
+    changed: set[tuple] = set()
+    for path in list(leaves(current, ())):
+        if not path:
+            break
+        found, value = lookup(saved, path)
+        if not found:
+            changed.add(path[:-1])
+            continue
+        _, fresh = lookup(current, path)
+        if value == fresh and type(value) is type(fresh):
+            kept[path] = value
+            continue
+        # Try the saved leaf in one copy of ``current``, restored afterwards.
+        trial = copy.deepcopy(current) if trial_base is None else trial_base
+        trial_base = trial
+        assign(trial, path, value)
+        try:
+            check_ledger_values(trial, current)
+            kept[path] = value
+        except (ValueError, TypeError):
+            changed.add(path[:-1])
+        assign(trial, path, fresh)
+    # A changed leaf takes its siblings along: one parameter entry or one
+    # array is either saved or recomputed whole, so its values stay
+    # consistent with each other (refit and relative difference, say).
+    for path, value in kept.items():
+        if path[:-1] not in changed:
+            assign(result, path, copy.deepcopy(value))
+    return result
 
 
 def ledger_differences(saved: dict, current: dict) -> list[str]:

@@ -934,8 +934,8 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 - **Observations:** 27
 - **Objective:** Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.
 - **Weighting:** unweighted; published coefficient constraints retained
-- **Free parameters:** V0; K0\_prime
-- **Fixed parameters:** K0
+- **Free parameters:** K0; K0\_prime
+- **Fixed parameters:** V0
 
 ### Curves and residuals
 
@@ -945,7 +945,7 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 | Fit | Pressure RMS error (GPa) |
 | --- | ---: |
 | Original / source fit | 2.19 |
-| Reconstruction / refit | 1.87 |
+| Reconstruction / refit | 1.79 |
 
 Both fits use the same 27 recovered audit input rows. **Volume coordinate:** audit volume in record units. **Row selection:** Named source-audit row reader.
 
@@ -956,18 +956,18 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| V0 | 22.468 | Not reported | 22.5517 | Not reported | Free |
-| K0\_prime | 5.37 | 0.14 | 5.24363 | Not reported | Free |
+| K0 | 155.3 | 2.2 | 162.129 | Not reported | Free |
+| K0\_prime | 5.37 | 0.14 | 5.11867 | Not reported | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
 
 - **Tied parameters:**
 - **Solver success:** True
-- **Rmse gpa:** 1.868
+- **Rmse gpa:** 1.78683
 - **Published rmse gpa:** 2.19325
 - **Published pressure rmse gpa:** 2.19325
-- **Refitted pressure rmse gpa:** 1.868
+- **Refitted pressure rmse gpa:** 1.78683
 - **Rmse shock velocity km s:** Not specified
 - **Parameter covariance:** Not specified
 
@@ -991,8 +991,8 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 - **Observations:** 27
 - **Objective:** Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.
 - **Weighting:** unweighted; published coefficient constraints retained
-- **Free parameters:** V0; K0\_prime
-- **Fixed parameters:** K0
+- **Free parameters:** K0; K0\_prime
+- **Fixed parameters:** V0
 
 ### Curves and residuals
 
@@ -1002,7 +1002,7 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 | Fit | Pressure RMS error (GPa) |
 | --- | ---: |
 | Original / source fit | 1.67 |
-| Reconstruction / refit | 1.53 |
+| Reconstruction / refit | 1.49 |
 
 Both fits use the same 27 recovered audit input rows. **Volume coordinate:** audit volume in record units. **Row selection:** Named source-audit row reader.
 
@@ -1013,18 +1013,18 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| V0 | 22.468 | Not reported | 22.523 | Not reported | Free |
-| K0\_prime | 5.84 | 0.12 | 5.77069 | Not reported | Free |
+| K0 | 150.8 | 2.0 | 155.138 | Not reported | Free |
+| K0\_prime | 5.84 | 0.12 | 5.69068 | Not reported | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
 
 - **Tied parameters:**
 - **Solver success:** True
-- **Rmse gpa:** 1.53256
+- **Rmse gpa:** 1.48919
 - **Published rmse gpa:** 1.66982
 - **Published pressure rmse gpa:** 1.66982
-- **Refitted pressure rmse gpa:** 1.53256
+- **Refitted pressure rmse gpa:** 1.48919
 - **Rmse shock velocity km s:** Not specified
 - **Parameter covariance:** Not specified
 
@@ -1611,7 +1611,7 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 - **Objective:** Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.
 - **Weighting:** unweighted; published coefficient constraints retained
 - **Free parameters:** V0; K0; K0\_prime; gamma0; beta; theta0
-- **Fixed parameters:** Tr; gamma\_inf; anharmonic\_a; anharmonic\_m; electronic\_e; electronic\_g; n
+- **Fixed parameters:** Tr; anharmonic\_a; anharmonic\_m; electronic\_e; electronic\_g; n; gamma\_inf
 
 ### Curves and residuals
 
@@ -1672,7 +1672,7 @@ Both fits use the same 207 recovered audit input rows. **Volume coordinate:** au
 - **Objective:** Unweighted vertical pressure residuals; conditional on published reference/fixed coefficients. Source weights and covariance are not given.
 - **Weighting:** unweighted; published coefficient constraints retained
 - **Free parameters:** V0; K0; K0\_prime; gamma0; beta; theta0
-- **Fixed parameters:** Tr; gamma\_inf; anharmonic\_a; anharmonic\_m; electronic\_e; electronic\_g; n
+- **Fixed parameters:** Tr; anharmonic\_a; anharmonic\_m; electronic\_e; electronic\_g; n; gamma\_inf
 
 ### Curves and residuals
 

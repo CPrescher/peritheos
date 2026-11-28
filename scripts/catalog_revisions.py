@@ -2,8 +2,10 @@
 
 ``docs/data/catalog-revisions.json`` records every change of the scientific
 content of a bundled material made after the audit split: an added EOS record
-(``add_record``) or set or corrected structured record fields
-(``set_fields``). ``scripts/apply_catalog_revision.py`` writes it; this module
+(``add_record``), set or corrected structured record fields
+(``set_fields``), or records reassessed after their reproduction code changed
+(``reassess``: refit-ledger rows and derived assessments only).
+``scripts/apply_catalog_revision.py`` writes it; this module
 reads it for the historical checks.
 
 Each revision stores its forward and reverse operations on the complete inline
@@ -58,7 +60,7 @@ LEDGER = "docs/data/catalog-revisions.json"
 SCHEMA = "peritheos.catalog-revisions.v1"
 #: Revision kinds this ledger can express. ``remove_record`` and material-level
 #: fields (``default_records``) are not supported yet.
-KINDS = ("add_record", "set_fields")
+KINDS = ("add_record", "set_fields", "reassess")
 SCOPE = (
     "Changes of the scientific content of bundled materials made after the "
     "audit split, one revision per entry, in the order applied. Each revision "

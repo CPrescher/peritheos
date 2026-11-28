@@ -231,9 +231,12 @@ def fit_record(r):
         ]
         if "type1_" in name:
             free = ["gamma0", "theta0"]
-    elif "dewaele" in name:
+    elif name == "iron_dewaele_2006_bm3":
+        # Dewaele et al. (2006) fixed K0 at 165 GPa and fitted V0 and K0'.
         free = ["V0", "K0_prime"]
     else:
+        # Sakai et al. (2014) fixed V0 (their g-G plot value, the Dewaele value
+        # or the Mao value, as each record states) and fitted K0 and K0'.
         free = ["K0", "K0_prime"]
     initial = np.array([base.get(k, thermal.get(k)) for k in free])
 
@@ -279,6 +282,8 @@ def fit_record(r):
         xtol=1e-12,
         gtol=1e-10,
     )
+    from scripts.validate_primary_eos_refits import _similar
+
     compare = []
     for k, z in zip(free, fit.x):
         published = base.get(k, thermal.get(k))
@@ -287,6 +292,7 @@ def fit_record(r):
             if k in base
             else r["thermal"]["parameter_errors"].get(k)
         )
+        within = bool(abs(z - published) <= error) if error else None
         compare.append(
             dict(
                 parameter=k,
@@ -294,20 +300,23 @@ def fit_record(r):
                 fitted=float(z),
                 published_error=error,
                 absolute_difference=float(abs(z - published)),
-                within_reported_error=bool(abs(z - published) <= error)
-                if error
-                else None,
+                within_reported_error=within,
+                # This audit's criterion is the printed source error; a
+                # coefficient printed without one is held to its agreement
+                # limit (docs/eos-labels.md) instead of failing for want of it.
+                similar=within
+                if within is not None
+                else _similar(k, published, float(z)),
+                similar_criterion="published_error"
+                if within is not None
+                else "agreement_limit",
             )
         )
 
     def rmse(a):
         return float(np.sqrt(np.mean(a * a)))
 
-    status = (
-        "similar"
-        if all(x["within_reported_error"] for x in compare)
-        else "parity_not_achieved"
-    )
+    status = "similar" if all(x["similar"] for x in compare) else "parity_not_achieved"
     result = dict(
         status=status,
         observations=len(v),
@@ -384,10 +393,13 @@ def ledger_outcome(record):
                 if published
                 else None,
                 within_combined_2sigma=None,
-                similar=bool(
-                    comparison.get(
-                        "within_reported_error", result["status"] == "parity"
-                    )
+                # The audit's own decision for this coefficient; a missing
+                # published error is not a failed comparison.
+                similar=bool(comparison.get("similar", result["status"] == "parity")),
+                **(
+                    {"similar_criterion": comparison["similar_criterion"]}
+                    if "similar_criterion" in comparison
+                    else {}
                 ),
             )
         )

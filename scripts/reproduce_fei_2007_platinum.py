@@ -220,6 +220,7 @@ def ledger_outcome(record):
                 "refit_error": fit["diagnostic_standard_errors"][name],
                 "relative_difference": abs(fit["parameters"][name] - p) / abs(p),
                 "similar": bool(abs(fit["parameters"][name] - p) <= errors[name]),
+                "similar_criterion": "published_error",
                 "within_combined_2sigma": None,
             }
             for name, p in published.items()

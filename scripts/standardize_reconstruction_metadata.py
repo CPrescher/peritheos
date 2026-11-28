@@ -110,6 +110,17 @@ def _basis(row: Mapping[str, Any]) -> str:
         row["status"] == "similar"
         and comparisons
         and all(
+            p.get("similar") is True
+            and p.get("similar_criterion") == "published_error"
+            and p.get("within_combined_2sigma") is not True
+            for p in comparisons
+        )
+    ):
+        return "Every compared free coefficient is within its published error, the criterion this audit records; no combined-error comparison is available, so the audit does not classify the comparison as parity."
+    if (
+        row["status"] == "similar"
+        and comparisons
+        and all(
             p.get("within_combined_2sigma") is True or p.get("similar") is True
             for p in comparisons
         )

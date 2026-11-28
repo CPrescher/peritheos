@@ -307,6 +307,9 @@ def reproduce(source=None):
     _, partial_hot_fit = fit(*(a[retained] for a in hot), free=(4,))
     _, integrated_fit = fit(*hot, free=(4,), law="integrated")
     _, staged_hot_fit = fit(*hot, free=(4,), base=c)
+    # The held values are the cold-stage refit (K0, K0') with the published
+    # rest: calculated, so not stored under the source-fact key.
+    staged_hot_fit["cold_stage_parameters"] = staged_hot_fit.pop("fixed_parameters")
     _, volume_hot_fit = fit(*hot, free=(4,), residual_direction="volume")
     published = {}
     for name, (v, t, p) in [

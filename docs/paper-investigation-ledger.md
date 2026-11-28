@@ -935,7 +935,7 @@ are marked as mixed in the complete register.
 | [Dorogokupets et al. (2015)](https://doi.org/10.1016/j.rgg.2015.01.011) | `akimotoite_dorogokupets_2015_298k_rydberg_stacey` | K0 215.3 -> 254.928; K0_prime 4.91 -> 2.29614 |
 |  | `bridgmanite_dorogokupets_2015_298k_rydberg_stacey` | Only a partial 298 K slice of the source's joint thermoelastic objective is recoverable, and that transparent slice does not reproduce the published coefficient pair. |
 |  | `mgsio3_post_perovskite_dorogokupets_2015_298k_rydberg_stacey` | Only a partial 298 K slice of the source's joint thermoelastic objective is recoverable, and that transparent slice does not reproduce the published coefficient pair. |
-| [Fei et al. (2004)](https://doi.org/10.1016/j.pepi.2003.09.018) | `platinum_fei_2004_bm3_mgd` | K0 273 -> 289.739; K0_prime 4.8 -> 2.63629; gamma0 2.69 -> 2.5594; q 0.5 -> -0.977205 |
+| [Fei et al. (2004)](https://doi.org/10.1016/j.pepi.2003.09.018) | `platinum_fei_2004_bm3_mgd` | K0 273 -> 289.739; K0_prime 4.8 -> 2.6363; gamma0 2.69 -> 2.5594; q 0.5 -> -0.977205 |
 | [Fei et al. (2007)](https://doi.org/10.1073/pnas.0609013104) | `nacl_b2_fei_2007` | q 0.5 -> 0.993385 |
 |  | `platinum_fei_2007_vinet_mgd` | gamma0 2.72 -> 2.6124; q 0.5 -> -1.66064 |
 | [Fei et al. (2007)](https://doi.org/10.1029/2007gl030712) | `mg080fe020o_fei_2007_ls_b1_bm3` | K0 170 -> 144.186 |
@@ -943,13 +943,13 @@ are marked as mixed in the complete register.
 | [Gleason et al. (2008)](https://doi.org/10.2138/am.2008.2942) | `goethite_gleason_2008_bm3_1` | rt_eos.K0 140.3 -> 183.338; rt_eos.K0_prime 4.6 -> 0 |
 | [Katsura et al. (2009)](https://doi.org/10.1029/2009gl038107) | `wadsleyite_katsura_2009_bm3_1` | gamma0 1.64 -> 1.12567 |
 | [Miozzi et al. (2020)](https://doi.org/10.3390/min10020100) | `iron_miozzi_2020_bm3` | K0 129 -> 163.357; K0_prime 6.2 -> 5.49869 |
-|  | `iron_miozzi_2020_bm3_mgd` | gamma0 1.11 -> 1.22374; q 0.3 -> 1.36126 |
+|  | `iron_miozzi_2020_bm3_mgd` | gamma0 1.11 -> 1.22374; q 0.3 -> 1.36127 |
 |  | `iron_miozzi_2020_vinet` | K0 125 -> 156.193; K0_prime 6.5 -> 5.94292 |
 | [Ono et al. (2000)](https://doi.org/10.1007/s002690000108) | `sno2_cubic_27gpa_ono_2000_bm3_1` | K0 252 -> 379.59 |
 |  | `sno2_pa_3_at_48gpa_ono_2000_bm3_1` | K0 252 -> 379.59 |
 | [Sakai et al. (2014)](https://doi.org/10.1016/j.pepi.2013.12.010) | `fe09ni01_hcp_sakai_2014_p1_bm3` | K0 195.3 -> 200.034; K0_prime 4.37 -> 4.22433 |
-|  | `fe09ni01_hcp_sakai_2014_p1_v0_dewaele_bm3` | V0 22.468 -> 22.5909; K0_prime 4.73 -> 4.53797 |
-|  | `fe09ni01_hcp_sakai_2014_p1_v0_dewaele_vinet` | V0 22.468 -> 22.5562; K0_prime 5.23 -> 5.07913 |
+|  | `fe09ni01_hcp_sakai_2014_p1_v0_dewaele_bm3` | K0 171 -> 179.69; K0_prime 4.73 -> 4.43129 |
+|  | `fe09ni01_hcp_sakai_2014_p1_v0_dewaele_vinet` | K0 165.2 -> 171.305; K0_prime 5.23 -> 4.98932 |
 |  | `fe09ni01_hcp_sakai_2014_p1_v0_mao_bm3` | K0 179.8 -> 187.033; K0_prime 4.59 -> 4.35389 |
 |  | `fe09ni01_hcp_sakai_2014_p1_v0_mao_vinet` | K0 173.9 -> 178.821; K0_prime 5.07 -> 4.88588 |
 |  | `fe09ni01_hcp_sakai_2014_p1_vinet` | K0 189.6 -> 192.274; K0_prime 4.81 -> 4.70656 |
@@ -961,11 +961,11 @@ are marked as mixed in the complete register.
 |  | `fe09ni01_hcp_sakai_2014_type1_thermal` | gamma0 2.169 -> 5.21861; theta0 1162 -> 2214.82 |
 |  | `fe09ni01_hcp_sakai_2014_type2_thermal` | gamma0 2.609 -> 8; beta 1.309 -> 2.21084; theta0 600 -> 1636.98 |
 |  | `fe09ni01_hcp_sakai_2014_type4_1_thermal` | gamma0 2.882 -> 8; gamma_inf 1.087 -> 2.19477; theta0 577 -> 1664.48 |
-|  | `fe09ni01_hcp_sakai_2014_type4_2_thermal` | gamma0 2.883 -> 2.26261; gamma_inf 0.968 -> 8.52105e-22 |
+|  | `fe09ni01_hcp_sakai_2014_type4_2_thermal` | gamma0 2.883 -> 2.26261; gamma_inf 0.968 -> 1.20623e-25 |
 |  | `fe09ni01_hcp_sakai_2014_type4_3_thermal` | beta 1.161 -> 10 |
 |  | `iron_sakai_2014_p1_bm3` | K0 179.6 -> 183.743 |
-|  | `iron_sakai_2014_p1_v0_dewaele_bm3` | V0 22.468 -> 22.5517 |
-|  | `iron_sakai_2014_p1_v0_dewaele_vinet` | V0 22.468 -> 22.523 |
+|  | `iron_sakai_2014_p1_v0_dewaele_bm3` | K0 155.3 -> 162.129; K0_prime 5.37 -> 5.11867 |
+|  | `iron_sakai_2014_p1_v0_dewaele_vinet` | K0 150.8 -> 155.138; K0_prime 5.84 -> 5.69068 |
 |  | `iron_sakai_2014_p1_v0_mao_bm3` | K0 164.8 -> 170.629; K0_prime 5.18 -> 4.99322 |
 |  | `iron_sakai_2014_p1_v0_mao_vinet` | K0 160.1 -> 163.404 |
 |  | `iron_sakai_2014_p4_bm3` | K0 195.1 -> 198.589 |

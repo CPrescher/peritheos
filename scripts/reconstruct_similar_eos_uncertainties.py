@@ -546,7 +546,9 @@ def augment_outcome(record, outcome):
             )
         comparisons.append(
             {
-                **(old or {}),
+                # The follow-up's own flags and parity basis replace the
+                # original comparison's criterion.
+                **{k: v for k, v in (old or {}).items() if k != "similar_criterion"},
                 **p,
                 "within_reported_error": bool(
                     abs(p["refit"] - p["published"]) <= p["published_error"]

@@ -378,14 +378,71 @@ def _is_fixed(record: Mapping[str, Any], parameter: str) -> bool:
     return isinstance(entry, Mapping) and entry.get("fixed") is True
 
 
+#: ``similar_criterion`` values naming the criterion that decided ``similar``
+#: (docs/eos-labels.md). Absent means the agreement table. ``relative_limit``
+#: is phrased from ``similar_relative_limit``. ``joint_fit`` marks one
+#: coefficient of a joint fit, judged with the whole fit: a ``false`` flag
+#: is the joint fit's verdict, not an exceedance of this coefficient, and a
+#: ``true`` one means the joint fit is reproduced and the coefficient lies
+#: within its published error.
+_SIMILAR_CRITERIA = {
+    "agreement_limit": "the agreement limit",
+    "published_error": "the published error",
+    "joint_fit": "the published error",
+}
+_JOINT_FIT = "joint_fit"
+
+
+def _limit_percent(limit: float) -> str:
+    """``0.05`` as ``5%``: six decimals at most, trailing zeros dropped."""
+    text = f"{limit * 100:.6f}".rstrip("0").rstrip(".")
+    return f"{text}%"
+
+
+def _similar_phrase(row: Mapping[str, Any]) -> str:
+    """What the row's ``similar`` flag was decided by, as ``why`` names it."""
+    criterion = row.get("similar_criterion")
+    if criterion == "relative_limit":
+        limit = _number(row.get("similar_relative_limit"))
+        if limit is not None and limit > 0:
+            return f"the audit's {_limit_percent(limit)} limit"
+    return _SIMILAR_CRITERIA.get(
+        criterion if isinstance(criterion, str) else "", "the agreement limit"
+    )
+
+
 def _failed_criteria(row: Mapping[str, Any]) -> list[str]:
     """What the refit exceeds, for each stored criterion flag that is ``false``.
 
-    ``similar`` is the audit's own agreement screen (the generic limits or the
-    criterion recorded in the assessment basis), so it is reported as "the
-    agreement limit" without naming a limit.
+    ``similar`` is the audit's own agreement screen, named by
+    :func:`_similar_phrase` ("the agreement limit" without naming a limit
+    when no ``similar_criterion`` is stored). A ``joint_fit`` flag is the
+    joint fit's verdict and names no exceedance. A criterion failed through
+    two flags is named once.
     """
-    return [phrase for flag, phrase in _WHY_CRITERIA if row.get(flag) is False]
+    failed = []
+    for flag, phrase in _WHY_CRITERIA:
+        if row.get(flag) is not False:
+            continue
+        if flag == "similar":
+            if row.get("similar_criterion") == _JOINT_FIT:
+                continue
+            phrase = _similar_phrase(row)
+        if phrase not in failed:
+            failed.append(phrase)
+    return failed
+
+
+def _criteria_order(phrases: list[str]) -> list[str]:
+    """The distinct ``phrases`` in the order ``why`` names criteria.
+
+    Twice the combined error, the agreement limit, any audit-specific
+    relative limit, the published error.
+    """
+    base = [phrase for _, phrase in _WHY_CRITERIA]
+    extra = sorted({p for p in phrases if p not in base})
+    order = [*base[:2], *extra, base[2]]
+    return [phrase for phrase in order if phrase in phrases]
 
 
 def _relative_change(row: Mapping[str, Any]) -> float | None:
@@ -453,12 +510,7 @@ class _Item:
 
 def _union_criteria(items: list[_Item]) -> str:
     """Every criterion some item fails, once each, joined by "or"."""
-    failed = [
-        phrase
-        for _, phrase in _WHY_CRITERIA
-        if any(phrase in item.failed for item in items)
-    ]
-    return _join(failed, "or")
+    return _join(_criteria_order([p for item in items for p in item.failed]), "or")
 
 
 def _verb(names: list[str], one: str, several: str) -> str:
@@ -482,7 +534,7 @@ def _grouped(items: list[_Item], texts: list[str], *, union: bool = False) -> st
         ]
     else:
         groups: list[tuple[list[str], list[int]]] = []
-        for _, phrase in _WHY_CRITERIA:
+        for phrase in _criteria_order([p for item in items for p in item.failed]):
             members = [i for i, item in enumerate(items) if phrase in item.failed]
             if not members:
                 continue
@@ -608,20 +660,21 @@ _UNTESTED_REASONS = {
 }
 
 
-def _untested_lines(rows: list[Mapping[str, Any]], within: bool) -> list[str]:
+def _untested_lines(rows: list[Mapping[str, Any]], within: str | None) -> list[str]:
     """Candidate texts for coefficients without a combined-error result.
 
     One reason: "the paper gives no error for V0 and K0, so they could not
     be tested ...", or shorter "no published error for V0 and K0, so ...".
     Several: "K0 has no published or refit error and alpha_KT no refit
-    error, so neither could be tested ...".
+    error, so neither could be tested ...". ``within`` names the criteria
+    every coefficient meets ("the agreement limit"), or is ``None``.
     """
     reasons: dict[str, list[str]] = {}
     for row in rows:
         reasons.setdefault(_missing_error(row), []).append(
             _parameter_name(str(row["parameter"]))
         )
-    head = "All coefficients are within the agreement limit; " if within else ""
+    head = f"All coefficients are within {within}; " if within else ""
     if len(reasons) == 1:
         ((reason, names),) = reasons.items()
         opening, lacking = _UNTESTED_REASONS[reason]
@@ -647,13 +700,38 @@ def _untested_lines(rows: list[Mapping[str, Any]], within: bool) -> list[str]:
     return texts
 
 
+#: The verdict of a joint fit none of whose coefficients in this record
+#: fails a criterion of its own.
+_JOINT_VERDICT = "the joint fit does not reproduce the published coefficients"
+
+
+def _joint_lines(record: Mapping[str, Any], rows: list[Mapping[str, Any]]) -> list:
+    """Candidate texts for a disagreeing coefficient set of a joint fit.
+
+    Each coefficient passed its own criteria; when every one lies within its
+    published error the line says so before the joint verdict.
+    """
+    verdict = _JOINT_VERDICT[0].upper() + _JOINT_VERDICT[1:]
+    if not all(row.get("within_reported_error") is True for row in rows):
+        return [verdict]
+    items = [_Item(record, row) for row in rows]
+    candidates = []
+    for texts in ([i.full for i in items], [i.short for i in items]):
+        verb = _verb(texts, "is", "are")
+        candidates.append(
+            f"Refit vs published: {_join(texts)} {verb} within the published "
+            f"error, but {_JOINT_VERDICT}"
+        )
+    return [*candidates, verdict]
+
+
 def reproduction_why(record: Mapping[str, Any]) -> str | None:
     """One generated line saying why a refit missed parity, in plain words.
 
     Only for ``close`` and ``disagrees``. Built from the stored
     ``assessment.parameters`` rows and their criterion flags
-    (``within_combined_2sigma``, ``similar``, ``within_reported_error``) and
-    the stored errors; no prose is interpreted.
+    (``within_combined_2sigma``, ``similar`` with its ``similar_criterion``,
+    ``within_reported_error``) and the stored errors; no prose is interpreted.
 
     With failing coefficients, each is named with its refit and published
     value, its unit and the relative difference, grouped by what the
@@ -666,7 +744,12 @@ def reproduction_why(record: Mapping[str, Any]) -> str | None:
     largest named. A ``close`` record without failing coefficients names the
     coefficients that could not be tested against the combined error and
     which error is missing; a coefficient the record holds fixed is not a
-    candidate for that test and is left out. Returns ``None`` when the table
+    candidate for that test and is left out. A ``disagrees`` record whose
+    coefficients each pass their own criteria but belong to a joint fit that
+    is not reproduced (``similar_criterion: joint_fit``) says so: "Refit vs
+    published: K0' 5.86 vs 5.88 (-0.3%) is within the published error, but
+    the joint fit does not reproduce the published coefficients." Returns
+    ``None`` when the table
     supports no statement within :data:`WHY_MAX_LENGTH` characters.
     """
     headline = reproduction_headline(record)
@@ -689,10 +772,20 @@ def reproduction_why(record: Mapping[str, Any]) -> str | None:
         ]
         if not untested:
             return None
-        within = bool(rows) and all(row.get("similar") is True for row in rows)
+        within = None
+        if rows and all(row.get("similar") is True for row in rows):
+            within = _join(_criteria_order([_similar_phrase(r) for r in rows]), "or")
         candidates = _untested_lines(untested, within)
     else:
-        return None
+        joint = [
+            row
+            for row in rows
+            if row.get("similar_criterion") == _JOINT_FIT
+            and row.get("similar") is False
+        ]
+        if not joint:
+            return None
+        candidates = _joint_lines(record, joint)
     for text in candidates:
         if len(text) + 1 <= WHY_MAX_LENGTH:
             return text + "."

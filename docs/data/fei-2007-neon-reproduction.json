@@ -327,13 +327,6 @@
         "free_parameters": [
           "q"
         ],
-        "fixed_parameters": {
-          "V0": 88.967,
-          "K0": 1.1826864485269348,
-          "K0_prime": 8.190357608036159,
-          "gamma0": 2.05,
-          "theta0": 75.1
-        },
         "parameters": {
           "q": 0.615553945578617
         },
@@ -348,7 +341,14 @@
         "published_rmse_gpa": 1.037626963540121,
         "rmse_gpa": 1.0360594062878292,
         "solver_success": true,
-        "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated."
+        "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated.",
+        "cold_stage_parameters": {
+          "V0": 88.967,
+          "K0": 1.1826864485269348,
+          "K0_prime": 8.190357608036159,
+          "gamma0": 2.05,
+          "theta0": 75.1
+        }
       },
       "joint_54_unweighted": {
         "observations": 54,
@@ -739,13 +739,6 @@
         "free_parameters": [
           "q"
         ],
-        "fixed_parameters": {
-          "V0": 88.967,
-          "K0": 1.4962580133197914,
-          "K0_prime": 7.7857005984358745,
-          "gamma0": 2.05,
-          "theta0": 75.1
-        },
         "parameters": {
           "q": 0.6111066713429102
         },
@@ -760,7 +753,14 @@
         "published_rmse_gpa": 0.8643954722437054,
         "rmse_gpa": 0.8634361125452394,
         "solver_success": true,
-        "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated."
+        "uncertainty_note": "Conditional Jacobian/residual-scaled diagnostic errors only. No source covariance, common pressure-scale uncertainty, temperature uncertainty, or digitization axis correlations propagated.",
+        "cold_stage_parameters": {
+          "V0": 88.967,
+          "K0": 1.4962580133197914,
+          "K0_prime": 7.7857005984358745,
+          "gamma0": 2.05,
+          "theta0": 75.1
+        }
       },
       "joint_54_unweighted": {
         "observations": 54,
