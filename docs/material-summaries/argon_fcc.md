@@ -68,7 +68,7 @@ Reference diffraction cell is measured at 1.28 GPa and 293 K, not ambient pressu
 | [Chen et al. (2010), BM3 rebuilt from rounded constants](#record-argon_fcc_chen_2010_bm3_reported_constants) | 158.4458086182256 (fixed) | 2.579673179843727 (fixed) | 9.081604622279848 (fixed) |
 | [Peritheos refit of Chen et al. (2010), digitized-data BM3](#record-argon_fcc_chen_2010_bm3_digitized_refit) | 157.05439912614554 | 4.398863938924779 | 4.621762004158216 |
 | [Maltby et al. (2024), published EOS](#record-argon_fcc_maltby_2024_published) | — | — | — |
-| [Peritheos refit of Ross (1986) + Errandonea et al. (2006), BM3](#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit) | 138.83326594378107 | 7.3276753422964385 | 5.018612278319878 |
+| [Peritheos refit of Ross (1986) + Errandonea et al. (2006), BM3](#record-argon_fcc_ross_1986_errandonea_2006_bm3_refit) | 138.83326594378107 ± 9.337358309798619 | 7.3276753422964385 ± 2.5960878079100294 | 5.018612278319878 ± 0.2853933942748412 |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -1333,9 +1333,9 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
-| Primary | V0 | 138.83326594378107 | Not reported | Not listed |
-| Primary | K0 | 7.3276753422964385 | Not reported | Not listed |
-| Primary | K0\_prime | 5.018612278319878 | Not reported | Not listed |
+| Primary | V0 | 138.83326594378107 | 9.337358309798619 | Not listed |
+| Primary | K0 | 7.3276753422964385 | 2.5960878079100294 | Not listed |
+| Primary | K0\_prime | 5.018612278319878 | 0.2853933942748412 | Not listed |
 
 - **Reproduction status:** refit\_reproduced
 - **Refit status:** provisional
@@ -1352,8 +1352,10 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[1.6, 114.1347\]
 - **Reported temperature coverage (K):** \[298.0, 300.0\]
+- **Errors from the Peritheos refit:** 1 sigma
+- **Parameter covariance:** supplied in the EOSMAT source
 
-Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.
+Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective; its errors are residual-scaled for equal pressure weights.
 
 <details markdown="1">
 <summary>Source review</summary>

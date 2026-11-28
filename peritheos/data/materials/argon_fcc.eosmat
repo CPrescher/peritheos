@@ -613,12 +613,25 @@
       },
       "model": "BM3",
       "temperature_ref": 300.0,
-      "parameters": {"V0": 138.83326594378107, "K0": 7.3276753422964385, "K0_prime": 5.018612278319878},
+      "parameters": {
+        "V0": {"value": 138.83326594378107, "error": 9.337358309798619},
+        "K0": {"value": 7.3276753422964385, "error": 2.5960878079100294},
+        "K0_prime": {"value": 5.018612278319878, "error": 0.2853933942748412}
+      },
+      "parameter_error_confidence": 0.6826894921370859,
+      "parameter_covariance": {
+        "parameter_order": ["V0", "K0", "K0_prime"],
+        "matrix": [
+          [87.18626020556533, -24.105287184531733, 2.5035838002972293],
+          [-24.105287184531733, 6.739671906379101, -0.7188641992885674],
+          [2.5035838002972293, -0.7188641992885674, 0.08144938949571494]
+        ]
+      },
       "experimental_pressure_range_gpa": [1.6, 114.1347],
       "experimental_temperature_range_k": [298.0, 300.0],
       "determination_method": "experimental",
       "record_kind": "refit",
-      "notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective, and parameter uncertainties are not established.",
+      "notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective; its errors are residual-scaled for equal pressure weights.",
       "fit_datasets": ["argon_fcc_ross_errandonea_selected49"],
       "reference": {
         "authors": ["Errandonea", "Boehler", "Japel", "Mezouar", "Benedetti"],
