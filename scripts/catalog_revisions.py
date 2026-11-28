@@ -3,10 +3,27 @@
 ``docs/data/catalog-revisions.json`` records every change of the scientific
 content of a bundled material made after the audit split: an added EOS record
 (``add_record``), set or corrected structured record fields
-(``set_fields``), or records reassessed after their reproduction code changed
-(``reassess``: refit-ledger rows and derived assessments only).
-``scripts/apply_catalog_revision.py`` writes it; this module
-reads it for the historical checks.
+(``set_fields``), records reassessed after their reproduction code changed
+(``reassess``: refit-ledger rows and derived assessments only) or a named
+default record (``set_default``). ``scripts/apply_catalog_revision.py``
+writes it; this module reads it for the historical checks.
+
+A default record is named by the material's ``default_records`` map in the
+v5 files and by per-record ``default`` / ``default_for`` flags in the
+pre-split reference. A ``set_default`` operation changes both: the map entry
+in the document view, and in the reference the flags of the old and the new
+default record, each with its recorded before and after value. The new
+default takes the old default's flags and the old default the new one's (the
+file's own spelling is kept); a material without a default in that category
+gives the new record ``default_for: <category>``, the spelling the v5-to-v4
+projection writes. The binding keeps its split-time ``default_flags`` and
+``added_default_records`` and holds the revised reference's flags as
+``revised_default_flags``, so restoring the files gives the revised
+reference while ``pre_split_view`` (frozen fingerprints) keeps the original
+flags; ``collect_default_records`` of the reference gives the v5 map
+(checked by ``scripts/split_eosmat_audits.py --verify``). The
+scientific snapshot holds no default selection, so the operation leaves it
+unchanged.
 
 Each revision stores its forward and reverse operations on the complete inline
 document, and the sha256 of three views before and after: the complete
@@ -58,9 +75,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = "docs/data/catalog-revisions.json"
 SCHEMA = "peritheos.catalog-revisions.v1"
-#: Revision kinds this ledger can express. ``remove_record`` and material-level
-#: fields (``default_records``) are not supported yet.
-KINDS = ("add_record", "set_fields", "reassess")
+#: Revision kinds this ledger can express. ``remove_record`` and other
+#: material-level fields (structure, datasets) are not supported yet.
+KINDS = ("add_record", "set_fields", "reassess", "set_default")
+#: Per-record default flags of a pre-split file; a bundled v5 file holds the
+#: same selection in its material ``default_records`` map.
+DEFAULT_FLAGS = ("default", "default_for")
+DEFAULT_CATEGORIES = ("equilibrium", "hugoniot")
 SCOPE = (
     "Changes of the scientific content of bundled materials made after the "
     "audit split, one revision per entry, in the order applied. Each revision "
@@ -345,7 +366,61 @@ def _view_record(record: Mapping[str, Any], view: str) -> dict:
     return {key: copy.deepcopy(record.get(key)) for key in RECORD_FIELDS}
 
 
-def apply_operations(records: list, operations: Iterable[Mapping], view: str) -> None:
+def record_flags(record: Mapping[str, Any]) -> dict:
+    """A record's per-record default flags (``default``, ``default_for``)."""
+    return {key: copy.deepcopy(record[key]) for key in DEFAULT_FLAGS if key in record}
+
+
+def is_default_flagged(flags: Mapping[str, Any]) -> bool:
+    """Whether per-record flags name their record a default."""
+    return flags.get("default") is True or flags.get("default_for") is not None
+
+
+def _set_default(
+    records: list, operation: Mapping, view: str, material: dict | None
+) -> None:
+    """Apply one ``set_default`` operation (see the module docstring)."""
+    if view == "snapshot":
+        return  # The scientific snapshot holds no default selection.
+    if view == "reference":
+        for entry in operation["reference_flags"]:
+            record = records[_index(records, entry["record"])]
+            if not _same(record_flags(record), entry["before"]):
+                raise ValueError(
+                    f"{entry['record']}: default flags are not the recorded value"
+                )
+            for key in DEFAULT_FLAGS:
+                record.pop(key, None)
+            record.update(copy.deepcopy(entry["after"]))
+        return
+    if material is None:
+        # The map is outside the records, which the operation leaves as they
+        # are: a caller that passes only the records (as older fingerprint
+        # checks reverse revisions on an export) has nothing to change.
+        return
+    category = operation["category"]
+    mapping = dict(material.get("default_records") or {})
+    if mapping.get(category) != operation["before"]:
+        raise ValueError(f"default_records.{category} is not the recorded value")
+    if operation["after"] is None:
+        mapping.pop(category, None)
+    else:
+        _index(records, operation["after"])
+        mapping[category] = operation["after"]
+    if mapping:
+        material["default_records"] = {
+            key: mapping[key] for key in DEFAULT_CATEGORIES if key in mapping
+        }
+    else:
+        material.pop("default_records", None)
+
+
+def apply_operations(
+    records: list,
+    operations: Iterable[Mapping],
+    view: str,
+    material: dict | None = None,
+) -> None:
     """Apply operations to a material's ``eos_records`` list in place.
 
     ``view`` is ``document`` (complete inline records), ``reference`` (the
@@ -353,7 +428,11 @@ def apply_operations(records: list, operations: Iterable[Mapping], view: str) ->
     (the scientific projection of ``scripts/scientific_source_snapshot.py``,
     where a missing top-level field reads ``null`` and a field outside the
     projection is skipped). A ``set`` operation first verifies the recorded
-    ``before`` value; a removed record must be the last one.
+    ``before`` value; a removed record must be the last one. A
+    ``set_default`` operation changes the ``default_records`` map of
+    ``material`` (the document holding ``records``; without it the document
+    view has nothing to change) or, in the reference view, the records'
+    default flags.
     """
     if view not in ("document", "reference", "snapshot"):
         raise ValueError(f"Unknown view {view!r}")
@@ -361,7 +440,9 @@ def apply_operations(records: list, operations: Iterable[Mapping], view: str) ->
 
     for operation in operations:
         kind = operation["op"]
-        if kind == "add_record":
+        if kind == "set_default":
+            _set_default(records, operation, view, material)
+        elif kind == "add_record":
             record = _view_record(operation["record"], view)
             if any(r.get("identifier") == record["identifier"] for r in records):
                 raise ValueError(f"Record {record['identifier']!r} already exists")
@@ -405,7 +486,24 @@ def reverse_operations(forward: list[dict]) -> list[dict]:
     """The exact inverse of ``forward``, applied in reverse order."""
     result: list[dict] = []
     for operation in reversed(forward):
-        if operation["op"] == "add_record":
+        if operation["op"] == "set_default":
+            result.append(
+                {
+                    "op": "set_default",
+                    "category": operation["category"],
+                    "before": operation["after"],
+                    "after": operation["before"],
+                    "reference_flags": [
+                        {
+                            "record": entry["record"],
+                            "before": copy.deepcopy(entry["after"]),
+                            "after": copy.deepcopy(entry["before"]),
+                        }
+                        for entry in reversed(operation["reference_flags"])
+                    ],
+                }
+            )
+        elif operation["op"] == "add_record":
             result.append(
                 {"op": "remove_record", "record": operation["record"]["identifier"]}
             )
@@ -662,6 +760,13 @@ def _field_failures(revision: Mapping[str, Any]) -> list[str]:
         )
     if revision.get("kind") == "add_record" and len(added) != 1:
         failures.append(f"{name}: add_record must add exactly one record")
+    defaults = [o for o in revision.get("forward", []) if o.get("op") == "set_default"]
+    if (revision.get("kind") == "set_default") != bool(defaults) or (
+        defaults and len(revision.get("forward", [])) != 1
+    ):
+        failures.append(
+            f"{name}: a set_default revision holds exactly one set_default operation"
+        )
     return failures
 
 
@@ -881,6 +986,8 @@ __all__ = [
     "check_bindings",
     "check_head",
     "content_sha256",
+    "DEFAULT_FLAGS",
+    "is_default_flagged",
     "LEDGER",
     "added_record",
     "apply_operations",
@@ -891,6 +998,7 @@ __all__ = [
     "prior_revision_bytes",
     "prior_revision_snapshot",
     "read_ledger",
+    "record_flags",
     "reverse_operations",
     "verify_ledger",
 ]

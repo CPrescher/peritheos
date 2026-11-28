@@ -1841,6 +1841,22 @@ def test_reassess_recomputes_a_stale_row_and_undoes_exactly(repo):
     assert _tree(repo) == before
 
 
+def test_a_reassessment_and_a_default_change_undo_in_order(repo):
+    material, identifier, _ = _stale_row(repo)
+    before = _tree(repo)
+    apply(repo, reassess_request("t-reassess", material, [identifier]))
+    named, record = _default_change(repo, material)
+    apply(repo, default_request("t-default", material, record, named))
+    assert_history(repo, [material])
+    assert tool.verify(repo) == []
+    with pytest.raises(tool.Refused, match="out_of_order"):
+        tool.plan_undo("t-reassess", repo, derived=False)
+    undo(repo, "t-default")
+    assert_history(repo, [material])
+    undo(repo, "t-reassess")
+    assert _tree(repo) == before
+
+
 def test_reassess_keeps_saved_roundoff_and_takes_what_changed():
     from scripts.validate_primary_eos_refits import retain_saved_values
 
@@ -1915,6 +1931,449 @@ def test_requests_need_a_complete_rights_statement(pristine):
     request["default_records"] = {}
     with pytest.raises(tool.Refused, match="undeclared_change"):
         tool.check_request(request)
+
+
+# Default records ---------------------------------------------------------------
+
+
+def default_request(
+    revision, material, record, expected=None, category="equilibrium", **extra
+) -> dict:
+    return {
+        **_common(revision, material, "set_default"),
+        "default": {"category": category, "expected": expected, "record": record},
+        **extra,
+    }
+
+
+def _documents(root: Path):
+    """Every bundled record file with its audit-split binding."""
+    receipt = json.loads((root / RECEIPT_PATH).read_bytes())["materials"]
+    for path in sorted((root / "peritheos/data/materials").glob("*.eosmat")):
+        yield path.stem, json.loads(path.read_bytes()), receipt[path.stem]
+
+
+def _candidates(document: dict, category: str = "equilibrium") -> list[dict]:
+    """Records of a category that may be its default (no variants, none
+    reserved for explicit selection)."""
+    from peritheos._eosmat_v4 import default_category
+
+    return [
+        r
+        for r in document["eos_records"]
+        if default_category(r) == category
+        and "pressure_scale_variant_of" not in r
+        and r.get("catalog_access") != "explicit_selection"
+    ]
+
+
+def _unwarned(records: list[dict]) -> list[str]:
+    return [r["identifier"] for r in records if r["check"].get("warning") is None]
+
+
+def _held(document: dict) -> bool:
+    hold = document.get("recommendation_hold") or {}
+    return hold.get("scope") == "equilibrium_default"
+
+
+def without_default(root: Path, flagged: bool) -> tuple[str, str]:
+    """A material naming no equilibrium default and its first such record.
+
+    ``flagged``: its pre-split file flags some records ``default: false``.
+    """
+    for material, document, binding in _documents(root):
+        records = _candidates(document)
+        if (
+            "default_records" not in document
+            and not _held(document)
+            and len(records) > 1
+            and _unwarned(records[:1])
+            and bool(binding.get("default_flags")) == flagged
+        ):
+            return material, records[0]["identifier"]
+    raise AssertionError("every material names its equilibrium default")
+
+
+def with_default(root: Path) -> tuple[str, str, str, str]:
+    """A material naming an equilibrium default, and another unwarned record.
+
+    The last item is a record whose notes have a stored original, so a text
+    rewrite and its return leave the sidecar as it was.
+    """
+    for material, document, _ in _documents(root):
+        named = (document.get("default_records") or {}).get("equilibrium")
+        others = [i for i in _unwarned(_candidates(document)) if i != named]
+        sidecar = json.loads(
+            (root / f"peritheos/data/audits/{material}.audit.json").read_bytes()
+        )
+        texts = [
+            r["identifier"]
+            for r in document["eos_records"]
+            if r.get("notes")
+            and "notes"
+            in sidecar["records"]
+            .get(r["identifier"], {})
+            .get("superseded_record_text", {})
+        ]
+        if named is not None and others and texts and not _held(document):
+            return material, named, others[0], texts[0]
+    raise AssertionError("no material names a default with an alternative")
+
+
+def _reference_flags(root: Path, material: str) -> dict[str, dict]:
+    reference = json.loads(pre_split_bytes(material, root=root))
+    return {
+        r["identifier"]: catalog_revisions.record_flags(r)
+        for r in reference["eos_records"]
+    }
+
+
+def _check_default(root: Path, material: str, category: str, identifier: str):
+    from peritheos._eosmat_v4 import collect_default_records
+    from scripts.split_eosmat_audits import merged_document, pre_split_view
+
+    document = json.loads(
+        (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+    )
+    assert document["default_records"][category] == identifier
+    # The v5 map is what the revised reference's flags give. The pre-split
+    # view of the current files keeps the original flags (frozen
+    # fingerprints); asked for the revised defaults it spells the reference's.
+    reference = json.loads(pre_split_bytes(material, root=root))
+    collected = collect_default_records(copy.deepcopy(reference))
+    assert collected["default_records"] == document["default_records"]
+    merged = merged_document(material, root)
+
+    def flags(view):
+        return {
+            r["identifier"]: catalog_revisions.record_flags(r)
+            for r in view["eos_records"]
+        }
+
+    assert flags(pre_split_view(merged, root)) == _reference_flags(ROOT, material)
+    assert flags(pre_split_view(merged, root, revised_defaults=True)) == (
+        _reference_flags(root, material)
+    )
+
+
+def test_a_default_is_named_where_none_was_and_undone_exactly(repo):
+    before = _tree(repo)
+    plain, first = without_default(repo, flagged=False)
+    flagged, flagged_first = without_default(repo, flagged=True)
+    original = {m: _reference_flags(repo, m) for m in (plain, flagged)}
+    plan = apply(repo, default_request("t-default-1", plain, first))
+    assert "(unchanged)" in plan.shown[2]
+    apply(repo, default_request("t-default-2", flagged, flagged_first))
+    assert_history(repo, [plain, flagged])
+    assert tool.verify(repo) == []
+    for material, identifier in ((plain, first), (flagged, flagged_first)):
+        _check_default(repo, material, "equilibrium", identifier)
+        flags = _reference_flags(repo, material)
+        assert flags[identifier] == {"default_for": "equilibrium"}
+        assert {k: v for k, v in flags.items() if k != identifier} == {
+            k: v for k, v in original[material].items() if k != identifier
+        }
+        binding = json.loads((repo / RECEIPT_PATH).read_bytes())["materials"][material]
+        split = json.loads((ROOT / RECEIPT_PATH).read_bytes())["materials"][material]
+        # The split-time flags stay; the revised reference's flags follow them.
+        for key in ("added_default_records", "default_flags"):
+            assert binding.get(key) == split.get(key)
+        keys = list(binding)
+        anchor = (
+            "default_flags" if "default_flags" in keys else "generic_qualifications"
+        )
+        assert keys.index("revised_default_flags") == keys.index(anchor) + 1
+        assert binding["revised_default_flags"] == [
+            [index, f] for index, f in enumerate(flags.values()) if f
+        ]
+        # Records, check blocks and the scientific snapshot are unchanged.
+        revision = read_ledger(repo)["revisions"][-1 if material == flagged else -2]
+        scientific = revision["scientific"]
+        assert scientific["records_before"] == scientific["records_after"]
+        assert revision["refit_rows"] == {}
+    undo(repo, "t-default-2")
+    undo(repo, "t-default-1")
+    assert _tree(repo) == before
+
+
+def test_a_default_changes_around_a_text_rewrite_and_a_later_revision(repo):
+    before = _tree(repo)
+    material, named, other, text = with_default(repo)
+    earlier = next(r for r in _records(repo, material) if r["identifier"] == text)
+    original = _reference_flags(repo, material)
+    reference = pre_split_bytes(material, root=repo)
+    apply(repo, default_request("t-default-a", material, other, named))
+    flags = _reference_flags(repo, material)
+    # The file's own spelling moves between the two records.
+    assert flags[other] == original[named]
+    assert flags[named] == original[other]
+    _check_default(repo, material, "equilibrium", other)
+    _text_change(repo, material, text, "notes", "Rewritten after a default change.")
+    assert_history(repo, [material])
+    # A later revision of the same material: the default goes back.
+    apply(repo, default_request("t-default-b", material, named, other))
+    assert pre_split_bytes(material, root=repo) == reference
+    _check_default(repo, material, "equilibrium", named)
+    # Back at the original flags, the binding holds no revised list.
+    binding = json.loads((repo / RECEIPT_PATH).read_bytes())["materials"][material]
+    assert "revised_default_flags" not in binding
+    assert_history(repo, [material])
+    assert tool.verify(repo) == []
+    with pytest.raises(tool.Refused, match="out_of_order"):
+        tool.plan_undo("t-default-a", repo, derived=False)
+    undo(repo, "t-default-b")
+    plan = undo(repo, "t-default-a")
+    assert any("later text revisions" in line for line in plan.shown)
+    assert f"  default_records.equilibrium returns to {json.dumps(named)}" in plan.shown
+    assert_history(repo, [])
+    record = next(r for r in _records(repo, material) if r["identifier"] == text)
+    assert record["notes"] == "Rewritten after a default change."
+    _text_change(repo, material, text, "notes", earlier["notes"])
+    assert _tree(repo) == before
+
+
+#: Materials read by frozen historical fingerprints (pre_split_view,
+#: historical_reconstruction_view, verify_preserved_sources) and the checks
+#: that read them; each must pass unchanged after a set_default.
+FROZEN_MATERIALS = (
+    "ca_perovskite_tetragonal",
+    "ca_perovskite",
+    "gold",
+    "iron",
+    "mgo",
+    "pyrope",
+    "brucite",
+)
+FROZEN_TESTS = (
+    "tests/test_casio3_validation_metadata.py",
+    "tests/test_wang_1996_casio3.py::"
+    "test_thermal_addition_preserves_all_previous_scientific_content",
+    "tests/test_eosmat_reconstruction.py::"
+    "test_historical_calibration_fingerprint_ignores_only_added_assessment",
+    "tests/test_q_compromise_debye.py::test_source_and_structural_preservation",
+    # Its other tests pin brucite's current default, which this test changes.
+    "tests/test_brucite.py::"
+    "test_catalog_brucite_published_ranges_and_qualified_source_records",
+)
+_FROZEN_VIEWS = """
+import hashlib, json, sys
+from peritheos import get_material_document
+from scripts.reconstruct_similar_eos_uncertainties import verify_preserved_sources
+from scripts.run_eosmat_audit import historical_reconstruction_view
+verify_preserved_sources()
+print(json.dumps({
+    m: hashlib.sha256(json.dumps(
+        historical_reconstruction_view(get_material_document(m)), sort_keys=True
+    ).encode()).hexdigest()
+    for m in sys.argv[1:]
+}))
+"""
+
+
+def _run_in(root: Path, arguments: list[str]):
+    import subprocess
+    import sys
+
+    return subprocess.run(
+        [sys.executable, *arguments],
+        cwd=root,
+        env={**os.environ, "PYTHONPATH": str(root), "MPLBACKEND": "Agg"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def _default_change(root: Path, material: str) -> tuple[str | None, str]:
+    """A default change of ``material``: (named now, record to name)."""
+    document = json.loads(
+        (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+    )
+    named = (document.get("default_records") or {}).get("equilibrium")
+    others = [i for i in _unwarned(_candidates(document)) if i != named]
+    return named, others[0]
+
+
+def test_frozen_fingerprints_ignore_set_default(repo):
+    """Every frozen pre-split consumer passes unchanged after set_default."""
+    # The fingerprint tests and the staged brucite candidate they read.
+    for name in ("tests", "output"):
+        shutil.copytree(ROOT / name, repo / name, ignore=tool._IGNORED)
+    views = ("gold", "iron", "mgo", "ca_perovskite")
+    before = _run_in(repo, ["-c", _FROZEN_VIEWS, *views])
+    assert before.returncode == 0, before.stderr
+    for number, material in enumerate(FROZEN_MATERIALS):
+        named, record = _default_change(repo, material)
+        apply(repo, default_request(f"t-frozen-{number}", material, record, named))
+    assert_history(repo, list(FROZEN_MATERIALS))
+    # The gold and iron audits read historical_reconstruction_view.
+    after = _run_in(repo, ["-c", _FROZEN_VIEWS, *views])
+    assert after.returncode == 0, after.stderr
+    assert json.loads(after.stdout) == json.loads(before.stdout)
+    result = _run_in(
+        repo, ["-m", "pytest", "-q", "-p", "no:cacheprovider", *FROZEN_TESTS]
+    )
+    assert result.returncode == 0, result.stdout[-3000:]
+
+
+def test_recorded_record_key_orders_place_default_flags_by_the_layout():
+    """A flag removed and re-added by set_default returns to its place."""
+    receipt = json.loads((ROOT / RECEIPT_PATH).read_bytes())["materials"]
+    for binding in receipt.values():
+        for ordering in binding.get("object_orders", []):
+            if len(ordering["path"]) != 2:
+                continue
+            present = {
+                k: True for k in ("default", "default_for") if k in ordering["keys"]
+            }
+            assert (
+                tool._flag_key_order(ordering["keys"], present, binding)
+                == (ordering["keys"])
+            )
+            stripped = tool._flag_key_order(ordering["keys"], {}, binding)
+            assert (
+                tool._flag_key_order(stripped, present, binding) == (ordering["keys"])
+            )
+
+
+def test_a_hand_edited_default_is_caught_by_the_split_verify(repo):
+    material, named, other, _ = with_default(repo)
+    path = repo / f"peritheos/data/materials/{material}.eosmat"
+    document = json.loads(path.read_bytes())
+    document["default_records"]["equilibrium"] = other
+    from peritheos._eosmat_format import format_eosmat
+
+    data = format_eosmat(document).encode("utf-8")
+    path.write_bytes(data)
+    receipt = json.loads((repo / RECEIPT_PATH).read_bytes())
+    receipt["materials"][material]["after_record_sha256"] = _sha(data)
+    (repo / RECEIPT_PATH).write_text(
+        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    )
+    # The recovered reference is unchanged: only the map check sees it.
+    assert pre_split_bytes(material, root=repo) == pre_split_bytes(material)
+    with pytest.raises(ValueError, match=f"default_records of {material}"):
+        verify_catalog(repo)
+
+
+def _refused(root: Path, request: dict, reason: str) -> tool.Refused:
+    with pytest.raises(tool.Refused) as caught:
+        tool.plan_revision(request, root, derived=False)
+    assert caught.value.reason == reason, caught.value
+    return caught.value
+
+
+def test_a_default_request_is_checked_before_staging(pristine):
+    material, named, other, _ = with_default(pristine)
+    _refused(
+        pristine,
+        default_request("t-d", material, f"{material}_no_such_record", named),
+        "unknown_record",
+    )
+    _refused(
+        pristine, default_request("t-d", material, other, None), "expected_mismatch"
+    )
+    _refused(pristine, default_request("t-d", material, named, named), "no_change")
+    _refused(
+        pristine,
+        default_request("t-d", material, other, None, category="hugoniot"),
+        "wrong_category",
+    )
+    request = default_request("t-d", material, other, named)
+    request["default"]["extra"] = True
+    with pytest.raises(tool.Refused, match="^request"):
+        tool.check_request(request)
+    # A Hugoniot record cannot hold the equilibrium slot, nor a variant any.
+    for material, document, _ in _documents(pristine):
+        hugoniot = _candidates(document, "hugoniot")
+        if hugoniot:
+            named = (document.get("default_records") or {}).get("equilibrium")
+            _refused(
+                pristine,
+                default_request("t-d", material, hugoniot[0]["identifier"], named),
+                "wrong_category",
+            )
+            break
+    for material, document, _ in _documents(pristine):
+        variants = [
+            r for r in document["eos_records"] if "pressure_scale_variant_of" in r
+        ]
+        if variants:
+            named = (document.get("default_records") or {}).get("equilibrium")
+            _refused(
+                pristine,
+                default_request("t-d", material, variants[0]["identifier"], named),
+                "wrong_category",
+            )
+            break
+    for material, document, _ in _documents(pristine):
+        explicit = [
+            r
+            for r in document["eos_records"]
+            if r.get("catalog_access") == "explicit_selection"
+            and r not in _candidates(document)
+            and "pressure_scale_variant_of" not in r
+            and r.get("model") != "LinearUsUpHugoniot"
+        ]
+        if explicit and not _held(document):
+            named = (document.get("default_records") or {}).get("equilibrium")
+            _refused(
+                pristine,
+                default_request("t-d", material, explicit[0]["identifier"], named),
+                "explicit_selection",
+            )
+            break
+    for material, document, _ in _documents(pristine):
+        if _held(document) and len(_candidates(document)) > 1:
+            named = (document.get("default_records") or {}).get("equilibrium")
+            record = _candidates(document)[0]["identifier"]
+            _refused(
+                pristine,
+                default_request("t-d", material, record, named),
+                "recommendation_hold",
+            )
+            break
+
+
+def test_a_warned_default_needs_the_exact_warning(pristine):
+    for material, document, _ in _documents(pristine):
+        named = (document.get("default_records") or {}).get("equilibrium")
+        warned = [
+            r
+            for r in _candidates(document)
+            if r["check"].get("warning") is not None and r["identifier"] != named
+        ]
+        if warned and not _held(document):
+            break
+    else:
+        raise AssertionError("no warned record outside a default")
+    identifier, warning = warned[0]["identifier"], warned[0]["check"]["warning"]
+    _refused(pristine, default_request("t-w", material, identifier, named), "warning")
+    _refused(
+        pristine,
+        default_request(
+            "t-w", material, identifier, named, acknowledge_warning=warning + " x"
+        ),
+        "warning",
+    )
+    unwarned = _unwarned(_candidates(document))
+    if unwarned and unwarned[0] != named:
+        _refused(
+            pristine,
+            default_request(
+                "t-w", material, unwarned[0], named, acknowledge_warning=warning
+            ),
+            "undeclared_change",
+        )
+    plan = tool.plan_revision(
+        default_request(
+            "t-w", material, identifier, named, acknowledge_warning=warning
+        ),
+        pristine,
+        derived=False,
+    )
+    assert plan.revision["forward"][0]["acknowledged_warning"] == warning
+    assert "acknowledged_warning" not in plan.revision["reverse"][0]
 
 
 # Command line ------------------------------------------------------------------

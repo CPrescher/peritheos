@@ -193,11 +193,13 @@ def test_both_exports_preserve_upstream_notices_review_and_runtime_science(tmp_p
         ).read_bytes()
     for entry in review["entries"]:
         # Staged files are split like the repository; compare the reviewed
-        # pre-split runtime content.
+        # pre-split runtime content. The review reads the current pre-split
+        # reference, so a default named by a catalog revision is included.
         document = pre_split_view(
             source_document(
                 core_data / "materials" / f"{entry['material']}.eosmat", core
-            )
+            ),
+            revised_defaults=True,
         )
         if entry["kind"] == "eos":
             record = next(

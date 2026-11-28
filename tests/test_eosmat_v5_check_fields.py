@@ -872,7 +872,20 @@ def test_bundled_default_maps_and_material_summary():
         for entry in stored["eos_records"]:
             assert not {"default", "default_for"} & set(entry)
         flagged += "default_records" in stored
-    assert flagged == 80
+    # As many as the pre-split references flag a default, by the audit-split
+    # receipt (original flags, or those of a set_default catalog revision).
+    receipt = json.loads((ROOT / "docs/data/eosmat-v5-audit-split.json").read_bytes())[
+        "materials"
+    ]
+    assert flagged == sum(
+        any(
+            f.get("default") is True or f.get("default_for") is not None
+            for _, f in binding["revised_default_flags"]
+        )
+        if "revised_default_flags" in binding
+        else bool(binding.get("added_default_records"))
+        for binding in receipt.values()
+    )
     mgo = get_material("mgo")
     default = mgo.default_record()
     lines = mgo.summary().splitlines()
