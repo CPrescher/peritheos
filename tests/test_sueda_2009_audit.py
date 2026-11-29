@@ -156,5 +156,5 @@ def test_sueda_promoted_once_without_fabricating_imported_candidates():
     assert {r["record"] for r in records} == {PREFIX + case[0] for case in CASES}
     document = get_material_document("mgal2o4_cafe2o4")
     assert [r["identifier"] for r in document["eos_records"] if r.get("default")] == [
-        "mgal2o4_cafe2o4_funamori_1998_bm2_1"
+        "mgal2o4_cafe2o4_sueda_2009_htbm_2"
     ]

@@ -16,8 +16,9 @@ No supplement is linked by the publisher preview; Table 3 supplies the primary
 compression observations. The article PDF is not redistributed in the bundle.
 
 The target is pure MgAl2O4 with conventional C-centered orthorhombic Cmcm
-structure, Z=4, not the natural MORB aluminous phase. The existing Funamori
-(1998) structure and default EOS remain separately attributed. Ono's fitted
+structure, Z=4, not the natural MORB aluminous phase. The structure remains
+the Funamori (1998) cell; this Ono (2006) record is the material's equilibrium
+default, because the one-point Funamori EOS carries a warning. Ono's fitted
 reference volume does not replace that recovered structural cell. No Mg/Al/O
 coordinates are refined in this paper; none are invented.
 
@@ -73,7 +74,7 @@ The all-row coefficients recover the published fit well within its reported
 errors. This supports including both recovered cells, but does not prove the
 authors' undocumented weighting or selection. Excluding them substantially
 changes the extrapolated coefficients, despite a smaller pressure residual.
-Neither diagnostic replaces the published record or creates a new default.
+Neither diagnostic replaces the published record.
 
 At the independently printed Table 3 endpoint `V=186.4 Å³, P=91.2 GPa`, the
 published equation gives 89.370518 GPa (residual −1.829482 GPa), the largest

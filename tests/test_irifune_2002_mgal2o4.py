@@ -15,11 +15,17 @@ DATASET = "mgal2o4_cafe2o4_irifune_2002_text_pv"
 DOI = "10.1007/s00269-002-0275-1"
 
 
-def test_irifune_record_preserves_constrained_source_and_existing_default():
+def test_irifune_record_preserves_constrained_source():
     document = get_material_document("mgal2o4_cafe2o4")
     assert document["formula_units_per_cell"] == 4
     assert document["space_group"] == "Pbnm"
-    assert document["eos_records"][0]["default"] is True
+    assert document["eos_records"][0]["default"] is False
+    sueda = next(
+        r
+        for r in document["eos_records"]
+        if r["identifier"] == "mgal2o4_cafe2o4_sueda_2009_htbm_2"
+    )
+    assert sueda["default"] is True
     material = Material.from_eosmat(document)
     stored = next(r for r in document["eos_records"] if r["identifier"] == RECORD)
     assert stored["reference"]["doi"] == DOI

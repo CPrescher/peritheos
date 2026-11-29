@@ -29,7 +29,7 @@ The stored lattice is the recovered run-4 MgAl2O4 cell. TEM narrows the symmetry
 
 ## Automatic selections
 
-- **Equilibrium:** [mgal2o4\_cati2o4\_funamori\_1998\_bm2\_1](#record-mgal2o4_cati2o4_funamori_1998_bm2_1)
+- **Equilibrium:** [mgal2o4\_cati2o4\_ono\_2006\_bm2\_2](#record-mgal2o4_cati2o4_ono_2006_bm2_2)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -65,8 +65,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
 **Warning:** Not recommended for quantitative use. A one-point construction from a single compressed volume; later multi-point measurements are preferred for quantitative use.
 
 **Source check:** V0 from Section 3.3 and Table 2 (recovered run-4 cell); K0 from Section 3.3, computed from the in-situ run-4 cell at 64.3 GPa. Its error comes from the difference between ruby- and Pt-derived pressures.
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -177,6 +175,8 @@ CaTi2O4-type product established by runs 3 and 4, distinct from the lower-pressu
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/mgal2o4_cati2o4.md#record-mgal2o4_cati2o4_ono_2006_bm2_2)
 
 **Source check:** Coefficients from Results, p. 203, for the unnumbered Birch-Murnaghan equation with K0' = 4; the body resolves the abstract's V0 error notation as 0.9 Å³.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

@@ -91,7 +91,7 @@ Automatic selection for equilibrium calculations.
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 7.79\]
-    - **Notes:** The authors caution that extrapolation beyond 15-20 GPa reverses the relative compressibilities of the two low-pressure fits.
+    - **Notes:** The authors caution that extrapolating the 0-8 GPa perovskite and post-perovskite BM3 fits beyond 15-20 GPa makes the perovskite the more compressible phase.
 - **Printed parameter errors:** 1 sigma
 
 Pbnm CaIrO3 perovskite only; do not use it for the Cmcm post-perovskite. V0 is per four-formula-unit conventional cell. The errors are the printed standard deviations.

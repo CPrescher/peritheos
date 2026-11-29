@@ -84,12 +84,13 @@ equation-parity checks, not fit validation.
 
 ## Production decision and external context
 
-Both records remain `record_kind: published`, are defaults for their distinct
-polymorph material cards, and remain executable production records.  This is
-justified because the source equation, coefficients, fixed-parameter protocol,
-complete construction observations, cell basis, and provenance are all known.
-Their scientific-validation blocks now label them `not_refittable` and warn
-that they are historical endpoint curves, not multi-point EOS fits.
+Both records remain `record_kind: published` and executable production
+records.  This is justified because the source equation, coefficients,
+fixed-parameter protocol, complete construction observations, cell basis, and
+provenance are all known. Their scientific-validation blocks now label them
+`not_refittable` and warn that they are historical endpoint curves, not
+multi-point EOS fits. Neither is its card's equilibrium default: the
+multi-point Ono (2006) and Sueda (2009) HTBM records are.
 
 Later independent experiments support the scale of the CaFe2O4-type modulus
 but also show why users should prefer multi-point results: Irifune et al.

@@ -76,11 +76,11 @@ Sakai et al. (2014) Fe0.9Ni0.1 hcp alloy. Mixed Fe/Ni occupancy on the hcp 2c si
 | [Sakai et al. (2014), Vinet, Yokoo Pt scale](#record-fe09ni01_hcp_sakai_2014_p5_vinet) | 22.1 ± 0.14 (fixed) | 205.4 ± 1.9 | 4.86 ± 0.06 |
 | [Sakai et al. (2014), BM3, Holmes Pt scale](#record-fe09ni01_hcp_sakai_2014_p6_bm3) | 22.17 ± 0.15 (fixed) | 191.2 ± 1.8 | 4.82 ± 0.06 |
 | [Sakai et al. (2014), Vinet, Holmes Pt scale](#record-fe09ni01_hcp_sakai_2014_p6_vinet) | 22.17 ± 0.15 (fixed) | 185.1 ± 1.7 | 5.31 ± 0.06 |
-| [Sakai et al. (2014), BM3 + Type 1 constant-gamma thermal](#record-fe09ni01_hcp_sakai_2014_type1_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 | 4.41 ± 0.05 |
-| [Sakai et al. (2014), BM3 + Type 2 thermal](#record-fe09ni01_hcp_sakai_2014_type2_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 | 4.41 ± 0.05 |
-| [Sakai et al. (2014), BM3 + Type 4 thermal, beta fixed](#record-fe09ni01_hcp_sakai_2014_type4_1_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 | 4.41 ± 0.05 |
-| [Sakai et al. (2014), BM3 + Type 4 thermal, theta0 and beta fixed](#record-fe09ni01_hcp_sakai_2014_type4_2_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 | 4.41 ± 0.05 |
-| [Sakai et al. (2014), BM3 + Type 4 thermal, only beta fitted](#record-fe09ni01_hcp_sakai_2014_type4_3_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 | 4.41 ± 0.05 |
+| [Sakai et al. (2014), BM3 + Type 1 constant-gamma thermal](#record-fe09ni01_hcp_sakai_2014_type1_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 (fixed) | 4.41 ± 0.05 (fixed) |
+| [Sakai et al. (2014), BM3 + Type 2 thermal](#record-fe09ni01_hcp_sakai_2014_type2_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 (fixed) | 4.41 ± 0.05 (fixed) |
+| [Sakai et al. (2014), BM3 + Type 4 thermal, beta fixed](#record-fe09ni01_hcp_sakai_2014_type4_1_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 (fixed) | 4.41 ± 0.05 (fixed) |
+| [Sakai et al. (2014), BM3 + Type 4 thermal, theta0 and beta fixed](#record-fe09ni01_hcp_sakai_2014_type4_2_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 (fixed) | 4.41 ± 0.05 (fixed) |
+| [Sakai et al. (2014), BM3 + Type 4 thermal, only beta fitted](#record-fe09ni01_hcp_sakai_2014_type4_3_thermal) | 22.04 ± 0.13 (fixed) | 213.0 ± 1.8 (fixed) | 4.41 ± 0.05 (fixed) |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -1589,8 +1589,8 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 22.04 | 0.13 | Yes |
-| Primary | K0 | 213.0 | 1.8 | Not listed |
-| Primary | K0\_prime | 4.41 | 0.05 | Not listed |
+| Primary | K0 | 213.0 | 1.8 | Yes |
+| Primary | K0\_prime | 4.41 | 0.05 | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | theta0 | 1162 | 204 | Not listed |
 | Thermal | gamma0 | 2.169 | 0.207 | Not listed |
@@ -1716,8 +1716,8 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 22.04 | 0.13 | Yes |
-| Primary | K0 | 213.0 | 1.8 | Not listed |
-| Primary | K0\_prime | 4.41 | 0.05 | Not listed |
+| Primary | K0 | 213.0 | 1.8 | Yes |
+| Primary | K0\_prime | 4.41 | 0.05 | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | theta0 | 600 | 474 | Not listed |
 | Thermal | gamma0 | 2.609 | 0.35 | Not listed |
@@ -1843,8 +1843,8 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 22.04 | 0.13 | Yes |
-| Primary | K0 | 213.0 | 1.8 | Not listed |
-| Primary | K0\_prime | 4.41 | 0.05 | Not listed |
+| Primary | K0 | 213.0 | 1.8 | Yes |
+| Primary | K0\_prime | 4.41 | 0.05 | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | theta0 | 577 | 471 | Not listed |
 | Thermal | gamma0 | 2.882 | 0.394 | Not listed |
@@ -1970,8 +1970,8 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 22.04 | 0.13 | Yes |
-| Primary | K0 | 213.0 | 1.8 | Not listed |
-| Primary | K0\_prime | 4.41 | 0.05 | Not listed |
+| Primary | K0 | 213.0 | 1.8 | Yes |
+| Primary | K0\_prime | 4.41 | 0.05 | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | anharmonic\_a | 3.7e-05 | Not reported | Yes |
 | Thermal | gamma0 | 2.883 | 0.374 | Not listed |
@@ -2097,8 +2097,8 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 22.04 | 0.13 | Yes |
-| Primary | K0 | 213.0 | 1.8 | Not listed |
-| Primary | K0\_prime | 4.41 | 0.05 | Not listed |
+| Primary | K0 | 213.0 | 1.8 | Yes |
+| Primary | K0\_prime | 4.41 | 0.05 | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | anharmonic\_a | 3.7e-05 | Not reported | Yes |
 | Thermal | anharmonic\_m | 1.87 | Not reported | Yes |

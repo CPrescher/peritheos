@@ -29,7 +29,7 @@ The stored lattice is the recovered run-2 MgAl2O4 cell. The source assigns the C
 
 ## Automatic selections
 
-- **Equilibrium:** [mgal2o4\_cafe2o4\_funamori\_1998\_bm2\_1](#record-mgal2o4_cafe2o4_funamori_1998_bm2_1)
+- **Equilibrium:** [mgal2o4\_cafe2o4\_sueda\_2009\_htbm\_2](#record-mgal2o4_cafe2o4_sueda_2009_htbm_2)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -69,8 +69,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
 **Warning:** Not recommended for quantitative use. A one-point construction from a single compressed volume; later multi-point measurements are preferred for quantitative use.
 
 **Source check:** V0 and K0 from Section 3.3; K0 is calculated from the in-situ run-2 cell at 33.4 GPa, and the authors state that more points would be needed for a robust modulus and an estimate of K0'. The K0 error is calculated from the ruby-Pt pressure difference.
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -288,6 +286,8 @@ Only three compressed states plus the recovered ambient state: do not infer a fr
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/mgal2o4_cafe2o4.md#record-mgal2o4_cafe2o4_sueda_2009_htbm_2)
 
 **Source check:** Coefficients from Table 2 with Equations (1)-(4). The printed a0 is the T = 0 intercept of alpha(T), not alpha(300 K), and 'partial K' in the denominator of Equation (4) is a typographical error for partial T.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

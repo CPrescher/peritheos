@@ -87,7 +87,7 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[4.0, 8.0\]
     - **Temperature k:** \[300.0, 300.0\]
-    - **Notes:** The source predicts breyite stability between about 4 and 8 GPa at 300 K.
+    - **Notes:** The range is the source's predicted 300 K stability field of breyite, between about 4 and 8 GPa.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 6.0

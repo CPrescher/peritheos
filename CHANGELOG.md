@@ -182,6 +182,19 @@ All notable changes to Peritheos are documented here. The project follows
   formula mass on six Mg0.9375Fe0.0625SiO3 bridgmanite records (103.8586 to
   102.35825 g/mol) and two MgGeO3 post-perovskite records (145.916 to
   144.932 g/mol). No coefficient changes.
+- The default calculation of two MgAl2O4 high-pressure phases changes:
+  CaTi2O4-type `mgal2o4_cati2o4` now defaults to the BM2 of Ono et al. (2006)
+  and CaFe2O4-type `mgal2o4_cafe2o4` to the thermal HTBM record of Sueda et
+  al. (2009), both in place of Funamori et al. (1998). The Funamori records
+  remain selectable.
+- The five Sakai et al. (2014) hcp Fe0.9Ni0.1 thermal records mark K0 and K0'
+  as fixed, since they take both from the 300 K isotherm. No coefficient
+  changes.
+- Correct record and material text checked against the sources: the Sagatova
+  et al. (2021) stability fields, eight material notes, the Pt scale of the
+  Sakai et al. (2011) NaCl-B2 stress estimate, the CaIrO3 extrapolation
+  caution and the isentropic coefficients of the Gong et al. (2004)
+  bridgmanite record. Originals stay in the sidecars.
 - The Peritheos refit of the Ross et al. (1986) and Errandonea et al. (2006)
   argon data stores its residual-scaled errors and covariance (V0-K0
   correlation -0.99), and the siderite joint thermal refit states its errors

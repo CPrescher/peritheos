@@ -10,8 +10,8 @@ No numerical supplement was identified on those pages.
 
 The p. 652 fit uses V0=240.6(3) A³ and K0=213(3) GPa with K0′=4.
 Its BM3 reduces exactly to BM2. The existing four-formula-unit CF material
-receives one published record; its independently sourced structure and default
-remain intact. Figure 6 explicitly labels T=27°C, represented as 300.15 K.
+receives one published record; its independently sourced structure remains
+intact. Figure 6 explicitly labels T=27°C, represented as 300.15 K.
 The three open circles are this study; small filled dots are Yutani (1997)
 and the large filled dot is Funamori (1998). Those comparison observations
 are not additional inputs to the Irifune fit.

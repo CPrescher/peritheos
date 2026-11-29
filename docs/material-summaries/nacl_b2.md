@@ -652,7 +652,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -750,7 +750,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -848,7 +848,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -946,7 +946,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -1044,7 +1044,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -1141,7 +1141,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Molar mass g mol:** 58.44277
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
+Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress \|t\| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.
 
 <details markdown="1">
 <summary>Source review</summary>

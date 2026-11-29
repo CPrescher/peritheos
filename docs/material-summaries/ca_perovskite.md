@@ -22,7 +22,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 29 |
 | Observation datasets | 12 |
 
-Consolidated from the equivalent cubic CaSiO3 perovskite cards in the beamline JCPDS collection. The ideal Pm-3m aristotype is shared by the literature EOS records; Caracas et al. is a static 0 K DFT branch, Mao et al. and Shim et al. provide room-temperature experiments, and Kawai-Tsuchiya, Noguchi et al., Sun et al., and the explicitly non-preferred Shim et al. JGR DAC-only alternative provide thermal parameterizations. The Noguchi and Sun records apply only to the high-temperature cubic phase; Noguchi's 700 K reference isotherm is preserved exactly and is not combined with a 300 K record.
+Consolidated from equivalent cubic CaSiO3 perovskite cards in the beamline JCPDS collection. The ideal Pm-3m aristotype is shared by the literature EOS records except the Akber-Knutson et al. Pnma branch; Caracas et al. is a static 0 K DFT branch, Mao et al. and Shim et al. provide room-temperature experiments, and Kawai-Tsuchiya, Noguchi et al., Sun et al., and the non-preferred Shim et al. JGR DAC-only alternative provide thermal parameterizations. The Noguchi and Sun records cover only the high-temperature cubic phase; Noguchi's 700 K reference isotherm is not combined with a 300 K record.
 
 ## Automatic selections
 
