@@ -22,7 +22,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 1 |
 | Observation datasets | 1 |
 
-B1 PbS. The structure data are from a beamline JCPDS card.
+B1 PbS. The structure data are from a beamline JCPDS card; its a = 5.936 Å differs from the a = 5.9240(4) Å from which the EOS record calculates V0.
 
 ## Automatic selections
 

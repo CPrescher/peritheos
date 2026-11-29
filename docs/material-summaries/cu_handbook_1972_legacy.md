@@ -85,7 +85,7 @@ Automatic selection for equilibrium calculations.
     - **Notes:** The data span 1.5-34 GPa; the range starts at 0 GPa because V0 fixes the zero-pressure point.
 - **Errors from the Peritheos refit:** confidence level not stated; used as 1 sigma
 
-Peritheos Vinet refit of the Cu column in AIP Handbook Table 4d-12, separate from the Sun et al. Vinet record. The handbook values are rounded points of a derived isotherm, not raw observations.
+Peritheos Vinet refit of the Cu column in AIP Handbook Table 4d-12. The handbook values are rounded points of a derived isotherm, not raw observations.
 
 <details markdown="1">
 <summary>Source review</summary>

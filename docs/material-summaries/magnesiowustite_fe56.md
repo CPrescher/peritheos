@@ -25,7 +25,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 1 |
 | Observation datasets | 1 |
 
-Fe56 is the article's less-stoichiometric magnesiowustite specimen. The average B1 atom-site representation preserves the oxygen-normalized bulk composition from Table 1; it does not claim to resolve the article's refined split of ferric iron between octahedral and interstitial sites. The lattice is the zero-pressure measurement made in the diamond cell without pressure fluid for the exact EOS specimen.
+Fe56 has fewer cation vacancies than the article's Fe75 magnesiowustite specimen. The average B1 atom-site representation preserves the oxygen-normalized bulk composition from Table 1; it does not claim to resolve the article's refined split of ferric iron between octahedral and interstitial sites. The lattice is the zero-pressure measurement made in the diamond cell without pressure fluid for the exact EOS specimen.
 
 ## Automatic selections
 
