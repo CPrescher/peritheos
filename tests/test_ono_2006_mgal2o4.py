@@ -22,7 +22,8 @@ def test_ono_published_record_identity_uncertainties_and_calibration():
     assert document["formula_units_per_cell"] == 4
     assert document["source"]["structure_reference"]["year"] == 1998
     assert len(document["eos_records"]) == 2
-    assert record["default"] is False
+    assert record["default"] is True
+    assert record["default_for"] == "equilibrium"
     assert record["reference"]["doi"] == DOI
     assert record["eos"] == {
         "type": "BM2",

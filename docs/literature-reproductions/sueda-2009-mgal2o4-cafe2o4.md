@@ -25,7 +25,8 @@ Both fits extend the existing `mgal2o4_cafe2o4` material:
 | `mgal2o4_cafe2o4_sueda_2009_mgd_3` | Table 2 MGD-EOS | Accept |
 
 The shared reference isotherm is not duplicated as a third executable record.
-The Funamori record remains the equilibrium default. The two Sueda alternatives
+The HTBM record is the equilibrium default; the one-point Funamori (1998)
+record carries a warning. The two Sueda alternatives
 are not separate samples or phases. Other Table 2 rows and the non-CF Table 3
 parameters are citation comparisons, not new Sueda fits. Table 3's CF density
 is an adopted MORB-composition value, not the density of pure MgAl2O4.

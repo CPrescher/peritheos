@@ -14963,7 +14963,9 @@
     },
     "mgal2o4_cafe2o4": {
       "before_sha256": "6e5cb3bc6c3e340a39a3b0156a621714a34cf23fc9d504894e9a733599466a1e",
-      "after_record_sha256": "7f5447b068890b5bedf593dfd7f789d25b6d56f77c4f830c1ffaac8175b09a65",
+      "catalog_revision_sha256": "66df0ea8b73b1ef0daddd4e3b90421f655ddcc0654a13a7a96cdd8a769b9f77b",
+      "catalog_revision_content_sha256": "331b56e8c35039e8ebaaef114dd2f390facb06feea2ca874ea09890c0e75f737",
+      "after_record_sha256": "f362b66e2207ce1db345f7a407172ebed9fcd317126b303fdc29cd709a916471",
       "after_audit_sha256": "8995921b90a32bdc8c865be7edecf0c83df585a23c5186a20cf5b11d5c1bb363",
       "layout": "v4",
       "added_check": [
@@ -15043,6 +15045,33 @@
           }
         ]
       ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default": false
+          }
+        ],
+        [
+          1,
+          {
+            "default": false
+          }
+        ],
+        [
+          2,
+          {
+            "default": true,
+            "default_for": "equilibrium"
+          }
+        ],
+        [
+          3,
+          {
+            "default": false
+          }
+        ]
+      ],
       "object_orders": [],
       "superseded_record_text": [
         0,
@@ -15080,7 +15109,9 @@
     },
     "mgal2o4_cati2o4": {
       "before_sha256": "cede67c59eb7c6a12e4e63aa9d015a3aae1a890658c107296af12fbe74f6ddde",
-      "after_record_sha256": "6a6bd8479da9709becb3cbe7f421e918252795790324db22a849c9818e1f5bdc",
+      "catalog_revision_sha256": "830be86a3d41020a8f42774704be511501edcbf1236ad96285f6dc9f73017dd6",
+      "catalog_revision_content_sha256": "93b403fa03ec4c70394b617e098077e0eaa0fefeb8897203c1df0c01a70be444",
+      "after_record_sha256": "270ba5e7fc039e850494ea894daaec732243647d446f41e02115b3392454b7e3",
       "after_audit_sha256": "9e77ce8da5f079ed09810d4bafc80f260a4b1a72cace008adb49d8e84ceaec66",
       "layout": "v4",
       "added_check": [
@@ -15125,6 +15156,21 @@
           1,
           {
             "default": false
+          }
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default": false
+          }
+        ],
+        [
+          1,
+          {
+            "default": true,
+            "default_for": "equilibrium"
           }
         ]
       ],

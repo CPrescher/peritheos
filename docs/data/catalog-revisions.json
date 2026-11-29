@@ -68908,6 +68908,446 @@
       "created_files": [],
       "previous_sha256": null,
       "content_sha256": "96c7b77d16b28e16f06c9780ddf71e22995264e7977f50cf031cdb39b98deb97"
+    },
+    {
+      "id": "2026-11-28-mgal2o4_cati2o4-default",
+      "material": "mgal2o4_cati2o4",
+      "kind": "set_default",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "The current default, Funamori et al. (1998), carries check.warning 'Not recommended for quantitative use.' because it is a one-point construction from a single compressed volume and later multi-point measurements are preferred (check.warning_reason). Ono et al. (2006) is the material's only other record: a reproduced (published_fit) BM2 fit to the multi-point data, 0-91.2 GPa, without a warning. When Ono (2006) was added, docs/literature-reproductions/ono-2006-mgal2o4-cati2o4.md kept Funamori: 'The existing Funamori (1998) structure and default EOS remain separately attributed' and 'Neither diagnostic replaces the published record or creates a new default'. The maintainer now decides otherwise because of the warning. This changes the default calculation.",
+      "source": {
+        "citation": "Ono et al. (2006), The stability and compressibility of MgAl2O4 high-pressure polymorphs, Physics and Chemistry of Minerals, 33, 200-206, doi:10.1007/s00269-006-0068-z",
+        "location": "peritheos/data/materials/mgal2o4_cati2o4.eosmat: check of both records (warning, warning_reason, reproduction) and experimental_pressure_range_gpa"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "mgal2o4_cati2o4_funamori_1998_bm2_1",
+          "after": "mgal2o4_cati2o4_ono_2006_bm2_2",
+          "reference_flags": [
+            {
+              "record": "mgal2o4_cati2o4_funamori_1998_bm2_1",
+              "before": {
+                "default": true,
+                "default_for": "equilibrium"
+              },
+              "after": {
+                "default": false
+              }
+            },
+            {
+              "record": "mgal2o4_cati2o4_ono_2006_bm2_2",
+              "before": {
+                "default": false
+              },
+              "after": {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "mgal2o4_cati2o4_ono_2006_bm2_2",
+          "after": "mgal2o4_cati2o4_funamori_1998_bm2_1",
+          "reference_flags": [
+            {
+              "record": "mgal2o4_cati2o4_ono_2006_bm2_2",
+              "before": {
+                "default": true,
+                "default_for": "equilibrium"
+              },
+              "after": {
+                "default": false
+              }
+            },
+            {
+              "record": "mgal2o4_cati2o4_funamori_1998_bm2_1",
+              "before": {
+                "default": false
+              },
+              "after": {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "8f66e00fe8cbe20ba720a9b8f0e9867c2447a4474a10524d330f563992ac00b2",
+        "after": "178346f711a3d12a12d588adef877aba293f90a6bb0c0bbf52be4fee3df96078"
+      },
+      "reference_sha256": {
+        "before": "cede67c59eb7c6a12e4e63aa9d015a3aae1a890658c107296af12fbe74f6ddde",
+        "after": "830be86a3d41020a8f42774704be511501edcbf1236ad96285f6dc9f73017dd6"
+      },
+      "scientific": {
+        "records_before": "f84b7baf05d0e7155980a8763dac041ad0b8a82ba65d15480f5b73fa9db71066",
+        "records_after": "f84b7baf05d0e7155980a8763dac041ad0b8a82ba65d15480f5b73fa9db71066",
+        "added_records": {},
+        "catalog_before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+        "catalog_after": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210"
+      },
+      "files": {
+        "peritheos/data/materials/mgal2o4_cati2o4.eosmat": {
+          "before": "6a6bd8479da9709becb3cbe7f421e918252795790324db22a849c9818e1f5bdc",
+          "after": "270ba5e7fc039e850494ea894daaec732243647d446f41e02115b3392454b7e3"
+        },
+        "peritheos/data/audits/mgal2o4_cati2o4.audit.json": {
+          "before": "9e77ce8da5f079ed09810d4bafc80f260a4b1a72cace008adb49d8e84ceaec66",
+          "after": "9e77ce8da5f079ed09810d4bafc80f260a4b1a72cace008adb49d8e84ceaec66"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "cede67c59eb7c6a12e4e63aa9d015a3aae1a890658c107296af12fbe74f6ddde",
+          "after_record_sha256": "6a6bd8479da9709becb3cbe7f421e918252795790324db22a849c9818e1f5bdc",
+          "after_audit_sha256": "9e77ce8da5f079ed09810d4bafc80f260a4b1a72cace008adb49d8e84ceaec66",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              0,
+              {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            ],
+            [
+              1,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "cede67c59eb7c6a12e4e63aa9d015a3aae1a890658c107296af12fbe74f6ddde",
+          "after": "830be86a3d41020a8f42774704be511501edcbf1236ad96285f6dc9f73017dd6"
+        },
+        "catalog_scientific_sha256": {
+          "before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+          "after": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/mgal2o4_cati2o4.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "93b403fa03ec4c70394b617e098077e0eaa0fefeb8897203c1df0c01a70be444"
+    },
+    {
+      "id": "2026-11-28-mgal2o4_cafe2o4-default",
+      "material": "mgal2o4_cafe2o4",
+      "kind": "set_default",
+      "date": "2026-11-28",
+      "decided_by": "Clemens Prescher",
+      "reason": "The current default, Funamori et al. (1998), carries check.warning 'Not recommended for quantitative use.' because it is a one-point construction from a single compressed volume and later multi-point measurements are preferred (check.warning_reason). The three alternatives are reproduced (published_fit) without a warning. Sueda et al. (2009) rests on the most data (46 rows, 16 at 300 K, over 0.0001-41.5 GPa and 298-2400 K), while the Irifune et al. (2002) notes say it has only three compressed states and its replaced notes said not to infer a new default from it. Of the two Sueda parameterizations, the HTBM record is the first in the file; the BM3-MGD record is the equivalent alternative of the same paper. When these records were added the default was kept on purpose: the replaced Sueda notes said 'The existing Funamori equilibrium default is retained', the replaced Irifune notes 'The existing Funamori structural cell and default are retained', and docs/literature-reproductions/sueda-2009-mgal2o4-cafe2o4.md says 'The Funamori record remains the equilibrium default'. The maintainer now decides otherwise because of the warning. This changes the default calculation: the default becomes a thermal record whose 300 K reference isotherm is BM3 with the authors' first-stage coefficients.",
+      "source": {
+        "citation": "Sueda et al. (2009), Thermal equation of state of CaFe2O4-type MgAl2O4, Physics of the Earth and Planetary Interiors, 174, 78-85, doi:10.1016/j.pepi.2008.07.046",
+        "location": "peritheos/data/materials/mgal2o4_cafe2o4.eosmat: check and notes of all four records; peritheos/data/audits/mgal2o4_cafe2o4.audit.json: superseded_record_text of the Irifune and Sueda records (validity notes give the 16 and 46 rows)"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-28",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "mgal2o4_cafe2o4_funamori_1998_bm2_1",
+          "after": "mgal2o4_cafe2o4_sueda_2009_htbm_2",
+          "reference_flags": [
+            {
+              "record": "mgal2o4_cafe2o4_funamori_1998_bm2_1",
+              "before": {
+                "default": true,
+                "default_for": "equilibrium"
+              },
+              "after": {
+                "default": false
+              }
+            },
+            {
+              "record": "mgal2o4_cafe2o4_sueda_2009_htbm_2",
+              "before": {
+                "default": false
+              },
+              "after": {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "mgal2o4_cafe2o4_sueda_2009_htbm_2",
+          "after": "mgal2o4_cafe2o4_funamori_1998_bm2_1",
+          "reference_flags": [
+            {
+              "record": "mgal2o4_cafe2o4_sueda_2009_htbm_2",
+              "before": {
+                "default": true,
+                "default_for": "equilibrium"
+              },
+              "after": {
+                "default": false
+              }
+            },
+            {
+              "record": "mgal2o4_cafe2o4_funamori_1998_bm2_1",
+              "before": {
+                "default": false
+              },
+              "after": {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "93c4d2ab31e59e67e17bdb95de7e036d2156c97cf15ddccaee6f1fd13886ee25",
+        "after": "852ebd9992d611ad99bc41884d8dfa0ae5c1fa413c43d9eb825f0549eadff44f"
+      },
+      "reference_sha256": {
+        "before": "6e5cb3bc6c3e340a39a3b0156a621714a34cf23fc9d504894e9a733599466a1e",
+        "after": "66df0ea8b73b1ef0daddd4e3b90421f655ddcc0654a13a7a96cdd8a769b9f77b"
+      },
+      "scientific": {
+        "records_before": "0a3b202d1167a6268b137b6c934b5b0d64cdadc7980fb4f0805969b4559a0504",
+        "records_after": "0a3b202d1167a6268b137b6c934b5b0d64cdadc7980fb4f0805969b4559a0504",
+        "added_records": {},
+        "catalog_before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+        "catalog_after": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210"
+      },
+      "files": {
+        "peritheos/data/materials/mgal2o4_cafe2o4.eosmat": {
+          "before": "7f5447b068890b5bedf593dfd7f789d25b6d56f77c4f830c1ffaac8175b09a65",
+          "after": "f362b66e2207ce1db345f7a407172ebed9fcd317126b303fdc29cd709a916471"
+        },
+        "peritheos/data/audits/mgal2o4_cafe2o4.audit.json": {
+          "before": "8995921b90a32bdc8c865be7edecf0c83df585a23c5186a20cf5b11d5c1bb363",
+          "after": "8995921b90a32bdc8c865be7edecf0c83df585a23c5186a20cf5b11d5c1bb363"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "6e5cb3bc6c3e340a39a3b0156a621714a34cf23fc9d504894e9a733599466a1e",
+          "after_record_sha256": "7f5447b068890b5bedf593dfd7f789d25b6d56f77c4f830c1ffaac8175b09a65",
+          "after_audit_sha256": "8995921b90a32bdc8c865be7edecf0c83df585a23c5186a20cf5b11d5c1bb363",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              0,
+              {
+                "default": true,
+                "default_for": "equilibrium"
+              }
+            ],
+            [
+              1,
+              {
+                "default": false
+              }
+            ],
+            [
+              2,
+              {
+                "default": false
+              }
+            ],
+            [
+              3,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "6e5cb3bc6c3e340a39a3b0156a621714a34cf23fc9d504894e9a733599466a1e",
+          "after": "66df0ea8b73b1ef0daddd4e3b90421f655ddcc0654a13a7a96cdd8a769b9f77b"
+        },
+        "catalog_scientific_sha256": {
+          "before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+          "after": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/mgal2o4_cafe2o4.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "331b56e8c35039e8ebaaef114dd2f390facb06feea2ca874ea09890c0e75f737"
     }
   ]
 }
