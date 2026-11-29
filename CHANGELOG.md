@@ -326,6 +326,27 @@ All notable changes to Peritheos are documented here. The project follows
   and that every bound hash agrees with the current declaration. A binding in
   a file the tool does not know is refused (`unknown_binding`). Entry
   decisions and rationales are unchanged.
+- `superseded_material_text` may also hold, under `source`, the verbatim
+  original of a rewritten `source.pattern_qualification` with its own
+  `superseded_on` (Python, Rust, schema). `scripts/apply_record_text.py`
+  rewrites it with the `"(material)"` key; the text must equal the material's
+  `qualification` in `calculated-pattern-inputs.json`, which the new
+  repository tool `scripts/revise_pattern_inputs.py` corrects: it re-issues
+  the replacement receipt's `inputs_sha256` with a dated `inputs_revisions`
+  entry keeping the previous hash and text, moves the rights-policy pin,
+  regenerates the rights review and corrects the CIF review with a dated
+  `text_corrections` entry. `scripts/calculate_reference_patterns.py --check`
+  requires every record to equal its input text.
+- Correct the ice VIII pattern qualification: the bundled COD 1566661 CIF is
+  the 9.9 GPa row of Besson et al. (1994) Table II, not a 2.8 GPa / 296 K
+  structure. Lattice, sites and calculated peaks are unchanged.
+- Add the record audit block `statement_corrections` (Python, Rust, schema):
+  a dated entry quoting an audit statement a later catalog revision made
+  false, the fields it appears in, the correction and the revision, without
+  editing the statement. The repository tool
+  `scripts/apply_statement_corrections.py` adds entries and binds them in the
+  audit-split receipt; pre-split recovery removes them. Material sheets show
+  the correction in place of the statement.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

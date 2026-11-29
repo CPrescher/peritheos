@@ -7,6 +7,7 @@ or missing sheets without writing. The EOSMAT files remain authoritative.
 from __future__ import annotations
 
 import argparse
+import copy
 import html
 import json
 import re
@@ -109,6 +110,31 @@ def record_check(
         **check_block(record, material),
         **(stored if isinstance(stored, Mapping) else {}),
     }
+
+
+def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
+    """A copy showing each statement correction in place of its statement.
+
+    A record's ``statement_corrections`` quote audit statements a later
+    catalog revision made false; the sidecar keeps them verbatim. In every
+    named field the sheet shows ``[Corrected <date>: <correction>]`` instead,
+    so a reader never sees the superseded statement as current.
+    """
+    result = copy.deepcopy(dict(document))
+    for record in result.get("eos_records", []):
+        for correction in record.get("statement_corrections", []):
+            shown = f"[Corrected {correction['corrected_on']}: "
+            shown += f"{correction['correction']}]"
+            for path in correction["fields"]:
+                *parents, last = path.split(".")
+                node: Any = record
+                for segment in parents:
+                    node = (
+                        node[int(segment)] if isinstance(node, list) else node[segment]
+                    )
+                key: Any = int(last) if isinstance(node, list) else last
+                node[key] = node[key].replace(correction["superseded_statement"], shown)
+    return result
 
 
 def coded(value: Any) -> bool:
@@ -219,6 +245,7 @@ def render_material(
         record["identifier"]: record_check(record, document)
         for record in document["eos_records"]
     }
+    document = corrected(document)
     if document.get("format_version") in (4, 5):
         document = convert_eosmat(document, version=3, legacy_uncertainty_units=False)
     identifier = document["identifier"]
