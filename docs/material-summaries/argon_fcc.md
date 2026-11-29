@@ -1537,7 +1537,7 @@ Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc poi
     - **DOI:** 10.1103/PhysRevB.81.144110
 - **Source location:** Page 144110-3, Figure 5
 - **Associated EOS records:** None declared
-- **Notes:** Supporting-study dataset; no executable Chen EOS record. See docs/literature-reproductions/chen-2010-argon.md.
+- **Notes:** Supporting-study dataset; diagnostic data of the Chen et al. (2010) BM3 record rebuilt from the rounded constants, not fit data.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/argon-fcc-chen-2010-figure5-curve.csv)
 — SHA-256 `7c12f60651c5ceeb0e7650e95c2fc2cc49548ef29e182d89150051bd46baa8a1`.
@@ -1556,7 +1556,7 @@ Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc poi
     - **DOI:** 10.1103/PhysRevB.81.144110
 - **Source location:** Pages 144110-3 and 144110-4, Table I and adjacent prose/captions
 - **Associated EOS records:** None declared
-- **Notes:** Supporting-study dataset; no executable Chen EOS record. See docs/literature-reproductions/chen-2010-argon.md.
+- **Notes:** Supporting-study dataset; diagnostic data of the Chen et al. (2010) BM3 record rebuilt from the rounded constants, not fit data.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/argon-fcc-chen-2010-reported-values.csv)
 — SHA-256 `bea432c04bb0eda36649f767e2dc5fe6c20ce4159c657a7e1fa76da72536e047`.
@@ -1709,7 +1709,7 @@ Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc poi
     - **DOI:** 10.1063/1.451346
 - **Source location:** Table II, journal page 1030
 - **Associated EOS records:** None declared
-- **Notes:** Liquid shock states, never a room-temperature fcc isotherm. volume\_a3 is a four-atom equivalent normalization only, not an actual liquid unit cell. Initial state 87 K,28.64 cm3/mol,P=0 as printed in Table II; prose separately gives model initial pressure -28 bar including quantum corrections for alpha13.2.
+- **Notes:** Liquid shock states, never a room-temperature fcc isotherm. volume\_a3 is a four-atom equivalent normalization only, not an actual liquid unit cell. Initial state 87 K, 28.64 cm3/mol, P=0 as printed in Table II; prose separately gives model initial pressure -28 bar including quantum corrections for alpha13.2.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/argon-ross-1986-table2.csv)
 — SHA-256 `86dd3cf8a5c7dc5659b6013eec1e54802260dbb2f167deca1673d2d667315799`.

@@ -2459,7 +2459,7 @@ Diagnostic reconstruction of the calculated P-V-T outputs of Yokoo et al. Table 
     - **DOI:** 10.1595/003214097X4111221
 - **Source location:** Table II, page 16; 100-2000 K subset
 - **Associated EOS records:** platinum\_matsui\_2009\_vinet\_300k; platinum\_matsui\_2009\_vinet\_mgd\_electronic
-- **Notes:** Audit evidence only, not fit\_datasets. Published calculated pressures and inferred electronic residuals are not independent observations.
+- **Notes:** Supporting evidence only; not fit data for the Matsui records.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/platinum-arblaster-1997-table2-expansion.csv)
 — SHA-256 `0ff66621d43b4858e6697f19ae6dcb4adf45565b56b43b1e2ca3aa914895723f`.
@@ -2497,7 +2497,7 @@ Diagnostic reconstruction of the calculated P-V-T outputs of Yokoo et al. Table 
     - **DOI:** 10.1103/PhysRevB.66.094115
 - **Source location:** Table I, page 094115-4; 2003 erratum
 - **Associated EOS records:** platinum\_matsui\_2009\_vinet\_300k; platinum\_matsui\_2009\_vinet\_mgd\_electronic; platinum\_yokoo\_2009\_pvt\_reconstruction
-- **Notes:** First-principles pressure input, not experimental observations or Matsui fit\_datasets. Raw 0 K-referenced pressures; subtract at Tr once. Linear interpolation is an implementation choice; no error bars or analytic coefficients published. Preserve printed Pt 2100 K=0.95 GPa.
+- **Notes:** First-principles pressure input, not experimental observations or Matsui fit data. Raw pressures referenced to 0 K; subtract the value at Tr once. Linear interpolation is an implementation choice; no error bars or analytic coefficients are published. The printed Pt value at 2100 K, 0.95 GPa, is kept as printed.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/tsuchiya-kawamura-2002-table1-electronic-pressure.csv)
 — SHA-256 `bbd613896d18cf04f78a51337960286812eefd7304633f6ce030f8596cf41336`.

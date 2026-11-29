@@ -203,7 +203,7 @@ One published volume relation fitted jointly across FeS-VI, FeS-IV and FeS-IX. V
     - **DOI:** 10.6084/m9.figshare.28143683.v1
 - **Source location:** Figshare FeS-GSAS.csv, uniquely matched FeS lattice and temperature blocks; identical duplicate blocks retain all line locations in the audit JSON.
 - **Associated EOS records:** fes\_vi\_morard\_2026\_bm3\_mgd
-- **Notes:** Observed KCl edge/error are original GSAS values. Marker volume=a^3; marker temperature and replayed pressure are derived audit quantities. T\_KCl=0.75\*T\_FeS+0.25\*295 K exactly reproduces Table S1 using the cited Dewaele (2012) calibration. It is not a measured marker temperature. Audit JSON retains matched scan labels and every duplicate source-line location.
+- **Notes:** The observed KCl cell edge and its error are the original GSAS values. Marker volume=a^3; the marker temperature and the recalculated pressure are derived quantities. T\_KCl=0.75\*T\_FeS+0.25\*295 K, with the cited Dewaele (2012) calibration, reproduces Table S1 exactly; it is not a measured marker temperature. The matched scan labels and every duplicate source-line location are kept in the audit record.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fes-morard-2026-paired-kcl.csv)
 — SHA-256 `7cd46004e3df3205260b5bf7f9e070ebd1b3b7bc4972c14e92ffa75d3ae4ae65`.

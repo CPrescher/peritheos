@@ -395,7 +395,7 @@ The preferred thermal EOS of Table 1: 300 K BM3 reference isotherm + quasi-harmo
 - **Uncertainty:**
     - **Row values:** No row-wise energy, volume, or pressure uncertainties are reported.
     - **Fit:** No fit weights, objective details beyond E(V), fit statistic, or covariance matrix are reported.
-- **Notes:** The two printed 'per formula unit' column labels are internally inconsistent with the article's 30-atom calculation cell, V0=287.49 A^3, Figure 1, and the Table 1 pressures. The typed columns preserve the numerically demonstrated conventional-cell basis; source\_reported\_unit and the EOS record's audit\_corrections retain the literal headers.
+- **Notes:** The two printed 'per formula unit' column labels are internally inconsistent with the article's 30-atom calculation cell, V0=287.49 A^3, Figure 1, and the Table 1 pressures. The typed columns keep the conventional-cell basis that the numbers demonstrate; source\_reported\_unit retains the literal headers, as does the EOS record's audit.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/magnesite-vocadlo-1999-table1-energy-volume.csv)
 — SHA-256 `b33663e21c908065dc3d0c5ea14b6a2b8f15202ade870f5d79c5b3889336ea3b`.

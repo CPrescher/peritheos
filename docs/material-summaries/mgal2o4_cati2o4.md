@@ -302,7 +302,7 @@ Automatic selection for equilibrium calculations.
     - **DOI:** 10.1007/s00269-006-0068-z
 - **Source location:** Table 3, p. 204
 - **Associated EOS records:** mgal2o4\_cati2o4\_ono\_2006\_bm2\_2
-- **Notes:** All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The independent diagnostic uses unweighted pressure residuals, with an explicitly labeled high-pressure-only sensitivity fit.
+- **Notes:** All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The Peritheos comparison fit uses unweighted pressure residuals; a separately labeled sensitivity fit uses only the high-pressure rows.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/mgal2o4-cati2o4-ono-2006-table3.csv)
 — SHA-256 `73bf672869748681d8ae18ef86b0d5b761aae9468fe0bcd956abb3f84cb46b57`.

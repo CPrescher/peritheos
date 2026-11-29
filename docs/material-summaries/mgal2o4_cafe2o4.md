@@ -632,7 +632,7 @@ Published thermal parameterization, with the 300 K BM3 coefficients fixed at the
     - **DOI:** 10.1016/j.pepi.2008.07.046
 - **Source location:** Table 1, p. 80
 - **Associated EOS records:** mgal2o4\_cafe2o4\_sueda\_2009\_htbm\_2; mgal2o4\_cafe2o4\_sueda\_2009\_mgd\_3
-- **Notes:** All parenthetical uncertainties are retained with unspecified confidence. Blank uncertainties and calibrant values are missing, not zero. Ambient pressure is printed as 10^-4 GPa. M194 at 2000 K prints V=221.8(20), retained as 2.0 A3 uncertainty. Published volumes are not overwritten by products of rounded axes. static\_refit\_included denotes this audit's 16-row 300 K reconstruction; thermal\_fit\_included follows the source's explicit all-Table-1 selection.
+- **Notes:** All parenthetical uncertainties are retained with unspecified confidence. Blank uncertainties and calibrant values are missing, not zero. Ambient pressure is printed as 10^-4 GPa. M194 at 2000 K prints V=221.8(20), retained as 2.0 A3 uncertainty. Published volumes are not overwritten by products of rounded axes. static\_refit\_included marks the 16 rows at 300 K used in the Peritheos 300 K reconstruction; thermal\_fit\_included follows the source's explicit all-Table-1 selection.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/mgal2o4-cafe2o4-sueda-2009-table1-pvt.csv)
 — SHA-256 `ff1398e94b1387d437a6ce5073a31062f994f0cd815878f31dc74fb83492e0e7`.

@@ -747,7 +747,7 @@ Published linear Us-up fit to all six shots on an approximately 2% porous precur
 
 ### cementite\_hu\_2019\_table1\_hugoniot
 
-- **Description:** Complete six-shot Table 1, with per-shot porous initial densities, Cu/Ta impactors (codes 0/1), impact velocity, Us/up, derived P/rho and model-calculated temperatures. All error tokens retained. The contributor solid\_subset flag preserves the former lower-pressure grouping for provenance only; it does not limit the full experimental path or identify phase states.
+- **Description:** Complete six-shot Table 1, with per-shot porous initial densities, Cu/Ta impactors (codes 0/1), impact velocity, Us/up, derived P/rho and model-calculated temperatures. All error tokens retained. The Peritheos solid\_subset flag records an earlier lower-pressure grouping for provenance only; it does not limit the full experimental path or identify phase states.
 - **Kind:** shock\_hugoniot
 - **Reference:**
     - **Authors:** Hu, X.; Fei, Y.; Yang, J.; Cai, Y.; Ye, S.; Qi, M.; Liu, F.; Zhang, M.

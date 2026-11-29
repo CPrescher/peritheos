@@ -446,7 +446,7 @@ Original experimental 300 K BM3 fit below 35 GPa (Table 3), on the original pres
 
 ### cementite\_prescher\_2012\_table\_s1
 
-- **Description:** Primary experimental dataset for the Prescher (2012) full-range EOS: all 19 numbered p1-p19 final Table S1 states, with published ruby pressures and source coordinate widths at 293 K. No ambient point is included. The p16 source volume is 133.25 A^3; intermediate/alternate archived cells are not substituted. Supporting data for other cementite records, not input to Scott (2001). Original axis setting and raw tokens are retained.
+- **Description:** Primary data for the Prescher (2012) full-range EOS: all 19 numbered final Table S1 states (p1-p19) at 293 K, with the published ruby pressures and the source coordinate widths. No ambient point is included. The p16 volume is the source value 133.25 A^3, not an intermediate or alternative archived cell. Also supports other cementite records; not an input to Scott (2001). Original axis setting and raw tokens are retained.
 - **Kind:** pressure\_volume\_structure
 - **Reference:**
     - **Authors:** Prescher; Dubrovinsky; McCammon; Glazyrin; Nakajima; Kantor; Merlini; Hanfland
@@ -490,7 +490,7 @@ Original experimental 300 K BM3 fit below 35 GPa (Table 3), on the original pres
 
 ### cementite\_prescher\_2012\_figure1\_digitized
 
-- **Description:** Supplementary graphical evidence: all 22 digitized Figure 1 markers, including the ambient marker and two nonambient markers absent from Table S1. The primary numerical series for the full-range comparison is the 19 numbered p1-p19 Table S1 observations. These overlapping datasets are kept separate and do not represent independent additional measurements. Earlier graph-based comparisons remain historical audit evidence.
+- **Description:** Supplementary graphical evidence: all 22 digitized Figure 1 markers, including the ambient marker and two non-ambient markers absent from Table S1. The primary numerical series for the full-range comparison is the 19 numbered Table S1 observations (p1-p19). The two overlapping datasets are kept separate and are not independent additional measurements. Earlier graph-based comparisons remain historical audit evidence.
 - **Kind:** pressure\_volume\_digitized
 - **Reference:**
     - **Authors:** Prescher; Dubrovinsky; McCammon; Glazyrin; Nakajima; Kantor; Merlini; Hanfland
