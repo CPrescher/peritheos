@@ -217,11 +217,12 @@ review it sentence by sentence.
 
    The originals go under `datasets` in the same `superseded_material_text`
    block, each dataset with its own `superseded_on`. The guards are `numbers`
-   (against the dataset's own fields except its inline rows, so its citation
-   and source location count, and its stored originals), `dataset_length`
-   (section 2; a text already over its limit may be reworded as long as it
-   does not grow) and `forbidden_text`, overridden with
-   `--allow MATERIAL/DATASET:GUARD`. A field that is present may be rewritten
+   (against the dataset's own fields except its inline rows and checksums, so
+   its citation and source location count, and its stored original text),
+   `dataset_length` (section 2; a text already over its limit may be reworded
+   as long as it does not grow) and `forbidden_text`, overridden with
+   `--allow MATERIAL/DATASET:GUARD`. Rewriting a field back to its stored
+   original passes every guard. A field that is present may be rewritten
    but not removed (`dataset_removal`): dataset keys have no fixed order, so
    the original could not be put back in place. Added `notes` go directly
    after `description`.

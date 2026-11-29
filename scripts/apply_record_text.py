@@ -72,8 +72,9 @@ of these guards fails:
     current text fields or its structured fields (a rewrite rounds nothing);
     for material notes: a number in the record file (material fields and its
     records) or the current or stored original notes; for dataset text: a
-    number in the dataset's own fields except its inline ``rows`` (its text,
-    columns, citation and source location included) or its stored originals;
+    number in the dataset's own fields except its inline ``rows`` and any
+    checksum (its text, columns, citation and source location included) or
+    its stored original text;
 ``notes_length``
     notes over 400 characters or 3 sentences;
 ``validity_length``
@@ -88,7 +89,8 @@ of these guards fails:
 ``dataset_length``
     a dataset description over 300 characters or dataset notes over 600
     characters, unless no longer than the current text (an over-long text may
-    be reworded without growing);
+    be reworded without growing); a dataset field rewritten back to its stored
+    original is exempt from every guard;
 ``label_length``
     a label over 80 characters;
 ``label_unique``
@@ -668,15 +670,37 @@ def _plan_material(
     return None if refused else {"notes": new}
 
 
+#: A hexadecimal digest; its digits are never numbers a text may use.
+_DIGEST = re.compile(r"[0-9a-fA-F]{32,}")
+_DIGEST_KEYS = ("sha256", "sha1", "md5", "digest")
+
+
+def _without_digests(value: Any) -> Any:
+    """``value`` without checksums: keys naming a digest and digest strings."""
+    if isinstance(value, Mapping):
+        return {
+            k: _without_digests(v)
+            for k, v in value.items()
+            if not any(name in str(k).lower() for name in _DIGEST_KEYS)
+        }
+    if isinstance(value, list):
+        return [_without_digests(v) for v in value]
+    if isinstance(value, str) and _DIGEST.fullmatch(value):
+        return None
+    return value
+
+
 def dataset_numbers(
     dataset: Mapping[str, Any], stored: Mapping[str, Any] | None = None
 ) -> set[float]:
     """Numbers a dataset text may use: the dataset's own fields except its
-    inline ``rows`` (its text, columns, citation and source location
-    included) and its stored originals."""
+    inline ``rows`` and any checksum (its text, columns, citation and source
+    location included) and its stored original text."""
     fields = {k: v for k, v in dataset.items() if k != "rows"}
-    originals = [v for k, v in (stored or {}).items() if k != "superseded_on"]
-    return set(_values(fields)) | set(_values(originals))
+    originals = [
+        v for k, v in (stored or {}).items() if k in SUPERSEDED_DATASET_TEXT_FIELDS
+    ]
+    return set(_values(_without_digests(fields))) | set(_values(originals))
 
 
 def _dataset_guards(
@@ -684,9 +708,18 @@ def _dataset_guards(
     new: Mapping[str, Any],
     stored: Mapping[str, Any],
 ) -> list[tuple[str, str]]:
-    """Failed guards (name, detail) for new dataset text ``new``."""
+    """Failed guards (name, detail) for new dataset text ``new``.
+
+    A field rewritten back to its stored original is exempt from every guard:
+    the original passes through unchanged, whatever its length or content.
+    """
     failed: list[tuple[str, str]] = []
     allowed = dataset_numbers(dataset, stored)
+    new = {
+        name: text
+        for name, text in new.items()
+        if not (name in stored and _normal(stored[name]) == _normal(text))
+    }
     texts = [text for text in new.values() if not _absent(text)]
     unknown = sorted(
         {

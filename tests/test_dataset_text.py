@@ -378,6 +378,59 @@ def test_each_dataset_guard_refuses_and_allow_overrides_it(
     assert any(guard in line for line in plan.allowed)
 
 
+def test_an_over_long_original_may_be_restored_without_an_override(tmp_path):
+    limit = tool.DATASET_TEXT_MAX_CHARACTERS["notes"]
+    material, identifier = find_dataset(
+        lambda document, d: isinstance(d.get("notes"), str) and len(d["notes"]) > limit
+    )
+    root = _catalog_copy(tmp_path, [material])
+    before = _files(root, [material])
+    original = _dataset(root, material, identifier)["notes"]
+    _rewrite(root, material, identifier, "2026-11-29", notes=NOTES)
+    # Back to the stored original: no guard applies, whatever its length.
+    _rewrite(root, material, identifier, "2026-11-30", notes=original)
+    assert _files(root, [material]) == before
+
+
+def test_checksum_digits_are_not_numbers_a_text_may_use(tmp_path):
+    def foreign_checksum_number(document, dataset):
+        if not has_both(document, dataset) or "resource" not in dataset:
+            return False
+        own = tool.dataset_numbers(dataset)
+        return any(
+            not tool.known_number(t, own)
+            for t in tool.text_numbers(dataset["resource"]["sha256"])
+        )
+
+    material, identifier = find_dataset(foreign_checksum_number)
+    root = _catalog_copy(tmp_path, [material])
+    dataset = _dataset(root, material, identifier)
+    own = tool.dataset_numbers(dataset)
+    token = next(
+        t
+        for t in tool.text_numbers(dataset["resource"]["sha256"])
+        if not tool.known_number(t, own)
+    )
+    refusals, _ = _refusals(
+        root, _change(root, material, identifier, notes=f"There are {token} rows.")
+    )
+    assert refusals == {(identifier, "numbers")}
+    # The stored declaration_sha256 of a rewritten dataset does not count either.
+    _rewrite(root, material, identifier, "2026-11-29", notes=NOTES)
+    stored = _sidecar(root, material)[MATERIAL_AUDIT_KEY]["datasets"][identifier]
+    digest_tokens = [
+        t
+        for t in tool.text_numbers(stored["declaration_sha256"])
+        if not tool.known_number(t, tool.dataset_numbers(dataset, stored))
+    ]
+    if digest_tokens:
+        refusals, _ = _refusals(
+            root,
+            _change(root, material, identifier, notes=f"{digest_tokens[0]} rows."),
+        )
+        assert refusals == {(identifier, "numbers")}
+
+
 def test_an_over_long_text_may_be_reworded_without_growing(tmp_path):
     limit = tool.DATASET_TEXT_MAX_CHARACTERS["notes"]
     material, identifier = find_dataset(
