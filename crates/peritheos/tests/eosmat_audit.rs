@@ -1893,6 +1893,7 @@ fn curated_texts_trim_white_space_and_count_characters() {
 }
 
 #[test]
+#[allow(clippy::too_many_lines)]
 fn superseded_material_text_is_validated_and_merged_like_python() {
     let block = json!({
         "notes": "Original material note, kept verbatim.",
@@ -1908,6 +1909,33 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
     // Compatibility exports carry it, like Python's.
     let legacy = export_eosmat_v3(&merged.document).unwrap();
     assert_eq!(legacy["superseded_material_text"], block);
+    // Dataset text originals share the block, with or without material notes.
+    for datasets_block in [
+        json!({
+            "datasets": {"example_data": {
+                "description": null,
+                "notes": "Original.",
+                "declaration_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "superseded_on": "2026-11-29"
+            }}
+        }),
+        json!({
+            "notes": null,
+            "superseded_on": "2026-11-28",
+            "datasets": {"example_data": {"notes": "Original.", "superseded_on": "2026-11-29"}}
+        }),
+    ] {
+        let mut with_datasets = sidecar.clone();
+        with_datasets["superseded_material_text"] = datasets_block.clone();
+        let loaded =
+            load_eosmat_str_with_audit(&record_file.to_string(), &with_datasets.to_string())
+                .unwrap();
+        assert_eq!(loaded.document["superseded_material_text"], datasets_block);
+        assert_eq!(
+            export_eosmat_v3(&loaded.document).unwrap()["superseded_material_text"],
+            datasets_block
+        );
+    }
     let mut both = record_file.clone();
     both["superseded_material_text"] = block.clone();
     assert!(merge_eosmat_audit(&both, &sidecar)
@@ -1927,6 +1955,40 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
         (
             json!({"notes": 3, "superseded_on": "2026-11-28"}),
             "notes must be a string or null",
+        ),
+        (
+            json!({"datasets": {}}),
+            "datasets must be a non-empty object",
+        ),
+        (json!({"datasets": {"d": {}}}), "must be a non-empty object"),
+        (
+            json!({"datasets": {"d": {"label": "x", "superseded_on": "2026-11-28"}}}),
+            "unknown fields",
+        ),
+        (
+            json!({"datasets": {"d": {"notes": 3, "superseded_on": "2026-11-28"}}}),
+            "notes must be a string or null",
+        ),
+        (
+            json!({"datasets": {"d": {"notes": "x"}}}),
+            "superseded_on must be an ISO date",
+        ),
+        (
+            json!({"datasets": {"d": {"superseded_on": "2026-11-28"}}}),
+            "names no superseded field",
+        ),
+        (
+            json!({
+                "datasets": {"d": {"notes": "x", "superseded_on": "2026-11-28"}},
+                "superseded_on": "2026-11-28"
+            }),
+            "dates the notes; none are kept",
+        ),
+        (
+            json!({"datasets": {"d": {
+                "notes": "x", "declaration_sha256": "ABC", "superseded_on": "2026-11-28"
+            }}}),
+            "lowercase hexadecimal SHA-256",
         ),
     ] {
         let mut wrong = sidecar.clone();

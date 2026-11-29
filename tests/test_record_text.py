@@ -201,9 +201,15 @@ def _restore_originals(root, materials):
             for identifier, entry in sidecar["records"].items()
             if (block := entry.get("superseded_record_text"))
         }
-        if "superseded_material_text" in sidecar:
-            changes[tool.MATERIAL_KEY] = {
-                "notes": sidecar["superseded_material_text"]["notes"]
+        block = sidecar.get("superseded_material_text", {})
+        if "notes" in block:
+            changes[tool.MATERIAL_KEY] = {"notes": block["notes"]}
+        if "datasets" in block:
+            changes[tool.DATASETS_KEY] = {
+                identifier: {
+                    k: v for k, v in fields.items() if k in ("description", "notes")
+                }
+                for identifier, fields in block["datasets"].items()
             }
         if changes:
             plan.changes[material] = changes

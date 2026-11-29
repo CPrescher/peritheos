@@ -36,11 +36,13 @@ from peritheos._eosmat_format import format_audit, format_eosmat
 from peritheos.eosmat import list_material_documents
 from peritheos.errors import EosmatError
 from peritheos.materials import _material_from_eosmat
-from scripts.apply_record_text import revise_material, revise_record
+from scripts.apply_record_text import revise_datasets, revise_material, revise_record
 from scripts.split_eosmat_audits import (
     CHECK_TEXT_BINDING_FIELDS,
     RECEIPT,
     check_text,
+    dataset_by_identifier,
+    dataset_text,
     merged_document,
     pre_split_bytes,
     record_text,
@@ -245,7 +247,20 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
     document, sidecar = json.loads(record_bytes), json.loads(audit_bytes)
     if material_text:
         block = current["superseded_material_text"]
-        revise_material(document, sidecar, current.get("notes"), block["superseded_on"])
+        if "notes" in block:
+            revise_material(
+                document, sidecar, current.get("notes"), block["superseded_on"]
+            )
+        for identifier, fields in block.get("datasets", {}).items():
+            dataset = dataset_by_identifier(current, identifier)
+            new = {
+                name: dataset_text(dataset, name)
+                for name in fields
+                if name in ("description", "notes")
+            }
+            revise_datasets(
+                document, sidecar, {identifier: new}, fields["superseded_on"]
+            )
     for index in indices:
         revised = current["eos_records"][index]
         block = revised["superseded_record_text"]

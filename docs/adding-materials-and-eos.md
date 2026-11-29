@@ -410,7 +410,7 @@ no longer be verified. Use the repository tool for the kind of change:
 
 | Change | Tool |
 | --- | --- |
-| `label`, `notes`, `validity.notes`, `thermal.notes`; the material's top-level `notes` | `python scripts/apply_record_text.py` ([record text standard](record-text-standard.md#6-applying-a-rewrite)) |
+| `label`, `notes`, `validity.notes`, `thermal.notes`; the material's top-level `notes`; a dataset's `description` and `notes` (the tool rebinds the declaration hashes in the redistribution review, the optional-dataset policy and the observation views) | `python scripts/apply_record_text.py` ([record text standard](record-text-standard.md#6-applying-a-rewrite)) |
 | `record_note`, `warning_reason`, coded `usage_recommendation` | `python scripts/apply_check_text.py` |
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
 | Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record | `python scripts/apply_catalog_revision.py` |
@@ -680,9 +680,10 @@ holds it. Keep solver diagnostics and full-precision refit numbers out of the
 record. Do not hard-code catalog counts in prose or add sections that only say
 nothing is recorded. Prefer a short specific statement over defensive
 qualification. Labels, notes, validity notes and thermal notes follow the
-[record text standard](record-text-standard.md); rewrite existing record text
-and material notes only with `scripts/apply_record_text.py`, which keeps every
-replaced original in the sidecar.
+[record text standard](record-text-standard.md); rewrite existing record text,
+material notes and dataset descriptions and notes only with
+`scripts/apply_record_text.py`, which keeps every replaced original in the
+sidecar.
 
 Write the source check's complete result in
 `scientific_validation.primary_source_check.finding`. The record shows it as

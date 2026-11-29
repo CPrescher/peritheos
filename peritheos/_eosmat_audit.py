@@ -67,11 +67,17 @@ AUDIT_RECORD_KEYS = (
 SUPERSEDED_TEXT_FIELDS = ("label", "notes", "validity_notes", "thermal_notes")
 
 #: The material-level audit block: the replaced original of the material's
-#: top-level ``notes`` (``null``: absent before) and ``superseded_on``. It sits
-#: at the top level of a sidecar (after ``material``) and of a complete
-#: inline document.
+#: top-level ``notes`` (``null``: absent before) with their ``superseded_on``,
+#: and of dataset text under ``datasets`` (``{dataset identifier: {field:
+#: original, "superseded_on": date}}``, fields from
+#: :data:`SUPERSEDED_DATASET_TEXT_FIELDS`). It sits at
+#: the top level of a sidecar (after ``material``) and of a complete inline
+#: document.
 MATERIAL_AUDIT_KEY = "superseded_material_text"
-SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes",)
+SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes", "datasets")
+#: Free-text fields of a dataset whose replaced original the material block
+#: keeps under ``datasets.<dataset identifier>``.
+SUPERSEDED_DATASET_TEXT_FIELDS = ("description", "notes")
 
 #: Fixed mapping from ``evidence.reproduction.assessment.status``.
 REPRODUCTION_HEADLINES = {
@@ -1030,21 +1036,61 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
     """Validate a material's ``superseded_material_text`` audit block.
 
     The block keeps the original top-level ``notes`` of a material replaced by
-    a text revision (``null``: absent before) and the ISO date
-    ``superseded_on``. It never changes how the material is read.
+    a text revision (``null``: absent before) with the ISO date
+    ``superseded_on`` of that revision, and under ``datasets`` the originals
+    of replaced dataset text: a non-empty object of dataset identifiers, each
+    holding one or more of :data:`SUPERSEDED_DATASET_TEXT_FIELDS` (a string or
+    ``null``), its own ``superseded_on`` and optionally ``declaration_sha256``,
+    the hash of the whole declaration before the first rewrite. The
+    block-level date belongs to the notes and is present exactly when they
+    are. It never changes how the material is read.
     """
     where = f"{location}.{MATERIAL_AUDIT_KEY}"
-    _validate_superseded_block(value, where, SUPERSEDED_MATERIAL_TEXT_FIELDS)
+    if not isinstance(value, Mapping):
+        raise EosmatError(f"{where} must be an object")
+    unknown = set(value) - {*SUPERSEDED_MATERIAL_TEXT_FIELDS, "superseded_on"}
+    if unknown:
+        raise EosmatError(f"{where} has unknown fields {sorted(unknown)}")
+    if not any(key in value for key in SUPERSEDED_MATERIAL_TEXT_FIELDS):
+        raise EosmatError(f"{where} names no superseded field")
+    if "notes" in value or "superseded_on" in value:
+        if "notes" not in value:
+            raise EosmatError(f"{where}.superseded_on dates the notes; none are kept")
+        _validate_date(value.get("superseded_on"), where)
     notes = value.get("notes")
     if notes is not None and not isinstance(notes, str):
         raise EosmatError(f"{where}.notes must be a string or null")
+    if "datasets" not in value:
+        return
+    datasets = value["datasets"]
+    if not isinstance(datasets, Mapping) or not datasets:
+        raise EosmatError(f"{where}.datasets must be a non-empty object")
+    for identifier, fields in datasets.items():
+        place = f"{where}.datasets.{identifier}"
+        if not isinstance(fields, Mapping) or not fields:
+            raise EosmatError(f"{place} must be a non-empty object")
+        digest = fields.get("declaration_sha256")
+        if "declaration_sha256" in fields and not (
+            isinstance(digest, str)
+            and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+        ):
+            raise EosmatError(
+                f"{place}.declaration_sha256 must be a lowercase hexadecimal SHA-256"
+            )
+        _validate_superseded_block(
+            {k: v for k, v in fields.items() if k != "declaration_sha256"},
+            place,
+            SUPERSEDED_DATASET_TEXT_FIELDS,
+        )
+        for key in SUPERSEDED_DATASET_TEXT_FIELDS:
+            text = fields.get(key)
+            if text is not None and not isinstance(text, str):
+                raise EosmatError(f"{place}.{key} must be a string or null")
 
 
 def _validate_superseded_block(value: Any, where: str, fields: tuple[str, ...]) -> None:
     """Keys and ``superseded_on`` of a ``superseded_*_text`` block."""
-    import datetime
-    import re
-
     if not isinstance(value, Mapping):
         raise EosmatError(f"{where} must be an object")
     unknown = set(value) - {*fields, "superseded_on"}
@@ -1052,7 +1098,14 @@ def _validate_superseded_block(value: Any, where: str, fields: tuple[str, ...]) 
         raise EosmatError(f"{where} has unknown fields {sorted(unknown)}")
     if not any(key in value for key in fields):
         raise EosmatError(f"{where} names no superseded field")
-    date = value.get("superseded_on")
+    _validate_date(value.get("superseded_on"), where)
+
+
+def _validate_date(date: Any, where: str) -> None:
+    """``superseded_on`` must be a calendar date written ``YYYY-MM-DD``."""
+    import datetime
+    import re
+
     try:
         valid_date = (
             isinstance(date, str)
@@ -1432,6 +1485,7 @@ __all__ = [
     "MATERIAL_AUDIT_KEY",
     "RECORD_NOTE_MAX_LENGTH",
     "REPRODUCTION_HEADLINES",
+    "SUPERSEDED_DATASET_TEXT_FIELDS",
     "SUPERSEDED_MATERIAL_TEXT_FIELDS",
     "SUPERSEDED_TEXT_FIELDS",
     "audit_entry",

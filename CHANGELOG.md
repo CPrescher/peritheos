@@ -229,6 +229,25 @@ All notable changes to Peritheos are documented here. The project follows
   `scripts/apply_record_text.py` rewrites material notes with the input key
   `"(material)"`. Python validates the block and carries it in the complete
   document and v3/v4 exports; the Rust reader ignores it.
+- `superseded_material_text` may also hold, under `datasets`, the verbatim
+  originals of a dataset's replaced `description` and `notes`, keyed by
+  dataset identifier, each with its own `superseded_on` (the top-level date
+  belongs to the material notes). Python and Rust validate it and the schema
+  describes it. `scripts/apply_record_text.py` rewrites dataset text with the
+  input key `"(datasets)"` (guards `numbers` against the dataset's own
+  fields, `dataset_length`, `forbidden_text`; a present field is never
+  removed), and `--verify` and pre-split recovery restore it.
+- Record the maintainer decision (2026-11-29) in the numerical redistribution
+  review (`text_revision_decision`): rewording a dataset's `description` and
+  `notes` does not need a new rights review. The text tool rebinds the
+  declaration hashes in the review, its Shen and independent-lineage
+  follow-up proofs, the optional-dataset policy and the observation-view
+  registry, and the pins that chain them (`scripts/dataset_bindings.py`). It
+  stores the hash of the reviewed declaration (`declaration_sha256`) with the
+  originals; `--verify` shows that restoring the original text reproduces it
+  and that every bound hash agrees with the current declaration. A binding in
+  a file the tool does not know is refused (`unknown_binding`). Entry
+  decisions and rationales are unchanged.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are
