@@ -202,7 +202,12 @@ def test_archive_checks_tolerate_pressure_roundoff_and_reject_source_changes(res
 
 
 def test_ledger_row_takes_the_errors_the_record_stores():
-    from scripts.validate_primary_eos_refits import DEFAULT_JSON, check_ledger_values
+    from scripts.validate_primary_eos_refits import (
+        DEFAULT_JSON,
+        FIRST_STAGE_KEY,
+        check_ledger_values,
+        separate_first_stage,
+    )
 
     raw = get_eos_record_document(RECORD_ID)
     saved = next(
@@ -210,8 +215,11 @@ def test_ledger_row_takes_the_errors_the_record_stores():
         for row in json.loads(DEFAULT_JSON.read_text())["records"]
         if row["record_identifier"] == RECORD_ID
     )
-    # The bundled record's row is the saved row, whatever errors it stores.
-    check_ledger_values(saved["parameters"], ledger_outcome(raw)["parameters"])
+    # The bundled record's row is the saved row, whatever errors it stores;
+    # K0', fixed in the final stage, is compared as a first-stage result.
+    bundled = separate_first_stage(ledger_outcome(raw), raw["fixed_parameters"])
+    check_ledger_values(saved["parameters"], bundled["parameters"])
+    check_ledger_values(saved[FIRST_STAGE_KEY], bundled[FIRST_STAGE_KEY])
     unset = copy.deepcopy(raw)
     unset["parameter_errors"]["K0_prime"] = None
     unset["thermal"]["parameter_errors"].update(dict.fromkeys(NAMES))
