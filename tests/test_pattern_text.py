@@ -346,6 +346,39 @@ def test_manifest_revision_reissues_every_pin_and_walks_back(manifest_copy):
     assert any("inputs_sha256" in f for f in inputs_tool.verify(root, records=False))
 
 
+def test_amend_regenerates_the_latest_revision_as_one_entry(manifest_copy):
+    root, material, cif = manifest_copy
+    before = {
+        relative: (root / relative).read_bytes()
+        for relative in (
+            inputs_tool.INPUTS,
+            inputs_tool.RECEIPT,
+            inputs_tool.CIF_REVIEW,
+        )
+    }
+    count = len(_json(root, inputs_tool.RECEIPT).get(inputs_tool.REVISIONS_KEY, []))
+    request = _manifest_request(root, material, cif, " Fictional sentence.")
+    files, _, _ = inputs_tool.plan(request, root=root)
+    inputs_tool.apply(files, root)
+    # Undoing the latest revision gives the files as they were before it.
+    assert inputs_tool.unapplied_latest(root) == before
+    request["reason"] = "Corrected fictional reason."
+    files, refusals, _ = inputs_tool.plan(
+        request, root=root, base=inputs_tool.unapplied_latest(root)
+    )
+    assert refusals == []
+    inputs_tool.apply(files, root)
+    receipt = _json(root, inputs_tool.RECEIPT)
+    revisions = receipt[inputs_tool.REVISIONS_KEY]
+    assert len(revisions) == count + 1
+    assert revisions[-1]["reason"] == "Corrected fictional reason."
+    corrections = _json(root, inputs_tool.CIF_REVIEW)[inputs_tool.CORRECTIONS_KEY]
+    assert [c["reason"] for c in corrections].count("Corrected fictional reason.") == 1
+    assert "Fictional correction for a test." not in [c["reason"] for c in corrections]
+    _, failures = inputs_tool.walk_back(root)
+    assert failures == [] and inputs_tool.verify(root, records=False) == []
+
+
 def test_manifest_guards_refuse_and_allow_overrides(manifest_copy):
     root, material, cif = manifest_copy
     request = _manifest_request(root, material, cif, " At 123.456 GPa.")

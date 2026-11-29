@@ -203,11 +203,22 @@ review it sentence by sentence.
 1. Write the reviewed text as a JSON file of `before`/`after` values per record
    (format in the docstring of `scripts/apply_record_text.py`), and labels as
    rows of a CSV flagged `mechanical`. Material notes use the reserved key
-   `"(material)"` in place of a record identifier, with `notes` only; the
+   `"(material)"` in place of a record identifier, with `notes`; the
    original is kept in the sidecar's top-level `superseded_material_text`
    block, and the guards are `numbers` (against the record file and the
    current or stored notes), `material_notes_length` (section 2) and
    `forbidden_text`, overridden with `--allow MATERIAL/(material):GUARD`.
+   The same key rewrites `pattern_qualification`, the material's
+   `source.pattern_qualification`. It must equal the material's
+   `qualification` in `peritheos/data/calculated-pattern-inputs.json`
+   (`pattern_inputs`, not overridable), so correct that manifest first with
+   `scripts/revise_pattern_inputs.py`; that tool re-issues the replacement
+   receipt's `inputs_sha256` with a dated `inputs_revisions` entry (previous
+   hash and replaced text), moves the rights-policy pin, regenerates the
+   rights review and corrects the CIF review with a dated `text_corrections`
+   entry. Only a present `pattern_qualification` is rewritten
+   (`source_field`); its original goes under `source` in the
+   `superseded_material_text` block with its own `superseded_on`.
    Dataset text uses the reserved key `"(datasets)"`, mapping each dataset
    identifier to `before`/`after` values of `description` and `notes`:
 
@@ -216,19 +227,6 @@ review it sentence by sentence.
        "before": {"notes": "Current notes, verbatim."},
        "after": {"notes": "Reviewed notes."}}}}}
    ```
-
-   The `"(material)"` key also rewrites `pattern_qualification` (the
-   material's `source.pattern_qualification`), which must equal the
-   material's `qualification` in `peritheos/data/calculated-pattern-inputs.json`
-   (`pattern_inputs`, not overridable): correct that manifest first with
-   `scripts/revise_pattern_inputs.py`, which re-issues the replacement
-   receipt's `inputs_sha256` with a dated `inputs_revisions` entry (the
-   previous hash and the replaced text), moves the rights-policy pin of the
-   receipt, regenerates the rights review and corrects the same sentence in
-   the CIF review with a dated `text_corrections` entry. Only a present
-   `pattern_qualification` is rewritten (`source_field`); its original goes
-   under `source` in the `superseded_material_text` block with its own
-   `superseded_on`.
 
    The originals go under `datasets` in the same `superseded_material_text`
    block, each dataset with its own `superseded_on`. The guards are `numbers`
