@@ -128,6 +128,16 @@ All notable changes to Peritheos are documented here. The project follows
   now say that their 0.683 confidence level assumes a normal distribution,
   where the text said the confidence fraction is not specified. Values and
   errors are unchanged.
+- `scripts/apply_catalog_revision.py` can make a `published` or `derived`
+  record a `refit` and add its `evidence.fit_provenance` (to the sidecar) in
+  the same request. The provenance names a dataset of the material, may
+  state only the selection, objective, weights, refined and fixed
+  coefficients, covariance scaling, software, statistics and assumptions, and
+  its coefficient lists must be the record's free and fixed ones; the
+  record's refit-ledger row must be a refit of that dataset. The assessment
+  is re-derived in the same revision, so `check.compared` becomes
+  `peritheos_refit` and must be acknowledged. An existing `fit_provenance` is
+  not changed. No record changes in this release.
 - A staged fit whose first stage determines a coefficient that the final
   regression holds fixed can mark it `fixed` in its record ("fixed" means
   held fixed in the final regression). `scripts/validate_primary_eos_refits.py`

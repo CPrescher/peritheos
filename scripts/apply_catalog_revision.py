@@ -15,7 +15,9 @@ One request file (JSON) describes one revision of one material, of one kind:
     set or correct fields of existing records, each named by a path with its
     expected current value. Only the paths in :data:`ALLOW_LIST` are
     settable; a changed reproduction comparison re-derives the record's
-    assessment and ``check``.
+    assessment and ``check``. ``record_kind`` only becomes ``refit``, with an
+    ``evidence.fit_provenance`` (added to the sidecar in the same request
+    where the record has none) and a refit-ledger row fitting its dataset.
 ``reassess``
     recompute the refit-ledger rows of named existing records after the
     reproduction code changed, and re-derive their assessments and ``check``
@@ -210,6 +212,29 @@ PRESSURE_RANGE_STATUSES = (
 #: Upper end of a settable ``volume_basis.molar_mass_g_mol``, g/mol: a type
 #: and range check against typos, not a chemistry check.
 MOLAR_MASS_MAX_G_MOL = 10000.0
+#: Record kinds a revision may change to ``refit`` (an absent kind reads
+#: ``published``). The record must then carry ``evidence.fit_provenance``
+#: (from the sidecar, or added in the same request) and its refit-ledger row
+#: must be a refit of that dataset.
+REFIT_FROM_KINDS = ("published", "derived")
+FIT_PROVENANCE_PATH = ["evidence", "fit_provenance"]
+#: Keys an added ``evidence.fit_provenance`` may hold (the keys every
+#: bundled refit's provenance uses). ``dataset`` is required; give only what
+#: the files record, never a fitting choice nobody wrote down.
+FIT_PROVENANCE_KEYS = (
+    "software",
+    "dataset",
+    "selection",
+    "objective",
+    "weights",
+    "refined_parameters",
+    "fixed_parameters",
+    "covariance_scaling",
+    "statistics",
+    "assumptions",
+)
+#: Refit-ledger statuses of an actual refit of observations.
+REFIT_STATUSES = ("parity", "similar", "parity_not_achieved")
 #: The only paths a ``set_fields`` revision may set, in words.
 ALLOW_LIST = (
     "parameters.<name>.error|fixed and "
@@ -223,7 +248,10 @@ ALLOW_LIST = (
     "(change a bound of an existing validity object, add a bound to it or "
     "create the object; an added bound contains the matching stated "
     "experimental range); "
-    "volume_basis.molar_mass_g_mol (where the record carries it)"
+    "volume_basis.molar_mass_g_mol (where the record carries it); "
+    "record_kind (published or derived to refit, with evidence.fit_provenance "
+    "and a refit-ledger row fitting its dataset); evidence.fit_provenance "
+    "(added, not changed, on a record that is or becomes a refit)"
 )
 TEXT_FIELDS = ("label", "notes", "validity.notes", "thermal.notes")
 #: Blocks a bundled record must carry (see docs/adding-materials-and-eos.md).
@@ -1006,6 +1034,12 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
         and path[1] in record["volume_basis"]
     ):
         kind = "molar_mass"
+    elif path == ["record_kind"]:
+        # Only to "refit", checked against its fit_provenance and refit
+        # row (_check_refit_kinds, _check_refit_rows).
+        kind = "record_kind"
+    elif path == FIT_PROVENANCE_PATH:
+        kind = "fit_provenance"
     if kind is None:
         raise Refused(
             "protected_field",
@@ -1029,6 +1063,19 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
         return
     if kind == "parameter_covariance":
         return  # checked on the record after all changes (_check_record)
+    if kind == "record_kind":
+        if value != "refit" or record.get("record_kind", "published") not in (
+            REFIT_FROM_KINDS
+        ):
+            raise Refused(
+                "value",
+                f"{joined}: a revision only makes a "
+                f"{' or '.join(REFIT_FROM_KINDS)} record a refit",
+            )
+        return
+    if kind == "fit_provenance":
+        _check_new_fit_provenance(value, joined)
+        return
     if kind == "molar_mass" and not (
         _number(value) and 0 < value <= MOLAR_MASS_MAX_G_MOL
     ):
@@ -1250,6 +1297,113 @@ def _check_new_validity(record: Mapping[str, Any], where: str) -> None:
         _check_contains(record, bound, where)
 
 
+def _check_new_fit_provenance(value: Any, where: str) -> None:
+    """An added fit_provenance: known keys, a dataset, lists of names."""
+    if not isinstance(value, dict) or not _text(value.get("dataset")):
+        raise Refused(
+            "fit_provenance", f"{where} must be an object with a dataset identifier"
+        )
+    extra = sorted(set(value) - set(FIT_PROVENANCE_KEYS))
+    if extra:
+        raise Refused(
+            "fit_provenance",
+            f"{where} takes only {list(FIT_PROVENANCE_KEYS)}, not {extra}",
+        )
+    for key in ("refined_parameters", "fixed_parameters"):
+        names = value.get(key)
+        if key in value and not (
+            isinstance(names, list) and all(isinstance(n, str) and n for n in names)
+        ):
+            raise Refused("fit_provenance", f"{where}.{key} must list parameter names")
+
+
+def _check_fit_provenance(
+    record: Mapping[str, Any], document: Mapping[str, Any], where: str
+) -> None:
+    """A refit's fit_provenance names a material dataset and the record's split.
+
+    Its ``refined_parameters`` and ``fixed_parameters``, where given, must be
+    exactly the record's free and fixed coefficients (bare names).
+    """
+    provenance = (record.get("evidence") or {}).get("fit_provenance")
+    if not isinstance(provenance, dict):
+        raise Refused(
+            "fit_provenance",
+            f"{where}: a refit needs evidence.fit_provenance; add it in the same "
+            "request (path evidence.fit_provenance) from what the files record",
+        )
+    datasets = {d.get("identifier") for d in document.get("datasets") or []}
+    if provenance.get("dataset") not in datasets:
+        raise Refused(
+            "fit_provenance",
+            f"{where}: fit_provenance.dataset {provenance.get('dataset')!r} is not a "
+            "dataset of the material",
+        )
+    items = _parameter_items(record)
+    split = {
+        "refined_parameters": {n for n, i in items.items() if not i.get("fixed")},
+        "fixed_parameters": {n for n, i in items.items() if i.get("fixed")},
+    }
+    for key, expected in split.items():
+        names = provenance.get(key)
+        if names is not None and {str(n).split(".")[-1] for n in names} != expected:
+            raise Refused(
+                "fit_provenance",
+                f"{where}: fit_provenance.{key} {names} is not the record's "
+                f"{sorted(expected)}",
+            )
+
+
+def _check_refit_kinds(document: dict, sidecar: dict, forward: list[dict]) -> list[str]:
+    """Records a revision makes refits, each with a consistent fit_provenance.
+
+    An added fit_provenance needs a record that is or becomes a refit.
+    Returns the records made refits (their rows are checked once computed).
+    """
+    made = [o["record"] for o in forward if o["path"] == ["record_kind"]]
+    merged = {r["identifier"]: r for r in merge_audit(document, sidecar)["eos_records"]}
+    for operation in forward:
+        if operation["path"] == FIT_PROVENANCE_PATH:
+            identifier = operation["record"]
+            if merged[identifier].get("record_kind") != "refit":
+                raise Refused(
+                    "fit_provenance",
+                    f"{identifier}: evidence.fit_provenance is added only to a "
+                    "record that is or becomes a refit (record_kind refit)",
+                )
+            if identifier not in made:
+                _check_fit_provenance(merged[identifier], document, identifier)
+    for identifier in made:
+        _check_fit_provenance(merged[identifier], document, identifier)
+    return made
+
+
+def _check_refit_rows(
+    made: list[str], merged: Mapping[str, Any], rows: Mapping[str, dict]
+) -> None:
+    """A record made a refit is a refit of its fit_provenance dataset.
+
+    Its fresh refit-ledger row must refit observations (status
+    :data:`REFIT_STATUSES`) and list the provenance's dataset.
+    """
+    records = {r["identifier"]: r for r in merged["eos_records"]}
+    for identifier in made:
+        row = rows[identifier]
+        dataset = records[identifier]["evidence"]["fit_provenance"]["dataset"]
+        if row.get("status") not in REFIT_STATUSES:
+            raise Refused(
+                "not_a_refit",
+                f"{identifier}: its refit-ledger row has status {row.get('status')!r}, "
+                "not a refit of observations",
+            )
+        if dataset not in (row.get("dataset_identifiers") or []):
+            raise Refused(
+                "not_a_refit",
+                f"{identifier}: fit_provenance.dataset {dataset!r} is not among the "
+                f"datasets its refit-ledger row fits {row.get('dataset_identifiers')}",
+            )
+
+
 def _parameter_split(path: list[str]) -> int | None:
     """Length of the parameter's own path in a parameter-field path, else None."""
     if len(path) == 3 and path[0] == "parameters":
@@ -1268,9 +1422,19 @@ def _parameter_name(path: list[str]) -> str | None:
     return None
 
 
-def _set_fields(document: dict, changes: list[dict]) -> list[dict]:
-    """Apply declared field changes to the record file; return the operations."""
+def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict]:
+    """Apply declared field changes to the record file and sidecar.
+
+    Returns the operations. An audit path (``evidence.fit_provenance``) is
+    read from and written to the record's sidecar entry.
+    """
+    material = str(document["identifier"])
     records = {r["identifier"]: r for r in document["eos_records"]}
+
+    def audit(identifier: str) -> dict:
+        entry = expand_entry(sidecar["records"][identifier], material, identifier)
+        return {"identifier": identifier, **entry}
+
     forward: list[dict] = []
     requested: list[tuple[str, list[str]]] = []
     created: list[str] = []
@@ -1290,6 +1454,15 @@ def _set_fields(document: dict, changes: list[dict]) -> list[dict]:
             raise Refused("expected", "give exactly one of expected or expected_absent")
         if ("value" in change) == bool(change.get("remove")):
             raise Refused("value", "give exactly one of value or remove")
+        if (
+            path == FIT_PROVENANCE_PATH
+            and read_path(audit(identifier), path) is not ABSENT
+        ):
+            raise Refused(
+                "protected_field",
+                f"{identifier}/{'.'.join(path)} exists; a revision adds it but "
+                "does not change it",
+            )
         _allowed(records[identifier], path, change)
         for other in requested:
             shorter = min(len(other[1]), len(path))
@@ -1301,7 +1474,9 @@ def _set_fields(document: dict, changes: list[dict]) -> list[dict]:
         item = read_path(records[identifier], path[:split]) if split else ABSENT
         bare = _number(item)
         create = path[0] == "validity" and "validity" not in records[identifier]
-        current = ABSENT if bare or create else read_path(records[identifier], path)
+        in_sidecar = path[0] in AUDIT_RECORD_KEYS
+        owner = audit(identifier) if in_sidecar else records[identifier]
+        current = ABSENT if bare or create else read_path(owner, path)
         expected = ABSENT if change.get("expected_absent") else change["expected"]
         if not _same(current, expected):
             raise Refused(
@@ -1365,7 +1540,7 @@ def _set_fields(document: dict, changes: list[dict]) -> list[dict]:
                     after_present=True,
                     after=rest["value"],
                 )
-        apply_operations(document["eos_records"], [operation], "document")
+        _apply_to_files(document, sidecar, [operation])
         forward.append(operation)
     for identifier in created:
         _check_new_validity(records[identifier], identifier)
@@ -2010,8 +2185,11 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         forward = _set_default(request, document, binding, reference_before)
         touched = []
     else:
-        forward = _set_fields(document, request["changes"])
+        forward = _set_fields(document, request["changes"], sidecar)
         touched = _set_records(forward)
+    made_refits = (
+        _check_refit_kinds(document, sidecar, forward) if kind == "set_fields" else []
+    )
     _refresh_checks(document, sidecar, set(touched))
     _merged(_files(copy.deepcopy(document), copy.deepcopy(sidecar)))
     with _stage(root) as stage:
@@ -2091,6 +2269,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
                 refit_rows[identifier] = {"before": before, "after": row}
             derive[identifier] = row
         _check_rows(document, forward, derive, kind, stage)
+        _check_refit_rows(made_refits, merge_audit(document, sidecar), derive)
         derived_ops = _derive_assessments(stage, material, document, sidecar, derive)
         if kind == "add_record":
             # The added record carries its derived assessment itself.

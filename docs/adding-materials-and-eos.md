@@ -456,12 +456,33 @@ reference-isotherm or thermal parameter), `parameter_error_confidence`,
 that already carries it), `temperature_ref`, `experimental_pressure_range_gpa`,
 `experimental_temperature_range_k`, `pressure_range_status`, the
 `pressure_gpa`, `temperature_k` and `volume_ratio` bounds of a `validity`
-object, and `volume_basis.molar_mass_g_mol` (only on a record that already
-carries it). Everything else is refused, among it the identifier, all
+object, `volume_basis.molar_mass_g_mol` (only on a record that already
+carries it), and `record_kind` and `evidence.fit_provenance` as described
+next. Everything else is refused, among it the identifier, all
 other text (use the text tools), `check`, `model`, the thermal model and its laws,
-`record_kind`, `determination_method`, `equation_kind`, `reference`,
-`aliases`, default flags, `catalog_access` and dataset links. The material's
-`default_records` changes only through a `set_default` request (below).
+any other `record_kind` change, `determination_method`, `equation_kind`,
+`reference`, `aliases`, default flags, `catalog_access` and dataset links. The
+material's `default_records` changes only through a `set_default` request
+(below).
+
+A record whose coefficients Peritheos fitted to bundled observations, but
+which is stored as `published` (or without `record_kind`) or as `derived`,
+becomes a refit with `"path": ["record_kind"], "value": "refit"`. A refit
+needs `evidence.fit_provenance`; a record without one gets it in the same
+request (`"path": ["evidence", "fit_provenance"], "expected_absent": true`).
+The tool writes it to the audit sidecar. It takes only `dataset` (required, a
+dataset of the material), `selection`, `objective`, `weights`,
+`refined_parameters`, `fixed_parameters`, `covariance_scaling`, `software`,
+`statistics` and `assumptions`; give only what the record, its sidecar or its
+refit-ledger row already record, and leave out a fitting choice nobody wrote
+down. `refined_parameters` and `fixed_parameters`, where given, must be the
+record's free and fixed coefficients. An existing `fit_provenance` is not
+changed, no other kind becomes `refit` and `refit` never changes back. The
+record's fresh refit-ledger row must be a refit of observations (`parity`,
+`similar` or `parity_not_achieved`, otherwise `not_a_refit`) that fits the
+provenance's dataset. The assessment is re-derived in the same revision (scope
+`independent_refit`), so `check.compared` becomes `peritheos_refit` and the
+request must acknowledge that change.
 
 A parameter stored as a bare number (`"K0": 444.5`) takes an `error` or
 `fixed` flag like any other: the revision writes the object form with the same
