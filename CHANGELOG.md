@@ -231,11 +231,17 @@ All notable changes to Peritheos are documented here. The project follows
   document and v3/v4 exports; the Rust reader ignores it.
 - `superseded_material_text` may also hold, under `datasets`, the verbatim
   originals of a dataset's replaced `description` and `notes`, keyed by
-  dataset identifier. Python and Rust validate it and the schema describes it.
-  `scripts/apply_record_text.py` rewrites dataset text with the input key
-  `"(datasets)"` (guards `numbers`, `dataset_length`, `forbidden_text`; a
-  present field is never removed), and `--verify` and pre-split recovery
-  restore it.
+  dataset identifier, each with its own `superseded_on` (the top-level date
+  belongs to the material notes). Python and Rust validate it and the schema
+  describes it. `scripts/apply_record_text.py` rewrites dataset text with the
+  input key `"(datasets)"` (guards `numbers` against the dataset's own
+  fields, `dataset_length`, `forbidden_text`; a present field is never
+  removed), and `--verify` and pre-split recovery restore it. A dataset whose
+  declaration is bound by hash in the observation-view registry, the
+  optional-dataset policy or the numerical redistribution review is refused
+  (`declaration_bound`): rebinding the review is a redistribution decision.
+  Every bundled dataset is bound today, so no bundled dataset text can be
+  rewritten yet.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

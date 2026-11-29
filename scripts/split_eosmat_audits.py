@@ -232,17 +232,28 @@ def set_dataset_text(dataset: dict, field: str, value: Any) -> None:
     """Write a dataset's ``description`` or ``notes``; ``None`` or ``""`` removes it.
 
     An existing field keeps its position. Dataset keys have no fixed order in
-    the formatter, so a field added here is appended and removing it again
-    gives the original layout back. Removing a field that was present and
-    restoring it would move it to the end, so ``scripts/apply_record_text.py``
-    refuses that removal.
+    the formatter, so a field added here is placed next to its sibling:
+    ``notes`` directly after ``description``, ``description`` directly after
+    ``kind`` (else after ``identifier``, else last). Removing it again gives
+    the original layout back. Removing a field that was present and restoring
+    it could not restore its position in general, so
+    ``scripts/apply_record_text.py`` refuses that removal.
     """
     if field not in SUPERSEDED_DATASET_TEXT_FIELDS:
         raise ValueError(f"Unknown dataset text field {field!r}")
     if value is None or value == "":
         dataset.pop(field, None)
-    else:
+        return
+    if field in dataset:
         dataset[field] = value
+        return
+    anchors = ("description",) if field == "notes" else ("kind", "identifier")
+    keys = list(dataset)
+    at = next((keys.index(a) + 1 for a in anchors if a in dataset), len(keys))
+    items = list(dataset.items())
+    items.insert(at, (field, value))
+    dataset.clear()
+    dataset.update(items)
 
 
 def restore_material_text(document: dict) -> None:

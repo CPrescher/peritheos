@@ -1753,11 +1753,12 @@ const SUPERSEDED_DATASET_TEXT_FIELDS: &[&str] = &["description", "notes"];
 /// Validate a material's `superseded_material_text` audit block.
 ///
 /// The block keeps the original top-level `notes` of a material replaced by a
-/// text revision (`null`: absent before), the originals of replaced dataset
-/// text under `datasets` (a non-empty object of dataset identifiers, each a
-/// non-empty object of [`SUPERSEDED_DATASET_TEXT_FIELDS`], each a string or
-/// `null`) and the ISO date `superseded_on`. It never changes how the
-/// material is read.
+/// text revision (`null`: absent before) with the ISO date `superseded_on` of
+/// that revision, and under `datasets` the originals of replaced dataset text:
+/// a non-empty object of dataset identifiers, each holding one or more of
+/// [`SUPERSEDED_DATASET_TEXT_FIELDS`] (a string or `null`) and its own
+/// `superseded_on`. The block-level date belongs to the notes and is present
+/// exactly when they are. It never changes how the material is read.
 pub(super) fn validate_superseded_material_text(
     value: &Value,
     location: &str,
@@ -1784,14 +1785,13 @@ pub(super) fn validate_superseded_material_text(
             "{place} names no superseded field"
         )));
     }
-    if !object
-        .get("superseded_on")
-        .and_then(Value::as_str)
-        .is_some_and(is_iso_date)
-    {
-        return Err(invalid_document(format!(
-            "{place}.superseded_on must be an ISO date (YYYY-MM-DD)"
-        )));
+    if object.contains_key("notes") || object.contains_key("superseded_on") {
+        if !object.contains_key("notes") {
+            return Err(invalid_document(format!(
+                "{place}.superseded_on dates the notes; none are kept"
+            )));
+        }
+        validate_superseded_on(object, &place)?;
     }
     if object
         .get("notes")
@@ -1817,15 +1817,25 @@ pub(super) fn validate_superseded_material_text(
         let unknown: BTreeSet<&str> = fields
             .keys()
             .map(String::as_str)
-            .filter(|key| !SUPERSEDED_DATASET_TEXT_FIELDS.contains(key))
+            .filter(|key| *key != "superseded_on" && !SUPERSEDED_DATASET_TEXT_FIELDS.contains(key))
             .collect();
         if !unknown.is_empty() {
             return Err(invalid_document(format!(
                 "{at} has unknown fields {unknown:?}"
             )));
         }
-        for (key, text) in fields {
-            if !text.is_null() && !text.is_string() {
+        if !SUPERSEDED_DATASET_TEXT_FIELDS
+            .iter()
+            .any(|key| fields.contains_key(*key))
+        {
+            return Err(invalid_document(format!("{at} names no superseded field")));
+        }
+        validate_superseded_on(fields, &at)?;
+        for key in SUPERSEDED_DATASET_TEXT_FIELDS {
+            if fields
+                .get(*key)
+                .is_some_and(|text| !text.is_null() && !text.is_string())
+            {
                 return Err(invalid_document(format!(
                     "{at}.{key} must be a string or null"
                 )));
@@ -1833,6 +1843,24 @@ pub(super) fn validate_superseded_material_text(
         }
     }
     Ok(())
+}
+
+/// `superseded_on` of a block must be a calendar date written `YYYY-MM-DD`.
+fn validate_superseded_on(
+    object: &serde_json::Map<String, Value>,
+    place: &str,
+) -> Result<(), EosmatError> {
+    if object
+        .get("superseded_on")
+        .and_then(Value::as_str)
+        .is_some_and(is_iso_date)
+    {
+        Ok(())
+    } else {
+        Err(invalid_document(format!(
+            "{place}.superseded_on must be an ISO date (YYYY-MM-DD)"
+        )))
+    }
 }
 
 /// Whether `text` is a calendar date written `YYYY-MM-DD`.

@@ -216,13 +216,27 @@ review it sentence by sentence.
    ```
 
    The originals go under `datasets` in the same `superseded_material_text`
-   block. The guards are `numbers` (against the record file, including every
-   dataset's fields and rows, and the dataset's stored originals),
-   `dataset_length` (section 2; a text already over its limit may be reworded
-   as long as it does not grow) and `forbidden_text`, overridden with
+   block, each dataset with its own `superseded_on`. The guards are `numbers`
+   (against the dataset's own fields except its inline rows, so its citation
+   and source location count, and its stored originals), `dataset_length`
+   (section 2; a text already over its limit may be reworded as long as it
+   does not grow) and `forbidden_text`, overridden with
    `--allow MATERIAL/DATASET:GUARD`. A field that is present may be rewritten
    but not removed (`dataset_removal`): dataset keys have no fixed order, so
-   the original could not be put back in place.
+   the original could not be put back in place. Added `notes` go directly
+   after `description`.
+
+   A dataset whose whole declaration is bound by hash elsewhere is refused
+   (`declaration_bound`, not overridable). The bindings are the
+   observation-view registry (`peritheos/data/observation-views.json`), the
+   optional-dataset policy (`packages/peritheos-datasets/datasets.json`), the
+   numerical redistribution review
+   (`docs/data/numerical-redistribution-review.json`) and its follow-up
+   evidence files in `docs/data/`. The review entries record a rights
+   assessment of that exact declaration, so carrying them over to new text is
+   a maintainer's redistribution decision, not a text revision. Today every
+   bundled dataset has a review entry, so no dataset text can be rewritten
+   until that decision and a rebinding procedure exist.
 2. Run `python scripts/apply_record_text.py FILE.json --labels LABELS.csv
    --check`. Every refusal is listed: a `before` text that differs from the
    file, a validity note that would create or remove the record's `validity`

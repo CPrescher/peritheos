@@ -33,7 +33,8 @@ material's top-level notes (no other field)::
 
 The reserved key ``"(datasets)"`` rewrites the ``description`` and ``notes``
 of the material's datasets, addressed by dataset identifier; the originals
-are kept under ``datasets`` in the same ``superseded_material_text`` block::
+are kept under ``datasets`` in the same ``superseded_material_text`` block,
+each dataset with its own ``superseded_on``::
 
     {"<material>": {"(datasets)": {"<dataset>": {
         "before": {"description": str|null, "notes": str|null},
@@ -43,7 +44,14 @@ are kept under ``datasets`` in the same ``superseded_material_text`` block::
 object left empty is removed. A dataset field that is present may be
 rewritten but not removed (``dataset_removal``: dataset keys have no fixed
 order, so the original could not be put back in place); a field added by a
-rewrite may be removed again. Labels come only from ``--labels`` (CSV columns
+rewrite (``notes`` after ``description``, ``description`` after ``kind``) may
+be removed again. A dataset whose whole declaration, text included, is bound
+by hash in ``peritheos/data/*.json``, ``packages/*/*.json`` or
+``docs/data/**/*.json`` (the observation-view registry, the optional-dataset
+policy, the numerical redistribution review and its follow-up evidence) is
+refused (``declaration_bound``, not overridable): the review bindings record
+a rights assessment of that exact declaration, and extending it to new text
+is a maintainer's decision, not a text revision. Labels come only from ``--labels`` (CSV columns
 ``material, record, current_label, proposed_label, flag``); only rows flagged
 ``mechanical`` are applied.
 
@@ -63,8 +71,8 @@ of these guards fails:
     current text fields or its structured fields (a rewrite rounds nothing);
     for material notes: a number in the record file (material fields and its
     records) or the current or stored original notes; for dataset text: a
-    number in the record file (including every dataset's fields and rows) or
-    the dataset's stored originals;
+    number in the dataset's own fields except its inline ``rows`` (its text,
+    columns, citation and source location included) or its stored originals;
 ``notes_length``
     notes over 400 characters or 3 sentences;
 ``validity_length``
@@ -91,8 +99,8 @@ of these guards fails:
 ``--allow RECORD:GUARD`` overrides one guard for one named record
 (``MATERIAL/(material):GUARD`` for material notes, ``MATERIAL/DATASET:GUARD``
 for a dataset); every override is listed in the output. A refused record is
-left unchanged; the others are applied and the exit status is 1. Every file, the receipt binding
-and the ledger are computed and verified before anything is written, so an
+left unchanged; the others are applied and the exit status is 1. Every file,
+the receipt binding and the ledger are computed and verified before anything is written, so an
 error leaves the tree untouched.
 
 Usage::
@@ -117,6 +125,7 @@ import argparse
 import copy
 import csv
 import datetime
+import hashlib
 import json
 import math
 import re
@@ -655,16 +664,77 @@ def _plan_material(
     return None if refused else {"notes": new}
 
 
+def dataset_numbers(
+    dataset: Mapping[str, Any], stored: Mapping[str, Any] | None = None
+) -> set[float]:
+    """Numbers a dataset text may use: the dataset's own fields except its
+    inline ``rows`` (its text, columns, citation and source location
+    included) and its stored originals."""
+    fields = {k: v for k, v in dataset.items() if k != "rows"}
+    originals = [v for k, v in (stored or {}).items() if k != "superseded_on"]
+    return set(_values(fields)) | set(_values(originals))
+
+
+#: Repository files that bind a hash of a whole dataset declaration: the
+#: observation-view registry (``peritheos/data/observation-views.json``), the
+#: optional-dataset policy (``packages/peritheos-datasets/datasets.json``), the
+#: numerical redistribution review and its follow-up evidence
+#: (``docs/data/*.json``). Text in a bound declaration is never changed here:
+#: the review bindings record a rights assessment of that declaration, which
+#: only a maintainer can extend to new text.
+DECLARATION_BINDING_GLOBS = (
+    "peritheos/data/*.json",
+    "packages/*/*.json",
+    "docs/data/**/*.json",
+)
+
+
+def declaration_hashes(dataset: Mapping[str, Any]) -> set[str]:
+    """The two declaration hashes in use: the whole declaration (optional
+    dataset policy and redistribution review) and the declaration without
+    ``observation_views`` (observation-view registry)."""
+    from peritheos.observations import observation_source_fingerprint
+
+    whole = hashlib.sha256(
+        json.dumps(
+            dataset,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode()
+    ).hexdigest()
+    return {whole, observation_source_fingerprint(dataset)}
+
+
+def _binding_texts(root: Path) -> dict[str, str]:
+    """Each binding file's text by repository path."""
+    paths = sorted(
+        {p for pattern in DECLARATION_BINDING_GLOBS for p in root.glob(pattern)}
+    )
+    return {
+        str(p.relative_to(root)): p.read_text(encoding="utf-8")
+        for p in paths
+        if p.is_file()
+    }
+
+
+def declaration_bindings(
+    dataset: Mapping[str, Any], texts: Mapping[str, str]
+) -> list[str]:
+    """Binding files holding a hash of ``dataset``'s current declaration."""
+    hashes = declaration_hashes(dataset)
+    return [path for path, text in texts.items() if any(h in text for h in hashes)]
+
+
 def _dataset_guards(
-    document: Mapping[str, Any],
     dataset: Mapping[str, Any],
     new: Mapping[str, Any],
     stored: Mapping[str, Any],
 ) -> list[tuple[str, str]]:
     """Failed guards (name, detail) for new dataset text ``new``."""
     failed: list[tuple[str, str]] = []
-    fields = {k: v for k, v in document.items() if k != MATERIAL_AUDIT_KEY}
-    allowed = set(_values(fields)) | set(_values(dict(stored)))
+    allowed = dataset_numbers(dataset, stored)
     texts = [text for text in new.values() if not _absent(text)]
     unknown = sorted(
         {
@@ -675,7 +745,7 @@ def _dataset_guards(
         }
     )
     if unknown:
-        failed.append(("numbers", f"not in the material: {', '.join(unknown)}"))
+        failed.append(("numbers", f"not in the dataset: {', '.join(unknown)}"))
     for name, text in new.items():
         if _absent(text):
             continue
@@ -701,8 +771,12 @@ def _plan_datasets(
     binding: Mapping[str, Any] | None,
     overrides: set[str],
     plan: Plan,
+    texts: Mapping[str, str],
 ) -> dict[str, dict[str, Any]]:
-    """The checked dataset text changes by dataset identifier (may be empty)."""
+    """The checked dataset text changes by dataset identifier (may be empty).
+
+    ``texts`` holds the declaration binding files (:func:`_binding_texts`).
+    """
     block = sidecar.get(MATERIAL_AUDIT_KEY)
     stored_all = (block or {}).get("datasets", {})
     order = [d.get("identifier") for d in document.get("datasets", [])]
@@ -744,6 +818,16 @@ def _plan_datasets(
             reasons.append(
                 ("no_records", "a material without EOS records cannot keep an original")
             )
+        bound = declaration_bindings(dataset, texts) if new else []
+        if bound:
+            reasons.append(
+                (
+                    "declaration_bound",
+                    "a hash of the whole declaration, text included, is bound in "
+                    + ", ".join(bound)
+                    + "; rebinding it needs a maintainer's redistribution decision",
+                )
+            )
         if (
             new
             and block is not None
@@ -761,7 +845,7 @@ def _plan_datasets(
         if reasons or not new:
             continue
         refused = False
-        for guard, detail in _dataset_guards(document, dataset, new, stored):
+        for guard, detail in _dataset_guards(dataset, new, stored):
             if f"{material}/{identifier}:{guard}" in overrides:
                 plan.allowed.append(f"{material}/{identifier}:{guard} ({detail})")
                 continue
@@ -784,6 +868,7 @@ def plan_changes(
     plan = Plan() if plan is None else plan
     overrides = set(allow)
     bindings = _receipt(root).get("materials", {})
+    binding_texts: dict[str, str] | None = None
     for material in sorted(set(batches) | set(labels)):
         requested = {
             **dict.fromkeys(labels.get(material, {})),
@@ -822,6 +907,8 @@ def plan_changes(
             if change is not None:
                 proposals[MATERIAL_KEY] = change
         if DATASETS_KEY in requested:
+            if binding_texts is None:
+                binding_texts = _binding_texts(root)
             datasets = _plan_datasets(
                 material,
                 document,
@@ -830,6 +917,7 @@ def plan_changes(
                 bindings.get(material),
                 overrides,
                 plan,
+                binding_texts,
             )
             if datasets:
                 proposals[DATASETS_KEY] = datasets
@@ -992,17 +1080,18 @@ def revise_material(document: dict, sidecar: dict, notes: Any, date: str) -> Non
     """Write new material ``notes``; keep the replaced original in ``sidecar``.
 
     The same rules as :func:`revise_record`: a stored original is never
-    overwritten, and notes rewritten back to it drop the block.
+    overwritten, and notes rewritten back to it drop it. The block-level
+    ``superseded_on`` dates the notes only.
     """
     block = copy.deepcopy(sidecar.get(MATERIAL_AUDIT_KEY, {}))
-    added = False
     if "notes" not in block:
         block["notes"] = document.get("notes")
-        added = True
+        block["superseded_on"] = date
     elif _normal(block["notes"]) == _normal(notes):
         del block["notes"]
+        block.pop("superseded_on", None)
     set_material_notes(document, notes)
-    _store_material_block(document, sidecar, block, added, date)
+    _store_material_block(document, sidecar, block)
 
 
 def revise_datasets(
@@ -1011,18 +1100,18 @@ def revise_datasets(
     """Write new dataset text; keep each replaced original in ``sidecar``.
 
     ``changes`` maps a dataset identifier to its new ``description`` and/or
-    ``notes``. The originals go under ``datasets`` in the material's
-    ``superseded_material_text`` block, by the same rules as
-    :func:`revise_record`.
+    ``notes``. The originals go under ``datasets.<identifier>`` in the
+    material's ``superseded_material_text`` block, by the same rules as
+    :func:`revise_record`, each dataset with its own ``superseded_on``.
     """
     block = copy.deepcopy(sidecar.get(MATERIAL_AUDIT_KEY, {}))
     stored = block.pop("datasets", {})
-    added = False
     for identifier, new in changes.items():
         dataset = dataset_by_identifier(document, identifier)
         if dataset is None:
             raise ValueError(f"{document.get('identifier')}: no dataset {identifier}")
         entry = dict(stored.get(identifier, {}))
+        added = False
         for name, value in new.items():
             if name not in entry:
                 entry[name] = dataset_text(dataset, name)
@@ -1030,32 +1119,30 @@ def revise_datasets(
             elif _normal(entry[name]) == _normal(value):
                 del entry[name]
             set_dataset_text(dataset, name, value)
-        stored[identifier] = {
-            k: entry[k] for k in SUPERSEDED_DATASET_TEXT_FIELDS if k in entry
-        }
+        if added or "superseded_on" not in entry:
+            entry["superseded_on"] = date
+        fields = (*SUPERSEDED_DATASET_TEXT_FIELDS, "superseded_on")
+        stored[identifier] = {k: entry[k] for k in fields if k in entry}
+        if not any(k in entry for k in SUPERSEDED_DATASET_TEXT_FIELDS):
+            del stored[identifier]
     order = [d.get("identifier") for d in document.get("datasets", [])]
-    stored = {i: stored[i] for i in order if stored.get(i)} | {
-        i: fields for i, fields in stored.items() if i not in order and fields
+    stored = {i: stored[i] for i in order if i in stored} | {
+        i: fields for i, fields in stored.items() if i not in order
     }
     if stored:
         block["datasets"] = stored
-    _store_material_block(document, sidecar, block, added, date)
+    _store_material_block(document, sidecar, block)
 
 
-def _store_material_block(
-    document: dict, sidecar: dict, block: dict, added: bool, date: str
-) -> None:
+def _store_material_block(document: dict, sidecar: dict, block: dict) -> None:
     """Put a revised ``superseded_material_text`` block in ``sidecar``.
 
-    ``superseded_on`` is the date of the latest rewrite that stored an
-    original; a block without originals is removed.
+    A block without originals is removed.
     """
-    if added or "superseded_on" not in block:
-        block["superseded_on"] = date
     sidecar.pop(MATERIAL_AUDIT_KEY, None)
     if "notes" in block or "datasets" in block:
         ordered = {
-            k: block[k] for k in ("notes", "datasets", "superseded_on") if k in block
+            k: block[k] for k in ("notes", "superseded_on", "datasets") if k in block
         }
         validate_superseded_material_text(ordered, str(document.get("identifier")))
         sidecar[MATERIAL_AUDIT_KEY] = ordered
@@ -1307,7 +1394,8 @@ def _dataset_text_failures(
         identifier = dataset.get("identifier")
         restored = copy.deepcopy(dataset)
         for name, value in stored.get(identifier, {}).items():
-            set_dataset_text(restored, name, value)
+            if name in SUPERSEDED_DATASET_TEXT_FIELDS:
+                set_dataset_text(restored, name, value)
         if identifier not in reference:
             if identifier in stored:
                 failures.append(f"{material}/{identifier}: not in {revision}")

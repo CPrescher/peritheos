@@ -251,15 +251,16 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
             revise_material(
                 document, sidecar, current.get("notes"), block["superseded_on"]
             )
-        if "datasets" in block:
+        for identifier, fields in block.get("datasets", {}).items():
+            dataset = dataset_by_identifier(current, identifier)
             new = {
-                identifier: {
-                    name: dataset_text(dataset_by_identifier(current, identifier), name)
-                    for name in fields
-                }
-                for identifier, fields in block["datasets"].items()
+                name: dataset_text(dataset, name)
+                for name in fields
+                if name != "superseded_on"
             }
-            revise_datasets(document, sidecar, new, block["superseded_on"])
+            revise_datasets(
+                document, sidecar, {identifier: new}, fields["superseded_on"]
+            )
     for index in indices:
         revised = current["eos_records"][index]
         block = revised["superseded_record_text"]

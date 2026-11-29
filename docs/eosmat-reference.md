@@ -414,9 +414,10 @@ read.
 `superseded_material_text` does the same for the material's top-level `notes`
 and for the `description` and `notes` of its datasets, keyed by dataset
 identifier:
-`{"notes": <original or null>, "datasets": {"<dataset>": {"description": ...,
-"notes": ...}}, "superseded_on": "YYYY-MM-DD"}`. Each part appears only if
-that text changed. It is a top-level key of the sidecar, after `material`;
+`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "datasets":
+{"<dataset>": {"description": ..., "notes": ..., "superseded_on":
+"YYYY-MM-DD"}}}`. Each part appears only if that text changed and carries the
+date of its own revision; the top-level `superseded_on` belongs to `notes`. It is a top-level key of the sidecar, after `material`;
 merging makes it the last top-level key of the complete inline document, and a
 split moves it back.
 

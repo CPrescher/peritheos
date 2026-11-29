@@ -145,7 +145,10 @@ def _catalog_copy(root, materials):
         if "notes" in block:
             changes[KEY] = {"notes": block["notes"]}
         if "datasets" in block:
-            changes[tool.DATASETS_KEY] = block["datasets"]
+            changes[tool.DATASETS_KEY] = {
+                identifier: {k: v for k, v in fields.items() if k != "superseded_on"}
+                for identifier, fields in block["datasets"].items()
+            }
         if changes:
             plan.changes[material] = changes
     tool.apply_plan(plan, "2026-11-28", root)

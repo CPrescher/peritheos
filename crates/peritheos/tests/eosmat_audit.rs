@@ -1893,6 +1893,7 @@ fn curated_texts_trim_white_space_and_count_characters() {
 }
 
 #[test]
+#[allow(clippy::too_many_lines)]
 fn superseded_material_text_is_validated_and_merged_like_python() {
     let block = json!({
         "notes": "Original material note, kept verbatim.",
@@ -1911,13 +1912,14 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
     // Dataset text originals share the block, with or without material notes.
     for datasets_block in [
         json!({
-            "datasets": {"example_data": {"description": null, "notes": "Original."}},
-            "superseded_on": "2026-11-29"
+            "datasets": {"example_data": {
+                "description": null, "notes": "Original.", "superseded_on": "2026-11-29"
+            }}
         }),
         json!({
             "notes": null,
-            "datasets": {"example_data": {"notes": "Original."}},
-            "superseded_on": "2026-11-29"
+            "superseded_on": "2026-11-28",
+            "datasets": {"example_data": {"notes": "Original.", "superseded_on": "2026-11-29"}}
         }),
     ] {
         let mut with_datasets = sidecar.clone();
@@ -1952,20 +1954,32 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
             "notes must be a string or null",
         ),
         (
-            json!({"datasets": {}, "superseded_on": "2026-11-28"}),
+            json!({"datasets": {}}),
             "datasets must be a non-empty object",
         ),
+        (json!({"datasets": {"d": {}}}), "must be a non-empty object"),
         (
-            json!({"datasets": {"d": {}}, "superseded_on": "2026-11-28"}),
-            "must be a non-empty object",
-        ),
-        (
-            json!({"datasets": {"d": {"label": "x"}}, "superseded_on": "2026-11-28"}),
+            json!({"datasets": {"d": {"label": "x", "superseded_on": "2026-11-28"}}}),
             "unknown fields",
         ),
         (
-            json!({"datasets": {"d": {"notes": 3}}, "superseded_on": "2026-11-28"}),
+            json!({"datasets": {"d": {"notes": 3, "superseded_on": "2026-11-28"}}}),
             "notes must be a string or null",
+        ),
+        (
+            json!({"datasets": {"d": {"notes": "x"}}}),
+            "superseded_on must be an ISO date",
+        ),
+        (
+            json!({"datasets": {"d": {"superseded_on": "2026-11-28"}}}),
+            "names no superseded field",
+        ),
+        (
+            json!({
+                "datasets": {"d": {"notes": "x", "superseded_on": "2026-11-28"}},
+                "superseded_on": "2026-11-28"
+            }),
+            "dates the notes; none are kept",
         ),
     ] {
         let mut wrong = sidecar.clone();
