@@ -155,9 +155,38 @@ def thermal(model, parameters):
     return {"thermal": {"model": model, "parameters": parameters}}
 
 
+def with_fit(source, fit):
+    source["evidence"]["reproduction"]["assessment"]["fit"] = fit
+    return source
+
+
 #: One case per ``why`` template; crates/peritheos/tests/eosmat_audit.rs
 #: checks the same cases against the Rust reader.
 WHY_CASES = {
+    # Coefficients the data do not determine are not compared: the
+    # objective-minimum verdict gives both RMSE values.
+    "objective_minimum": (
+        with_fit(
+            record(
+                "not_reproduced",
+                rows=[
+                    {
+                        "parameter": "rt_eos.K0",
+                        "published": 432.4,
+                        "published_error": None,
+                        "refit": None,
+                        "refit_error": None,
+                        "similar": False,
+                        "similar_criterion": "objective_minimum",
+                    }
+                ],
+            ),
+            {"published_rmse_gpa": 3.177925437107045, "rmse_gpa": 0.9414942399220609},
+        ),
+        "Refit vs published: the published coefficients give an RMSE of 3.18 GPa "
+        "against 0.941 GPa at the refit minimum; the data do not determine the "
+        "coefficients.",
+    ),
     # Every failing coefficient with both values, unit and percentage.
     "values": (
         record(

@@ -714,13 +714,55 @@ def curve_comparison(
             None,
             "No reconstructed coefficient set is recorded; a source/refit residual comparison is unavailable.",
         )
+    if fit.get("refit_coefficients") == "not_determined":
+        # The data do not determine the refit coefficients: the source curve
+        # with its residuals, and the refit minimum by its RMS alone.
+        try:
+            source = executable(document, record, parameters, "published")
+            series = observations(document, record, fit)
+            if len(series.pressure) != fit.get("observations"):
+                raise ValueError(
+                    "Recovered row count differs from the recorded audit selection"
+                )
+            source_pressure = np.asarray(
+                source.pressure(series.volume, series.temperature), dtype=float
+            )
+            source_rmse = float(
+                np.sqrt(np.mean((source_pressure - series.pressure) ** 2))
+            )
+            if not np.isclose(
+                source_rmse, fit["published_rmse_gpa"], rtol=2e-4, atol=2e-6
+            ):
+                raise ValueError(
+                    "Recovered source-curve RMS differs from the named audit"
+                )
+            return CurveComparison(
+                source,
+                None,
+                series,
+                source_pressure,
+                None,
+                source_rmse,
+                float(fit["rmse_gpa"]),
+                source.volume_unit,
+                False,
+                "The data do not determine the refit coefficients, so only the "
+                "source curve is drawn; the refit minimum is given by its pressure "
+                "RMS error.",
+            ), ""
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            return None, str(error)
     try:
         diagnostic = diagnostic_comparison(document, record)
         if diagnostic is not None:
             diagnostic.independent_refit = assessment["scope"] == "independent_refit"
             return diagnostic, ""
-        source = executable(document, record, parameters, "published")
-        refit = executable(document, record, parameters, "refit")
+        # A staged fit's first-stage coefficients (held fixed in its final
+        # regression) are part of the refit curve: without them it would use
+        # the published value and change the plotted RMS.
+        staged = [*parameters, *fit.get("first_stage_parameters", [])]
+        source = executable(document, record, staged, "published")
+        refit = executable(document, record, staged, "refit")
         series = observations(document, record, fit)
         if len(series.pressure) != fit.get("observations"):
             raise ValueError(

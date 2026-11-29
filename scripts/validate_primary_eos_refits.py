@@ -3049,6 +3049,33 @@ def _fit_record(
         "solver_success": bool(result.success),
         "solver_message": str(result.message),
     }
+    if record_id in NOT_DETERMINED_REFITS:
+        if not thermal or series.temperature is None or series.volume_sigma is not None:
+            raise ValueError("identification is computed for joint P-V-T fits only")
+        configuration = _configuration(record)
+        thermal_class = type(executable)
+
+        def model(values: dict[str, float]) -> Any:
+            reference = {
+                k.removeprefix("rt_eos."): v
+                for k, v in values.items()
+                if k.startswith("rt_eos.")
+            }
+            others = {k: v for k, v in values.items() if not k.startswith("rt_eos.")}
+            return thermal_class(
+                rt_eos=rt_class(**reference), **others, **configuration
+            )
+
+        outcome["identification"] = identification(
+            model,
+            series.volume * material.eos_records[0].volume_scale,
+            series.temperature,
+            series.pressure,
+            series.pressure_sigma,
+            dict(result.parameters),
+            list(result.free_parameters),
+            {name: _bounds(name, value) for name, value in initial.items()},
+        )
     if record_id == "cementite_scott_2001_bm3_1":
         from scripts.reproduce_cementite import qualify_scott
 
@@ -5454,6 +5481,10 @@ FIRST_STAGE_KEY = "first_stage_parameters"
 #: ``validate_all`` removes it before the row is stored; a producer whose
 #: outcome lists ``stages`` needs no hint.
 FIRST_STAGE_HINT = "first_stage_coefficients"
+#: The coefficient order of a row's ``parameter_covariance`` once a
+#: first-stage coefficient has left ``free_parameters`` (the matrix still
+#: covers it, propagated from its stage).
+COVARIANCE_ORDER_KEY = "parameter_covariance_parameters"
 
 
 def _bare(name: Any) -> str:
@@ -5490,7 +5521,14 @@ def separate_first_stage(
     :data:`FIRST_STAGE_KEY`, the name leaves ``free_parameters`` and joins
     ``fixed_parameters``. Nothing is recomputed: published values, errors,
     the stage's refit numbers and the row's ``status`` stay as they are.
-    Without such a coefficient only the producer's hint is removed.
+    A row-level ``parameter_covariance`` over the former free coefficients
+    gets their order as :data:`COVARIANCE_ORDER_KEY`, since it still covers
+    the first-stage coefficient. Without such a coefficient only the
+    producer's hint is removed; a coefficient the record fixes without a
+    stage that determined it stays compared (the revision tool refuses it).
+
+    Raises ``ValueError`` when a coefficient to move failed a criterion:
+    its failure decides the status, and moving it would hide why.
     """
     result = dict(row)
     staged = set(first_stage_coefficients(result))
@@ -5499,12 +5537,31 @@ def separate_first_stage(
     moved = [p for p in result.get("parameters") or [] if _bare(p["parameter"]) in held]
     if not moved:
         return result
+    failed = [
+        p["parameter"]
+        for p in moved
+        if any(
+            p.get(flag) is False
+            for flag in ("similar", "within_combined_2sigma", "within_reported_error")
+        )
+    ]
+    if failed:
+        raise ValueError(
+            f"{result.get('record_identifier')}: first-stage coefficient(s) "
+            f"{failed} failed a criterion; they stay compared, so the record "
+            "cannot hold them fixed as stage results"
+        )
     names = [_bare(p["parameter"]) for p in moved]
     result["parameters"] = [
         p for p in result["parameters"] if _bare(p["parameter"]) not in held
     ]
     result[FIRST_STAGE_KEY] = copy.deepcopy(moved)
     if "free_parameters" in result:
+        covariance = result.get("parameter_covariance")
+        if isinstance(covariance, list) and len(covariance) == len(
+            result["free_parameters"]
+        ):
+            result[COVARIANCE_ORDER_KEY] = list(result["free_parameters"])
         result["free_parameters"] = [
             n for n in result["free_parameters"] if _bare(n) not in held
         ]
@@ -5519,39 +5576,133 @@ def separate_first_stage(
 #: written as ``not_determined`` (see :func:`mark_not_determined`).
 DETERMINATION_KEY = "refit_coefficients"
 NOT_DETERMINED = "not_determined"
-#: Refits whose free coefficients the data do not determine: two numerical
-#: builds stop at coefficients this far apart with the same pressure RMSE
-#: (measured 2026-11-29 against the saved ledger rows). Value: the largest
-#: measured move of one coefficient, and which.
-NOT_DETERMINED_REFITS = {
-    "diamond_benedict_2014_double_debye_4": "13% (b_a)",
-    "diamond_correa_2008_double_debye_log_moment_5": "9% (a_a)",
-}
-#: Relative tolerance of the calculated numbers of a ``not_determined`` row
-#: (pressure RMSE, reduced chi-square), which the builds above reproduce to
-#: 1.2e-4 relative; the default 1e-5 is for determined fits.
-NOT_DETERMINED_RELATIVE_TOLERANCE = 1e-3
+#: Refits whose free coefficients the data do not determine (maintainer
+#: decision of 2026-11-29). ``_fit_record`` stores the evidence for each,
+#: computed at the refit minimum (:func:`identification`), and
+#: :func:`mark_not_determined` refuses a listed record the data do determine.
+NOT_DETERMINED_REFITS = frozenset(
+    {
+        "diamond_benedict_2014_double_debye_4",
+        "diamond_correa_2008_double_debye_log_moment_5",
+    }
+)
+#: A singular value of the column-scaled residual Jacobian (each column
+#: multiplied by its coefficient's magnitude) below this fraction of the
+#: largest counts as a direction the data do not determine. The diamond
+#: fits have their largest gaps between 2e-7 and 1.3e-9 (Benedict) and
+#: between 9.5e-7 and 8.2e-11 (Correa), on either side of this threshold.
+IDENTIFICATION_RANK_THRESHOLD = 1e-8
+#: ``similar_criterion`` of a refit whose coefficients are not determined:
+#: the published fit is reproduced only if the refit minimum of the
+#: objective is not lower than the objective at the published coefficients
+#: (docs/eos-labels.md). ``similar`` carries that verdict, not a coefficient
+#: comparison.
+OBJECTIVE_MINIMUM = "objective_minimum"
+#: Relative margin by which the refit minimum must lie below the objective
+#: at the published coefficients for "not reproduced", and the relative
+#: tolerance of the refit's RMSE and reduced chi-square in ``--check`` (two
+#: numerical builds compared on 2026-11-29 differ by at most 1.2e-4).
+OBJECTIVE_TOLERANCE = 1e-3
+#: Keys of a ``not_determined`` row compared with :data:`OBJECTIVE_TOLERANCE`
+#: instead of 1e-5; every other number keeps its usual rule.
+NOT_DETERMINED_TOLERANT_KEYS = frozenset({"rmse_gpa", "reduced_chi_square"})
 
 
-def mark_not_determined(outcome: dict[str, Any], largest_move: str) -> dict[str, Any]:
+def identification(
+    model: Any,
+    volume: np.ndarray,
+    temperature: np.ndarray,
+    pressure: np.ndarray,
+    pressure_sigma: np.ndarray | None,
+    parameters: dict[str, float],
+    names: list[str],
+    bounds: dict[str, tuple[float, float]],
+) -> dict[str, Any]:
+    """How well the rows determine the free coefficients at the refit minimum.
+
+    ``model`` builds the EOS from all coefficients. The Jacobian of the
+    (weighted) pressure residuals, by central differences with a 1e-6
+    relative step, is column-scaled by each coefficient's magnitude; its
+    numerical rank counts the singular values above
+    :data:`IDENTIFICATION_RANK_THRESHOLD` of the largest. Coefficients within
+    1e-9 relative of a finite bound are listed as bound-active.
+    """
+    weights = np.ones_like(pressure) if pressure_sigma is None else 1.0 / pressure_sigma
+
+    def residual(values: dict[str, float]) -> np.ndarray:
+        predicted = np.asarray(model(values).pressure(volume, temperature))
+        return (predicted - pressure) * weights
+
+    columns = []
+    for name in names:
+        scale = max(abs(parameters[name]), 1e-12)
+        up, down = dict(parameters), dict(parameters)
+        up[name] += 1e-6 * scale
+        down[name] -= 1e-6 * scale
+        columns.append((residual(up) - residual(down)) / 2e-6)
+    singular = np.linalg.svd(np.array(columns).T, compute_uv=False)
+    rank = int(np.sum(singular > singular[0] * IDENTIFICATION_RANK_THRESHOLD))
+    active = [
+        name
+        for name in names
+        if any(
+            math.isfinite(bound)
+            and math.isclose(parameters[name], bound, rel_tol=1e-9, abs_tol=0.0)
+            for bound in bounds[name]
+        )
+    ]
+    return {
+        "free_parameters": len(names),
+        "scaled_jacobian_rank": rank,
+        "rank_threshold": IDENTIFICATION_RANK_THRESHOLD,
+        "bound_active_parameters": active,
+        "weighted": pressure_sigma is not None,
+    }
+
+
+def mark_not_determined(outcome: dict[str, Any]) -> dict[str, Any]:
     """A refit row whose coefficients the data do not determine.
 
-    The row says so (:data:`DETERMINATION_KEY` and ``reason``); each
-    comparison keeps its parameter, published value and published error,
-    with ``refit`` and ``refit_error`` null and no difference or criterion
-    flags. The status, the fit design (free and fixed parameters, rows,
-    objective) and the stable fit quantities (pressure RMSE of the refit
-    minimum and of the published coefficients, reduced chi-square) stay.
+    The row says so (:data:`DETERMINATION_KEY`, a ``reason`` built from its
+    ``identification``) and compares no coefficient: each entry keeps its
+    parameter, published value and error, with ``refit`` and ``refit_error``
+    null and :data:`OBJECTIVE_MINIMUM` as its criterion. The status follows
+    from the two objective values alone: the unweighted pressure RMSE at the
+    published coefficients (``published_rmse_gpa``) and at the refit minimum
+    (``rmse_gpa``), on the same rows and objective.
     """
+    found = outcome["identification"]
+    free = found["free_parameters"]
+    rank = found["scaled_jacobian_rank"]
+    active = found["bound_active_parameters"]
+    if rank >= free and not active:
+        raise ValueError(
+            "listed as not determined, but the scaled Jacobian has full rank "
+            "and no coefficient is at a bound"
+        )
+    if found["weighted"] or outcome.get("objective") != "pressure_residuals":
+        raise ValueError(
+            "the objective-minimum criterion compares unweighted pressure RMSE; "
+            "this fit has another objective"
+        )
+    published, minimum = outcome["published_rmse_gpa"], outcome["rmse_gpa"]
+    reproduced = minimum >= published * (1.0 - OBJECTIVE_TOLERANCE)
     result = dict(outcome)
-    free = len(result.get("free_parameters") or ())
+    result["status"] = "parity" if reproduced else "parity_not_achieved"
     result[DETERMINATION_KEY] = NOT_DETERMINED
+    threshold = f"{IDENTIFICATION_RANK_THRESHOLD:.0e}".replace("e-0", "e-")
+    bound = (
+        f"; {', '.join(active)} {'is' if len(active) == 1 else 'are'} at a bound"
+        if active
+        else ""
+    )
     result["reason"] = (
-        f"Refit coefficients not determined: the {result['observations']} rows do "
-        f"not fix all {free} free coefficients. Two numerical builds stop at "
-        f"coefficients that differ by up to {largest_move} with the same pressure "
-        "RMSE, so no refit coefficient is compared; the pressure RMSE of the "
-        "published coefficients and of the refit minimum are."
+        "Refit coefficients not determined: at the refit minimum the scaled "
+        f"Jacobian of the {free} free coefficients has rank {rank} (singular "
+        f"values below {threshold} of the largest){bound}. "
+        "No coefficient is compared; the published fit counts as reproduced only "
+        "if the refit minimum of the objective is not lower than the objective "
+        "at the published coefficients."
     )
     result["parameters"] = [
         {
@@ -5560,6 +5711,8 @@ def mark_not_determined(outcome: dict[str, Any], largest_move: str) -> dict[str,
             "published_error": p.get("published_error"),
             "refit": None,
             "refit_error": None,
+            "similar": reproduced,
+            "similar_criterion": OBJECTIVE_MINIMUM,
         }
         for p in result.get("parameters") or []
     ]
@@ -6033,9 +6186,7 @@ def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
             if record["identifier"] in NOT_DETERMINED_REFITS and outcome.get(
                 "parameters"
             ):
-                outcome = mark_not_determined(
-                    outcome, NOT_DETERMINED_REFITS[record["identifier"]]
-                )
+                outcome = mark_not_determined(outcome)
             results.append(
                 separate_first_stage({**base, **outcome}, base["fixed_parameters"])
             )
@@ -6885,20 +7036,18 @@ def check_ledger_values(
     ``SELF_CONSISTENCY_KEYS`` (1e-9 absolute), ``COVARIANCE_KEYS``
     (off-diagonals on the correlation scale), ``SOLVER_WORK_KEYS`` (not
     compared after solver success), ``SOLVER_CONDITION_KEYS`` (1e-3
-    relative after solver success) and the calculated numbers of a row whose
-    coefficients are not determined (``refit_coefficients: not_determined``,
-    1e-3 relative; it compares no refit coefficient).
+    relative after solver success) and, in a row whose coefficients are not
+    determined (``refit_coefficients: not_determined``), the keys of
+    ``NOT_DETERMINED_TOLERANT_KEYS`` (refit RMSE and reduced chi-square,
+    ``OBJECTIVE_TOLERANCE`` relative).
     """
     if isinstance(current, dict):
         if not isinstance(saved, dict) or saved.keys() != current.keys():
             raise ValueError(f"{path}: fields differ")
-        if (
+        undetermined = (
             current.get(DETERMINATION_KEY) == NOT_DETERMINED
             and saved.get(DETERMINATION_KEY) == NOT_DETERMINED
-        ):
-            relative_tolerance = max(
-                relative_tolerance, NOT_DETERMINED_RELATIVE_TOLERANCE
-            )
+        )
         for key, value in current.items():
             # Different numerical builds can satisfy different successful SciPy
             # stopping criteria. Source facts, success flags and verdicts stay exact.
@@ -6988,7 +7137,11 @@ def check_ledger_values(
                 path=f"{path}.{key}",
                 calculated=derived,
                 absolute_tolerance=tolerance,
-                relative_tolerance=relative_tolerance,
+                relative_tolerance=(
+                    OBJECTIVE_TOLERANCE
+                    if undetermined and key in NOT_DETERMINED_TOLERANT_KEYS
+                    else relative_tolerance
+                ),
             )
     elif isinstance(current, list):
         if not isinstance(saved, list) or len(saved) != len(current):

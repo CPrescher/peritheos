@@ -1297,6 +1297,27 @@ fn why_says_what_differs_in_plain_words() {
              error, but the joint fit does not reproduce the published coefficients."
         )
     );
+    // Coefficients the data do not determine are not compared: the
+    // objective-minimum verdict gives both RMSE values.
+    let mut undetermined = disagrees(json!([{
+        "parameter": "rt_eos.K0",
+        "published": 432.4,
+        "published_error": null,
+        "refit": null,
+        "refit_error": null,
+        "similar": false,
+        "similar_criterion": "objective_minimum"
+    }]));
+    undetermined["eos_records"][0]["evidence"]["reproduction"]["assessment"]["fit"] =
+        json!({"published_rmse_gpa": 3.177925437107045, "rmse_gpa": 0.9414942399220609});
+    assert_eq!(
+        why(&undetermined).as_deref(),
+        Some(
+            "Refit vs published: the published coefficients give an RMSE of 3.18 GPa \
+             against 0.941 GPa at the refit minimum; the data do not determine the \
+             coefficients."
+        )
+    );
     // An audit's own relative limit is named with its value.
     let relative = disagrees(json!([row(
         "K0_prime",

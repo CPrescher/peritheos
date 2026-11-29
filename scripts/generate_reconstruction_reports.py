@@ -29,9 +29,14 @@ from peritheos._eosmat_audit import (
 )
 from scripts.generate_material_summaries import coded, details, metadata, text
 from scripts.reconstruction_diagnostics import DiagnosticComparison
-from scripts.reconstruction_figures import current_curve, curve_svg
+from scripts.reconstruction_figures import (
+    current_curve,
+    current_objective_curve,
+    curve_svg,
+    objective_curve_svg,
+)
 from scripts.reconstruction_links import report_links
-from scripts.reconstruction_plot_data import curve_comparison
+from scripts.reconstruction_plot_data import CurveComparison, curve_comparison
 from scripts.report_numbers import number, rounded_metadata, value_error
 from scripts.report_plot_themes import dark_path, dark_svg, themed_images
 
@@ -393,9 +398,14 @@ def record_section(
         lines.extend(
             [f"**Warning (source review):** {text(validation['warning'])}", ""]
         )
+    scope = SCOPES[assessment["scope"]]
+    if assessment.get("fit", {}).get("refit_coefficients") == "not_determined":
+        # The published fit is compared by its objective, not coefficient by
+        # coefficient (objective-minimum rule, docs/eos-labels.md).
+        scope += " by its objective; the data do not determine the coefficients"
     lines.extend(
         [
-            f"**Scope:** {SCOPES[assessment['scope']]}. "
+            f"**Scope:** {scope}. "
             f"**Basis:** {text(assessment.get('basis', 'No comparison has been assessed.'))}",
             "",
         ]
@@ -492,7 +502,7 @@ def record_section(
                 "| Fit | Pressure RMS error (GPa) |",
                 "| --- | ---: |",
                 f"| {'Stored Peritheos refit (target)' if assessment['scope'] == 'independent_refit' else 'Original / source fit'} | {number(comparison.source_rmse, 3)} |",
-                f"| Reconstruction / refit | {number(comparison.refit_rmse, 3)} |",
+                f"| {'Reconstruction / refit' if comparison.refit is not None else 'Refit minimum (coefficients not determined)'} | {number(comparison.refit_rmse, 3)} |",
                 "",
                 f"Both fits use the same {len(comparison.series.pressure)} recovered audit input rows. "
                 f"**Volume coordinate:** {text(comparison.series.volume_column)}. "
@@ -628,8 +638,14 @@ def generated_outputs(root: Path = ROOT, *, plots: bool = True) -> dict[Path, by
                     relative = Path("figures") / (record["identifier"] + "-curves.svg")
                     existing = root / "docs/reconstruction-reports" / relative
                     figure = existing.read_bytes() if existing.exists() else b""
-                    if not current_curve(figure, comparison):
-                        figure = curve_svg(comparison)
+                    undetermined = (
+                        isinstance(comparison, CurveComparison)
+                        and comparison.refit is None
+                    )
+                    current = current_objective_curve if undetermined else current_curve
+                    draw = objective_curve_svg if undetermined else curve_svg
+                    if not current(figure, comparison):
+                        figure = draw(comparison)
                     outputs[relative] = figure
             if comparison_rows(assessment):
                 count += 1
@@ -733,11 +749,10 @@ def main() -> int:
     args = parser.parse_args()
     outputs = generated_outputs()
     stale = []
+    # Every figure is generated here: one no record produces any more (a
+    # coefficient figure, its dark variant or a curve figure) is an orphan.
     for path in (OUTPUT / "figures").glob("*.svg"):
-        if path.relative_to(OUTPUT) not in outputs and (
-            b"<!-- peritheos-curves " in path.read_bytes()
-            or b"<!-- peritheos-dark " in path.read_bytes()
-        ):
+        if path.relative_to(OUTPUT) not in outputs:
             stale.append(path.relative_to(OUTPUT))
             if not args.check:
                 path.unlink()

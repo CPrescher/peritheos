@@ -580,6 +580,44 @@ const JOINT_FIT: &str = "joint_fit";
 /// The verdict of a joint fit none of whose coefficients in this record fails
 /// a criterion of its own.
 const JOINT_VERDICT: &str = "the joint fit does not reproduce the published coefficients";
+/// `similar_criterion` of a refit whose coefficients the data do not
+/// determine: `similar` is the objective-minimum verdict
+/// (docs/eos-labels.md), not an exceedance of a coefficient.
+const OBJECTIVE_MINIMUM: &str = "objective_minimum";
+const UNDETERMINED: &str = "the data do not determine the coefficients";
+
+/// `value` to `digits` significant digits, trailing zeros dropped. Mirrors
+/// `_significant` in `peritheos/_eosmat_audit.py`.
+fn significant(value: f64, digits: i32) -> String {
+    if value == 0.0 {
+        return "0".to_owned();
+    }
+    let decimals = (digits - 1 - value.abs().log10().floor() as i32).max(0) as usize;
+    let text = format!("{value:.decimals$}");
+    if text.contains('.') {
+        text.trim_end_matches('0').trim_end_matches('.').to_owned()
+    } else {
+        text
+    }
+}
+
+/// The objective-minimum verdict line: the pressure RMSE at the published
+/// coefficients and at the refit minimum. Mirrors `_objective_lines` in
+/// `peritheos/_eosmat_audit.py`.
+fn objective_lines(record: &Value) -> Vec<String> {
+    let fit = assessment(record).and_then(|a| a.get("fit"));
+    let published = number(fit.and_then(|f| f.get("published_rmse_gpa")));
+    let minimum = number(fit.and_then(|f| f.get("rmse_gpa")));
+    match (published, minimum) {
+        (Some(published), Some(minimum)) => vec![format!(
+            "Refit vs published: the published coefficients give an RMSE of {} GPa \
+             against {} GPa at the refit minimum; {UNDETERMINED}",
+            significant(published, 3),
+            significant(minimum, 3)
+        )],
+        _ => Vec::new(),
+    }
+}
 
 /// `0.05` as `5%`: six decimals at most, trailing zeros dropped.
 fn limit_percent(limit: f64) -> String {
@@ -616,7 +654,10 @@ fn failed_criteria(row: &Map<String, Value>) -> Vec<String> {
             continue;
         }
         let phrase = if flag == "similar" {
-            if row.get("similar_criterion").and_then(Value::as_str) == Some(JOINT_FIT) {
+            if matches!(
+                row.get("similar_criterion").and_then(Value::as_str),
+                Some(JOINT_FIT | OBJECTIVE_MINIMUM)
+            ) {
                 continue;
             }
             similar_phrase(row)
@@ -1114,6 +1155,11 @@ pub(super) fn reproduction_why(record: &Value) -> Option<String> {
             join_with(&criteria_order(&phrases), "or")
         });
         untested_lines(&untested, within.as_deref())
+    } else if rows.iter().any(|row| {
+        row.get("similar_criterion").and_then(Value::as_str) == Some(OBJECTIVE_MINIMUM)
+            && row.get("similar") == Some(&Value::Bool(false))
+    }) {
+        objective_lines(record)
     } else {
         let joint: Vec<&Map<String, Value>> = rows
             .iter()

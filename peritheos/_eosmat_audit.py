@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 from collections.abc import Mapping
 from decimal import Decimal
 from functools import lru_cache
@@ -397,6 +398,12 @@ _SIMILAR_CRITERIA = {
     "joint_fit": "the published error",
 }
 _JOINT_FIT = "joint_fit"
+#: A refit whose coefficients the data do not determine: ``similar`` is the
+#: verdict of the objective-minimum rule (the published fit is reproduced
+#: only if the refit minimum is not lower than the objective at the
+#: published coefficients), not an exceedance of a coefficient.
+_OBJECTIVE_MINIMUM = "objective_minimum"
+_UNDETERMINED = "the data do not determine the coefficients"
 
 
 def _limit_percent(limit: float) -> str:
@@ -431,7 +438,7 @@ def _failed_criteria(row: Mapping[str, Any]) -> list[str]:
         if row.get(flag) is not False:
             continue
         if flag == "similar":
-            if row.get("similar_criterion") == _JOINT_FIT:
+            if row.get("similar_criterion") in (_JOINT_FIT, _OBJECTIVE_MINIMUM):
                 continue
             phrase = _similar_phrase(row)
         if phrase not in failed:
@@ -731,6 +738,33 @@ def _joint_lines(record: Mapping[str, Any], rows: list[Mapping[str, Any]]) -> li
     return [*candidates, verdict]
 
 
+def _objective_lines(record: Mapping[str, Any]) -> list[str]:
+    """The objective-minimum verdict of a refit whose coefficients are not
+    determined: the pressure RMSE at the published coefficients and at the
+    refit minimum (``fit.published_rmse_gpa``, ``fit.rmse_gpa``), three
+    significant digits."""
+    fit = _assessment(record).get("fit")
+    fit = fit if isinstance(fit, Mapping) else {}
+    published = _number(fit.get("published_rmse_gpa"))
+    minimum = _number(fit.get("rmse_gpa"))
+    if published is None or minimum is None:
+        return []
+    return [
+        f"Refit vs published: the published coefficients give an RMSE of "
+        f"{_significant(published)} GPa against {_significant(minimum)} GPa at "
+        f"the refit minimum; {_UNDETERMINED}",
+    ]
+
+
+def _significant(value: float, digits: int = 3) -> str:
+    """``value`` to ``digits`` significant digits, trailing zeros dropped."""
+    if value == 0.0:
+        return "0"
+    decimals = max(0, digits - 1 - math.floor(math.log10(abs(value))))
+    text = f"{value:.{decimals}f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
 def reproduction_why(record: Mapping[str, Any]) -> str | None:
     """One generated line saying why a refit missed parity, in plain words.
 
@@ -782,6 +816,12 @@ def reproduction_why(record: Mapping[str, Any]) -> str | None:
         if rows and all(row.get("similar") is True for row in rows):
             within = _join(_criteria_order([_similar_phrase(r) for r in rows]), "or")
         candidates = _untested_lines(untested, within)
+    elif any(
+        row.get("similar_criterion") == _OBJECTIVE_MINIMUM
+        and row.get("similar") is False
+        for row in rows
+    ):
+        candidates = _objective_lines(record)
     else:
         joint = [
             row
