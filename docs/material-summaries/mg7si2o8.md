@@ -22,7 +22,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 1 |
 | Observation datasets | 1 |
 
-The present peaks are independent kinematic X-ray calculations (0.8-20 A, sum multiplicity\*\|F\|^2, maximum 100), not measured intensities or a recovered source-card selection. COD 9006822 Kagi et al. (2000) supplies both heavy atoms and H sites, with the heavy-atom model inherited from Horiuchi et al. Reference cell remains the existing Horiuchi cell (7.8603,7.8603,9.573 A), rather than the slightly smaller CIF cell. Rounded special thirds are snapped within 5e-6 before symmetry expansion. No measured peak strengths are represented.
+The peaks are independent kinematic X-ray calculations (0.8-20 Å, sum multiplicity\*\|F\|^2, maximum 100), not measured intensities or lines recovered from a JCPDS card. COD 9006822 (Kagi et al., 2000) supplies both heavy atoms and H sites, with the heavy-atom model taken from Horiuchi et al. The reference cell is the Horiuchi cell (7.8603, 7.8603, 9.573 Å), not the slightly smaller CIF cell. Coordinates printed as rounded thirds are set to exact thirds (within 5e-6) before symmetry expansion.
 
 ## Automatic selections
 

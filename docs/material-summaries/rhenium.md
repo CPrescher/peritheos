@@ -22,7 +22,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 6 |
 | Observation datasets | 8 |
 
-Phase reference: JCPDS 5-0702. The reference cell is constrained to the fitted 300 K V0 while retaining the JCPDS axial ratio.
+Phase reference: JCPDS 5-0702. The reference cell is constrained to the Anzellini et al. (2014) 300 K V0 while retaining the JCPDS axial ratio.
 
 ## Automatic selections
 

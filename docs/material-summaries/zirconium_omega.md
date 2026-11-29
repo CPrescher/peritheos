@@ -23,7 +23,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 1 |
 | Observation datasets | 1 |
 
-McHardy et al.'s measured zero-pressure omega-Zr lattice; its rounded axes agree with the constrained EoS volume within 0.05 A^3.
+McHardy et al.'s measured zero-pressure omega-Zr lattice; its rounded axes agree with the constrained EoS volume within 0.05 Å³.
 
 ## Automatic selections
 

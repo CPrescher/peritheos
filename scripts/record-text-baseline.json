@@ -1,9 +1,6 @@
 {
   "description": "Bundled records and materials whose text exceeded the limits of docs/record-text-standard.md when the check was introduced. scripts/check_record_text.py fails on any case not listed here and on a listed case that no longer occurs (remove it with --prune). Never add a case; fix the text instead.",
   "cases": {
-    "b4c": [
-      "material_notes_length"
-    ],
     "ca_perovskite/ca_perovskite_wang_1996_preferred_bm3": [
       "validity_length"
     ],
@@ -13,13 +10,7 @@
     "e_feooh_hc_low_spin/e_feooh_hc_low_spin_thompson_2017_bm3_1": [
       "notes_length"
     ],
-    "fe3s": [
-      "material_notes_length"
-    ],
     "fe_bearing_al_phase_d": [
-      "material_notes_length"
-    ],
-    "feh2": [
       "material_notes_length"
     ],
     "gold/gold_yokoo_2009_pvt_reconstruction": [
@@ -34,9 +25,6 @@
     "hydrous_stishovite_nisr_2017": [
       "material_notes_length"
     ],
-    "iceviii": [
-      "material_notes_length"
-    ],
     "iron/iron_fei_2016_bm3_debye_quadratic": [
       "label_length"
     ],
@@ -46,22 +34,13 @@
     "iron/iron_miozzi_2020_tange_2009_bm3_mgd_refit": [
       "notes_length"
     ],
-    "majorite": [
-      "material_notes_length"
-    ],
     "mg0215fe0762vac0023o_b1": [
       "material_notes_length"
     ],
     "mg05fe05al05si05o3_bridgmanite": [
       "material_notes_length"
     ],
-    "mg087fe013sio3_bridgmanite": [
-      "material_notes_length"
-    ],
     "mg088fe010al014si090o3_bridgmanite": [
-      "material_notes_length"
-    ],
-    "mg090fe009al0005ca0005sio3_post_perovskite": [
       "material_notes_length"
     ],
     "mg095al010si095o3_bridgmanite": [
@@ -71,9 +50,6 @@
       "material_notes_length"
     ],
     "mg09fe01sio3_bridgmanite": [
-      "material_notes_length"
-    ],
-    "mggeo3_post_perovskite": [
       "material_notes_length"
     ],
     "mgo/mgo_b1_luo_2023_vinet_thermal_5": [
@@ -103,17 +79,11 @@
     "perovskite_orthorhombic": [
       "material_notes_length"
     ],
-    "phase_d": [
-      "material_notes_length"
-    ],
     "phase_egg": [
       "material_notes_length"
     ],
     "platinum/platinum_yokoo_2009_pvt_reconstruction": [
       "thermal_length"
-    ],
-    "sno2_cubic_27gpa": [
-      "material_notes_length"
     ],
     "sno2_pa_3_at_48gpa": [
       "material_notes_length"
