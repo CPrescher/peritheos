@@ -87,7 +87,7 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[8.0, 13.0\]
     - **Temperature k:** \[300.0, 300.0\]
-    - **Notes:** Larnite participates in the source's larnite plus CaSi2O5-titanite stability field between about 8 and 13 GPa at 300 K.
+    - **Notes:** The range is the source's 300 K stability field of larnite plus CaSi2O5-titanite, between about 8 and 13 GPa.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 4.0
