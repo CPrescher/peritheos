@@ -22,11 +22,11 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 2 |
 | Observation datasets | 3 |
 
-Garnet coordinates from Armbruster et al., Am. Mineral. 77, 512-521 (1992); cell parameter is the cube root of the fitted V0.
+Garnet coordinates from Armbruster et al., Am. Mineral. 77, 512-521 (1992); cell parameter is the cube root of the fitted V0 of Milani et al. (2015).
 
 ## Automatic selections
 
-- **Equilibrium:** [pyrope\_milani\_2015\_bm3\_1](#record-pyrope_milani_2015_bm3_1)
+- **Equilibrium:** [pyrope\_angel\_2022\_bm3\_q\_compromise\_debye](#record-pyrope_angel_2022_bm3_q_compromise_debye)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -58,8 +58,6 @@ extrapolation.
 `pyrope_milani_2015_bm3_1` · Executable
 
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/pyrope.md#record-pyrope_milani_2015_bm3_1)
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -132,6 +130,8 @@ Automatic selection for equilibrium calculations.
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/pyrope.md#record-pyrope_angel_2022_bm3_q_compromise_debye)
 
 **Source check:** Coefficients from official supplementary EOS file 2, which carries the full 59x59 covariance; the printed molar V0 = 113.13 cm³/mol is converted to the eight-formula-unit cell.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

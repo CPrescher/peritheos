@@ -139,7 +139,7 @@ def test_complete_datasets_stay_public_and_split_fits_stay_in_the_audit():
         for r in document["eos_records"]
         if r["identifier"].startswith("cementite_prescher_2012_")
     )
-    # Scott's separate source record remains first; addition does not select a new default.
+    # Scott's separate source record remains first in the file.
     assert document["eos_records"][0]["identifier"] == "cementite_scott_2001_bm3_1"
 
 

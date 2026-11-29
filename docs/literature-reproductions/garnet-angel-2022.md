@@ -113,7 +113,7 @@ All deletion fits remain diagnostic and not recommended for prediction.
 The two published **q-compromise pressure parameterizations** are accepted:
 `pyrope_angel_2022_bm3_q_compromise_debye` and
 `grossular_angel_2022_bm3_q_compromise_debye`. The existing Milani (2015)
-pyrope record remains unchanged and retains its automatic default position.
+pyrope record remains unchanged; the Angel (2022) record is the pyrope default.
 Grossular is a new material with separately sourced diffraction structure.
 
 Source-equation checks pass against independent SciPy quadrature, the paper's

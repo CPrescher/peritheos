@@ -14,7 +14,7 @@ fn original_ono_mibe_experiment_is_separate_and_finite_in_scope() {
     assert!((r.reference_volume() - 155.4).abs() < 1e-12);
     assert_eq!(
         material.default_record().unwrap().identifier,
-        "cementite_scott_2001_bm3_1"
+        "cementite_prescher_2012_full_range_bm3"
     );
     assert!((r.volume(30.0, 300.0).unwrap() - 137.7551).abs() < 0.41);
     for p in [0.0, 10.0, 20.0, 34.3] {

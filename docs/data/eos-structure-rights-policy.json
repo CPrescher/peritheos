@@ -39,12 +39,12 @@
     "peritheos/data/materials/cao_b2.eosmat": "4fae546981f9fef3cb2a9116c12c340277b4faa61cafe46827ce73baad7adee5",
     "peritheos/data/materials/casio2o5_titanite.eosmat": "c5c75ce84a104ed6f32d219e089d9d2b61ae40afcfd1da4a39af1270de55a399",
     "peritheos/data/materials/casio3_perovskite_tetragonal.eosmat": "f013c12b9155d448859a0afe5a96e26e32aa68a48aa3026af63c92b23e27d424",
-    "peritheos/data/materials/cementite.eosmat": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
+    "peritheos/data/materials/cementite.eosmat": "2c2b97199a32ce9423d94aaba17ad86dfa12320e2f3e2912514b1bf96b96ea71",
     "peritheos/data/materials/cementite_nonmagnetic.eosmat": "165bf9b64a3480d6a28cb4e6777ba770dc2d4591bbee71bf31d548d50a1b67da",
     "peritheos/data/materials/cerium_dioxide.eosmat": "d201f54099b0c9c5ca65ff31361ec1e17b161529521eb571c06b15cae28d10db",
     "peritheos/data/materials/chromium.eosmat": "2b571ee41b2b74595e3e84eeca7775987bb7e6d3afbf3b4e8b21720a7910eebe",
     "peritheos/data/materials/cobalt_hcp.eosmat": "abf546b5e6ce6cd59f84bf9ce6ed2dfae87d8e3823e4b582c6ad01cb4ab2aff7",
-    "peritheos/data/materials/coesite.eosmat": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
+    "peritheos/data/materials/coesite.eosmat": "f2e732f642ba14196db673b34349c27fe33cffcb80ddee936d6d3d4c1e15c3b8",
     "peritheos/data/materials/coesite_iv.eosmat": "e7f8d3c15519bfaa6300d5feb2c8b57258836e638446eb1b49084c409a877c34",
     "peritheos/data/materials/coesite_v.eosmat": "e589a2cbff1cba2aeee57981641e50b05842540e51769cf1fc0ed05c7dd474ce",
     "peritheos/data/materials/coo.eosmat": "49caab0f61ae8b7d39c684c3ee61976ba1a741193c0b018c554fb8ec293299f3",
@@ -136,7 +136,7 @@
     "peritheos/data/materials/mg083fe017o.eosmat": "3f74bdbc0d2a66f25dcab30433a98f80a320f617dcd2926b1c7c90a39a47f9f7",
     "peritheos/data/materials/mg0875fe0125o.eosmat": "8233de3e4aaea5582989ea96259f54f35281c4dfe0bfec363df61df89bab0339",
     "peritheos/data/materials/mg087fe013sio3_bridgmanite.eosmat": "2cb4aad7e8e3c6b846517524e1d29bd9b020d7e4394d546197f7d916be0fa9b6",
-    "peritheos/data/materials/mg088fe010al014si090o3_bridgmanite.eosmat": "ffb28bd2280bbb2ade2b09c1cb9e782843e1b703b295a12b6f710884d75f2883",
+    "peritheos/data/materials/mg088fe010al014si090o3_bridgmanite.eosmat": "156b85ce025aa2ea50478b3ac32a479029218b3b2a279c9ca08159ca46694480",
     "peritheos/data/materials/mg090fe009al0005ca0005sio3_bridgmanite.eosmat": "c3e06c1248c04f1a66cf0d665bbe0debe44ee89c7c645cc1641ba7764d7a1698",
     "peritheos/data/materials/mg090fe009al0005ca0005sio3_post_perovskite.eosmat": "33c1eb5a7d5072b3589b9815216eda56c4e18e855638e840348f24c64b39d7b6",
     "peritheos/data/materials/mg090fe010o.eosmat": "643cc3e936656587203907f3717e6480cb578bcb1741ee27a8773d8a8f08a120",
@@ -196,7 +196,7 @@
     "peritheos/data/materials/platinum.eosmat": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
     "peritheos/data/materials/praseodymium_dioxide.eosmat": "44b95ad839ec1b40667e0b7bdfce3ffc48bb792657127436eef7f12c736a5132",
     "peritheos/data/materials/pseudowollastonite.eosmat": "3a7bcb290433113474936fc3ed4423e413b6b9341425461ecea5ef77a23bfce6",
-    "peritheos/data/materials/pyrope.eosmat": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
+    "peritheos/data/materials/pyrope.eosmat": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e",
     "peritheos/data/materials/qandilite.eosmat": "f2fbf76a0ae6dab94d537446cbed9d1ada2ded36df60d62855add4c11edfa75a",
     "peritheos/data/materials/rbbr.eosmat": "6121881f6386a1033f0286a7197580477ea443414481533afc0a6738dabf9102",
     "peritheos/data/materials/rbcl.eosmat": "2a23f135f7a092539bb8379fc531b1e794b0a1991d43b186f1d9c121cc206bc3",
@@ -471,6 +471,12 @@
       "cairo3_post_perovskite": [
         "2026-11-21-cairo3-post-perovskite-one-sigma"
       ],
+      "cementite": [
+        "2026-11-29-cementite-default"
+      ],
+      "coesite": [
+        "2026-11-29-coesite-default"
+      ],
       "coesite_iv": [
         "2026-11-28-coesite-iv-bykova-2018-refit-v0-error"
       ],
@@ -543,6 +549,9 @@
         "2026-11-21-mg0215fe0762vac0023o-b1-one-sigma",
         "2026-11-28-mw78-finkelstein-helium-one-sigma"
       ],
+      "mg088fe010al014si090o3_bridgmanite": [
+        "2026-11-29-mg088fe010al014si090o3_bridgmanite-default"
+      ],
       "mg09375fe00625sio3_bridgmanite": [
         "2026-11-28-mg09375fe00625sio3-bridgmanite-molar-mass"
       ],
@@ -605,6 +614,9 @@
       ],
       "pseudowollastonite": [
         "2026-11-28-pseudowollastonite-sagatova-2021-validity-temperature"
+      ],
+      "pyrope": [
+        "2026-11-29-pyrope-default"
       ],
       "qandilite": [
         "2026-11-21-qandilite-one-sigma"

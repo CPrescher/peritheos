@@ -27,7 +27,7 @@ Cementite coordinates and ambient axial ratios are from Wood et al., J. Appl. Cr
 
 ## Automatic selections
 
-- **Equilibrium:** [cementite\_scott\_2001\_bm3\_1](#record-cementite_scott_2001_bm3_1)
+- **Equilibrium:** [cementite\_prescher\_2012\_full\_range\_bm3](#record-cementite_prescher_2012_full_range_bm3)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -65,8 +65,6 @@ extrapolation.
 Reproduction: **close** · [Reconstruction report](../reconstruction-reports/cementite.md#record-cementite_scott_2001_bm3_1)
 
 **Source check:** K0 and K0' from the weighted least-squares EOS paragraph (p. 1876); V0 is the ambient volume of the Experimental section (p. 1875).
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -143,6 +141,8 @@ Weighted BM3 fit to 300 K compression data, with V0 fixed at the separately meas
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/cementite.md#record-cementite_prescher_2012_full_range_bm3)
 
 **Source check:** K0 and K0' from Section III and Figure 1 (p. 140402-2); the adopted V0 is read from the full-range curve drawn in Figure 1.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

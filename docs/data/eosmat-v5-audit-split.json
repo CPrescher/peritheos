@@ -4107,7 +4107,9 @@
     },
     "cementite": {
       "before_sha256": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
-      "after_record_sha256": "24b46734be9332e25774a12f19fc307ccf0bb1f3792b514d086283d6b9be3ab9",
+      "catalog_revision_sha256": "2c2b97199a32ce9423d94aaba17ad86dfa12320e2f3e2912514b1bf96b96ea71",
+      "catalog_revision_content_sha256": "68880c2ec0825b4d97fb75477ac9eb9bb849ad8aee0b4c609ddd050408dbb386",
+      "after_record_sha256": "6360885ace1165a3cf123464bf3f4819162802688eb2b5cec1c83cbf46a41ccd",
       "after_audit_sha256": "e1a37af4dbd2c68cb0146024e8f2818ea33743cbb24c90f58530742395bbbb19",
       "layout": "v4",
       "added_check": [
@@ -4153,6 +4155,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          1,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -4626,7 +4636,9 @@
     },
     "coesite": {
       "before_sha256": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
-      "after_record_sha256": "79524c9d35132f2a5bd07770cae84f4c202912c2f15c1923b9b6a71a3429a8f3",
+      "catalog_revision_sha256": "f2e732f642ba14196db673b34349c27fe33cffcb80ddee936d6d3d4c1e15c3b8",
+      "catalog_revision_content_sha256": "a50ae8747b455ddf06cf027d7fb06969cc9b48fd1f044e96545cca6f85ff3d45",
+      "after_record_sha256": "ab6cfd6122bb27697148ccb8341e24575e77126a1efa949694ad3545f83bad2f",
       "after_audit_sha256": "bc299d8a56f37c4b0a2ed42d26fc49c1f57f5bb01fa2d437911bac39632801e2",
       "layout": "v4",
       "added_check": [
@@ -4657,6 +4669,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          1,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -13191,7 +13211,9 @@
     },
     "mg088fe010al014si090o3_bridgmanite": {
       "before_sha256": "ffb28bd2280bbb2ade2b09c1cb9e782843e1b703b295a12b6f710884d75f2883",
-      "after_record_sha256": "8dd8af08f3dba062c46ab2dcd40569dfb48853e3531708a97a3a557eec20b3b7",
+      "catalog_revision_sha256": "156b85ce025aa2ea50478b3ac32a479029218b3b2a279c9ca08159ca46694480",
+      "catalog_revision_content_sha256": "8373c394c6629a2b98980b60683a73eddcdd53b67ff25315678db1e1d14f335e",
+      "after_record_sha256": "9be41c7f37771d102c6033d1d0970d0e27e46aeccc2e6691a332be9f43871673",
       "after_audit_sha256": "3013cc21f0ad1f9f09c7f6d26c842e1ae89d3317983af126aaf48fd1bb1bbc08",
       "layout": "v4",
       "added_check": [
@@ -13248,6 +13270,14 @@
           ]
         ]
       ],
+      "revised_default_flags": [
+        [
+          1,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
       "object_orders": [
         {
           "path": [
@@ -13299,6 +13329,7 @@
             "determination_method",
             "record_kind",
             "equation_kind",
+            "default_for",
             "sample_composition",
             "experimental_configuration",
             "notes",
@@ -20272,8 +20303,10 @@
     },
     "pyrope": {
       "before_sha256": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
-      "after_record_sha256": "352b5944f4dfc77dc5f1aa8acaf6104488a2289d522a385ee2ebe84ea62251df",
-      "after_audit_sha256": "f30ede95353c90ba21580f0806a53e603c24c4724f00e48bbdb7ad1da22bca65",
+      "catalog_revision_sha256": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e",
+      "catalog_revision_content_sha256": "90facdcec02a28b0224350b1284a0d26eef53617e04f108b3c78b7237c13a8c9",
+      "after_record_sha256": "53723b30f703ec8a9929166cc50fc5cab232a59514b6af6f987ad0feac2fa685",
+      "after_audit_sha256": "fd1f673f6b05396a29ba5eb7a9f901f5ee689d46e18b21c060dea2a23ee43fcb",
       "layout": "v4",
       "added_check": [
         0,
@@ -20304,6 +20337,14 @@
           }
         ]
       ],
+      "revised_default_flags": [
+        [
+          1,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
       "object_orders": [
         {
           "path": [
@@ -20323,6 +20364,7 @@
           ]
         }
       ],
+      "superseded_material_text": true,
       "superseded_record_text": [
         1
       ],

@@ -71306,6 +71306,868 @@
       "created_files": [],
       "previous_sha256": null,
       "content_sha256": "ef01d4c22a6dcf6120b7f31d5089f93ac7b8a58e0ee6551af6f0c512a022ab60"
+    },
+    {
+      "id": "2026-11-29-cementite-default",
+      "material": "cementite",
+      "kind": "set_default",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Prescher et al. (2012) is the widest 'reproduced' experimental fit, 0-47.4 GPa at 293 K; Scott et al. (2001) reaches 73.2 GPa but is 'close', Li et al. (2002) stops at 30.5 GPa and Ono and Mibe (2010) carries the warning 'Qualified use only; see the audit.' This changes the default calculation from Scott et al. (2001) to this record, whose V0 'is adopted from the published calculated full-range curve' and has an unknown error.",
+      "source": {
+        "citation": "Prescher et al. (2012), Structurally hidden magnetic transitions in Fe3C at high pressures, Physical Review B, 85, 140402(R), doi:10.1103/PhysRevB.85.140402",
+        "location": "peritheos/data/materials/cementite.eosmat: check, validity and notes of all four records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": null,
+          "after": "cementite_prescher_2012_full_range_bm3",
+          "reference_flags": [
+            {
+              "record": "cementite_prescher_2012_full_range_bm3",
+              "before": {},
+              "after": {
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "cementite_prescher_2012_full_range_bm3",
+          "after": null,
+          "reference_flags": [
+            {
+              "record": "cementite_prescher_2012_full_range_bm3",
+              "before": {
+                "default_for": "equilibrium"
+              },
+              "after": {}
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "5ae4f2533dac9a295548a01f216dee65f2f4eabd2ce6fc954f72dda6ca0c4a05",
+        "after": "4107228e94a3b7a01a8889f6fa04feec371c04711a532447a2182ab7afb0d034"
+      },
+      "reference_sha256": {
+        "before": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
+        "after": "2c2b97199a32ce9423d94aaba17ad86dfa12320e2f3e2912514b1bf96b96ea71"
+      },
+      "scientific": {
+        "records_before": "a669d058d0572beb8955a4ad9151becc0e345cd29c330cd79b45d0780ea9bcdd",
+        "records_after": "a669d058d0572beb8955a4ad9151becc0e345cd29c330cd79b45d0780ea9bcdd",
+        "added_records": {},
+        "catalog_before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/cementite.eosmat": {
+          "before": "24b46734be9332e25774a12f19fc307ccf0bb1f3792b514d086283d6b9be3ab9",
+          "after": "6360885ace1165a3cf123464bf3f4819162802688eb2b5cec1c83cbf46a41ccd"
+        },
+        "peritheos/data/audits/cementite.audit.json": {
+          "before": "e1a37af4dbd2c68cb0146024e8f2818ea33743cbb24c90f58530742395bbbb19",
+          "after": "e1a37af4dbd2c68cb0146024e8f2818ea33743cbb24c90f58530742395bbbb19"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
+          "after_record_sha256": "24b46734be9332e25774a12f19fc307ccf0bb1f3792b514d086283d6b9be3ab9",
+          "after_audit_sha256": "e1a37af4dbd2c68cb0146024e8f2818ea33743cbb24c90f58530742395bbbb19",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  5,
+                  0
+                ],
+                [
+                  6,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
+          "after": "2c2b97199a32ce9423d94aaba17ad86dfa12320e2f3e2912514b1bf96b96ea71"
+        },
+        "catalog_scientific_sha256": {
+          "before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/cementite.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "68880c2ec0825b4d97fb75477ac9eb9bb849ad8aee0b4c609ddd050408dbb386"
+    },
+    {
+      "id": "2026-11-29-coesite-default",
+      "material": "coesite",
+      "kind": "set_default",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Bykova et al. (2018) is 'reproduced' over 0-36.9 GPa at 300 K, one 'Effective compression branch across the minor coesite-I to II to III transitions', while Levien and Prewitt (1981) is 'close', stops at 5.2 GPa and stores no reference temperature. This changes the default calculation from Levien and Prewitt (1981) to this record.",
+      "source": {
+        "citation": "Bykova et al. (2018), Metastable silica high pressure polymorphs as structural proxies of deep Earth silicate melts, Nature Communications, 9, 4789, doi:10.1038/s41467-018-07265-z",
+        "location": "peritheos/data/materials/coesite.eosmat: check, validity and notes of both records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": null,
+          "after": "coesite_i_iii_bykova_2018_300k_bm3",
+          "reference_flags": [
+            {
+              "record": "coesite_i_iii_bykova_2018_300k_bm3",
+              "before": {},
+              "after": {
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "coesite_i_iii_bykova_2018_300k_bm3",
+          "after": null,
+          "reference_flags": [
+            {
+              "record": "coesite_i_iii_bykova_2018_300k_bm3",
+              "before": {
+                "default_for": "equilibrium"
+              },
+              "after": {}
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "5c9c6412788161282d39f0eaa381d7efdf8cb33abaefb73787bba1532f5b263b",
+        "after": "1f3691991a46b2ad35cfa07ac5569ee6522cb47563467b5f109341b868b2180e"
+      },
+      "reference_sha256": {
+        "before": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
+        "after": "f2e732f642ba14196db673b34349c27fe33cffcb80ddee936d6d3d4c1e15c3b8"
+      },
+      "scientific": {
+        "records_before": "58f254e8f158d5bf201a37d18362e8fefc9e98b59bc11270c9b3cdfb55431f63",
+        "records_after": "58f254e8f158d5bf201a37d18362e8fefc9e98b59bc11270c9b3cdfb55431f63",
+        "added_records": {},
+        "catalog_before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/coesite.eosmat": {
+          "before": "79524c9d35132f2a5bd07770cae84f4c202912c2f15c1923b9b6a71a3429a8f3",
+          "after": "ab6cfd6122bb27697148ccb8341e24575e77126a1efa949694ad3545f83bad2f"
+        },
+        "peritheos/data/audits/coesite.audit.json": {
+          "before": "bc299d8a56f37c4b0a2ed42d26fc49c1f57f5bb01fa2d437911bac39632801e2",
+          "after": "bc299d8a56f37c4b0a2ed42d26fc49c1f57f5bb01fa2d437911bac39632801e2"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
+          "after_record_sha256": "79524c9d35132f2a5bd07770cae84f4c202912c2f15c1923b9b6a71a3429a8f3",
+          "after_audit_sha256": "bc299d8a56f37c4b0a2ed42d26fc49c1f57f5bb01fa2d437911bac39632801e2",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "e9686ca60ec8c285007bbc8fc17854ab2bdc54ce75ea55eb70763d3764a1f640",
+          "after": "f2e732f642ba14196db673b34349c27fe33cffcb80ddee936d6d3d4c1e15c3b8"
+        },
+        "catalog_scientific_sha256": {
+          "before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/coesite.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "a50ae8747b455ddf06cf027d7fb06969cc9b48fd1f044e96545cca6f85ff3d45"
+    },
+    {
+      "id": "2026-11-29-mg088fe010al014si090o3_bridgmanite-default",
+      "material": "mg088fe010al014si090o3_bridgmanite",
+      "kind": "set_default",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "The Fu et al. (2024) BM3 is the material's only 'reproduced' record (4.2-64.6 GPa, 293 K); the co-reported BM2 and both Fu et al. (2023) fits are 'close', and the material notes say the authors 'do not designate a preferred fit'. This changes the default calculation from the Fu et al. (2024) BM2 to this BM3 of the same data.",
+      "source": {
+        "citation": "Fu et al. (2024), Single-crystal X-ray diffraction on the structure of (Al,Fe)-bearing bridgmanite in the lower mantle, American Mineralogist, 109, 872-881, doi:10.2138/am-2023-8969",
+        "location": "peritheos/data/materials/mg088fe010al014si090o3_bridgmanite.eosmat: material notes; check and validity of all four records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": null,
+          "after": "mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2",
+          "reference_flags": [
+            {
+              "record": "mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2",
+              "before": {},
+              "after": {
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2",
+          "after": null,
+          "reference_flags": [
+            {
+              "record": "mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2",
+              "before": {
+                "default_for": "equilibrium"
+              },
+              "after": {}
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "791a531f05b0fc3a7d3e35e7e2be9c8811dcfb438a0ac2f6519bc50712d22c20",
+        "after": "192ee07d677f38bdbdc0c719ae6e64e308f75eac5ea9cd814c3a91c094f4c985"
+      },
+      "reference_sha256": {
+        "before": "ffb28bd2280bbb2ade2b09c1cb9e782843e1b703b295a12b6f710884d75f2883",
+        "after": "156b85ce025aa2ea50478b3ac32a479029218b3b2a279c9ca08159ca46694480"
+      },
+      "scientific": {
+        "records_before": "f5e9dd93b8a5f52648dc00a54f59d29354019fb578f2e6a7ef867ed78549c6db",
+        "records_after": "f5e9dd93b8a5f52648dc00a54f59d29354019fb578f2e6a7ef867ed78549c6db",
+        "added_records": {},
+        "catalog_before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/mg088fe010al014si090o3_bridgmanite.eosmat": {
+          "before": "8dd8af08f3dba062c46ab2dcd40569dfb48853e3531708a97a3a557eec20b3b7",
+          "after": "9be41c7f37771d102c6033d1d0970d0e27e46aeccc2e6691a332be9f43871673"
+        },
+        "peritheos/data/audits/mg088fe010al014si090o3_bridgmanite.audit.json": {
+          "before": "3013cc21f0ad1f9f09c7f6d26c842e1ae89d3317983af126aaf48fd1bb1bbc08",
+          "after": "3013cc21f0ad1f9f09c7f6d26c842e1ae89d3317983af126aaf48fd1bb1bbc08"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "ffb28bd2280bbb2ade2b09c1cb9e782843e1b703b295a12b6f710884d75f2883",
+          "after_record_sha256": "8dd8af08f3dba062c46ab2dcd40569dfb48853e3531708a97a3a557eec20b3b7",
+          "after_audit_sha256": "3013cc21f0ad1f9f09c7f6d26c842e1ae89d3317983af126aaf48fd1bb1bbc08",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "generic_notes": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "sample_composition",
+                "experimental_configuration",
+                "notes",
+                "implicit_parameters",
+                "author_fit_preference",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                1
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "sample_composition",
+                "experimental_configuration",
+                "notes",
+                "author_fit_preference",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                2
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "volume_basis",
+                "sample_composition",
+                "notes",
+                "implicit_parameters",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                2,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                3,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "ffb28bd2280bbb2ade2b09c1cb9e782843e1b703b295a12b6f710884d75f2883",
+          "after": "156b85ce025aa2ea50478b3ac32a479029218b3b2a279c9ca08159ca46694480"
+        },
+        "catalog_scientific_sha256": {
+          "before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/mg088fe010al014si090o3_bridgmanite.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "8373c394c6629a2b98980b60683a73eddcdd53b67ff25315678db1e1d14f335e"
+    },
+    {
+      "id": "2026-11-29-pyrope-default",
+      "material": "pyrope",
+      "kind": "set_default",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Angel et al. (2022) is a 'reproduced' BM3 plus q-compromise Debye thermal model over 0-33.4 GPa and 100-1700 K, while Milani et al. (2015) covers 0-8 GPa at 298 K. This changes the default calculation from Milani et al. (2015) to this record, whose 'V0 is adopted from Holland and Powell (2011)'.",
+      "source": {
+        "citation": "Angel et al. (2022), Garnet EoS: a critical review and synthesis, Contributions to Mineralogy and Petrology, 177, 54, doi:10.1007/s00410-022-01918-5",
+        "location": "peritheos/data/materials/pyrope.eosmat: check, ranges and notes of both records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Names the default record of a material; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": null,
+          "after": "pyrope_angel_2022_bm3_q_compromise_debye",
+          "reference_flags": [
+            {
+              "record": "pyrope_angel_2022_bm3_q_compromise_debye",
+              "before": {
+                "default": false
+              },
+              "after": {
+                "default_for": "equilibrium"
+              }
+            }
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set_default",
+          "category": "equilibrium",
+          "before": "pyrope_angel_2022_bm3_q_compromise_debye",
+          "after": null,
+          "reference_flags": [
+            {
+              "record": "pyrope_angel_2022_bm3_q_compromise_debye",
+              "before": {
+                "default_for": "equilibrium"
+              },
+              "after": {
+                "default": false
+              }
+            }
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "c3321299379df550aeb8c1d8336909d67e27cf3faaeeb8881293d36a8c558d32",
+        "after": "baf353ca8931d4e4aae5dce6584d5f94b6b2a77ab5d33eeccbfa9ca9ea4e23b6"
+      },
+      "reference_sha256": {
+        "before": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
+        "after": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e"
+      },
+      "scientific": {
+        "records_before": "374e059bba273028ca9f507dc2ddf4f24f5808a07f3b655980a7355c2da5c410",
+        "records_after": "374e059bba273028ca9f507dc2ddf4f24f5808a07f3b655980a7355c2da5c410",
+        "added_records": {},
+        "catalog_before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/pyrope.eosmat": {
+          "before": "352b5944f4dfc77dc5f1aa8acaf6104488a2289d522a385ee2ebe84ea62251df",
+          "after": "b403bb2bf48e59dbb1c5cc3ee5144dc267cb6f7be067d333d4a57a472e6b7beb"
+        },
+        "peritheos/data/audits/pyrope.audit.json": {
+          "before": "f30ede95353c90ba21580f0806a53e603c24c4724f00e48bbdb7ad1da22bca65",
+          "after": "f30ede95353c90ba21580f0806a53e603c24c4724f00e48bbdb7ad1da22bca65"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
+          "after_record_sha256": "352b5944f4dfc77dc5f1aa8acaf6104488a2289d522a385ee2ebe84ea62251df",
+          "after_audit_sha256": "f30ede95353c90ba21580f0806a53e603c24c4724f00e48bbdb7ad1da22bca65",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "default_flags": [
+            [
+              1,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            1
+          ],
+          "check_text": [
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
+          "after": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e"
+        },
+        "catalog_scientific_sha256": {
+          "before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/pyrope.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "90facdcec02a28b0224350b1284a0d26eef53617e04f108b3c78b7237c13a8c9"
     }
   ]
 }
