@@ -87,6 +87,11 @@ FIT_FIELDS = (
     # A staged fit's first-stage comparisons of coefficients the final
     # regression holds fixed (validate_primary_eos_refits.FIRST_STAGE_KEY).
     "first_stage_parameters",
+    "parameter_covariance_parameters",
+    # A refit whose coefficients the data do not determine and the evidence
+    # (validate_primary_eos_refits.mark_not_determined).
+    "refit_coefficients",
+    "identification",
 )
 
 
@@ -141,6 +146,21 @@ def _basis(row: Mapping[str, Any]) -> str:
     }[row["status"]]
 
 
+def _peritheos_derivation(record: Mapping[str, Any]) -> bool:
+    """A derived record whose coefficients are a Peritheos fit.
+
+    Its ``evidence.fit_provenance`` documents the fit that produced the
+    stored coefficients (a derived record states no published coefficients
+    of its own), so its check compares that stored fit, not a published one.
+    """
+    evidence = record.get("evidence")
+    return (
+        record.get("record_kind") == "derived"
+        and isinstance(evidence, Mapping)
+        and isinstance(evidence.get("fit_provenance"), Mapping)
+    )
+
+
 def assessment_for_record(
     record: Mapping[str, Any], row: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -153,7 +173,7 @@ def assessment_for_record(
         if status == "source_reconstruction"
         or row.get("fit_kind") == "source_curve_validation_only"
         else "independent_refit"
-        if record.get("record_kind") == "refit"
+        if record.get("record_kind") == "refit" or _peritheos_derivation(record)
         else "parameter_agreement"
     )
     qualifications: list[str] = []

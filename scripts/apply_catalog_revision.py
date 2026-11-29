@@ -98,6 +98,7 @@ from collections import Counter
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -213,28 +214,41 @@ PRESSURE_RANGE_STATUSES = (
 #: and range check against typos, not a chemistry check.
 MOLAR_MASS_MAX_G_MOL = 10000.0
 #: Record kinds a revision may change to ``refit`` (an absent kind reads
-#: ``published``). The record must then carry ``evidence.fit_provenance``
-#: (from the sidecar, or added in the same request) and its refit-ledger row
-#: must be a refit of that dataset.
-REFIT_FROM_KINDS = ("published", "derived")
+#: ``published``). A ``derived`` record stays derived (docs/hugoniots.md:
+#: coefficients fitted to a table are a declared derivation). The record
+#: must carry ``evidence.fit_provenance`` (from the sidecar, or added in the
+#: same request), its sidecar must say the stored coefficients are a
+#: Peritheos fit of that dataset, and its refit must reproduce them
+#: (:data:`REFIT_IDENTITY_TOLERANCE`).
+REFIT_FROM_KINDS = ("published",)
 FIT_PROVENANCE_PATH = ["evidence", "fit_provenance"]
-#: Keys an added ``evidence.fit_provenance`` may hold (the keys every
-#: bundled refit's provenance uses). ``dataset`` is required; give only what
-#: the files record, never a fitting choice nobody wrote down.
+#: Keys an added ``evidence.fit_provenance`` may hold: each one is checked
+#: against what the files record (``dataset`` against the record's bundled
+#: data and refit row, ``selection`` and ``objective`` against the refit
+#: row, the coefficient lists against the record). Anything else
+#: (software, weights, statistics, free text) is not backed by a file and is
+#: refused. The EOSMAT schema may still require more than these keys.
 FIT_PROVENANCE_KEYS = (
-    "software",
     "dataset",
     "selection",
     "objective",
-    "weights",
     "refined_parameters",
     "fixed_parameters",
-    "covariance_scaling",
-    "statistics",
-    "assumptions",
 )
+#: Keys of ``selection`` in an added provenance, with the refit-row field
+#: each must equal.
+SELECTION_KEYS = {"predicate": "selection", "included_rows": "observations"}
+#: Provenance fields a revision may set on an existing ``fit_provenance``:
+#: the coefficient lists of a staged fit whose first-stage coefficients the
+#: record marks fixed (held fixed in the final regression).
+PROVENANCE_STAGE_FIELDS = ("refined_parameters", "first_stage_refined_parameters")
 #: Refit-ledger statuses of an actual refit of observations.
 REFIT_STATUSES = ("parity", "similar", "parity_not_achieved")
+#: Largest relative difference between a stored coefficient and its fresh
+#: refit for the stored coefficients to count as that Peritheos fit. The
+#: ledger's own roundoff tolerance (1e-5); the neon Hemley (1989) refit
+#: reproduces to 1.3e-6, a similarity criterion allows 5-25%.
+REFIT_IDENTITY_TOLERANCE = 1e-5
 #: The only paths a ``set_fields`` revision may set, in words.
 ALLOW_LIST = (
     "parameters.<name>.error|fixed and "
@@ -249,9 +263,12 @@ ALLOW_LIST = (
     "create the object; an added bound contains the matching stated "
     "experimental range); "
     "volume_basis.molar_mass_g_mol (where the record carries it); "
-    "record_kind (published or derived to refit, with evidence.fit_provenance "
-    "and a refit-ledger row fitting its dataset); evidence.fit_provenance "
-    "(added, not changed, on a record that is or becomes a refit)"
+    "record_kind (published to refit, where the sidecar names a Peritheos fit "
+    "of the provenance dataset and the refit reproduces the stored "
+    "coefficients); evidence.fit_provenance (added, not changed, on a record "
+    "that is or becomes a refit; only keys the files back); "
+    "evidence.fit_provenance.refined_parameters|first_stage_refined_parameters "
+    "(a staged fit whose first-stage coefficients the record marks fixed)"
 )
 TEXT_FIELDS = ("label", "notes", "validity.notes", "thermal.notes")
 #: Blocks a bundled record must carry (see docs/adding-materials-and-eos.md).
@@ -1040,6 +1057,10 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
         kind = "record_kind"
     elif path == FIT_PROVENANCE_PATH:
         kind = "fit_provenance"
+    elif path[:-1] == FIT_PROVENANCE_PATH and path[-1] in PROVENANCE_STAGE_FIELDS:
+        # Checked with the record's fixed flags (_check_fit_provenance) and
+        # the refit row's first-stage results (_check_refit_rows).
+        kind = "provenance_names"
     if kind is None:
         raise Refused(
             "protected_field",
@@ -1075,6 +1096,14 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
         return
     if kind == "fit_provenance":
         _check_new_fit_provenance(value, joined)
+        return
+    if kind == "provenance_names":
+        if not (
+            isinstance(value, list)
+            and value
+            and all(isinstance(n, str) and n for n in value)
+        ):
+            raise Refused("fit_provenance", f"{joined} must list parameter names")
         return
     if kind == "molar_mass" and not (
         _number(value) and 0 < value <= MOLAR_MASS_MAX_G_MOL
@@ -1307,7 +1336,8 @@ def _check_new_fit_provenance(value: Any, where: str) -> None:
     if extra:
         raise Refused(
             "fit_provenance",
-            f"{where} takes only {list(FIT_PROVENANCE_KEYS)}, not {extra}",
+            f"{where} takes only {list(FIT_PROVENANCE_KEYS)}, which the files can "
+            f"back; nothing records {extra}",
         )
     for key in ("refined_parameters", "fixed_parameters"):
         names = value.get(key)
@@ -1315,15 +1345,32 @@ def _check_new_fit_provenance(value: Any, where: str) -> None:
             isinstance(names, list) and all(isinstance(n, str) and n for n in names)
         ):
             raise Refused("fit_provenance", f"{where}.{key} must list parameter names")
+    selection = value.get("selection")
+    if "selection" in value and not (
+        isinstance(selection, dict)
+        and selection
+        and set(selection) <= set(SELECTION_KEYS)
+    ):
+        raise Refused(
+            "fit_provenance",
+            f"{where}.selection must be an object with {sorted(SELECTION_KEYS)}",
+        )
+
+
+def _bare_names(names: Any) -> set[str]:
+    return {str(n).split(".")[-1] for n in names or []}
 
 
 def _check_fit_provenance(
     record: Mapping[str, Any], document: Mapping[str, Any], where: str
 ) -> None:
-    """A refit's fit_provenance names a material dataset and the record's split.
+    """A fit_provenance names a material dataset and the record's split.
 
-    Its ``refined_parameters`` and ``fixed_parameters``, where given, must be
-    exactly the record's free and fixed coefficients (bare names).
+    ``refined_parameters``, where given, are the record's free coefficients.
+    ``first_stage_refined_parameters`` are coefficients an earlier stage
+    refined and the final regression held fixed: the record marks them
+    fixed, and ``fixed_parameters`` (fixed in every stage) plus them, where
+    given, are the record's fixed coefficients (bare names).
     """
     provenance = (record.get("evidence") or {}).get("fit_provenance")
     if not isinstance(provenance, dict):
@@ -1340,67 +1387,201 @@ def _check_fit_provenance(
             "dataset of the material",
         )
     items = _parameter_items(record)
-    split = {
-        "refined_parameters": {n for n, i in items.items() if not i.get("fixed")},
-        "fixed_parameters": {n for n, i in items.items() if i.get("fixed")},
-    }
-    for key, expected in split.items():
-        names = provenance.get(key)
-        if names is not None and {str(n).split(".")[-1] for n in names} != expected:
+    free = {n for n, i in items.items() if not i.get("fixed")}
+    fixed = {n for n, i in items.items() if i.get("fixed")}
+    first = _bare_names(provenance.get("first_stage_refined_parameters"))
+    if "refined_parameters" in provenance and (
+        _bare_names(provenance["refined_parameters"]) != free
+    ):
+        raise Refused(
+            "fit_provenance",
+            f"{where}: fit_provenance.refined_parameters "
+            f"{provenance['refined_parameters']} are not the record's free "
+            f"coefficients {sorted(free)}",
+        )
+    if not first <= fixed:
+        raise Refused(
+            "fit_provenance",
+            f"{where}: first_stage_refined_parameters {sorted(first - fixed)} are "
+            "not held fixed by the record",
+        )
+    if "fixed_parameters" in provenance:
+        always = _bare_names(provenance["fixed_parameters"])
+        if always & first or always | first != fixed:
             raise Refused(
                 "fit_provenance",
-                f"{where}: fit_provenance.{key} {names} is not the record's "
-                f"{sorted(expected)}",
+                f"{where}: fit_provenance.fixed_parameters "
+                f"{provenance['fixed_parameters']} with the first-stage "
+                f"{sorted(first)} are not the record's fixed coefficients "
+                f"{sorted(fixed)}",
             )
 
 
-def _check_refit_kinds(document: dict, sidecar: dict, forward: list[dict]) -> list[str]:
-    """Records a revision makes refits, each with a consistent fit_provenance.
+@dataclass
+class RefitChecks:
+    """What a set_fields revision asks of the fresh refit rows."""
 
-    An added fit_provenance needs a record that is or becomes a refit.
-    Returns the records made refits (their rows are checked once computed).
+    made: list[str] = field(default_factory=list)
+    added: list[str] = field(default_factory=list)
+    staged: list[str] = field(default_factory=list)
+
+
+def _check_refit_kinds(
+    document: dict, sidecar: dict, forward: list[dict]
+) -> RefitChecks:
+    """Check fit_provenance changes and records made refits against the files.
+
+    An added fit_provenance needs a record that is or becomes a refit; a
+    changed fixed flag or provenance list of a record with a
+    ``fit_provenance`` keeps it consistent (:func:`_check_fit_provenance`).
+    The returned records are checked against their fresh rows
+    (:func:`_check_refit_rows`).
     """
-    made = [o["record"] for o in forward if o["path"] == ["record_kind"]]
     merged = {r["identifier"]: r for r in merge_audit(document, sidecar)["eos_records"]}
-    for operation in forward:
-        if operation["path"] == FIT_PROVENANCE_PATH:
-            identifier = operation["record"]
-            if merged[identifier].get("record_kind") != "refit":
-                raise Refused(
-                    "fit_provenance",
-                    f"{identifier}: evidence.fit_provenance is added only to a "
-                    "record that is or becomes a refit (record_kind refit)",
-                )
-            if identifier not in made:
-                _check_fit_provenance(merged[identifier], document, identifier)
-    for identifier in made:
-        _check_fit_provenance(merged[identifier], document, identifier)
-    return made
+    checks = RefitChecks(
+        made=[o["record"] for o in forward if o["path"] == ["record_kind"]],
+        added=[o["record"] for o in forward if o["path"] == FIT_PROVENANCE_PATH],
+        staged=list(
+            dict.fromkeys(
+                o["record"]
+                for o in forward
+                if o["path"][:-1] == FIT_PROVENANCE_PATH
+                and o["path"][-1] == "first_stage_refined_parameters"
+            )
+        ),
+    )
+    for identifier in checks.added:
+        if merged[identifier].get("record_kind") != "refit":
+            raise Refused(
+                "fit_provenance",
+                f"{identifier}: evidence.fit_provenance is added only to a "
+                "record that is or becomes a refit (record_kind refit)",
+            )
+    consistent = {
+        o["record"]
+        for o in forward
+        if o["path"][: len(FIT_PROVENANCE_PATH)] == FIT_PROVENANCE_PATH
+        or (o["path"][-1:] == ["fixed"] and _parameter_name(o["path"]) is not None)
+    }
+    for identifier in dict.fromkeys([*checks.made, *sorted(consistent)]):
+        record = merged[identifier]
+        if identifier in checks.made or "fit_provenance" in record.get("evidence", {}):
+            _check_fit_provenance(record, document, identifier)
+    return checks
+
+
+def _named_text(node: Any, name: str) -> list[str]:
+    """Every text stored under the key ``name`` anywhere in ``node``."""
+    found = []
+    if isinstance(node, Mapping):
+        for key, value in node.items():
+            if key == name and isinstance(value, str):
+                found.append(value)
+            found += _named_text(value, name)
+    elif isinstance(node, list):
+        for value in node:
+            found += _named_text(value, name)
+    return found
 
 
 def _check_refit_rows(
-    made: list[str], merged: Mapping[str, Any], rows: Mapping[str, dict]
+    checks: RefitChecks, merged: Mapping[str, Any], rows: Mapping[str, dict]
 ) -> None:
-    """A record made a refit is a refit of its fit_provenance dataset.
+    """The fresh refit rows back what the revision states.
 
-    Its fresh refit-ledger row must refit observations (status
-    :data:`REFIT_STATUSES`) and list the provenance's dataset.
+    A record made a refit: its row refits observations (status
+    :data:`REFIT_STATUSES`) of the provenance dataset, which the record's
+    primary data check bundles; its sidecar's ``parameter_provenance``
+    names a Peritheos fit for every free coefficient; and the row compares
+    every free coefficient and reproduces its stored value within
+    :data:`REFIT_IDENTITY_TOLERANCE`, so the stored coefficients are that
+    fit (``not_a_refit`` otherwise). An added provenance's ``objective`` and
+    ``selection`` equal the row's. A first-stage list names coefficients
+    the row keeps as first-stage results.
     """
     records = {r["identifier"]: r for r in merged["eos_records"]}
-    for identifier in made:
-        row = rows[identifier]
-        dataset = records[identifier]["evidence"]["fit_provenance"]["dataset"]
+    for identifier in checks.made:
+        record, row = records[identifier], rows[identifier]
+        evidence = record.get("evidence", {})
+        dataset = evidence["fit_provenance"]["dataset"]
         if row.get("status") not in REFIT_STATUSES:
             raise Refused(
                 "not_a_refit",
                 f"{identifier}: its refit-ledger row has status {row.get('status')!r}, "
                 "not a refit of observations",
             )
-        if dataset not in (row.get("dataset_identifiers") or []):
+        check = evidence.get("scientific_validation", {}).get("primary_data_check", {})
+        bundled = [
+            *(check.get("dataset_identifiers") or []),
+            *(check.get("digitized_dataset_identifiers") or []),
+        ]
+        if dataset not in (row.get("dataset_identifiers") or []) or (
+            dataset not in bundled
+        ):
             raise Refused(
                 "not_a_refit",
-                f"{identifier}: fit_provenance.dataset {dataset!r} is not among the "
-                f"datasets its refit-ledger row fits {row.get('dataset_identifiers')}",
+                f"{identifier}: fit_provenance.dataset {dataset!r} is not both a "
+                "dataset its primary data check bundles and one its refit row fits",
+            )
+        items = _parameter_items(record)
+        free = sorted(n for n, i in items.items() if not i.get("fixed"))
+        provenance = evidence.get("parameter_provenance") or {}
+        unnamed = [
+            n
+            for n in free
+            if not any("Peritheos" in text for text in _named_text(provenance, n))
+        ]
+        if unnamed:
+            raise Refused(
+                "not_a_refit",
+                f"{identifier}: the sidecar's parameter_provenance does not name a "
+                f"Peritheos fit for {unnamed}; the stored coefficients may be "
+                "published values",
+            )
+        compared = {
+            str(p.get("parameter")).split(".")[-1]: p
+            for p in row.get("parameters") or []
+        }
+        far = [
+            n
+            for n in free
+            if n not in compared
+            or not _number(compared[n].get("refit"))
+            or abs(compared[n]["refit"] - items[n]["value"])
+            > REFIT_IDENTITY_TOLERANCE * abs(items[n]["value"])
+        ]
+        if far:
+            raise Refused(
+                "not_a_refit",
+                f"{identifier}: the refit does not reproduce the stored {far} within "
+                f"{REFIT_IDENTITY_TOLERANCE:g} relative, so the stored coefficients "
+                "are not shown to be this Peritheos fit",
+            )
+    for identifier in checks.added:
+        provenance = records[identifier]["evidence"]["fit_provenance"]
+        row = rows[identifier]
+        stated = {"objective": ("objective", provenance.get("objective"))}
+        for key, value in (provenance.get("selection") or {}).items():
+            stated[f"selection.{key}"] = (SELECTION_KEYS[key], value)
+        for name, (field_name, value) in stated.items():
+            if value is not None and not _same(value, row.get(field_name)):
+                raise Refused(
+                    "fit_provenance",
+                    f"{identifier}: fit_provenance.{name} {json.dumps(value)} is not "
+                    f"what the refit row records ({json.dumps(row.get(field_name))})",
+                )
+    for identifier in checks.staged:
+        provenance = records[identifier]["evidence"]["fit_provenance"]
+        named = _bare_names(provenance.get("first_stage_refined_parameters"))
+        held = _bare_names(
+            p.get("parameter")
+            for p in rows[identifier].get("first_stage_parameters") or []
+        )
+        if not named <= held:
+            raise Refused(
+                "fit_provenance",
+                f"{identifier}: first_stage_refined_parameters {sorted(named - held)} "
+                "are not first-stage results of the refit row",
             )
 
 
@@ -1462,6 +1643,13 @@ def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict
                 "protected_field",
                 f"{identifier}/{'.'.join(path)} exists; a revision adds it but "
                 "does not change it",
+            )
+        if path[:-1] == FIT_PROVENANCE_PATH and not isinstance(
+            read_path(audit(identifier), FIT_PROVENANCE_PATH), dict
+        ):
+            raise Refused(
+                "protected_field",
+                f"{identifier} has no evidence.fit_provenance to change",
             )
         _allowed(records[identifier], path, change)
         for other in requested:
@@ -1809,7 +1997,39 @@ def _merged(files: tuple[bytes, bytes]) -> dict:
         validate_eosmat_document(merged)
     except Exception as error:  # noqa: BLE001 - reported as a refusal
         raise Refused("invalid", str(error)) from None
+    # The normative schema, which tests/test_eosmat.py applies to every
+    # bundled document (it requires more of a fit_provenance, for example,
+    # than the loader does).
+    from jsonschema.exceptions import best_match
+
+    def deepest(error: Any) -> Any:
+        # An anyOf failure names its whole instance; its deepest sub-error
+        # names the field that failed.
+        while error.context:
+            depth = max(len(e.absolute_path) for e in error.context)
+            error = best_match(
+                e for e in error.context if len(e.absolute_path) == depth
+            )
+        return error
+
+    errors = [
+        f"{'/'.join(map(str, e.absolute_path))}: {e.message[:200]}"
+        for e in map(deepest, _schema_validator().iter_errors(merged))
+    ]
+    if errors:
+        raise Refused(
+            "invalid", "the EOSMAT v5 schema rejects " + "; ".join(errors[:3])
+        )
     return merged
+
+
+@lru_cache(maxsize=1)
+def _schema_validator() -> Any:
+    from jsonschema import Draft202012Validator
+
+    from peritheos.eosmat import eosmat_schema
+
+    return Draft202012Validator(eosmat_schema(5))
 
 
 def _validity(record: Mapping[str, Any]) -> Any:
@@ -1939,6 +2159,27 @@ def _check_rows(
             )
 
 
+def _keep_order(new: Any, old: Any) -> Any:
+    """``new`` with every object's keys in ``old``'s order where both have it.
+
+    Keys only in ``new`` follow in their own order; values are unchanged.
+    """
+    if isinstance(new, dict) and isinstance(old, dict):
+        keys = [k for k in old if k in new] + [k for k in new if k not in old]
+        return {k: _keep_order(new[k], old.get(k)) for k in keys}
+    if isinstance(new, list) and isinstance(old, list):
+        named = {
+            o.get("parameter"): o
+            for o in old
+            if isinstance(o, dict) and "parameter" in o
+        }
+        if named and all(isinstance(n, dict) and "parameter" in n for n in new):
+            return [_keep_order(n, named.get(n["parameter"])) for n in new]
+        if len(new) == len(old):
+            return [_keep_order(n, o) for n, o in zip(new, old)]
+    return new
+
+
 def _derive_assessments(
     stage: Path,
     material: str,
@@ -1973,6 +2214,17 @@ def _derive_assessments(
             raise Refused(
                 "refit_failed", f"{identifier}: no assessment from the row ({error!r})"
             ) from None
+        if current is not None:
+            # A recomputed row is stored with sorted keys; keep the stored
+            # assessment's key order wherever a block survives, so only
+            # changed values show in the sidecar and reports.
+            derived = _keep_order(derived, current)
+            staged = (derived.get("fit") or {}).get("first_stage_parameters")
+            if staged and current.get("parameters"):
+                # A moved comparison keeps the key order it had when compared.
+                derived["fit"]["first_stage_parameters"] = _keep_order(
+                    staged, current["parameters"]
+                )
         if set(derived.get("qualifications") or []) & set(GENERIC_QUALIFICATIONS):
             raise Refused(
                 "generic_statement", f"{identifier}: derived assessment is generic"
@@ -2187,8 +2439,10 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
     else:
         forward = _set_fields(document, request["changes"], sidecar)
         touched = _set_records(forward)
-    made_refits = (
-        _check_refit_kinds(document, sidecar, forward) if kind == "set_fields" else []
+    refit_checks = (
+        _check_refit_kinds(document, sidecar, forward)
+        if kind == "set_fields"
+        else RefitChecks()
     )
     _refresh_checks(document, sidecar, set(touched))
     _merged(_files(copy.deepcopy(document), copy.deepcopy(sidecar)))
@@ -2269,7 +2523,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
                 refit_rows[identifier] = {"before": before, "after": row}
             derive[identifier] = row
         _check_rows(document, forward, derive, kind, stage)
-        _check_refit_rows(made_refits, merge_audit(document, sidecar), derive)
+        _check_refit_rows(refit_checks, merge_audit(document, sidecar), derive)
         derived_ops = _derive_assessments(stage, material, document, sidecar, derive)
         if kind == "add_record":
             # The added record carries its derived assessment itself.

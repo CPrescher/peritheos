@@ -1521,47 +1521,46 @@ def _merged(root: Path, material: str) -> tuple[dict, dict[str, dict]]:
     return document, {r["identifier"]: r for r in merged["eos_records"]}
 
 
-def refit_candidate(root: Path, statuses: tuple[str, ...]) -> tuple[str, dict, str]:
-    """A published record without fit_provenance, its material and a dataset.
+def _split_matches(record: dict) -> bool:
+    """Whether a record's fit_provenance lists exactly its free/fixed split."""
+    provenance = record["evidence"]["fit_provenance"]
+    items = tool._parameter_items(record)
+    free = {n for n, i in items.items() if not i.get("fixed")}
+    fixed = {n for n, i in items.items() if i.get("fixed")}
+    return tool._bare_names(provenance.get("refined_parameters")) == free and (
+        "fixed_parameters" not in provenance
+        or tool._bare_names(provenance["fixed_parameters"]) == fixed
+    )
 
-    With a refit status, the record's saved row is a generic isothermal refit
-    of that dataset; otherwise the dataset is any of the material's. Small
-    materials first, so the staged rows are quick to compute.
+
+def published_candidate(
+    root: Path, statuses: tuple[str, ...], *, with_provenance: bool
+) -> tuple[str, dict]:
+    """A published record whose saved row has one of ``statuses``.
+
+    ``with_provenance``: it already carries a fit_provenance that lists its
+    free/fixed split; otherwise it has none. Small materials first.
     """
     rows = _saved_rows(root)
     paths = sorted(
         (root / "peritheos/data/materials").glob("*.eosmat"),
         key=lambda p: p.stat().st_size,
     )
-    refit = set(statuses) <= set(tool.REFIT_STATUSES)
     for path in paths:
-        document, records = _merged(root, path.stem)
-        datasets = [d["identifier"] for d in document.get("datasets") or []]
+        _, records = _merged(root, path.stem)
         for identifier, record in records.items():
-            row = rows.get(identifier) or {}
-            fitted = [d for d in row.get("dataset_identifiers") or [] if d in datasets]
+            has = "fit_provenance" in record.get("evidence", {})
             if (
                 record.get("record_kind", "published") == "published"
-                and "fit_provenance" not in record.get("evidence", {})
-                and row.get("status") in statuses
-                and (fitted and row.get("fit_kind") == "isothermal_pv" or not refit)
-                and datasets
+                and (rows.get(identifier) or {}).get("status") in statuses
+                and has == with_provenance
+                and (not has or _split_matches(record))
             ):
-                return path.stem, record, (fitted or datasets)[0]
+                return path.stem, record
     raise AssertionError(f"no published record with a {statuses} row")
 
 
-def provenance(record: dict, dataset: str, **extra) -> dict:
-    items = tool._parameter_items(record)
-    return {
-        "dataset": dataset,
-        "refined_parameters": [n for n, i in items.items() if not i.get("fixed")],
-        "fixed_parameters": [n for n, i in items.items() if i.get("fixed")],
-        **extra,
-    }
-
-
-def refit_request(revision, material, record, value) -> dict:
+def refit_request(revision, material, record, value=None) -> dict:
     identifier = record["identifier"]
     kind = record.get("record_kind", catalog_revisions.ABSENT)
     changes = [change(identifier, ["record_kind"], kind, "refit")]
@@ -1574,54 +1573,70 @@ def refit_request(revision, material, record, value) -> dict:
     return set_request(revision, material, changes)
 
 
-def test_a_record_becomes_a_refit_with_its_provenance_and_undoes_exactly(repo):
-    before = _tree(repo)
-    material, record, dataset = refit_candidate(repo, ("parity",))
-    identifier = record["identifier"]
-    value = provenance(record, dataset)
-    request = refit_request("t-refit", material, record, value)
-    # The comparison becomes the stored Peritheos refit: acknowledged exactly.
-    expected = {
-        identifier: {
-            "compared": {"from": record["check"]["compared"], "to": "peritheos_refit"}
+def test_a_published_fit_with_a_reproducing_refit_is_not_made_a_refit(pristine):
+    """A published record whose parity refit reproduces its coefficients only
+    within a similarity criterion, and whose sidecar cites the paper, keeps
+    its kind: nothing shows the stored coefficients are a Peritheos fit."""
+    material, record = published_candidate(pristine, ("parity",), with_provenance=True)
+    refusal = _refused(pristine, refit_request("t", material, record), "not_a_refit")
+    assert "Peritheos fit" in str(refusal) or "reproduce the stored" in str(refusal)
+
+
+def test_a_refit_needs_rows_that_prove_the_stored_coefficients():
+    """Each check of a record made a refit, on its fresh row."""
+
+    def record(provenance_text="Peritheos refit of Table 1", k0=160.0):
+        return {
+            "identifier": "x",
+            "parameters": {"V0": {"value": 74.7, "fixed": True}, "K0": {"value": k0}},
+            "evidence": {
+                "fit_provenance": {"dataset": "d"},
+                "parameter_provenance": {"K0": provenance_text},
+                "scientific_validation": {
+                    "primary_data_check": {"dataset_identifiers": ["d"]}
+                },
+            },
         }
-    }
-    with pytest.raises(tool.Refused, match="check_change") as refusal:
-        tool.plan_revision(request, repo, derived=False)
-    assert json.dumps(expected) in str(refusal.value)
-    request[tool.ACKNOWLEDGE] = expected
-    plan = apply(repo, request)
-    assert_history(repo, [material])
-    after = _merged(repo, material)[1][identifier]
-    assert after["record_kind"] == "refit"
-    assert after["evidence"]["fit_provenance"] == value
-    assessment = after["evidence"]["reproduction"]["assessment"]
-    assert assessment["scope"] == "independent_refit"
-    assert (
-        assessment["status"]
-        == record["evidence"]["reproduction"]["assessment"]["status"]
-    )
-    assert after["check"]["compared"] == "peritheos_refit"
-    assert after["check"]["reproduction"] == record["check"]["reproduction"]
-    # Coefficients and the refit-ledger row are unchanged.
-    assert after["parameters"] == record["parameters"]
-    assert plan.revision["refit_rows"] == {}
-    # The provenance went to the sidecar, record_kind to the record file.
-    document = json.loads(
-        (repo / f"peritheos/data/materials/{material}.eosmat").read_bytes()
-    )
-    own = next(r for r in document["eos_records"] if r["identifier"] == identifier)
-    assert own["record_kind"] == "refit" and "evidence" not in own
-    undo(repo, request["id"])
-    assert _tree(repo) == before
+
+    def row(**changes):
+        return {
+            "status": "parity",
+            "dataset_identifiers": ["d"],
+            "parameters": [{"parameter": "K0", "published": 160.0, "refit": 160.0001}],
+            **changes,
+        }
+
+    def check(source, fresh):
+        tool._check_refit_rows(
+            tool.RefitChecks(made=["x"]), {"eos_records": [source]}, {"x": fresh}
+        )
+
+    check(record(), row())  # 6e-7 relative: the stored values are the refit
+    for source, fresh, words in (
+        (record(), row(status="not_refittable"), "not a refit of observations"),
+        (record(), row(dataset_identifiers=["e"]), "is not both"),
+        (record("Table 2 of the paper"), row(), "Peritheos fit"),
+        # Within a similarity criterion, not the same fit.
+        (record(k0=161.0), row(), "does not reproduce the stored"),
+        (record(), row(parameters=[]), "does not reproduce the stored"),
+    ):
+        with pytest.raises(tool.Refused, match="not_a_refit") as refusal:
+            check(source, fresh)
+        assert words in str(refusal.value)
 
 
-def test_refit_kind_and_provenance_requests_are_checked(pristine):
-    material, record, dataset = refit_candidate(pristine, ("parity",))
+def test_an_added_provenance_states_only_what_the_files_back(pristine):
+    material, record = published_candidate(pristine, ("parity",), with_provenance=False)
     identifier = record["identifier"]
-    value = provenance(record, dataset)
+    dataset = _saved_rows(pristine)[identifier]["dataset_identifiers"][0]
+    items = tool._parameter_items(record)
+    value = {
+        "dataset": dataset,
+        "refined_parameters": [n for n, i in items.items() if not i.get("fixed")],
+        "fixed_parameters": [n for n, i in items.items() if i.get("fixed")],
+    }
     # A refit needs a provenance; a provenance needs a refit.
-    _refused(pristine, refit_request("t", material, record, None), "fit_provenance")
+    _refused(pristine, refit_request("t", material, record), "fit_provenance")
     only = set_request(
         "t",
         material,
@@ -1632,14 +1647,26 @@ def test_refit_kind_and_provenance_requests_are_checked(pristine):
         {**value, "dataset": "no_such_dataset"},
         {**value, "refined_parameters": [*value["refined_parameters"], "Q"]},
         {**value, "fixed_parameters": [*value["fixed_parameters"], "Q"]},
-        {**value, "fitting_choice": "invented"},
+        # Nothing in the files records software, weights or free text.
+        {**value, "software": {"name": "Peritheos", "version": "0"}},
+        {**value, "weights": "equal"},
+        {**value, "selection": "all rows"},
+        {**value, "selection": {"rows": 3}},
         {"objective": "pressure_residuals"},
         "text",
     ):
         _refused(
             pristine, refit_request("t", material, record, wrong), "fit_provenance"
         )
-    # Only to refit, never removed.
+    # The backed keys alone do not satisfy the EOSMAT schema, which requires
+    # software and statistics: such a provenance cannot be added.
+    refusal = _refused(pristine, refit_request("t", material, record, value), "invalid")
+    assert "schema" in str(refusal)
+
+
+def test_record_kind_only_becomes_refit_from_published(pristine):
+    material, record = published_candidate(pristine, ("parity",), with_provenance=True)
+    identifier = record["identifier"]
     kind = record.get("record_kind", catalog_revisions.ABSENT)
     for target in ("diagnostic", "published", "derived"):
         request = set_request(
@@ -1653,26 +1680,31 @@ def test_refit_kind_and_provenance_requests_are_checked(pristine):
         "remove": True,
     }
     _refused(pristine, set_request("t", material, [removal]), "value")
-
-
-def test_an_existing_fit_provenance_is_not_changed(pristine):
-    rows = _saved_rows(pristine)
+    # A derived record stays derived (docs/hugoniots.md).
     for path in sorted((pristine / "peritheos/data/materials").glob("*.eosmat")):
-        records = _merged(pristine, path.stem)[1]
-        found = [
+        derived = [
             r
-            for r in records.values()
-            if "fit_provenance" in r.get("evidence", {}) and r["identifier"] in rows
+            for r in _records(pristine, path.stem)
+            if r.get("record_kind") == "derived"
         ]
-        if found:
+        if derived:
+            request = set_request(
+                "t",
+                path.stem,
+                [change(derived[0]["identifier"], ["record_kind"], "derived", "refit")],
+            )
+            _refused(pristine, request, "value")
             break
     else:
-        raise AssertionError("no record carries fit_provenance")
-    record = found[0]
+        raise AssertionError("no derived record")
+
+
+def test_an_existing_fit_provenance_is_not_replaced(pristine):
+    material, record = published_candidate(pristine, ("parity",), with_provenance=True)
     current = record["evidence"]["fit_provenance"]
     request = set_request(
         "t",
-        path.stem,
+        material,
         [
             change(
                 record["identifier"],
@@ -1685,13 +1717,49 @@ def test_an_existing_fit_provenance_is_not_changed(pristine):
     _refused(pristine, request, "protected_field")
 
 
-def test_a_record_whose_row_is_no_refit_does_not_become_one(pristine):
-    material, record, dataset = refit_candidate(
-        pristine, ("not_refittable", "source_reconstruction")
+def test_a_first_stage_provenance_list_matches_the_fixed_flags():
+    """refined_parameters are the final-stage free coefficients; a first-stage
+    list names coefficients the record holds fixed, and with fixed_parameters
+    gives every fixed one."""
+    document = {"datasets": [{"identifier": "d"}]}
+
+    def record(provenance):
+        return {
+            "parameters": {
+                "V0": {"value": 1.0, "fixed": True},
+                "K0": {"value": 2.0, "fixed": True},
+                "q": {"value": 3.0},
+            },
+            "evidence": {"fit_provenance": {"dataset": "d", **provenance}},
+        }
+
+    tool._check_fit_provenance(
+        record(
+            {
+                "refined_parameters": ["q"],
+                "first_stage_refined_parameters": ["K0"],
+                "fixed_parameters": ["V0"],
+            }
+        ),
+        document,
+        "x",
     )
-    request = refit_request("t", material, record, {"dataset": dataset})
-    refusal = _refused(pristine, request, "not_a_refit")
-    assert "not a refit of observations" in str(refusal)
+    for wrong in (
+        # The provenance still lists K0 as refined in the final regression.
+        {"refined_parameters": ["K0", "q"], "fixed_parameters": ["V0"]},
+        # K0 is neither listed as first-stage nor as fixed throughout.
+        {"refined_parameters": ["q"], "fixed_parameters": ["V0"]},
+        # A first-stage coefficient the record does not hold fixed.
+        {"refined_parameters": ["q"], "first_stage_refined_parameters": ["q"]},
+        # Listed both as fixed throughout and as first-stage.
+        {
+            "refined_parameters": ["q"],
+            "first_stage_refined_parameters": ["K0"],
+            "fixed_parameters": ["V0", "K0"],
+        },
+    ):
+        with pytest.raises(tool.Refused, match="fit_provenance"):
+            tool._check_fit_provenance(record(wrong), document, "x")
 
 
 def test_convention_text_is_settable_where_a_record_carries_it(pristine):

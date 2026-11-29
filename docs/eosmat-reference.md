@@ -194,7 +194,7 @@ an object with any of these keys:
 | --- | --- |
 | `value` | The coefficient: `V0` in Å³ per conventional cell, pressures and moduli in GPa, temperatures in K, other coefficients in the units given on their model page. |
 | `error` | Reported error, `≥ 0`. Absent or `null`: unknown, never zero. `0` is kept as reported and does not establish exactness. |
-| `fixed` | `true` when the parameter was held fixed in the reported fit. Independent of `error`. |
+| `fixed` | `true` when the parameter was held fixed in the reported fit; in a staged fit, held fixed in its final regression, also when an earlier stage fitted it (K0 from 300 K data, then held in the thermal fit). Independent of `error`. |
 
 An object with only `error` or `fixed: true` records information about a
 parameter the equation does not store.
