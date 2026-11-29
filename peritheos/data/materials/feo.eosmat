@@ -5,6 +5,7 @@
   "formula": "FeO",
   "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
   "formula_units_per_cell": 4,
+  "default_records": {"equilibrium": "feo_fischer_2011_bm3_2"},
   "eos_records": [
     {
       "identifier": "feo_fischer_2011_bm3_2",

@@ -101,8 +101,28 @@ All notable changes to Peritheos are documented here. The project follows
   parameter stored as a bare number (it takes the object form with the same
   value), add a bound to an existing `validity` object, create a `validity`
   object that bounds and contains every stated experimental range, and correct
-  `volume_basis.molar_mass_g_mol`; each undoes byte for byte. A material's
-  `default_records` is still not settable.
+  `volume_basis.molar_mass_g_mol`; each undoes byte for byte.
+- `scripts/apply_catalog_revision.py` names a material's default record with a
+  `set_default` request (`default_records` entry with its expected current
+  value). In the pre-split reference the new default takes the old default's
+  per-record flags and the old default the new one's; without a previous
+  default the record gets `default_for: <category>`. The audit-split binding
+  keeps its split-time default flags and holds the revised ones as
+  `revised_default_flags`, so the hash chain and the rights pin record the
+  change, the original pre-split file is still recovered through the ledger,
+  the undo is exact and `pre_split_view` (frozen historical fingerprints)
+  still applies the original flags. Unknown records, a record of the other
+  category, a pressure-scale variant, an explicit-selection record, a held
+  equilibrium default and no-ops are refused; a record with a `check.warning`
+  needs that warning as `acknowledge_warning`. `scripts/split_eosmat_audits.py
+  --verify` now checks each record file's `default_records` against its
+  pre-split reference. No bundled default changes.
+- Fifteen materials now name their default record explicitly in
+  `default_records`, each the record already used as the default, so no
+  default calculation changes: alpha quartz, alumina, hcp beryllium, boron
+  nitride, bridgmanite, tetragonal CaSiO3 perovskite, delta-AlOOH, FeO,
+  forsterite, KCl-B1, (Mg,Fe)O (`mgfe60o`), Mo2C, niobium, seifertite and
+  cubic SrSiO3 perovskite.
 - `scripts/apply_catalog_revision.py` can set `parameter_uncertainty_convention`
   on a record that already carries it. The three Nisr et al. (2017) records
   now say that their 0.683 confidence level assumes a normal distribution,

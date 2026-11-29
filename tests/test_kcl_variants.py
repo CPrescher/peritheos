@@ -180,9 +180,13 @@ def test_defaults_and_every_variant_dataset_checksum():
         doc = get_material_document(material)
         assert get_eos_record(doc["eos_records"][0]["identifier"]).identifier not in IDS
         defaults = [r["identifier"] for r in doc["eos_records"] if r.get("default")]
+        # The Dewaele records stay the defaults; no pressure-scale variant is one.
         assert defaults == (
-            ["kcl_b2_dewaele_2012_vinet_3"] if material == "kcl" else []
+            ["kcl_b2_dewaele_2012_vinet_3"]
+            if material == "kcl"
+            else ["kcl_b1_dewaele_2012_vinet_1"]
         )
+        assert not set(defaults) & set(IDS)
         for dataset in doc["datasets"]:
             resource = dataset["resource"]
             payload = (ROOT / "peritheos/data" / resource["path"]).read_bytes()

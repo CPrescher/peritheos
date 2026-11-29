@@ -52,7 +52,13 @@ recovered; ``--add`` therefore refuses every material that has a binding. A
 catalog revision keeps the binding; an added record's index joins
 ``added_check``, ``catalog_revision_sha256`` names the revised pre-split
 reference that restoring the current files gives and
-``catalog_revision_content_sha256`` pins the latest revision's content.
+``catalog_revision_content_sha256`` pins the latest revision's content. A
+revision naming a default record (``set_default``) moves per-record flags in
+the reference. The split-time ``default_flags`` and ``added_default_records``
+never change; while the reference's flags differ from them the binding holds
+the complete revised list as ``revised_default_flags``, which recovery
+applies instead. :func:`pre_split_view` (frozen historical fingerprints)
+always applies the split-time flags.
 ``--verify`` walks that reference back to ``before_sha256``
 (``scripts/catalog_revisions.py``).
 
@@ -122,6 +128,10 @@ _QUALIFICATIONS = ("evidence", "reproduction", "assessment", "qualifications")
 #: reading-order revision used the v4 layout; ``layout`` names it in a binding.
 LAYOUTS: dict[str | None, Layout] = {None: V5_LAYOUT, "v4": V4_LAYOUT}
 _DEFAULT_FLAGS = ("default", "default_for")
+#: Binding key holding the per-record default flags of the revised pre-split
+#: reference while ``set_default`` catalog revisions make them differ from the
+#: split-time ``default_flags`` (``scripts/catalog_revisions.py``).
+REVISED_DEFAULT_FLAGS = "revised_default_flags"
 
 
 def _render(document: dict, binding: dict) -> bytes:
@@ -361,7 +371,10 @@ def restore(document: dict, binding: dict) -> dict:
     ``added_check`` names records whose ``check`` block was added.
     ``added_default_records`` marks a ``default_records`` map made from the
     per-record flags; ``default_flags`` restores each record's original
-    ``default`` / ``default_for`` keys as ``[index, {key: value}]``.
+    ``default`` / ``default_for`` keys as ``[index, {key: value}]``. After a
+    ``set_default`` catalog revision ``revised_default_flags`` (same form,
+    every flagged record) replaces them and the ``default_records`` map is
+    removed; the split-time keys stay as they were.
     ``generic_notes`` / ``generic_qualifications`` restore removed generic
     statements by index into the receipt's ``removed_generic_statements``
     (qualifications as ``[position, statement]`` pairs in original order).
@@ -377,9 +390,14 @@ def restore(document: dict, binding: dict) -> dict:
         restore_check_text(records[index], originals, result)
     for index in binding.get("added_check", []):
         del records[index]["check"]
-    if binding.get("added_default_records"):
-        del result["default_records"]
-    for index, flags in binding.get("default_flags", []):
+    if REVISED_DEFAULT_FLAGS in binding:
+        result.pop("default_records", None)
+        flags_list = binding[REVISED_DEFAULT_FLAGS]
+    else:
+        if binding.get("added_default_records"):
+            del result["default_records"]
+        flags_list = binding.get("default_flags", [])
+    for index, flags in flags_list:
         records[index].update(flags)
     for index, statement in binding.get("generic_notes", []):
         validation = records[index]["evidence"]["scientific_validation"]
@@ -508,14 +526,19 @@ def recover_pre_split(
     return original
 
 
-def pre_split_view(document: dict, root: Path = ROOT) -> dict:
+def pre_split_view(
+    document: dict, root: Path = ROOT, *, revised_defaults: bool = False
+) -> dict:
     """Project a complete bundled document onto its pre-split content.
 
     For frozen historical fingerprints only. Accepts the native or the
     v3-shaped layout, matches records by identifier, removes ``check``,
     restores the original per-record default flags in place of
     ``default_records`` and re-inserts the generic statements recorded in the
-    receipt. Text revised after the split is restored from the
+    receipt. A ``set_default`` catalog revision never changes this view.
+    ``revised_defaults=True`` applies the flags of the revised pre-split
+    reference instead (``revised_default_flags``), as the rights review
+    reads them. Text revised after the split is restored from the
     ``superseded_material_text`` and ``superseded_record_text`` blocks and
     ``check_text`` originals the receipt binds. Documents without a
     receipt binding are returned unchanged.
@@ -559,7 +582,10 @@ def pre_split_view(document: dict, root: Path = ROOT) -> dict:
         for record in records.values():
             for key in _DEFAULT_FLAGS:
                 record.pop(key, None)
-        for index, flags in binding.get("default_flags", []):
+        flags_list = binding.get("default_flags", [])
+        if revised_defaults and REVISED_DEFAULT_FLAGS in binding:
+            flags_list = binding[REVISED_DEFAULT_FLAGS]
+        for index, flags in flags_list:
             record = records.get(order[index])
             if record is not None:
                 record.update(flags)
@@ -681,6 +707,26 @@ def split_catalog() -> None:
     print(f"Split {len(prepared)} materials; every pre-split file recovers exactly.")
 
 
+def default_records_failure(material: str, reference: bytes, root: Path) -> None:
+    """Raise unless the record file's ``default_records`` is the reference's.
+
+    Recovery removes the map and writes the binding's flags, so a map changed
+    without a catalog revision would otherwise still recover the reference.
+    """
+    from peritheos._eosmat_v4 import collect_default_records
+
+    document = json.loads(
+        (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+    )
+    expected = collect_default_records(json.loads(reference)).get("default_records")
+    if document.get("default_records") != expected:
+        raise ValueError(
+            f"default_records of {material} differs from the default flags of its "
+            f"pre-split reference ({expected}); change it with "
+            "scripts/apply_catalog_revision.py"
+        )
+
+
 def verify_catalog(root: Path = ROOT) -> int:
     receipt = json.loads((root / RECEIPT.relative_to(ROOT)).read_bytes())
     records = sorted(
@@ -695,10 +741,10 @@ def verify_catalog(root: Path = ROOT) -> int:
     from scripts.catalog_revisions import prior_revision_bytes
 
     for material, binding in receipt["materials"].items():
+        reference = pre_split_bytes(material, root=root)
+        default_records_failure(material, reference, root)
         # Revised materials are walked back to the original pre-split file.
-        original = prior_revision_bytes(
-            pre_split_bytes(material, root=root), material, root
-        )
+        original = prior_revision_bytes(reference, material, root)
         if _sha(original) != binding["before_sha256"]:
             raise ValueError(f"EOSMAT audit split predecessor not reached: {material}")
     from scripts.catalog_revisions import check_bindings

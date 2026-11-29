@@ -380,7 +380,8 @@ material set the code with `scripts/apply_check_text.py`, which keeps any
 replaced free text as `recommendation_reason`.
 The material's `default_records` names its default records. Propose default
 changes to the maintainer, following the
-[selection guideline](eos-labels.md#warning).
+[selection guideline](eos-labels.md#warning); on a bundled material the
+maintainer's decision is applied as a `set_default` catalog revision (below).
 
 The **audit sidecar** `peritheos/data/audits/<id>.audit.json` holds the trail:
 detailed outcome code, scope, basis, conditions, fixed parameters, refit
@@ -412,7 +413,7 @@ no longer be verified. Use the repository tool for the kind of change:
 | `label`, `notes`, `validity.notes`, `thermal.notes`; the material's top-level `notes` | `python scripts/apply_record_text.py` ([record text standard](record-text-standard.md#6-applying-a-rewrite)) |
 | `record_note`, `warning_reason`, coded `usage_recommendation` | `python scripts/apply_check_text.py` |
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
-| Add an EOS record to an existing material; set or correct the fields listed below | `python scripts/apply_catalog_revision.py` |
+| Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record | `python scripts/apply_catalog_revision.py` |
 | Re-derive existing records' refit-ledger rows, assessments and `check` after their reproduction code changed | `python scripts/apply_catalog_revision.py` with `"kind": "reassess"` |
 
 `apply_catalog_revision.py` takes one request file per revision and records it
@@ -459,8 +460,8 @@ object, and `volume_basis.molar_mass_g_mol` (only on a record that already
 carries it). Everything else is refused, among it the identifier, all
 other text (use the text tools), `check`, `model`, the thermal model and its laws,
 `record_kind`, `determination_method`, `equation_kind`, `reference`,
-`aliases`, default flags, the material's `default_records`, `catalog_access`
-and dataset links.
+`aliases`, default flags, `catalog_access` and dataset links. The material's
+`default_records` changes only through a `set_default` request (below).
 
 A parameter stored as a bare number (`"K0": 444.5`) takes an `error` or
 `fixed` flag like any other: the revision writes the object form with the same
@@ -549,7 +550,40 @@ The reproduction assessment is not written by hand: the tool computes the
 record's row of the registered refit ledger with
 `scripts/validate_primary_eos_refits.py`'s own function for that material,
 derives `evidence.reproduction.assessment` (status and scope included) from
-it and generates `check`. The material's `default_records` never changes.
+it and generates `check`. The material's `default_records` does not change.
+
+A maintainer's choice of default record uses `"kind": "set_default"` and
+`"default"` instead of `"changes"`: the category (`equilibrium` or
+`hugoniot`), the record named now (`null` when the material names none) and
+the record to name. `reason` says what in the files makes the choice, and
+`source` points at it:
+
+```json
+"default": {"category": "equilibrium", "expected": null,
+            "record": "bridgmanite_tange_2012_bm3_1"}
+```
+
+The record must belong to the material and the category; a pressure-scale
+reference variant, a record with `catalog_access: explicit_selection`, an
+equilibrium default put on hold by a `recommendation_hold`, a stale
+`expected` and naming the current default again are refused. A record whose
+`check.warning` is set needs that exact text as `"acknowledge_warning"`; it
+is stored in the revision. Records, `check` blocks and the scientific snapshot
+do not change. The dry run shows the entry before and after, the record
+`get_material` uses as the default before and after (whether calculations
+change) and the default flags of the pre-split reference: there the new
+default takes the old default's flags and the old default the new one's, and
+a record named where the category had no default gets `default_for:
+<category>`. The audit-split binding keeps its split-time `default_flags`
+and holds the revised flags as `revised_default_flags`, so the change is in
+the reference hash chain and the rights pin, the undo is exact and frozen
+historical fingerprints still see the original flags.
+`scripts/split_eosmat_audits.py --verify` checks that every record file's
+`default_records` is what its pre-split reference flags, so a default cannot
+change without a revision. Unlike other revisions, a default change may break
+tests that pin the material's default and leave hand-written pages
+(literature reproductions, audits) naming the old default; the tool says so,
+and they change in the same commit.
 
 When a reproduction script or the refit validator changes what it computes
 for existing records (a fixed/free protocol corrected, a criterion recorded,
@@ -635,11 +669,10 @@ from the files. It does not prevent a deliberate, fully consistent rewrite by
 someone with commit access; that is visible only in the git history.
 
 Not supported yet: correcting a published coefficient `value` (raise it with
-the maintainer), removing a record, material-level fields
-(`default_records`, structure, datasets), changes to the audit evidence of an
-existing record other than through the two text tools and a reassessment, and
-new materials
-(use `--add`). Propose default changes to the maintainer.
+the maintainer), removing a record, other material-level fields (structure,
+datasets), changes to the audit evidence of an existing record other than
+through the two text tools and a reassessment, and new materials (use
+`--add`).
 
 Write both briefly. State each finding once, not again in basis, notes and
 qualifications. Do not restate a label's generic caveat; [EOS labels](eos-labels.md)

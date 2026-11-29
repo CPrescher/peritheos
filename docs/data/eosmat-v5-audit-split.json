@@ -430,7 +430,9 @@
     },
     "alpha_quartz": {
       "before_sha256": "847f661159550f2208d9553d61b3e837a628f7ac6ad6c6ff8d9e0ba5d9d75de0",
-      "after_record_sha256": "5ed131d66813e6424bc0d4d62fd4be683b277ac6c07fb21f474038a9e54cdf74",
+      "catalog_revision_sha256": "032c2ac28792e1671a34679983c0397801b44e0d7ebd7cb3e651b5ae3e0a3414",
+      "catalog_revision_content_sha256": "ec66afa7d10dfbc3eb27508f13f0457027d9694f889efb60dcdc7b86fb05ab83",
+      "after_record_sha256": "41aeb3610e5d916daae912355359e2ce5ea68af63276dfe6f1cc0a9815ab31e4",
       "after_audit_sha256": "f14b677ca3eafee3d7bcfcc39b2c26c15fa045c151ffea1c379c5a144b4c24d2",
       "layout": "v4",
       "added_check": [
@@ -465,6 +467,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -502,7 +512,9 @@
     },
     "alumina": {
       "before_sha256": "9ea2b8ec82c8c24a0f258aca224843789d5b0a2555e6f6bad570ca58c3fc5969",
-      "after_record_sha256": "736c3da0cc9be53eb02dfe6fcd6283ab61557be8b60df1ed6ed7b47dd5480ed1",
+      "catalog_revision_sha256": "d8808d47f8f7ea07c6f18f638c850b7f46ad99bb9ab5b9a5d239e0bfd5e8d4c0",
+      "catalog_revision_content_sha256": "17b03a1339dc3662d1b2b5cbb539f4c0d402d114d2965edc0176b773b446d728",
+      "after_record_sha256": "67d96d2c15ff988eb6722212f85b3970587c00b2f31e1814c71b90eba01c9eb4",
       "after_audit_sha256": "5c81b564689e4c37199ca6f4b5d799f8fc54c8ff267302e3eb8a604ba8df3f25",
       "layout": "v4",
       "added_check": [
@@ -536,6 +548,20 @@
         ]
       ],
       "default_flags": [
+        [
+          1,
+          {
+            "default": false
+          }
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ],
         [
           1,
           {
@@ -1269,7 +1295,9 @@
     },
     "beryllium_hcp": {
       "before_sha256": "3985e308b3b34828f7439f21c28ac7febe3d2f4c80674ac69375871a5019c9f1",
-      "after_record_sha256": "2decbce8123dcd044d5dc4983fa341a81450eee32b91193c8dc6507a3ab7e320",
+      "catalog_revision_sha256": "2cb61ede234928dac45dfe3d0775013f42751d7405c64516d821f480020bdd44",
+      "catalog_revision_content_sha256": "a44a3e621971c8e20cb477ca38693e5e269199863643e2093c60ad3828fffa03",
+      "after_record_sha256": "815ee3747c29c2d07aeeb6349f6f16861b5fef278f4d6b7ef171a964729f8e35",
       "after_audit_sha256": "23868368badea7847ae75d7253c0c046754842aafd48ddd03e6e7bde321d288c",
       "layout": "v4",
       "added_check": [
@@ -1305,6 +1333,14 @@
           ]
         ]
       ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
       "object_orders": [],
       "superseded_record_text": [
         0,
@@ -1327,9 +1363,9 @@
     },
     "boron_nitride": {
       "before_sha256": "3f9409af2a99e1d14091785ec521d9db128cd8b850d28f894a6769a906ccec95",
-      "catalog_revision_sha256": "8d173b815f3d8dafaa89b677b0e826441980ea7337c4a358c7a28d50223cc7d5",
-      "catalog_revision_content_sha256": "7377a653a93766dafa7ed67e9e932e1371ead896fbdaf0d34cd9b046e145db97",
-      "after_record_sha256": "d26b4b6914f7ccca7a05d1fca99ff43325a796f534c5b8a056ad8e391a0140cc",
+      "catalog_revision_sha256": "7663c93f9455d990886709bcd7f85902eea7744a78bfbcb7d6810b0a914a9641",
+      "catalog_revision_content_sha256": "967e0bf8f5555ff60cfca724e1393c9befc6105438a1b4e4d58b8509b1a86c04",
+      "after_record_sha256": "e7ef08fc796e98feb3d6c7a9d8471d90395e2a848138a4a109dd763e0f96ab4a",
       "after_audit_sha256": "0f6579648f739111c0886685862bcfab8c54c6442518c91e1374dc3f03e70984",
       "layout": "v4",
       "added_check": [
@@ -1360,6 +1396,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -1577,7 +1621,9 @@
     },
     "bridgmanite": {
       "before_sha256": "67a9bf0efe34d3f6b85445dde5516cc5619077fe1c65beee5e513a42c1f040e5",
-      "after_record_sha256": "26adb7aaf40219f8965ffe519d9166dee9d95a3d2152ad813b1184baec4d3b6d",
+      "catalog_revision_sha256": "aa5f80a894905ebb68842f2da7e758143509047935f246ccc6e4aa6bc2b64512",
+      "catalog_revision_content_sha256": "26b3753f0c9d5dff9220713dc0815ecbfb6e33ff051e318dcc524d1de50c9698",
+      "after_record_sha256": "cc629f8fe504e3bee72e451446588fc10ac002432eb27a6523c3312574632db6",
       "after_audit_sha256": "dedd0828406429e3ae727f3db53b52d2d3d354e298b3c3b34b09b3f7d6b7b658",
       "layout": "v4",
       "added_check": [
@@ -1920,6 +1966,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -3246,7 +3300,9 @@
     },
     "ca_perovskite_tetragonal": {
       "before_sha256": "1b87756110d6851eb6496e246a797ef578cfdb3a58f72bf2b511e15399f59d6c",
-      "after_record_sha256": "a549b90e672f24b2ea3784a7e4ffe28c50fc31b210bc9525b29cd010fd66436b",
+      "catalog_revision_sha256": "f5e286f15362abde4f24990ba678b41e5daa349f4adee7756d4816b60928c119",
+      "catalog_revision_content_sha256": "c3171d8efb756935cf002c030e11ba90805a764c1caeb98c5ba3a7a752d627e6",
+      "after_record_sha256": "5674c955de1beeea8d9e652624423e0e8d3e75bd9164886aeb2268c847fcb007",
       "after_audit_sha256": "a30465fa5d0e414a5f82b782fd671d31e6c4c415e35bd7956bb3126a08406426",
       "layout": "v4",
       "added_check": [
@@ -3349,6 +3405,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -5146,7 +5210,9 @@
     },
     "delta_alooh": {
       "before_sha256": "3c8978f9022dc401e62e8fe6eca5356eaf9cf0e11cfac164155649c9931b3bb5",
-      "after_record_sha256": "4642fc0a5682179719f3c873650b2df24eb1cae9cc2c623f7c49a94da463f4e6",
+      "catalog_revision_sha256": "381bc8e964a9a9a4081f1e1f65acc417f96d92fc2b7bf92dc297dcf38618f37d",
+      "catalog_revision_content_sha256": "e0cbe94174bae6893d6846f0fc22464529e86480acf3666622db088a795ef34d",
+      "after_record_sha256": "a45293624ce961c0a948c7a2424479ae80efc31e77aa43d4cb0c988f15c2cf86",
       "after_audit_sha256": "0b98991a2bf0ee290119c987b5e241ab5fd07a099fc0ea946b54e8780a037b0b",
       "layout": "v4",
       "added_check": [
@@ -5172,6 +5238,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [],
@@ -6828,7 +6902,9 @@
     },
     "feo": {
       "before_sha256": "6e75e10afe0a32786f82c92f9c1c4be306cff167e1250bec06719c6d31818808",
-      "after_record_sha256": "bbc9824b6a81071760b3a0dcaa7da33a8ea480214beeb2b6fce472ec15e7b609",
+      "catalog_revision_sha256": "7735fb2d889c155f0d57ad5d6cd677556d078373169f3f1885dfd390170c0f83",
+      "catalog_revision_content_sha256": "1e5669f4b8e0f35b37eeed0b897e6072fbb7b915cdc3b9571731aa0aeedf6eae",
+      "after_record_sha256": "c7544e72478a9bb347d4b250955fe36ff3a4ec5401f7b578792e309067d29bdb",
       "after_audit_sha256": "69a270b841aef2e05d08bdf84715fd683b18a4b385f531e00665a6afdfc1475b",
       "layout": "v4",
       "added_check": [
@@ -6897,6 +6973,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -7536,9 +7620,9 @@
     },
     "forsterite": {
       "before_sha256": "b5b078d66d5fe53c50ef34c53b322431ed8e62d0ba32b7ba182a3808d6df4c6a",
-      "catalog_revision_sha256": "727e409c4bda350705c9991a1ec67ad51699184b174587b4455e0c42ff68645f",
-      "catalog_revision_content_sha256": "3a4d7f4b14aab17aa5c74488da4d2aac3d3d137ce00bc7a5c081a78400f01eac",
-      "after_record_sha256": "3fa37168438a493456d15aa19c1c7e645117da0758bed25ba8e383135d1219e3",
+      "catalog_revision_sha256": "a4e19e5e01f584b331a39af5919cb6b0dd6e77138051c094176d556ca465d1b5",
+      "catalog_revision_content_sha256": "9b36dec9a4ec12fcd18b02d0b73b2c622268ef785fbf95838c3c826b05662cb5",
+      "after_record_sha256": "b568b437ffc55cee5a05f730d475ee7870eb052b6f41f545c546cbc4bf89fac7",
       "after_audit_sha256": "d4a63e43fd2c832f903ad7df5ed2c343652c389bc04763c9f2c353d7e7372556",
       "layout": "v4",
       "added_check": [
@@ -7582,6 +7666,26 @@
         ]
       ],
       "default_flags": [
+        [
+          1,
+          {
+            "default": false
+          }
+        ],
+        [
+          2,
+          {
+            "default": false
+          }
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ],
         [
           1,
           {
@@ -10170,9 +10274,9 @@
     },
     "kcl_b1": {
       "before_sha256": "ce55d36be4c1c0554f15a9eea3510d787c15f206bc49fdb5787c0d385557411a",
-      "catalog_revision_sha256": "5e9650155a077ef329ae909400a37c2a6688fa211a6ab114f6d59d2aff27077f",
-      "catalog_revision_content_sha256": "850ae9701174a9fca675d43942739bd2057b9a51c5f4f0e231084c2815c107f3",
-      "after_record_sha256": "4789c17bf4a65983563c3dd2e14922974dc151f800f71d8d0a5e567c3e92a66f",
+      "catalog_revision_sha256": "87c1d1eb79f1be976fd90ef37b699276e14ae63011ed97b43edf311ff317c045",
+      "catalog_revision_content_sha256": "f8213b625d2e23eb7214eee896cdeeb46cf4498093afa23b310400166773625c",
+      "after_record_sha256": "4794c290dbaa06553c226dd656c13dbdb32750fc7207f563a6ad4385ea5e1fad",
       "after_audit_sha256": "ab193c3ef391f714c874aeded76995a3e6d8ffad3399507413f7059f6aa51bea",
       "layout": "v4",
       "added_check": [
@@ -10206,6 +10310,20 @@
         ]
       ],
       "default_flags": [
+        [
+          1,
+          {
+            "default": false
+          }
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ],
         [
           1,
           {
@@ -15024,7 +15142,9 @@
     },
     "mgfe60o": {
       "before_sha256": "cc395b9718c675ef7de0d2421204a8423df9a84a8875a903a69cb68044319bcd",
-      "after_record_sha256": "3f26eb2b57cebad7224656fbc23951fc672daccb6ea428b3678a7f07c823b5c6",
+      "catalog_revision_sha256": "8dca780f751e43464082886a841bd53aa646fed96c5d75ae9c3c4218385d3b0f",
+      "catalog_revision_content_sha256": "79efb6f83c6c89d444356bc5d6f03ac7d5628eeb450ea41a5f421cffef20317b",
+      "after_record_sha256": "146aebf85a7cf6d945ee071263d41269852256051a7d16e07c8aee57599583bc",
       "after_audit_sha256": "4465581c3295f78bb19f202b7c01a28c862d110b5b96a64ee64d7850866dee96",
       "layout": "v4",
       "added_check": [
@@ -15081,6 +15201,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -17345,9 +17473,9 @@
     },
     "molybenum_carbide_mo2c": {
       "before_sha256": "8a261c7baba14e0a3e5e3b1ac464efe919881a7bf6b8a3e083183cb406a8ae54",
-      "catalog_revision_sha256": "2968a79380850f479ccf2ea637e4a5f13d8bd61ea27de1bdf942c0ef4019c901",
-      "catalog_revision_content_sha256": "99e4902cab9c8cf88bf9cec5b83927826378bce8c452ce5d7fa79003e23e93ab",
-      "after_record_sha256": "d949c1a4b4e1294615a7af44db8f11b807acf7e9e88d3e2cd302214b34fbcd78",
+      "catalog_revision_sha256": "b4fe783cb8f15818818d41479debd7ba7fcd6f681cabf2e9224268e1c51ddff7",
+      "catalog_revision_content_sha256": "da13c83b7e457751cde46d56ba8625d8feb64d84c7ce1a229bb87847eebeefd5",
+      "after_record_sha256": "d56c91e3441c82192b79f40c4f4fb59a84257ca353605c556148b4e992f31593",
       "after_audit_sha256": "470af8b89265e5d55ab8e365599380ab57a7a4726d13273f1c9a5d72a7f62880",
       "layout": "v4",
       "added_check": [
@@ -17369,6 +17497,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -18418,7 +18554,9 @@
     },
     "niobium": {
       "before_sha256": "b80247126008e911223681b054ecfac593cece7fb4378410e4b88fdfc15623bd",
-      "after_record_sha256": "d70afa533950e80f70fdec86e2a5b8b06ba873dc86ca93afea4a15eb898c3cb8",
+      "catalog_revision_sha256": "06d29a189c0f6ae5ebdb61ecc7a6808bc5a70c1323ecbf3ed3a0c242f7260e37",
+      "catalog_revision_content_sha256": "dff6577b2881959badc20b0c3e4bdb942f84f78d4564eafb66ae93ed19aa8f9a",
+      "after_record_sha256": "aa995f03d08f319a8886f584c2c41b990cdc4f8b44c3887165471debbf4d4aa2",
       "after_audit_sha256": "a3ddf5df1f05f33f4d61c6042a56b3d034eb0674ea4c920bb00d89248a022f48",
       "added_check": [
         0,
@@ -18456,6 +18594,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -20790,7 +20936,9 @@
     },
     "seifertite": {
       "before_sha256": "008a0a6c66cd01e610fc29997d96234dccf3d78834b396772eca2bcb3ff5c19d",
-      "after_record_sha256": "b12ac2a7267bc173fe8bb827163c81b6fa8709b2430aa480d34de0a934feb6e9",
+      "catalog_revision_sha256": "4784b33170482e20270e539f7bf30232f6f8ae14d059449f50bd43bf001932dd",
+      "catalog_revision_content_sha256": "5464abc044d5444fe9280dca52d534b0ff8c2d6a78148cfb35c8cca92052fdb7",
+      "after_record_sha256": "d0fda9c94b48d29c7c91f90bd15c042995bf239615507c78bd211fe89a5c3819",
       "after_audit_sha256": "337163728ea9e928b69fcc261cfa3544ea7565e64fa06523d8fe880665eec96f",
       "layout": "v4",
       "added_check": [
@@ -20825,6 +20973,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -22008,7 +22164,9 @@
     },
     "srsio3_cubic_perovskite": {
       "before_sha256": "4ad434e5f49a53f8494ab667f7169a9243f73fbc5212ae647e66da68e58cf40c",
-      "after_record_sha256": "5367aa9eec9b59a961589a403504b06f9c07f93e9cc0dc44ab2c04492c0d869c",
+      "catalog_revision_sha256": "7765f8bcf235a7053e3c32d4a230f6200898df6e5076bee972267799c9cfd537",
+      "catalog_revision_content_sha256": "96c7b77d16b28e16f06c9780ddf71e22995264e7977f50cf031cdb39b98deb97",
+      "after_record_sha256": "4a0304ba4b123f2141529ec79cb8a88f84fca4ebc422f4e95ad0a64dfa24b4fe",
       "after_audit_sha256": "f3f91da213295a3dee7bf899783bf500e1b7b057aa1b3898a7afed38ec0de2e1",
       "layout": "v4",
       "added_check": [
@@ -22047,6 +22205,14 @@
               1
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
