@@ -68,6 +68,7 @@ AUDIT_RECORD_KEYS = (
     "scope_history",
     "author_input_followup",
     "superseded_record_text",
+    "statement_corrections",
 )
 # Mirrors peritheos._eosmat_audit.MATERIAL_AUDIT_KEY.
 MATERIAL_AUDIT_KEY = "superseded_material_text"

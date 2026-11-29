@@ -2032,3 +2032,129 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
         );
     }
 }
+
+#[test]
+fn superseded_source_text_is_validated_like_python() {
+    let block = json!({
+        "source": {
+            "pattern_qualification": "Original qualification, kept verbatim.",
+            "superseded_on": "2026-11-29"
+        }
+    });
+    let (record_file, mut sidecar) = split_example();
+    sidecar["superseded_material_text"] = block.clone();
+    let merged =
+        load_eosmat_str_with_audit(&record_file.to_string(), &sidecar.to_string()).unwrap();
+    assert_eq!(merged.document["superseded_material_text"], block);
+    for (invalid, message) in [
+        (
+            json!({"source": {"pattern_qualification": "x"}}),
+            "superseded_on must be an ISO date",
+        ),
+        (
+            json!({"source": {"pattern_qualification": null, "superseded_on": "2026-11-29"}}),
+            "pattern_qualification must be a string",
+        ),
+        (
+            json!({"source": {"pattern_kind": "x", "superseded_on": "2026-11-29"}}),
+            "unknown fields",
+        ),
+        (
+            json!({"source": {"superseded_on": "2026-11-29"}}),
+            "names no superseded field",
+        ),
+        (json!({"source": "x"}), "source must be an object"),
+    ] {
+        let mut wrong = sidecar.clone();
+        wrong["superseded_material_text"] = invalid.clone();
+        let error = merge_eosmat_audit(&record_file, &wrong).unwrap_err();
+        assert!(error.to_string().contains(message), "{invalid}: {error}");
+        let mut inline = record_file.clone();
+        inline["superseded_material_text"] = invalid.clone();
+        let error = load_eosmat_str(&inline.to_string()).unwrap_err();
+        assert!(error.to_string().contains(message), "{invalid}: {error}");
+    }
+}
+
+fn statement_correction() -> Value {
+    json!({
+        "corrected_on": "2026-11-29",
+        "superseded_statement": "Fictional scope note.",
+        "fields": ["scope_history.0"],
+        "correction": "A fictional later revision changed the scope.",
+        "revision": "2026-11-28-example-revision"
+    })
+}
+
+#[test]
+fn statement_corrections_are_an_audit_block_validated_like_python() {
+    assert!(AUDIT_RECORD_KEYS.contains(&"statement_corrections"));
+    let block = json!([statement_correction()]);
+    let (record_file, mut sidecar) = split_example();
+    sidecar["records"]["example_bm3"]["statement_corrections"] = block.clone();
+    let merged =
+        load_eosmat_str_with_audit(&record_file.to_string(), &sidecar.to_string()).unwrap();
+    let audit = merged.eos_records[0].audit().unwrap();
+    assert_eq!(audit["statement_corrections"], block);
+    // The corrected statement itself stays verbatim.
+    assert_eq!(audit["scope_history"][0], "Fictional scope note.");
+    let legacy = export_eosmat_v3(&merged.document).unwrap();
+    assert_eq!(legacy["eos_records"][0]["statement_corrections"], block);
+    let inline = material_from_value(standalone(&json!({"statement_corrections": block}))).unwrap();
+    assert_eq!(
+        inline.eos_records[0].audit().unwrap()["statement_corrections"],
+        block
+    );
+    let with = |key: &str, value: Value| {
+        let mut entry = statement_correction();
+        if value.is_null() {
+            entry.as_object_mut().unwrap().remove(key);
+        } else {
+            entry[key] = value;
+        }
+        json!([entry])
+    };
+    for (invalid, message) in [
+        (json!([]), "must be a non-empty array"),
+        (json!({}), "must be a non-empty array"),
+        (with("revision", Value::Null), "must have exactly the keys"),
+        (with("extra", json!("x")), "must have exactly the keys"),
+        (
+            with("corrected_on", json!("2026-13-01")),
+            "corrected_on must be an ISO date",
+        ),
+        (
+            with("correction", json!("  ")),
+            "correction must be a non-empty string",
+        ),
+        (
+            with("fields", json!([])),
+            "fields must be a non-empty array",
+        ),
+        (
+            with("fields", json!(["scope_history", "scope_history"])),
+            "fields must be a non-empty array",
+        ),
+        (with("fields", json!(["notes"])), "is not a dotted path"),
+        (
+            with("fields", json!(["evidence..x"])),
+            "is not a dotted path",
+        ),
+        (
+            with("fields", json!(["statement_corrections.0"])),
+            "is not a dotted path",
+        ),
+        (
+            json!([statement_correction(), statement_correction()]),
+            "corrects one statement twice",
+        ),
+    ] {
+        let mut wrong = sidecar.clone();
+        wrong["records"]["example_bm3"]["statement_corrections"] = invalid.clone();
+        let error = merge_eosmat_audit(&record_file, &wrong).unwrap_err();
+        assert!(error.to_string().contains(message), "{invalid}: {error}");
+        let error = material_from_value(standalone(&json!({"statement_corrections": invalid})))
+            .unwrap_err();
+        assert!(error.to_string().contains(message), "{invalid}: {error}");
+    }
+}

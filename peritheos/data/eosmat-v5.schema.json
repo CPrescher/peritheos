@@ -1992,6 +1992,9 @@
         },
         "superseded_record_text": {
           "$ref": "#/$defs/superseded_record_text"
+        },
+        "statement_corrections": {
+          "$ref": "#/$defs/statement_corrections"
         }
       },
       "additionalProperties": true,
@@ -3143,9 +3146,52 @@
       },
       "additionalProperties": false
     },
+    "statement_corrections": {
+      "type": "array",
+      "description": "Audit-only: corrections of audit statements that a later catalog revision made false. The superseded statement stays verbatim in the fields it appears in; each entry quotes it, names those fields (dotted paths from the record's audit entry, list positions as integers), and gives the correction, the ISO date of the correction and the identifier of the catalog revision that made the statement false. Bundled materials store this block in the audit sidecar.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "corrected_on",
+          "superseded_statement",
+          "fields",
+          "correction",
+          "revision"
+        ],
+        "properties": {
+          "corrected_on": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "superseded_statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.([A-Za-z_][A-Za-z0-9_]*|[0-9]+))*$"
+            }
+          },
+          "correction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "superseded_material_text": {
       "type": "object",
-      "description": "Audit-only: the original top-level material notes, and under datasets the original description and notes of each dataset (by dataset identifier), replaced by a later text revision, kept verbatim so no wording is lost; null means the field was absent. A field appears only if it changed; a later revision never overwrites a stored original. superseded_on is the ISO date of the revision: at the top level for the notes (present exactly when notes is), in each dataset entry for that dataset. Bundled materials store this block at the top level of the audit sidecar.",
+      "description": "Audit-only: the original top-level material notes, under source the original of a rewritten source text field (pattern_qualification), and under datasets the original description and notes of each dataset (by dataset identifier), replaced by a later text revision, kept verbatim so no wording is lost; null means the field was absent. A field appears only if it changed; a later revision never overwrites a stored original. superseded_on is the ISO date of the revision: at the top level for the notes (present exactly when notes is), in the source entry for its field, in each dataset entry for that dataset. Bundled materials store this block at the top level of the audit sidecar.",
       "dependentRequired": {
         "notes": [
           "superseded_on"
@@ -3162,6 +3208,11 @@
         },
         {
           "required": [
+            "source"
+          ]
+        },
+        {
+          "required": [
             "datasets"
           ]
         }
@@ -3172,6 +3223,23 @@
             "string",
             "null"
           ]
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "pattern_qualification",
+            "superseded_on"
+          ],
+          "properties": {
+            "pattern_qualification": {
+              "type": "string"
+            },
+            "superseded_on": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          },
+          "additionalProperties": false
         },
         "datasets": {
           "type": "object",

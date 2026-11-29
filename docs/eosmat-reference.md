@@ -98,8 +98,8 @@ catalog revision ([Changing a bundled material](adding-materials-and-eos.md#chan
 
 Saved v5 records use this order. Fields not listed here are
 [extension fields](#extension-fields), written after `aliases`; the audit
-blocks `pressure_calibration`, `evidence` and `superseded_record_text` come
-last.
+blocks `pressure_calibration`, `evidence`, `superseded_record_text` and
+`statement_corrections` come last.
 
 | Field | Required | Type and unit | Meaning |
 | --- | --- | --- | --- |
@@ -394,8 +394,8 @@ Rules:
 - An entry may contain only `evidence`, `pressure_calibration`,
   `fit_input_inventory`, `network_reconstruction_audit`, `reproduction_audit`,
   `numerical_reproduction`, `validation_selection`, `migration_corrections`,
-  `scope_history`, `author_input_followup` and `superseded_record_text`. Each
-  keeps its inline meaning.
+  `scope_history`, `author_input_followup`, `superseded_record_text` and
+  `statement_corrections`. Each keeps its inline meaning.
 - A record uses its entry when `check.audit` names it and the record holds none
   of these blocks inline. The path is resolved relative to the record file; the
   fragment must equal the record identifier.
@@ -411,18 +411,41 @@ absent), with the revision date `superseded_on`. A later revision never
 overwrites a stored original, and the block never changes how the record is
 read.
 
-`superseded_material_text` does the same for the material's top-level `notes`
-and for the `description` and `notes` of its datasets, keyed by dataset
-identifier:
-`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "datasets":
-{"<dataset>": {"description": ..., "notes": ..., "declaration_sha256": ...,
-"superseded_on": "YYYY-MM-DD"}}}`. Each part appears only if that text changed
-and carries the date of its own revision; the top-level `superseded_on`
-belongs to `notes`. `declaration_sha256` (optional) is the SHA-256 of the
+`superseded_material_text` does the same for the material's top-level `notes`,
+for `source.pattern_qualification` (the qualification of a calculated
+reference pattern) and for the `description` and `notes` of its datasets,
+keyed by dataset identifier:
+`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "source":
+{"pattern_qualification": <original>, "superseded_on": "YYYY-MM-DD"},
+"datasets": {"<dataset>": {"description": ..., "notes": ...,
+"declaration_sha256": ..., "superseded_on": "YYYY-MM-DD"}}}`. Each part
+appears only if that text changed and carries the date of its own revision;
+the top-level `superseded_on` belongs to `notes`. Only a present
+`pattern_qualification` is rewritten, so its original is always text. `declaration_sha256` (optional) is the SHA-256 of the
 whole dataset declaration before the first rewrite; restoring the original
 text must reproduce it. The block is a top-level key of the sidecar, after
 `material`; merging makes it the last top-level key of the complete inline
 document, and a split moves it back.
+
+`statement_corrections` corrects a statement in the record's audit trail that
+a later [catalog revision](adding-materials-and-eos.md#changing-a-bundled-material)
+made false, without editing it: audit fields such as `finding` keep their
+original wording. Each entry of the list has exactly these keys:
+
+| Key | Meaning |
+| --- | --- |
+| `corrected_on` | ISO date of the correction |
+| `superseded_statement` | the false statement, quoted verbatim |
+| `fields` | every audit field that contains it, as dotted paths from the record's entry, list positions as integers (`evidence.reproduction.assessment.qualifications.1`) |
+| `correction` | what is true now |
+| `revision` | identifier of the catalog revision that made the statement false |
+
+A statement is corrected once per record. The block never changes how the
+record is read. Bundled materials add an entry with
+`scripts/apply_statement_corrections.py` (repository only), which checks that
+the statement is found verbatim in exactly the named fields and refuses one
+that `check.source_note` would still show; the material sheets print the
+correction in place of the statement.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

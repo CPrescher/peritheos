@@ -283,6 +283,7 @@ def to_v3(
         validate_check,
         validate_check_consistency,
         validate_check_text,
+        validate_statement_corrections,
         validate_superseded_material_text,
         validate_superseded_record_text,
     )
@@ -353,6 +354,8 @@ def to_v3(
             validate_check_consistency(record, location)
         if "superseded_record_text" in record:
             validate_superseded_record_text(record["superseded_record_text"], location)
+        if "statement_corrections" in record:
+            validate_statement_corrections(record["statement_corrections"], location)
         validate_check_text(record, document, location)
         evidence = _object(record.pop("evidence", {}), "evidence")
         if set(evidence) & (set(record) | EVIDENCE_RESERVED):

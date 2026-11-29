@@ -32,6 +32,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
 from collections.abc import Mapping
 from decimal import Decimal
 from functools import lru_cache
@@ -59,6 +60,19 @@ AUDIT_RECORD_KEYS = (
     "scope_history",
     "author_input_followup",
     "superseded_record_text",
+    "statement_corrections",
+)
+
+#: Keys of one ``statement_corrections`` entry, all required: the date of the
+#: correction, the superseded statement quoted verbatim, the audit fields it
+#: appears in (dotted paths from the record's audit entry, list positions as
+#: integers), the correction and the catalog revision that made it false.
+STATEMENT_CORRECTION_KEYS = (
+    "corrected_on",
+    "superseded_statement",
+    "fields",
+    "correction",
+    "revision",
 )
 
 #: Free-text record fields whose replaced original text a record keeps in its
@@ -69,13 +83,18 @@ SUPERSEDED_TEXT_FIELDS = ("label", "notes", "validity_notes", "thermal_notes")
 
 #: The material-level audit block: the replaced original of the material's
 #: top-level ``notes`` (``null``: absent before) with their ``superseded_on``,
-#: and of dataset text under ``datasets`` (``{dataset identifier: {field:
-#: original, "superseded_on": date}}``, fields from
+#: of a ``source`` text under ``source`` (``{field: original, "superseded_on":
+#: date}``, fields from :data:`SUPERSEDED_SOURCE_TEXT_FIELDS`) and of dataset
+#: text under ``datasets`` (``{dataset identifier: {field: original,
+#: "superseded_on": date}}``, fields from
 #: :data:`SUPERSEDED_DATASET_TEXT_FIELDS`). It sits at
 #: the top level of a sidecar (after ``material``) and of a complete inline
 #: document.
 MATERIAL_AUDIT_KEY = "superseded_material_text"
-SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes", "datasets")
+SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes", "source", "datasets")
+#: Free-text fields of the material's ``source`` object whose replaced
+#: original the material block keeps under ``source``.
+SUPERSEDED_SOURCE_TEXT_FIELDS = ("pattern_qualification",)
 #: Free-text fields of a dataset whose replaced original the material block
 #: keeps under ``datasets.<dataset identifier>``.
 SUPERSEDED_DATASET_TEXT_FIELDS = ("description", "notes")
@@ -1077,7 +1096,9 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
 
     The block keeps the original top-level ``notes`` of a material replaced by
     a text revision (``null``: absent before) with the ISO date
-    ``superseded_on`` of that revision, and under ``datasets`` the originals
+    ``superseded_on`` of that revision, under ``source`` the original of a
+    rewritten field of :data:`SUPERSEDED_SOURCE_TEXT_FIELDS` (a string) with
+    its own ``superseded_on``, and under ``datasets`` the originals
     of replaced dataset text: a non-empty object of dataset identifiers, each
     holding one or more of :data:`SUPERSEDED_DATASET_TEXT_FIELDS` (a string or
     ``null``), its own ``superseded_on`` and optionally ``declaration_sha256``,
@@ -1100,6 +1121,16 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
     notes = value.get("notes")
     if notes is not None and not isinstance(notes, str):
         raise EosmatError(f"{where}.notes must be a string or null")
+    if "source" in value:
+        # Only a field that was present can be rewritten, so the original is
+        # always a string.
+        source = value["source"]
+        _validate_superseded_block(
+            source, f"{where}.source", SUPERSEDED_SOURCE_TEXT_FIELDS
+        )
+        for key in SUPERSEDED_SOURCE_TEXT_FIELDS:
+            if key in source and not isinstance(source[key], str):
+                raise EosmatError(f"{where}.source.{key} must be a string")
     if "datasets" not in value:
         return
     datasets = value["datasets"]
@@ -1127,6 +1158,74 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
             text = fields.get(key)
             if text is not None and not isinstance(text, str):
                 raise EosmatError(f"{place}.{key} must be a string or null")
+
+
+#: A field named by a ``statement_corrections`` entry: dotted keys from the
+#: record's audit entry, list positions as integers.
+_CORRECTED_FIELD_PATH = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_]*(?:\.(?:[A-Za-z_][A-Za-z0-9_]*|[0-9]+))*"
+)
+
+
+def validate_statement_corrections(value: Any, location: str) -> None:
+    """Validate a record's ``statement_corrections`` audit block.
+
+    A non-empty list of entries, each with exactly the keys of
+    :data:`STATEMENT_CORRECTION_KEYS`: ``corrected_on`` (ISO date),
+    ``superseded_statement`` and ``correction`` (non-empty text),
+    ``revision`` (the identifier of the catalog revision that made the
+    statement false) and ``fields``, a non-empty list of distinct dotted paths
+    into the record's audit blocks (not into ``statement_corrections`` itself).
+    The block corrects statements without editing them; it never changes how
+    the record is read. Whether each statement is still found verbatim in its
+    fields is checked by the repository tool, not here.
+    """
+    where = f"{location}.statement_corrections"
+    if not isinstance(value, list) or not value:
+        raise EosmatError(f"{where} must be a non-empty array")
+    statements = []
+    for index, entry in enumerate(value):
+        place = f"{where}[{index}]"
+        if not isinstance(entry, Mapping):
+            raise EosmatError(f"{place} must be an object")
+        if set(entry) != set(STATEMENT_CORRECTION_KEYS):
+            raise EosmatError(
+                f"{place} must have exactly the keys "
+                f"{', '.join(STATEMENT_CORRECTION_KEYS)}"
+            )
+        try:
+            _validate_date(entry["corrected_on"], place)
+        except EosmatError:
+            raise EosmatError(
+                f"{place}.corrected_on must be an ISO date (YYYY-MM-DD)"
+            ) from None
+        for key in ("superseded_statement", "correction", "revision"):
+            if _blank(entry[key]):
+                raise EosmatError(f"{place}.{key} must be a non-empty string")
+        fields = entry["fields"]
+        if (
+            not isinstance(fields, list)
+            or not fields
+            or not all(isinstance(f, str) for f in fields)
+            or len(set(fields)) != len(fields)
+        ):
+            raise EosmatError(
+                f"{place}.fields must be a non-empty array of distinct paths"
+            )
+        for path in fields:
+            head = path.split(".", 1)[0]
+            if (
+                not _CORRECTED_FIELD_PATH.fullmatch(path)
+                or head not in AUDIT_RECORD_KEYS
+                or head == "statement_corrections"
+            ):
+                raise EosmatError(
+                    f"{place}.fields: {path!r} is not a dotted path into the "
+                    "record's audit blocks"
+                )
+        statements.append(entry["superseded_statement"])
+    if len(set(statements)) != len(statements):
+        raise EosmatError(f"{where} corrects one statement twice")
 
 
 def _validate_superseded_block(value: Any, where: str, fields: tuple[str, ...]) -> None:
@@ -1396,6 +1495,10 @@ def validate_sidecar(sidecar: Any, material: str) -> None:
             validate_superseded_record_text(
                 entry["superseded_record_text"], f"audit sidecar entry {identifier!r}"
             )
+        if "statement_corrections" in entry:
+            validate_statement_corrections(
+                entry["statement_corrections"], f"audit sidecar entry {identifier!r}"
+            )
     if MATERIAL_AUDIT_KEY in sidecar:
         validate_superseded_material_text(
             sidecar[MATERIAL_AUDIT_KEY], f"audit sidecar for {material!r}"
@@ -1527,7 +1630,9 @@ __all__ = [
     "REPRODUCTION_HEADLINES",
     "SUPERSEDED_DATASET_TEXT_FIELDS",
     "SUPERSEDED_MATERIAL_TEXT_FIELDS",
+    "SUPERSEDED_SOURCE_TEXT_FIELDS",
     "SUPERSEDED_TEXT_FIELDS",
+    "STATEMENT_CORRECTION_KEYS",
     "audit_entry",
     "check_block",
     "compared_scope",
@@ -1539,6 +1644,7 @@ __all__ = [
     "source_note",
     "split_document",
     "usage_warning",
+    "validate_statement_corrections",
     "validate_check_text",
     "validate_superseded_material_text",
     "validate_superseded_record_text",

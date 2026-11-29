@@ -45,6 +45,16 @@ pub const AUDIT_RECORD_KEYS: &[&str] = &[
     "scope_history",
     "author_input_followup",
     "superseded_record_text",
+    "statement_corrections",
+];
+
+/// Keys of one `statement_corrections` entry, all required.
+const STATEMENT_CORRECTION_KEYS: &[&str] = &[
+    "corrected_on",
+    "superseded_statement",
+    "fields",
+    "correction",
+    "revision",
 ];
 
 /// Free-text record fields whose replaced original text a record keeps in its
@@ -1791,9 +1801,106 @@ pub(super) fn validate_superseded_record_text(
     Ok(())
 }
 
+/// Validate a record's `statement_corrections` audit block.
+///
+/// A non-empty array of entries, each with exactly the keys of
+/// [`STATEMENT_CORRECTION_KEYS`]: `corrected_on` (ISO date),
+/// `superseded_statement`, `correction` and `revision` (non-empty text) and
+/// `fields`, a non-empty array of distinct dotted paths into the record's
+/// audit blocks (list positions as integers, never `statement_corrections`
+/// itself). It corrects statements without editing them and never changes how
+/// the record is read.
+pub(super) fn validate_statement_corrections(
+    value: &Value,
+    location: &str,
+) -> Result<(), EosmatError> {
+    let place = format!("{location}.statement_corrections");
+    let entries = value
+        .as_array()
+        .filter(|entries| !entries.is_empty())
+        .ok_or_else(|| invalid_document(format!("{place} must be a non-empty array")))?;
+    let mut statements = BTreeSet::new();
+    for (index, entry) in entries.iter().enumerate() {
+        let at = format!("{place}[{index}]");
+        let entry = entry
+            .as_object()
+            .ok_or_else(|| invalid_document(format!("{at} must be an object")))?;
+        let keys: BTreeSet<&str> = entry.keys().map(String::as_str).collect();
+        let expected: BTreeSet<&str> = STATEMENT_CORRECTION_KEYS.iter().copied().collect();
+        if keys != expected {
+            return Err(invalid_document(format!(
+                "{at} must have exactly the keys {}",
+                STATEMENT_CORRECTION_KEYS.join(", ")
+            )));
+        }
+        if !entry
+            .get("corrected_on")
+            .and_then(Value::as_str)
+            .is_some_and(is_iso_date)
+        {
+            return Err(invalid_document(format!(
+                "{at}.corrected_on must be an ISO date (YYYY-MM-DD)"
+            )));
+        }
+        for key in ["superseded_statement", "correction", "revision"] {
+            let text = entry.get(key).and_then(Value::as_str).unwrap_or_default();
+            if text.trim().is_empty() {
+                return Err(invalid_document(format!(
+                    "{at}.{key} must be a non-empty string"
+                )));
+            }
+        }
+        let fields: Option<Vec<&str>> = entry
+            .get("fields")
+            .and_then(Value::as_array)
+            .and_then(|fields| fields.iter().map(Value::as_str).collect());
+        let fields = fields
+            .filter(|fields| {
+                !fields.is_empty() && fields.iter().collect::<BTreeSet<_>>().len() == fields.len()
+            })
+            .ok_or_else(|| {
+                invalid_document(format!(
+                    "{at}.fields must be a non-empty array of distinct paths"
+                ))
+            })?;
+        for path in fields {
+            let mut segments = path.split('.');
+            let head = segments.next().unwrap_or_default();
+            let identifier = |text: &str| {
+                text.chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+                    && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            };
+            let valid = identifier(head)
+                && AUDIT_RECORD_KEYS.contains(&head)
+                && head != "statement_corrections"
+                && segments.all(|segment| {
+                    identifier(segment)
+                        || (!segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()))
+                });
+            if !valid {
+                return Err(invalid_document(format!(
+                    "{at}.fields: {path:?} is not a dotted path into the record's audit blocks"
+                )));
+            }
+        }
+        if !statements.insert(entry["superseded_statement"].as_str().unwrap_or_default()) {
+            return Err(invalid_document(format!(
+                "{place} corrects one statement twice"
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Fields of the material-level `superseded_material_text` block besides
 /// `superseded_on`.
-const SUPERSEDED_MATERIAL_TEXT_FIELDS: &[&str] = &["notes", "datasets"];
+const SUPERSEDED_MATERIAL_TEXT_FIELDS: &[&str] = &["notes", "source", "datasets"];
+
+/// Free-text fields of the material's `source` object whose original the
+/// material block keeps under `source`.
+const SUPERSEDED_SOURCE_TEXT_FIELDS: &[&str] = &["pattern_qualification"];
 
 /// Free-text dataset fields whose original the material block keeps under
 /// `datasets.<dataset identifier>`.
@@ -1803,7 +1910,9 @@ const SUPERSEDED_DATASET_TEXT_FIELDS: &[&str] = &["description", "notes"];
 ///
 /// The block keeps the original top-level `notes` of a material replaced by a
 /// text revision (`null`: absent before) with the ISO date `superseded_on` of
-/// that revision, and under `datasets` the originals of replaced dataset text:
+/// that revision, under `source` the original of a rewritten field of
+/// [`SUPERSEDED_SOURCE_TEXT_FIELDS`] (a string) with its own `superseded_on`,
+/// and under `datasets` the originals of replaced dataset text:
 /// a non-empty object of dataset identifiers, each holding one or more of
 /// [`SUPERSEDED_DATASET_TEXT_FIELDS`] (a string or `null`), its own
 /// `superseded_on` and optionally `declaration_sha256`, the hash of the whole
@@ -1851,6 +1960,9 @@ pub(super) fn validate_superseded_material_text(
         return Err(invalid_document(format!(
             "{place}.notes must be a string or null"
         )));
+    }
+    if let Some(source) = object.get("source") {
+        validate_superseded_source_text(source, &format!("{place}.source"))?;
     }
     let Some(datasets) = object.get("datasets") else {
         return Ok(());
@@ -1907,6 +2019,38 @@ pub(super) fn validate_superseded_material_text(
                     "{at}.{key} must be a string or null"
                 )));
             }
+        }
+    }
+    Ok(())
+}
+
+/// The `source` entry of a `superseded_material_text` block: the original of
+/// each rewritten field of [`SUPERSEDED_SOURCE_TEXT_FIELDS`] (a string; only a
+/// present field is rewritten) and its own `superseded_on`.
+fn validate_superseded_source_text(source: &Value, at: &str) -> Result<(), EosmatError> {
+    let fields = source
+        .as_object()
+        .ok_or_else(|| invalid_document(format!("{at} must be an object")))?;
+    let unknown: BTreeSet<&str> = fields
+        .keys()
+        .map(String::as_str)
+        .filter(|key| *key != "superseded_on" && !SUPERSEDED_SOURCE_TEXT_FIELDS.contains(key))
+        .collect();
+    if !unknown.is_empty() {
+        return Err(invalid_document(format!(
+            "{at} has unknown fields {unknown:?}"
+        )));
+    }
+    if !SUPERSEDED_SOURCE_TEXT_FIELDS
+        .iter()
+        .any(|key| fields.contains_key(*key))
+    {
+        return Err(invalid_document(format!("{at} names no superseded field")));
+    }
+    validate_superseded_on(fields, at)?;
+    for key in SUPERSEDED_SOURCE_TEXT_FIELDS {
+        if fields.get(*key).is_some_and(|text| !text.is_string()) {
+            return Err(invalid_document(format!("{at}.{key} must be a string")));
         }
     }
     Ok(())
@@ -2048,6 +2192,9 @@ pub(super) fn validate_sidecar(sidecar: &Value, material: &str) -> Result<(), Eo
         }
         if let Some(block) = entry.get("superseded_record_text") {
             validate_superseded_record_text(block, &format!("audit sidecar entry {identifier:?}"))?;
+        }
+        if let Some(block) = entry.get("statement_corrections") {
+            validate_statement_corrections(block, &format!("audit sidecar entry {identifier:?}"))?;
         }
     }
     if let Some(block) = object.get("superseded_material_text") {
