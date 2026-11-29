@@ -615,6 +615,17 @@ above. Decide first, from the code and the numbers, that the fresh row is the
 right one: a reassessment of a `refit_ledger_stale` row replaces the saved
 numbers with this machine's.
 
+"Fixed" means held fixed in the final regression. In a staged fit whose
+first stage determines a coefficient that the final stage holds fixed (K0
+from 300 K data, then a thermal fit with K0 held), the record marks that
+coefficient `fixed` (a `set_fields` change of its `fixed` flag). The
+validator then moves its comparison unchanged from the row's `parameters` to
+`first_stage_parameters` (copied to the assessment's
+`fit.first_stage_parameters`), removes it from `free_parameters` and lists it
+in `fixed_parameters`; the row's status, published values and errors are not
+recomputed. It does so only where the row shows the stage: its `stages`, or
+the coefficients the producing script names as `first_stage_coefficients`.
+
 The **rights statement** is required because the rights review
 (`docs/data/eos-structure-rights-policy.json`) pins the whole reviewed content
 of each material. It names who reviewed and when, and states what was

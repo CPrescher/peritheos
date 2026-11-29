@@ -1101,3 +1101,82 @@ def test_recommendation_reason_is_stated_once_in_the_qualification():
         row["recommendation_date"]
         == record["scientific_validation"]["recommendation_date"]
     )
+
+
+def _staged_row():
+    """A two-stage row: K0 from a cold stage, then held in the final stage."""
+    comparison = {
+        "parameter": "K0",
+        "published": 223.2,
+        "published_error": 0.2,
+        "refit": 223.17,
+        "refit_error": 0.57,
+        "similar": True,
+    }
+    return {
+        "status": "parity",
+        "free_parameters": ["K0", "alpha1"],
+        "fixed_parameters": ["V0"],
+        "parameters": [
+            comparison,
+            {"parameter": "alpha1", "published": 1e-9, "refit": 1.1e-9},
+        ],
+        "stages": [
+            {"stage": "cold", "free_parameters": ["K0"], "fixed_parameters": ["V0"]},
+            {
+                "stage": "thermal",
+                "free_parameters": ["alpha1"],
+                "fixed_parameters": ["V0", "K0"],
+            },
+        ],
+    }
+
+
+def test_a_first_stage_coefficient_held_fixed_is_a_stage_result():
+    from scripts.validate_primary_eos_refits import (
+        FIRST_STAGE_HINT,
+        FIRST_STAGE_KEY,
+        separate_first_stage,
+    )
+
+    row = _staged_row()
+    # While the record leaves K0 free, the row is unchanged.
+    assert separate_first_stage(row, ["V0"]) == row
+    held = separate_first_stage(row, ["V0", "K0"])
+    assert [p["parameter"] for p in held["parameters"]] == ["alpha1"]
+    # The first-stage comparison is kept verbatim, nothing is recomputed.
+    assert held[FIRST_STAGE_KEY] == [row["parameters"][0]]
+    assert held["free_parameters"] == ["alpha1"]
+    assert held["fixed_parameters"] == ["V0", "K0"]
+    assert held["status"] == row["status"]
+    # The derived assessment compares alpha1 and keeps K0's stage result.
+    from scripts.standardize_reconstruction_metadata import assessment_for_record
+
+    assessment = assessment_for_record(
+        {"identifier": "x"}, {**held, "record_identifier": "x"}
+    )
+    assert [p["parameter"] for p in assessment["parameters"]] == ["alpha1"]
+    assert assessment["fit"][FIRST_STAGE_KEY] == held[FIRST_STAGE_KEY]
+    assert "K0" not in assessment["fit"]["free_parameters"]
+    # A producer without stages names the coefficient (any prefix); the
+    # hint itself is never stored.
+    hinted = {
+        **{k: v for k, v in row.items() if k != "stages"},
+        "parameters": [{**row["parameters"][0], "parameter": "rt_eos.K0"}],
+        FIRST_STAGE_HINT: ["rt_eos.K0"],
+    }
+    result = separate_first_stage(hinted, ["K0"])
+    assert FIRST_STAGE_HINT not in result
+    assert result["parameters"] == []
+    assert result[FIRST_STAGE_KEY][0]["parameter"] == "rt_eos.K0"
+    assert FIRST_STAGE_HINT not in separate_first_stage(hinted, [])
+    # A coefficient fixed in the record but not determined by an earlier
+    # stage stays compared (the revision tool then refuses the record).
+    unstaged = {k: v for k, v in row.items() if k != "stages"}
+    assert separate_first_stage(unstaged, ["K0"]) == unstaged
+
+
+def test_the_saved_ledger_has_no_first_stage_hint():
+    from scripts.validate_primary_eos_refits import FIRST_STAGE_HINT
+
+    assert not any(FIRST_STAGE_HINT in row for row in load_ledger()["records"])

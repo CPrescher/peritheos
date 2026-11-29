@@ -84,6 +84,9 @@ FIT_FIELDS = (
     "published_ruby_parameters",
     "sensitivity_fit_ruby_parameters",
     "stages",
+    # A staged fit's first-stage comparisons of coefficients the final
+    # regression holds fixed (validate_primary_eos_refits.FIRST_STAGE_KEY).
+    "first_stage_parameters",
 )
 
 

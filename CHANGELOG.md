@@ -128,6 +128,16 @@ All notable changes to Peritheos are documented here. The project follows
   now say that their 0.683 confidence level assumes a normal distribution,
   where the text said the confidence fraction is not specified. Values and
   errors are unchanged.
+- A staged fit whose first stage determines a coefficient that the final
+  regression holds fixed can mark it `fixed` in its record ("fixed" means
+  held fixed in the final regression). `scripts/validate_primary_eos_refits.py`
+  then keeps that coefficient's comparison, unchanged, under the row's
+  `first_stage_parameters` (and the assessment's `fit.first_stage_parameters`)
+  instead of comparing it as a free coefficient of the final fit, and lists
+  it as fixed. Statuses, published values and errors are not recomputed. The
+  Komabayashi (2008) post-perovskite, Fei (2007) NaCl-B2 and Hirose/Fei gold
+  refit rows show their first stage; no row changes until their records mark
+  the coefficient fixed.
 - A catalog revision can change a record that
   `docs/data/uncertainty-reconstruction-inputs.json` pins by digest: the pin
   is checked on the record as it was before any revision. The RbCl record of

@@ -5444,6 +5444,77 @@ def _argon_combined_registered_refit_outcome(record: dict[str, Any]) -> dict[str
     }
 
 
+#: Row key of a staged fit's first-stage coefficient comparisons: a
+#: coefficient determined in an earlier stage and held fixed in the final
+#: regression, which the record marks ``fixed`` (see
+#: :func:`separate_first_stage`).
+FIRST_STAGE_KEY = "first_stage_parameters"
+#: Outcome key by which a ledger producer names the compared coefficients its
+#: earlier stage determines (comparison names, such as ``rt_eos.K0_prime``).
+#: ``validate_all`` removes it before the row is stored; a producer whose
+#: outcome lists ``stages`` needs no hint.
+FIRST_STAGE_HINT = "first_stage_coefficients"
+
+
+def _bare(name: Any) -> str:
+    return str(name).split(".")[-1]
+
+
+def first_stage_coefficients(outcome: dict[str, Any]) -> list[str]:
+    """Coefficients an earlier stage determines and the final stage holds fixed.
+
+    From the producer's hint (:data:`FIRST_STAGE_HINT`) and, for a row with
+    ``stages``, every name free in a stage before the last and fixed in the
+    last. Bare names (``K0_prime`` for ``rt_eos.K0_prime``).
+    """
+    names = [_bare(name) for name in outcome.get(FIRST_STAGE_HINT) or ()]
+    stages = outcome.get("stages")
+    if isinstance(stages, list) and len(stages) > 1:
+        final = {_bare(n) for n in stages[-1].get("fixed_parameters") or ()}
+        for stage in stages[:-1]:
+            for name in stage.get("free_parameters") or ():
+                if _bare(name) in final:
+                    names.append(_bare(name))
+    return list(dict.fromkeys(names))
+
+
+def separate_first_stage(
+    row: dict[str, Any], record_fixed: list[str]
+) -> dict[str, Any]:
+    """Treat a first-stage coefficient the record holds fixed as a stage result.
+
+    "Fixed" means held fixed in the final regression. When the record marks
+    a coefficient fixed that the row compares, and the row shows that an
+    earlier stage determined it (:func:`first_stage_coefficients`), its
+    comparison entry moves unchanged from ``parameters`` to
+    :data:`FIRST_STAGE_KEY`, the name leaves ``free_parameters`` and joins
+    ``fixed_parameters``. Nothing is recomputed: published values, errors,
+    the stage's refit numbers and the row's ``status`` stay as they are.
+    Without such a coefficient only the producer's hint is removed.
+    """
+    result = dict(row)
+    staged = set(first_stage_coefficients(result))
+    result.pop(FIRST_STAGE_HINT, None)
+    held = {_bare(name) for name in record_fixed} & staged
+    moved = [p for p in result.get("parameters") or [] if _bare(p["parameter"]) in held]
+    if not moved:
+        return result
+    names = [_bare(p["parameter"]) for p in moved]
+    result["parameters"] = [
+        p for p in result["parameters"] if _bare(p["parameter"]) not in held
+    ]
+    result[FIRST_STAGE_KEY] = copy.deepcopy(moved)
+    if "free_parameters" in result:
+        result["free_parameters"] = [
+            n for n in result["free_parameters"] if _bare(n) not in held
+        ]
+    fixed = list(result.get("fixed_parameters") or [])
+    result["fixed_parameters"] = fixed + [
+        n for n in names if n not in {_bare(f) for f in fixed}
+    ]
+    return result
+
+
 def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
     """The refit ledger; ``materials`` limits it to those materials' rows.
 
@@ -5908,7 +5979,9 @@ def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
 
             outcome = augment_outcome(record, outcome)
             outcome = augment_parameter_scope(record, outcome)
-            results.append({**base, **outcome})
+            results.append(
+                separate_first_stage({**base, **outcome}, base["fixed_parameters"])
+            )
 
     from scripts.forsterite_reproduce_katsura_2022 import LEDGER_PARITY_POLICY
     from scripts.reconstruct_similar_eos_uncertainties import COMBINED_ERROR_POLICY
@@ -6241,6 +6314,11 @@ def render_markdown(ledger: dict[str, Any]) -> str:
             params.append(
                 f"`{parameter['parameter']}` {_fmt(parameter['published'])} → "
                 f"{_fmt(parameter['refit'])}"
+            )
+        for parameter in item.get(FIRST_STAGE_KEY, []):
+            params.append(
+                f"`{parameter['parameter']}` {_fmt(parameter['published'])} → "
+                f"{_fmt(parameter['refit'])} (first stage)"
             )
         data = ", ".join(item["dataset_identifiers"]) or item["primary_data_status"]
         reason = item.get("reason") or item.get("qualification")

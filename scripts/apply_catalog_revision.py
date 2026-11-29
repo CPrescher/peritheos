@@ -1677,11 +1677,19 @@ def _row_disagreements(
     compares: a reassessed record keeps its fixed flags, and a staged
     reproduction may hold free record coefficients at their published values
     (a thermal stage on a published isotherm), but a compared coefficient
-    must be free in the record and in the reproduction alike.
+    must be free in the record and in the reproduction alike. A first-stage
+    coefficient of a staged fit (``first_stage_parameters``) is not compared
+    as a refit coefficient: the record marks it fixed, as the final
+    regression holds it, and its published value and error must still match.
     """
     items = _parameter_items(record)
     found = []
-    for entry in row.get("parameters") or []:
+    # A staged fit's first-stage comparisons (coefficients its final
+    # regression holds fixed) keep the record's published values too.
+    for entry in [
+        *(row.get("parameters") or []),
+        *(row.get("first_stage_parameters") or []),
+    ]:
         name = str(entry.get("parameter", "")).split(".")[-1]
         item = items.get(name)
         if item is None or (names is not None and name not in names):
