@@ -2,6 +2,16 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "akimotoite",
+  "superseded_material_text": {
+    "datasets": {
+      "dorogokupets_2015_akimotoite_298k_reconstruction": {
+        "description": "Recoverable 298 K akimotoite slice of the Dorogokupets et al. joint optimization, including Wang and preserving both non-independent Reynard ruby and ice-VII pressure assignments.",
+        "notes": "This is a partial fit reconstruction, not the full joint thermoelastic optimization. The complete Wang P-V-T and Zhou elasticity source tables are bundled; the remaining limitation is the unpublished joint residual construction/fixed-free mask and the still-unbundled Ashida thermal constraints.",
+        "declaration_sha256": "5c5862f9d954a11018ad8fd6387ed6af89b8a3e9cf36f2893c67b8ff5b5f796d",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "akimotoite_karki_2002_static_bm4_1": {
       "pressure_calibration": {

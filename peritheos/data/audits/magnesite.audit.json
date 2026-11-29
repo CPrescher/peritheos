@@ -4,7 +4,14 @@
   "material": "magnesite",
   "superseded_material_text": {
     "notes": "Imported 12.08.2026 from a beamline jcpds collection. Source file(s): JCPDS/current user/jcpds/mgco3.jcpds. Ambient structure coordinates: Markgraf and Reeder, American Mineralogist 70, 590-600 (1985).",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "magnesite_vocadlo_1999_table1_energy_volume": {
+        "notes": "The two printed 'per formula unit' column labels are internally inconsistent with the article's 30-atom calculation cell, V0=287.49 A^3, Figure 1, and the Table 1 pressures. The typed columns preserve the numerically demonstrated conventional-cell basis; source_reported_unit and the EOS record's audit_corrections retain the literal headers.",
+        "declaration_sha256": "e2baed122d2317afffdc23b875a779a866b5ba59c709bdaaf24c0de3b1e205e4",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "magnesite_ross_1997_bm3_1": {

@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "iron_carbide_fe7c3",
+  "superseded_material_text": {
+    "datasets": {
+      "iron_carbide_fe7c3_prescher_2015_table_s4_compression": {
+        "notes": "Parenthesized last-digit uncertainties are separated from the printed values without assigning a confidence level. The 140.3 GPa row has no printed uncertainty for b. Table S4 should not be used for scientific calculations, EOS fitting or pressure calibration. Retained for provenance only: its CIF-derived cell values differ from the recovered author EOS fit inputs, and matching CrysAlis logs and exports contain inconsistent cell representations.",
+        "declaration_sha256": "c47ddd59850f9844c3fd256aee8f67eb57cb5fdcfd310dcf00a5066b75428dd3",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "iron_carbide_fe7c3_prescher_2015_bm3_1": {
       "pressure_calibration": {

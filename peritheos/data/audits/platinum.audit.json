@@ -2,7 +2,22 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "platinum",
-  "superseded_material_text": {"notes": "Platinum (JCPDS 4-0802, EOS from Holmes)", "superseded_on": "2026-11-28"},
+  "superseded_material_text": {
+    "notes": "Platinum (JCPDS 4-0802, EOS from Holmes)",
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "platinum_arblaster_1997_table2_expansion": {
+        "notes": "Audit evidence only, not fit_datasets. Published calculated pressures and inferred electronic residuals are not independent observations.",
+        "declaration_sha256": "173d84412a1d2a64a26b70a5626364bc5ab95cd52aeca41944e2c125f2c2e99c",
+        "superseded_on": "2026-11-29"
+      },
+      "tsuchiya_kawamura_2002_table1_electronic_pressure": {
+        "notes": "First-principles pressure input, not experimental observations or Matsui fit_datasets. Raw 0 K-referenced pressures; subtract at Tr once. Linear interpolation is an implementation choice; no error bars or analytic coefficients published. Preserve printed Pt 2100 K=0.95 GPa.",
+        "declaration_sha256": "7debf163e10be54d997d7c4684f23337a4c5387634e303d8c959b1efbae31ca4",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "platinum_sakai_2025_rydberg_stacey_1": {
       "network_reconstruction_audit": {

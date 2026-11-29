@@ -4,7 +4,14 @@
   "material": "nickel",
   "superseded_material_text": {
     "notes": "The lattice parameter is calculated from the fitted 300 K atomic reference volume. PhaseSmith calculates powder reflections and intensities from the ideal fcc structure.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "campbell_2009_independent_buffer_polynomial_grid": {
+        "notes": "Calculated model output on 0-100 GPa and 1000-2600 K grid. A polynomial approximation, not thermochemical reintegration or a validated replacement EOS. IW actual maximum mismatch is 0.0513611263 versus source stated 0.046; NNO maximum is 0.0538999287. Original integration table and scientific dispositions are preserved. Not used for EOS fitting or validation promotion.",
+        "declaration_sha256": "900ec8320060741786fc81a9306a664d629d359bcdc45e87b59a4d7913e8eb0b",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "nickel_dewaele_2008_table4_vinet": {

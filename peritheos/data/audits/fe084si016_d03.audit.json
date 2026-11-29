@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "fe084si016_d03",
+  "superseded_material_text": {
+    "datasets": {
+      "fischer_2014_table_s1_pvt": {
+        "notes": "Original numerical precision is retained. Source zero uncertainties remain zero, blank uncertainties remain blank. No open data license was identified. The CSV contains factual measurements, not the source table image or layout. Sample temperatures already include the source gradient correction and must not be corrected again. Asterisks are recorded in source_flags and their numeric fields left blank: * means one d-spacing, uncertainty undefined; ** in Table S2 means phase detected but no reliable lattice parameter. The exceptional S2 row 62 marks both phase columns **, which is preserved without repair. Derived cubic volumes are a^3; hcp volumes are sqrt(3)/2*a^3*(c/a). Covariance of a and c/a is not given, so no independent-error volume sigma is fabricated. The complete S2 data also support the withheld B2 audit. KBr lattice uncertainties are standard errors across indexed d-spacings; pressure errors propagate marker lattice and temperature uncertainty. The 2012 source also identifies sample lattice errors as standard errors. The 2014 temperature errors combine 100 K analytical uncertainty, differences between the two sample sides and thickness correction; no confidence level is specified.",
+        "declaration_sha256": "74b8c59c45f0c11d371e358cacd72b0a1910bb8ac024528916b0d97781ac3d12",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "fe084si016_d03_fischer_2014_bm3_1": {
       "pressure_calibration": {

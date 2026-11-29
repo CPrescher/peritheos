@@ -4,7 +4,15 @@
   "material": "mgsio3_liquid",
   "superseded_material_text": {
     "notes": "A non-crystalline material card. The format's cell-volume unit is used as a one-formula-unit volume basis.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "mgsio3_liquid_akins_2004_mosenfelder_2009_rereduced_melt": {
+        "description": "The three Akins et al. (2004) enstatite shock states assigned to melt in the official Mosenfelder et al. (2009) author-team re-reduction and used for the bounded validation reconstruction.",
+        "notes": "Shock velocity is measured from streak-camera records. Particle velocity, pressure, shock density, and internal energy are calculated by impedance matching. The phase-state label is an interpretation. The diagnostic fit compares theoretical Hugoniot pressure with these reduced states and does not regress the stored BM3 directly against P-rho.",
+        "declaration_sha256": "5bf26db6c2f468900e264fb90ea434194b99cbcf5670ba486ae2659d8ce36c5d",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "mgsio3_liquid_akins_2004_adiabatic_bm3": {

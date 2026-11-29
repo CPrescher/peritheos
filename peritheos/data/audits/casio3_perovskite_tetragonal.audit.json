@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "casio3_perovskite_tetragonal",
+  "superseded_material_text": {
+    "datasets": {
+      "casio3_perovskite_tetragonal_shim_2002_figure2a_digitized": {
+        "notes": "Supporting comparison dataset for the published BM3, with source_refinement preserved per row. P4/mmm pseudocell volumes have Z=1; space-group identity remains unresolved. Measurements followed laser annealing and quench; these are not simultaneous high-temperature data. Extra stored decimals allow reproducible extraction and conversion, not extra experimental precision. No new published-fit manifest, coefficients or pressure calibration is assigned. Contributor transcription/normalization/metadata rights do not replace third-party source rights. Diagnostic fits use printed pressures with digitized volumes and source error bars.",
+        "declaration_sha256": "75b5c74d4e56b48404d9b883065109e8abe4506113b648d352c38bfd1f2b68e7",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "casio3_perovskite_tetragonal_shim_2002_bm3_1": {
       "pressure_calibration": {

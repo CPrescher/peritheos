@@ -4,7 +4,15 @@
   "material": "kbr_b2",
   "superseded_material_text": {
     "notes": "The B2 CsCl-type reference cell is calculated from the fictive zero-pressure V0 used by the EoS. PhaseSmith calculates powder reflections and intensities from the ideal structure.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "kbr_b2_dewaele_2012_table1_compression": {
+        "description": "Complete 121-row 298 K KBR B2 compression table from five runs.",
+        "notes": "The paper reports pressure uncertainty below 2% through 162 GPa and relative volume uncertainty below 0.001 under 50 GPa and below 0.005 above 50 GPa; row-wise values are not printed. The KCl value at 3.45 GPa is transcribed as 47.783 angstrom^3 rather than the text extractor's dropped leading 4.",
+        "declaration_sha256": "bf05ecbb0c336d27bfa0217bcc648dc589bcb60c77d89bc54c0841aa1785fc25",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "kbr_b2_dewaele_2012_vinet_1": {

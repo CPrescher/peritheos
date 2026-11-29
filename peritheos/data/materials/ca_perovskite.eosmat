@@ -1480,7 +1480,7 @@
         "media_type": "text/csv"
       },
       "used_by_eos_records": ["ca_perovskite_shim_2000_dac_only_bm3_mgd_4"],
-      "notes": "Table 1 is printed as parallel blocks. Rows are normalized as all 17 experiment-1/NaCl entries followed by all 17 experiments-2-to-4/argon entries, preserving the source order within each block. Every parenthetical value is expanded as the source's estimated 1-sigma uncertainty. The two greater-than-90-GPa observations shown only in Figures 7-8 were excluded from all reported fits because Pt and Ar diffraction peaks overlapped; they are not part of Table 1 and are not digitized here. This dataset is complete for the published DAC-only alternative, but not for the preferred combined fit, whose exact combined-fit selection remains unaudited. The full Wang et al. (1996) Table 1 is now bundled separately as ca_perovskite_wang_1996_table1_pvt."
+      "notes": "Table 1 is printed as parallel blocks. Rows are normalized as all 17 experiment-1/NaCl entries followed by all 17 experiments-2-to-4/argon entries, preserving the source order within each block. Every parenthetical value is expanded as the source's estimated 1-sigma uncertainty. The two greater-than-90-GPa observations shown only in Figures 7-8 were excluded from all reported fits because Pt and Ar diffraction peaks overlapped; they are not part of Table 1 and are not digitized here. This dataset is complete for the published DAC-only alternative, but not for the preferred combined fit, whose exact row selection has not been checked. The full Wang et al. (1996) Table 1 is a separate dataset."
     },
     {
       "identifier": "ca_perovskite_mao_1989_table1_compression",
@@ -1614,7 +1614,7 @@
         "media_type": "text/csv"
       },
       "used_by_eos_records": ["ca_perovskite_wang_1996_preferred_bm3"],
-      "notes": "The 12 observations at 2.66-10.07 GPa have fit_included=1. The two lower-pressure states have fit_included=0 because the authors attribute their high differential stress to amorphization and explicitly omit them. Pressures and temperatures are transcribed at the precision printed in Table 1. Audit 2026-10-08: the printed footnote glyphs after 1.13 and 0.59 GPa had been misread as trailing digits; corrected the two excluded pressures from 1.137 and 0.595 GPa. The 12 fit-included rows are unchanged. This is a subset of the full Table 1 dataset; do not concatenate them as independent observations.",
+      "notes": "The 12 observations at 2.66-10.07 GPa have fit_included=1. The two lower-pressure states have fit_included=0 because the authors attribute their high differential stress to amorphization and explicitly omit them. Pressures and temperatures are transcribed at the precision printed in Table 1. The two excluded pressures are 1.13 and 0.59 GPa; an earlier transcription misread the footnote marks after them as digits (1.137 and 0.595 GPa); the 12 fit-included rows were unaffected. This is a subset of the full Table 1 dataset; do not combine the two as independent observations.",
       "provenance": {
         "type": "transcribed_from_table",
         "audit_date": "2026-10-08",
@@ -1748,7 +1748,7 @@
         "temperature": "No row-wise temperature uncertainty is printed in Table 1; the experimental section gives a general 50-100 K uncertainty.",
         "fit": "The source does not state weights or a confidence convention for fitted-parameter uncertainties. Numerical protocol discrimination supports ordinary unweighted pressure residuals with residual-variance covariance scaling."
       },
-      "notes": "All 144 printed rows are retained, including repeated observations. The CSV contains only factual numbers and minimal source-order labels, not article prose, table imagery, or the publisher's layout. It is distinct from the removed Sun et al. (2010) theoretical benchmark."
+      "notes": "All 144 printed rows are retained, including repeated observations. The CSV contains only factual numbers and minimal source-order labels, not article prose, table imagery, or the publisher's layout. It is not the Sun et al. (2010) theoretical benchmark, which is no longer in the catalog."
     },
     {
       "identifier": "ca_perovskite_wang_weidner_1994_figure3_digitized",
@@ -1874,7 +1874,7 @@
       ],
       "used_by_eos_records": ["ca_perovskite_fu_2023_bm3_mgd_refit", "ca_perovskite_fu_2023_candidate_data_unweighted_bm3_mgd_refit"],
       "license": "CC0-1.0 applies only to Peritheos contributors' transcription, column naming, normalization, and arrangement. Source measurements remain attributed to Sun et al. (2016) and Gréaux et al. (2019); no CC license is asserted for their articles or source files. See datasets/ca-perovskite-fu-2023-observations.LICENSE.md.",
-      "notes": "The legacy identifier ending in _external is retained for compatibility; rows are now bundled. Sun row order references the existing 144-row transcription; rows above 2200 K are excluded. Gréaux source_order indexes the 34 cubic Figure 3b observations, excluding the tetragonal Figure 3a sheet. Uses measured PNaCl, not derived PFS. V=116.162/(0.602214076*rho), KS=rho*(Vp^2-4*Vs^2/3), mu=rho*Vs^2. Cubic CaSiO3 has Z=1, so formula-unit and conventional-cell volumes coincide. Empty Sun elastic cells denote unavailable observations. These are experimental constraints, not model-generated checkpoints.",
+      "notes": "The identifier ends in _external for compatibility; the rows are bundled. Sun row order references the existing 144-row transcription; rows above 2200 K are excluded. Gréaux source_order indexes the 34 cubic Figure 3b observations, excluding the tetragonal Figure 3a sheet. Uses measured PNaCl, not derived PFS. V=116.162/(0.602214076*rho), KS=rho*(Vp^2-4*Vs^2/3), mu=rho*Vs^2. Cubic CaSiO3 has Z=1, so formula-unit and conventional-cell volumes coincide. Empty Sun elastic cells denote unavailable observations. These are experimental constraints, not model-generated checkpoints.",
       "resource": {
         "path": "datasets/ca-perovskite-fu-2023-candidate-observations.csv",
         "sha256": "8fd3515516cc18a80c5c7c527613c3cc30a56c772da3a710b538b514672117c6",

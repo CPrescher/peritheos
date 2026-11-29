@@ -169,7 +169,7 @@
     {
       "identifier": "mgsio3_liquid_akins_2004_mosenfelder_2009_rereduced_melt",
       "kind": "shock_hugoniot",
-      "description": "The three Akins et al. (2004) enstatite shock states assigned to melt in the official Mosenfelder et al. (2009) author-team re-reduction and used for the bounded validation reconstruction.",
+      "description": "The three Akins et al. (2004) enstatite shock states assigned to melt in the official Mosenfelder et al. (2009) author-team re-reduction, used to check the record's reconstruction within stated bounds.",
       "source_location": "Mosenfelder et al. (2009) Table 2, Akins et al. (2004) enstatite rows with phase state melt",
       "source_url": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2008JB005900",
       "columns": [
@@ -253,7 +253,7 @@
         "reported_as": "Parenthetical last-digit uncertainties expanded to decimal columns; the paper states +/-0.01 km/s for Caltech flyer velocities.",
         "covariance": "not_reported"
       },
-      "notes": "Shock velocity is measured from streak-camera records. Particle velocity, pressure, shock density, and internal energy are calculated by impedance matching. The phase-state label is an interpretation. The diagnostic fit compares theoretical Hugoniot pressure with these reduced states and does not regress the stored BM3 directly against P-rho.",
+      "notes": "Shock velocity is measured from streak-camera records. Particle velocity, pressure, shock density, and internal energy are calculated by impedance matching. The phase-state label is an interpretation. The comparison fit compares theoretical Hugoniot pressure with these reduced states and does not regress the stored BM3 directly against P-rho.",
       "reference": {
         "authors": ["Mosenfelder", "Asimow", "Frost", "Rubie", "Ahrens"],
         "year": 2009,

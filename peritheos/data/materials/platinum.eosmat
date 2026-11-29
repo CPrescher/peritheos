@@ -2182,7 +2182,7 @@
       },
       "used_by_eos_records": ["platinum_matsui_2009_vinet_300k", "platinum_matsui_2009_vinet_mgd_electronic"],
       "provenance": {"type": "transcribed_from_primary_source_table", "manifest": "datasets/platinum-matsui-2009-source.json"},
-      "notes": "Audit evidence only, not fit_datasets. Published calculated pressures and inferred electronic residuals are not independent observations."
+      "notes": "Supporting evidence only; not fit data for the Matsui records."
     },
     {
       "identifier": "platinum_yokoo_2009_table5_isochores",
@@ -2261,7 +2261,7 @@
         "platinum_yokoo_2009_pvt_reconstruction"
       ],
       "provenance": {"type": "transcribed_from_primary_source_table", "manifest": "datasets/platinum-matsui-2009-source.json"},
-      "notes": "First-principles pressure input, not experimental observations or Matsui fit_datasets. Raw 0 K-referenced pressures; subtract at Tr once. Linear interpolation is an implementation choice; no error bars or analytic coefficients published. Preserve printed Pt 2100 K=0.95 GPa."
+      "notes": "First-principles pressure input, not experimental observations or Matsui fit data. Raw pressures referenced to 0 K; subtract the value at Tr once. Linear interpolation is an implementation choice; no error bars or analytic coefficients are published. The printed Pt value at 2100 K, 0.95 GPa, is kept as printed."
     },
     {
       "identifier": "platinum_sakai_2025_table_s2_measured_pairs",

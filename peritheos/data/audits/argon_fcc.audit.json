@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "argon_fcc",
+  "superseded_material_text": {
+    "datasets": {
+      "argon_ross_1986_table2": {
+        "notes": "Liquid shock states, never a room-temperature fcc isotherm. volume_a3 is a four-atom equivalent normalization only, not an actual liquid unit cell. Initial state 87 K,28.64 cm3/mol,P=0 as printed in Table II; prose separately gives model initial pressure -28 bar including quantum corrections for alpha13.2.",
+        "declaration_sha256": "3a611c9a605cd921724cb609fa57d8eda89e7d66d874d91cbe953ecfaaf021cb",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "argon_fcc_dewaele_2021_vinet_mgd": {
       "pressure_calibration": {

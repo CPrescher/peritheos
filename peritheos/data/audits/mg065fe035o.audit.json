@@ -4,7 +4,14 @@
   "material": "mg065fe035o",
   "superseded_material_text": {
     "notes": "The EOS records are paired high-spin and low-spin reference branches from coupled MINUTI spin-crossover fits. The current executable catalog does not implement the population mixer.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "mg065fe035o_chen_2012_table1_pv": {
+        "notes": "The catalog's Mg0.65Fe0.35O label is nominal. Chen et al. measured (Mg0.654(1)Fe0.330(1)Ti0.016(1))O; the audit retains this composition distinction and uses Solomatova's nominal x=0.35 spin count only for its reconstruction.",
+        "declaration_sha256": "3db6b2cd0bb9b1d0b2d8907831a8ab8725a91a2c03f6e5b8a9b69a7e0a77dfb4",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "mg065fe035o_solomatova_2016_hs_bm3_reference_1": {

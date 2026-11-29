@@ -4,7 +4,14 @@
   "material": "bridgmanite",
   "superseded_material_text": {
     "notes": "Ambient lattice: Vanpeteghem et al., Geophysical Research Letters 33, L03306 (2006), doi:10.1029/2005GL024955. Ambient fractional coordinates: Yagi et al., Physics and Chemistry of Minerals 3, 97-110 (1978), doi:10.1007/BF00308114, COD 9005757. The default mantle-range EoS is from Tange et al. (2012); the Vanpeteghem BM2 fit is retained as a low-pressure alternative. Phase-line intensities were calculated from the cited structure using independent-atom X-ray form factors.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "bridgmanite_saxena_1999_table1_pvt": {
+        "notes": "The primary table reports formula-molar MgSiO3 volume. Parenthesized last-digit volume uncertainties are preserved, but the paper does not identify their confidence convention. The pressure footnote says that pressures were determined from the Jamieson et al. (1982) Pt EOS and points with error greater than 0.5 GPa were rejected; no retained-row pressure errors or Pt observations are tabulated. Thermocouple errors are stated to be less than +/-10 K, without row-specific values or a confidence convention. Ten rows are at 300 K; only those rows directly benchmark the executable static slice. The full published thermal analysis also used earlier literature data that are not reprinted in this article.",
+        "declaration_sha256": "2ab97c33de1d7420c161deb39ab0b26ba1a34ebaf3d7c8c28f0fd300bf1bb724",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "bridgmanite_tange_2012_bm3_1": {

@@ -254,7 +254,7 @@
         "row_values": "No row-wise energy, volume, or pressure uncertainties are reported.",
         "fit": "No fit weights, objective details beyond E(V), fit statistic, or covariance matrix are reported."
       },
-      "notes": "The two printed 'per formula unit' column labels are internally inconsistent with the article's 30-atom calculation cell, V0=287.49 A^3, Figure 1, and the Table 1 pressures. The typed columns preserve the numerically demonstrated conventional-cell basis; source_reported_unit and the EOS record's audit_corrections retain the literal headers.",
+      "notes": "The two printed 'per formula unit' column labels are internally inconsistent with the article's 30-atom calculation cell, V0=287.49 A^3, Figure 1, and the Table 1 pressures. The typed columns keep the conventional-cell basis that the numbers demonstrate; source_reported_unit retains the literal headers, as does the EOS record's audit.",
       "source_url": "https://doi.org/10.2138/am-1999-1017"
     },
     {
