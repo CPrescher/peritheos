@@ -6,6 +6,7 @@
   "phase": "hexagonal close-packed zinc",
   "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
   "formula_units_per_cell": 2,
+  "default_records": {"equilibrium": "zinc_hcp_dewaele_2019_mao_vinet"},
   "eos_records": [
     {
       "identifier": "zinc_hcp_dewaele_2019_mao_vinet",

@@ -14512,7 +14512,9 @@
     },
     "mg0991fe0008mn0001co3_magnesite": {
       "before_sha256": "d4299aaf81ad619cc780e1309e518ac8987db63f8a173a7000d23825662ff508",
-      "after_record_sha256": "c7a31162a6bba72d3515ff03e32b3fee8eb77fd65942230166c425df41cb1d87",
+      "catalog_revision_sha256": "d3d08254e8c92ed2ea9148e2dc3dc6a64235fc9d042459d64bd34152fc53fb5f",
+      "catalog_revision_content_sha256": "248e4c5e1e5940a747cfc3415eea0fbe1362849500c7b0395748c6d14c5b706d",
+      "after_record_sha256": "59e8c73fb942466bb8ebe4703216a05f516f9c2dd2dcf3b01ee35ebe3b6c28d8",
       "after_audit_sha256": "a90b11a1721ca9b4421e9abccdc18ef15a16c10591cb4bbf20379cac49ef0182",
       "layout": "v4",
       "added_check": [
@@ -14538,6 +14540,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [],
@@ -16794,7 +16804,9 @@
     },
     "mgsio3_post_perovskite": {
       "before_sha256": "466f019b8a72289ddaf7da1e11b35935ff716779a0b5b3fc5eb635d44ab940ac",
-      "after_record_sha256": "85a6cd57760edd2d1dc0077dfa8425e98dfd4f01d3d4266e0af9e8c0e03f9005",
+      "catalog_revision_sha256": "bf9c39f0c433e44f4c435d907959a7d63907a22e329803a01a1113f9dfdd42b2",
+      "catalog_revision_content_sha256": "99fd1501cb0cc98671aa123b24e5619106c136097a3953dcf9549c1e2904e5d7",
+      "after_record_sha256": "72bffde462a2009ed1ddb0eb9a9f1c5db7e019059984e8ac28b3eb0b7bcabd83",
       "after_audit_sha256": "9114ec1bd9b55cd08ace374aac88ff7407bb88fee2831fa0f4e19f4d1e846075",
       "layout": "v4",
       "added_check": [
@@ -16993,6 +17005,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -18504,7 +18524,9 @@
     },
     "nickel_oxide": {
       "before_sha256": "30a0afe3d6aa6e7532aa10aa44b96a056a87a07b9f6b3fd2ccd559d6f43b693f",
-      "after_record_sha256": "f3c0997875f4d3b76d9e9201b7c1d8727c7659a3f113217114b963b50485d94f",
+      "catalog_revision_sha256": "c3d8f7d75770a5b7d0eacfb79a11d2d92b3d6734a7b1b224cdc87fb7bb9ddcc6",
+      "catalog_revision_content_sha256": "6308f8e30acfc4921c49402ede97c96f8171231ca7c9187910775540dda387e9",
+      "after_record_sha256": "2a56d3800f56d85c2186e9ee25b33d999d0453222c9dd9c27d9892e0e1363121",
       "after_audit_sha256": "22c5057268eafc6e045c0ec2b381eb1bb29057e8f727abe753d4d91057b3aea5",
       "layout": "v4",
       "added_check": [
@@ -18539,6 +18561,20 @@
       ],
       "added_default_records": true,
       "default_flags": [
+        [
+          1,
+          {
+            "default_for": "hugoniot"
+          }
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ],
         [
           1,
           {
@@ -19213,7 +19249,9 @@
     },
     "phase_d": {
       "before_sha256": "be171f8074321bfb620ccc042ad537f39e797f7ff34eb3af16996370e8d98890",
-      "after_record_sha256": "c16c8253536dcbea27e5cc5e4e52eddc444c77c02c1980de3c6380da53fd593c",
+      "catalog_revision_sha256": "420abad6e49e169d9f17f77af523775370e4e0c42f060ac76a42fac2164ed024",
+      "catalog_revision_content_sha256": "f8d967cb0a3ac31858fb4f24507f9b68157d57b0b049bd10c16186846a0c838d",
+      "after_record_sha256": "3ed0bd230b5035b03770825ba4769996a95ceb3d0062321230b1fe90c9275e8f",
       "after_audit_sha256": "59add02ab2ee02655bd32447a7ab09653bfc877e8aa954e30571e8d776b10b47",
       "added_check": [
         0,
@@ -19247,6 +19285,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [
@@ -23437,7 +23483,9 @@
     },
     "zinc_hcp": {
       "before_sha256": "7a8e4915dd1e5ea8dfbf5dfd2a3ee9c57ce81b7627678663f548d5fc8b9fd380",
-      "after_record_sha256": "beab1c2c4d3145f48dc179d56c53536bac7288a616cc41c07a6772ce853c0725",
+      "catalog_revision_sha256": "e492ed32c9276fe3cbd5d2feaa0040327aa5d0766ba158995029898908474ede",
+      "catalog_revision_content_sha256": "ef01d4c22a6dcf6120b7f31d5089f93ac7b8a58e0ee6551af6f0c512a022ab60",
+      "after_record_sha256": "b8e84277e414dea59f566c1d99cb6f82b39c035886b129086de500198ff9a97d",
       "after_audit_sha256": "eb4f781480dca849370bdb2d0acbccb47f33dd985d78c37f1125e8af0b35a844",
       "layout": "v4",
       "added_check": [
@@ -23483,6 +23531,14 @@
               0
             ]
           ]
+        ]
+      ],
+      "revised_default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
         ]
       ],
       "object_orders": [],
