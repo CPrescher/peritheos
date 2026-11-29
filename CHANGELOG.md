@@ -202,7 +202,8 @@ All notable changes to Peritheos are documented here. The project follows
   `mg088fe010al014si090o3_bridgmanite` to the BM3 of Fu et al. (2024) in
   place of their BM2, and pyrope to the q-compromise Debye BM3 of Angel et al.
   (2022) in place of Milani et al. (2015). The replaced records remain
-  selectable.
+  selectable. The pyrope material note now says that its cell parameter is
+  the cube root of the Milani et al. (2015) V0, not of the default's.
 - Five materials name the record they already use as their default, so no
   default calculation changes: magnesite
   (`mg0991fe0008mn0001co3_magnesite`, Redfern et al. 1993 with K0' fixed),

@@ -18,6 +18,7 @@ from peritheos import Material, eosmat_schema, get_material
 from peritheos.datasets import Dataset
 from peritheos.errors import DatasetError
 from peritheos_build import stage_core, stage_datasets
+from scripts.catalog_revisions import prior_revision_bytes
 from scripts.garnet_dataset_bindings import RECEIPT, prior_dataset_bytes
 from scripts.garnet_dataset_catalog import AUDIT, PYROPE_IDS, ROOT, tables
 from scripts.scientific_source_snapshot import (
@@ -151,8 +152,10 @@ def test_grossular_missing_errors_specimen_and_digitization_remain_explicit():
 @pytest.mark.parametrize("name", ["pyrope", "grossular"])
 def test_published_records_and_frozen_predecessors_are_preserved(name):
     receipt = json.loads((ROOT / RECEIPT).read_bytes())
-    # Undo the later record/audit split through its receipt first.
-    data = pre_split_bytes(name)
+    # Undo the later steps through their own receipts first: the record/audit
+    # split, then any catalog revisions (such as a default change). The frozen
+    # predecessor and the record comparison below use the pre-revision state.
+    data = prior_revision_bytes(pre_split_bytes(name), name, ROOT)
     previous = prior_dataset_bytes(data, name, ROOT)
     assert (
         hashlib.sha256(previous).hexdigest()
