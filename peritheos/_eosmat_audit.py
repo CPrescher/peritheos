@@ -1040,9 +1040,10 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
     ``superseded_on`` of that revision, and under ``datasets`` the originals
     of replaced dataset text: a non-empty object of dataset identifiers, each
     holding one or more of :data:`SUPERSEDED_DATASET_TEXT_FIELDS` (a string or
-    ``null``) and its own ``superseded_on``. The block-level date belongs to
-    the notes and is present exactly when they are. It never changes how the
-    material is read.
+    ``null``), its own ``superseded_on`` and optionally ``declaration_sha256``,
+    the hash of the whole declaration before the first rewrite. The
+    block-level date belongs to the notes and is present exactly when they
+    are. It never changes how the material is read.
     """
     where = f"{location}.{MATERIAL_AUDIT_KEY}"
     if not isinstance(value, Mapping):
@@ -1068,7 +1069,20 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
         place = f"{where}.datasets.{identifier}"
         if not isinstance(fields, Mapping) or not fields:
             raise EosmatError(f"{place} must be a non-empty object")
-        _validate_superseded_block(fields, place, SUPERSEDED_DATASET_TEXT_FIELDS)
+        digest = fields.get("declaration_sha256")
+        if "declaration_sha256" in fields and not (
+            isinstance(digest, str)
+            and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+        ):
+            raise EosmatError(
+                f"{place}.declaration_sha256 must be a lowercase hexadecimal SHA-256"
+            )
+        _validate_superseded_block(
+            {k: v for k, v in fields.items() if k != "declaration_sha256"},
+            place,
+            SUPERSEDED_DATASET_TEXT_FIELDS,
+        )
         for key in SUPERSEDED_DATASET_TEXT_FIELDS:
             text = fields.get(key)
             if text is not None and not isinstance(text, str):

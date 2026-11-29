@@ -146,7 +146,9 @@ def _catalog_copy(root, materials):
             changes[KEY] = {"notes": block["notes"]}
         if "datasets" in block:
             changes[tool.DATASETS_KEY] = {
-                identifier: {k: v for k, v in fields.items() if k != "superseded_on"}
+                identifier: {
+                    k: v for k, v in fields.items() if k in ("description", "notes")
+                }
                 for identifier, fields in block["datasets"].items()
             }
         if changes:

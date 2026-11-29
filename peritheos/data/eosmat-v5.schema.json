@@ -3200,6 +3200,11 @@
               "superseded_on": {
                 "type": "string",
                 "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "declaration_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "SHA-256 of the whole dataset declaration before the first rewrite (sorted keys, compact separators); restoring the original text must reproduce it."
               }
             },
             "additionalProperties": false

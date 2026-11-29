@@ -236,12 +236,18 @@ All notable changes to Peritheos are documented here. The project follows
   describes it. `scripts/apply_record_text.py` rewrites dataset text with the
   input key `"(datasets)"` (guards `numbers` against the dataset's own
   fields, `dataset_length`, `forbidden_text`; a present field is never
-  removed), and `--verify` and pre-split recovery restore it. A dataset whose
-  declaration is bound by hash in the observation-view registry, the
-  optional-dataset policy or the numerical redistribution review is refused
-  (`declaration_bound`): rebinding the review is a redistribution decision.
-  Every bundled dataset is bound today, so no bundled dataset text can be
-  rewritten yet.
+  removed), and `--verify` and pre-split recovery restore it.
+- Record the maintainer decision (2026-11-29) in the numerical redistribution
+  review (`text_revision_decision`): rewording a dataset's `description` and
+  `notes` does not need a new rights review. The text tool rebinds the
+  declaration hashes in the review, its Shen and independent-lineage
+  follow-up proofs, the optional-dataset policy and the observation-view
+  registry, and the pins that chain them (`scripts/dataset_bindings.py`). It
+  stores the hash of the reviewed declaration (`declaration_sha256`) with the
+  originals; `--verify` shows that restoring the original text reproduces it
+  and that every bound hash agrees with the current declaration. A binding in
+  a file the tool does not know is refused (`unknown_binding`). Entry
+  decisions and rationales are unchanged.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

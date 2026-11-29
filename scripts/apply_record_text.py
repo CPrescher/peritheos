@@ -45,13 +45,14 @@ object left empty is removed. A dataset field that is present may be
 rewritten but not removed (``dataset_removal``: dataset keys have no fixed
 order, so the original could not be put back in place); a field added by a
 rewrite (``notes`` after ``description``, ``description`` after ``kind``) may
-be removed again. A dataset whose whole declaration, text included, is bound
-by hash in ``peritheos/data/*.json``, ``packages/*/*.json`` or
-``docs/data/**/*.json`` (the observation-view registry, the optional-dataset
-policy, the numerical redistribution review and its follow-up evidence) is
-refused (``declaration_bound``, not overridable): the review bindings record
-a rights assessment of that exact declaration, and extending it to new text
-is a maintainer's decision, not a text revision. Labels come only from ``--labels`` (CSV columns
+be removed again. A dataset's whole declaration, text included, is bound by
+hash in the redistribution review, its follow-up proofs, the optional-dataset
+policy and the observation-view registry; a rewrite rebinds those hashes and
+the pins that chain them (``scripts/dataset_bindings.py``, by the maintainer
+decision recorded in the review) and stores the hash of the declaration
+before the first rewrite as ``declaration_sha256``. A hash in a file the tool
+does not know how to rebind is refused (``unknown_binding``, not
+overridable). Labels come only from ``--labels`` (CSV columns
 ``material, record, current_label, proposed_label, flag``); only rows flagged
 ``mechanical`` are applied.
 
@@ -115,8 +116,11 @@ revision (for a record added later by ``scripts/apply_catalog_revision.py``:
 the text it was added with), that no other record's text differs from that
 revision, the same for every material's notes and every dataset's
 description and notes with the material's ``superseded_material_text`` block
-(bound in the audit-split receipt), and that the ledger's copies equal the
-catalog. This is not an installed-package tool.
+(bound in the audit-split receipt), that each rewritten dataset with its
+original text restored reproduces its stored ``declaration_sha256``, that
+every rebound declaration hash and chained pin agrees with the current files,
+and that the ledger's copies equal the catalog. This is not an
+installed-package tool.
 """
 
 from __future__ import annotations
@@ -125,7 +129,6 @@ import argparse
 import copy
 import csv
 import datetime
-import hashlib
 import json
 import math
 import re
@@ -151,6 +154,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
 )
 from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
+from scripts import dataset_bindings  # noqa: E402
 from scripts.split_eosmat_audits import (  # noqa: E402
     RECEIPT,
     dataset_by_identifier,
@@ -675,58 +679,6 @@ def dataset_numbers(
     return set(_values(fields)) | set(_values(originals))
 
 
-#: Repository files that bind a hash of a whole dataset declaration: the
-#: observation-view registry (``peritheos/data/observation-views.json``), the
-#: optional-dataset policy (``packages/peritheos-datasets/datasets.json``), the
-#: numerical redistribution review and its follow-up evidence
-#: (``docs/data/*.json``). Text in a bound declaration is never changed here:
-#: the review bindings record a rights assessment of that declaration, which
-#: only a maintainer can extend to new text.
-DECLARATION_BINDING_GLOBS = (
-    "peritheos/data/*.json",
-    "packages/*/*.json",
-    "docs/data/**/*.json",
-)
-
-
-def declaration_hashes(dataset: Mapping[str, Any]) -> set[str]:
-    """The two declaration hashes in use: the whole declaration (optional
-    dataset policy and redistribution review) and the declaration without
-    ``observation_views`` (observation-view registry)."""
-    from peritheos.observations import observation_source_fingerprint
-
-    whole = hashlib.sha256(
-        json.dumps(
-            dataset,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-            allow_nan=False,
-        ).encode()
-    ).hexdigest()
-    return {whole, observation_source_fingerprint(dataset)}
-
-
-def _binding_texts(root: Path) -> dict[str, str]:
-    """Each binding file's text by repository path."""
-    paths = sorted(
-        {p for pattern in DECLARATION_BINDING_GLOBS for p in root.glob(pattern)}
-    )
-    return {
-        str(p.relative_to(root)): p.read_text(encoding="utf-8")
-        for p in paths
-        if p.is_file()
-    }
-
-
-def declaration_bindings(
-    dataset: Mapping[str, Any], texts: Mapping[str, str]
-) -> list[str]:
-    """Binding files holding a hash of ``dataset``'s current declaration."""
-    hashes = declaration_hashes(dataset)
-    return [path for path, text in texts.items() if any(h in text for h in hashes)]
-
-
 def _dataset_guards(
     dataset: Mapping[str, Any],
     new: Mapping[str, Any],
@@ -775,7 +727,8 @@ def _plan_datasets(
 ) -> dict[str, dict[str, Any]]:
     """The checked dataset text changes by dataset identifier (may be empty).
 
-    ``texts`` holds the declaration binding files (:func:`_binding_texts`).
+    ``texts`` holds the searched binding files
+    (:func:`scripts.dataset_bindings.scan_texts`).
     """
     block = sidecar.get(MATERIAL_AUDIT_KEY)
     stored_all = (block or {}).get("datasets", {})
@@ -818,14 +771,14 @@ def _plan_datasets(
             reasons.append(
                 ("no_records", "a material without EOS records cannot keep an original")
             )
-        bound = declaration_bindings(dataset, texts) if new else []
-        if bound:
+        unknown = dataset_bindings.unknown_bindings(dataset, texts) if new else []
+        if unknown:
             reasons.append(
                 (
-                    "declaration_bound",
-                    "a hash of the whole declaration, text included, is bound in "
-                    + ", ".join(bound)
-                    + "; rebinding it needs a maintainer's redistribution decision",
+                    "unknown_binding",
+                    "a hash of the declaration is bound in "
+                    + ", ".join(unknown)
+                    + ", which the tool does not know how to rebind",
                 )
             )
         if (
@@ -908,7 +861,7 @@ def plan_changes(
                 proposals[MATERIAL_KEY] = change
         if DATASETS_KEY in requested:
             if binding_texts is None:
-                binding_texts = _binding_texts(root)
+                binding_texts = dataset_bindings.scan_texts(root)
             datasets = _plan_datasets(
                 material,
                 document,
@@ -1111,6 +1064,12 @@ def revise_datasets(
         if dataset is None:
             raise ValueError(f"{document.get('identifier')}: no dataset {identifier}")
         entry = dict(stored.get(identifier, {}))
+        if "declaration_sha256" not in entry:
+            # The declaration as bound before the first rewrite; --verify
+            # restores the original text and must reproduce this hash.
+            entry["declaration_sha256"] = dataset_bindings.declaration_hashes(dataset)[
+                0
+            ]
         added = False
         for name, value in new.items():
             if name not in entry:
@@ -1121,7 +1080,11 @@ def revise_datasets(
             set_dataset_text(dataset, name, value)
         if added or "superseded_on" not in entry:
             entry["superseded_on"] = date
-        fields = (*SUPERSEDED_DATASET_TEXT_FIELDS, "superseded_on")
+        fields = (
+            *SUPERSEDED_DATASET_TEXT_FIELDS,
+            "declaration_sha256",
+            "superseded_on",
+        )
         stored[identifier] = {k: entry[k] for k in fields if k in entry}
         if not any(k in entry for k in SUPERSEDED_DATASET_TEXT_FIELDS):
             del stored[identifier]
@@ -1159,6 +1122,7 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
     material_text: dict[str, bool] = {}
     copies: dict[str, dict[str, Any]] = {}
     files: dict[str, tuple[bytes, bytes]] = {}
+    declarations: list[dataset_bindings.Change] = []
     receipt = _receipt(root)
     bindings = receipt.get("materials", {})
     for material, changes in plan.changes.items():
@@ -1168,7 +1132,17 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         if MATERIAL_KEY in changes:
             revise_material(document, sidecar, changes[MATERIAL_KEY]["notes"], date)
         if DATASETS_KEY in changes:
+            before = {
+                i: copy.deepcopy(dataset_by_identifier(document, i))
+                for i in changes[DATASETS_KEY]
+            }
             revise_datasets(document, sidecar, changes[DATASETS_KEY], date)
+            declarations.extend(
+                dataset_bindings.Change(
+                    material, i, before[i], dataset_by_identifier(document, i)
+                )
+                for i in changes[DATASETS_KEY]
+            )
         if MATERIAL_KEY in changes or DATASETS_KEY in changes:
             material_text[material] = MATERIAL_AUDIT_KEY in sidecar
         for record in document["eos_records"]:
@@ -1209,6 +1183,9 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         else None
     )
     ledger = ledger_files(copies, root)
+    # Raises before anything is written if a bound hash is not the one of the
+    # declaration being revised.
+    rebound = dataset_bindings.rebind(root, declarations) if declarations else {}
     for material, (record_bytes, audit_bytes) in files.items():
         (root / f"peritheos/data/materials/{material}.eosmat").write_bytes(record_bytes)
         (root / f"peritheos/data/audits/{material}.audit.json").write_bytes(audit_bytes)
@@ -1218,6 +1195,8 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         )
     for path, text in ledger.items():
         path.write_text(text, encoding="utf-8")
+    for relative, data in rebound.items():
+        (root / relative).write_bytes(data)
 
 
 def ledger_files(
@@ -1285,6 +1264,7 @@ def verify(
     from scripts.catalog_revisions import check_bindings
 
     failures: list[str] = check_bindings(root)
+    revised_declarations: dict[tuple[str, str], dict] = {}
     checked = 0
     bindings = _receipt(root).get("materials", {})
     ledger_path = root / LEDGER
@@ -1331,6 +1311,10 @@ def verify(
                 revision,
             )
         )
+        for identifier in (material_block or {}).get("datasets", {}):
+            dataset = dataset_by_identifier(current, identifier)
+            if dataset is not None:
+                revised_declarations[(material, identifier)] = dataset
         for record in current["eos_records"]:
             identifier = record["identifier"]
             block = sidecar["records"].get(identifier, {}).get("superseded_record_text")
@@ -1369,6 +1353,10 @@ def verify(
                     failures.append(
                         f"{material}/{identifier}: {what} {name} differs from {revision}"
                     )
+    # Every rebound hash of a revised declaration, the review's pins of the
+    # rebound proofs, their installed copies and the policy's pin of the
+    # review agree with the current files.
+    failures.extend(dataset_bindings.binding_failures(root, revised_declarations))
     return checked, failures
 
 
@@ -1396,6 +1384,17 @@ def _dataset_text_failures(
         for name, value in stored.get(identifier, {}).items():
             if name in SUPERSEDED_DATASET_TEXT_FIELDS:
                 set_dataset_text(restored, name, value)
+        if identifier in stored:
+            # Restoring the original text must give back the declaration that
+            # was bound before the first rewrite: nothing else changed.
+            bound = stored[identifier].get("declaration_sha256")
+            if bound is None:
+                failures.append(f"{material}/{identifier}: no declaration_sha256")
+            elif dataset_bindings.declaration_hashes(restored)[0] != bound:
+                failures.append(
+                    f"{material}/{identifier}: the declaration with its original "
+                    "text restored does not reproduce declaration_sha256"
+                )
         if identifier not in reference:
             if identifier in stored:
                 failures.append(f"{material}/{identifier}: not in {revision}")

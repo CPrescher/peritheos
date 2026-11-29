@@ -226,17 +226,23 @@ review it sentence by sentence.
    the original could not be put back in place. Added `notes` go directly
    after `description`.
 
-   A dataset whose whole declaration is bound by hash elsewhere is refused
-   (`declaration_bound`, not overridable). The bindings are the
-   observation-view registry (`peritheos/data/observation-views.json`), the
-   optional-dataset policy (`packages/peritheos-datasets/datasets.json`), the
+   A dataset's whole declaration, text included, is bound by hash in the
    numerical redistribution review
-   (`docs/data/numerical-redistribution-review.json`) and its follow-up
-   evidence files in `docs/data/`. The review entries record a rights
-   assessment of that exact declaration, so carrying them over to new text is
-   a maintainer's redistribution decision, not a text revision. Today every
-   bundled dataset has a review entry, so no dataset text can be rewritten
-   until that decision and a rebinding procedure exist.
+   (`docs/data/numerical-redistribution-review.json`), the optional-dataset
+   policy (`packages/peritheos-datasets/datasets.json`), the observation-view
+   registry (`peritheos/data/observation-views.json`) and some follow-up
+   proofs in `docs/data/`. By the maintainer decision recorded in the review
+   (`text_revision_decision`, 2026-11-29), rewording `description` and `notes`
+   does not need a new rights review. The tool therefore rebinds those hashes
+   and the pins that chain them (`followup_evidence.sha256`, the policy's pin
+   of the review), stores the hash of the declaration before the first
+   rewrite as `declaration_sha256` with the originals, and `--verify` checks
+   that restoring the original text reproduces it, so only `description` and
+   `notes` changed. Rewriting back restores every bound file byte for byte.
+   Three follow-up proofs bind the declaration as it was and are checked on
+   the restored history, so they are not rebound. A hash found in any other
+   file of `peritheos/data/*.json`, `packages/*/*.json` or `docs/data/**/*.json`
+   is refused (`unknown_binding`). Details: `scripts/dataset_bindings.py`.
 2. Run `python scripts/apply_record_text.py FILE.json --labels LABELS.csv
    --check`. Every refusal is listed: a `before` text that differs from the
    file, a validity note that would create or remove the record's `validity`

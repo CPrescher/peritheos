@@ -1756,9 +1756,11 @@ const SUPERSEDED_DATASET_TEXT_FIELDS: &[&str] = &["description", "notes"];
 /// text revision (`null`: absent before) with the ISO date `superseded_on` of
 /// that revision, and under `datasets` the originals of replaced dataset text:
 /// a non-empty object of dataset identifiers, each holding one or more of
-/// [`SUPERSEDED_DATASET_TEXT_FIELDS`] (a string or `null`) and its own
-/// `superseded_on`. The block-level date belongs to the notes and is present
-/// exactly when they are. It never changes how the material is read.
+/// [`SUPERSEDED_DATASET_TEXT_FIELDS`] (a string or `null`), its own
+/// `superseded_on` and optionally `declaration_sha256`, the hash of the whole
+/// declaration before the first rewrite. The block-level date belongs to the
+/// notes and is present exactly when they are. It never changes how the
+/// material is read.
 pub(super) fn validate_superseded_material_text(
     value: &Value,
     location: &str,
@@ -1817,11 +1819,27 @@ pub(super) fn validate_superseded_material_text(
         let unknown: BTreeSet<&str> = fields
             .keys()
             .map(String::as_str)
-            .filter(|key| *key != "superseded_on" && !SUPERSEDED_DATASET_TEXT_FIELDS.contains(key))
+            .filter(|key| {
+                *key != "superseded_on"
+                    && *key != "declaration_sha256"
+                    && !SUPERSEDED_DATASET_TEXT_FIELDS.contains(key)
+            })
             .collect();
         if !unknown.is_empty() {
             return Err(invalid_document(format!(
                 "{at} has unknown fields {unknown:?}"
+            )));
+        }
+        if fields.get("declaration_sha256").is_some_and(|digest| {
+            !digest.as_str().is_some_and(|text| {
+                text.len() == 64
+                    && text
+                        .bytes()
+                        .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            })
+        }) {
+            return Err(invalid_document(format!(
+                "{at}.declaration_sha256 must be a lowercase hexadecimal SHA-256"
             )));
         }
         if !SUPERSEDED_DATASET_TEXT_FIELDS

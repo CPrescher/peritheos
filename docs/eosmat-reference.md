@@ -415,11 +415,14 @@ read.
 and for the `description` and `notes` of its datasets, keyed by dataset
 identifier:
 `{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "datasets":
-{"<dataset>": {"description": ..., "notes": ..., "superseded_on":
-"YYYY-MM-DD"}}}`. Each part appears only if that text changed and carries the
-date of its own revision; the top-level `superseded_on` belongs to `notes`. It is a top-level key of the sidecar, after `material`;
-merging makes it the last top-level key of the complete inline document, and a
-split moves it back.
+{"<dataset>": {"description": ..., "notes": ..., "declaration_sha256": ...,
+"superseded_on": "YYYY-MM-DD"}}}`. Each part appears only if that text changed
+and carries the date of its own revision; the top-level `superseded_on`
+belongs to `notes`. `declaration_sha256` (optional) is the SHA-256 of the
+whole dataset declaration before the first rewrite; restoring the original
+text must reproduce it. The block is a top-level key of the sidecar, after
+`material`; merging makes it the last top-level key of the complete inline
+document, and a split moves it back.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

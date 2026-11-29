@@ -4,14 +4,16 @@ Covers the ``datasets`` part of the material-level ``superseded_material_text``
 block and the ``"(datasets)"`` input of ``scripts/apply_record_text.py``:
 validation, the audit-split receipt binding and byte-exact pre-split
 recovery, loading the result, a second rewrite, a revert, per-part dates, the
-guards, ``--verify`` and the refusal of declarations bound by hash elsewhere
-(observation views, optional-dataset policy, redistribution review).
-Materials and datasets are found at run time; every change is made on a
-temporary copy, which holds no binding files unless a test copies them.
+guards, ``--verify``, and the rebinding of declaration hashes held elsewhere
+(observation views, optional-dataset policy, redistribution review and its
+follow-up proofs; ``scripts/dataset_bindings.py``). Materials and datasets are
+found at run time; every change is made on a temporary copy. Most copies hold
+no binding files; the rebinding test uses a full repository copy.
 """
 
 import copy
 import json
+import shutil
 from pathlib import Path
 
 import jsonschema
@@ -21,17 +23,22 @@ from peritheos import Material, convert_eosmat
 from peritheos._eosmat_audit import MATERIAL_AUDIT_KEY, merge_audit, split_document
 from peritheos._eosmat_format import format_audit, format_eosmat
 from peritheos.eosmat import load_eosmat
-from peritheos.errors import DatasetError, EosmatError
+from peritheos.errors import EosmatError
 from peritheos.observations import observation_registry, plan_dataset_observations
-from peritheos_build import digest
+from peritheos_build import digest, stage_datasets
 from scripts import apply_record_text as tool
+from scripts import dataset_bindings as bindings
 from scripts.split_eosmat_audits import (
     RECEIPT,
     pre_split_bytes,
     pre_split_view,
     verify_catalog,
 )
-from tests.test_catalog_revisions import HAS_TEXT_BASE, _read_at_revision
+from tests.test_catalog_revisions import (  # noqa: F401 - repo is a fixture
+    HAS_TEXT_BASE,
+    _read_at_revision,
+    repo,
+)
 from tests.test_material_text import (
     _catalog_copy,
     _document,
@@ -42,7 +49,6 @@ from tests.test_material_text import (
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
-POLICY = ROOT / "packages/peritheos-datasets/datasets.json"
 KEY = tool.DATASETS_KEY
 DESCRIPTION = "Rewritten dataset description without numbers."
 NOTES = "Rewritten dataset notes without numbers."
@@ -122,6 +128,7 @@ BLOCK = {
         "example_data": {
             "description": None,
             "notes": "Original.",
+            "declaration_sha256": "0123456789abcdef" * 4,
             "superseded_on": "2026-11-29",
         }
     }
@@ -171,6 +178,18 @@ def test_dataset_block_is_merged_converted_and_matches_the_schema():
             "names no superseded field",
         ),
         ({**BLOCK, "superseded_on": "2026-11-29"}, "dates the notes; none are kept"),
+        (
+            {
+                "datasets": {
+                    "d": {
+                        "notes": "x",
+                        "declaration_sha256": "ABC",
+                        "superseded_on": "2026-11-29",
+                    }
+                }
+            },
+            "lowercase hexadecimal SHA-256",
+        ),
     ],
 )
 def test_an_invalid_dataset_block_is_rejected_inline_and_in_a_sidecar(block, message):
@@ -207,6 +226,7 @@ def test_rewrite_keeps_originals_recovers_pre_split_and_reverts_exactly(tmp_path
             identifier: {
                 "description": original["description"],
                 "notes": original["notes"],
+                "declaration_sha256": digest(original),
                 "superseded_on": "2026-11-29",
             }
         }
@@ -315,8 +335,14 @@ def test_added_notes_sit_after_the_description_and_an_original_is_never_removed(
     keys = list(_dataset(root, material, identifier))
     assert keys[keys.index("description") + 1] == "notes"
     block = _sidecar(root, material)[MATERIAL_AUDIT_KEY]
+    original = json.loads(before[Path(f"peritheos/data/materials/{material}.eosmat")])
+    declaration = next(d for d in original["datasets"] if d["identifier"] == identifier)
     assert block["datasets"] == {
-        identifier: {"notes": None, "superseded_on": "2026-11-29"}
+        identifier: {
+            "notes": None,
+            "declaration_sha256": digest(declaration),
+            "superseded_on": "2026-11-29",
+        }
     }
     assert pre_split_bytes(material, root=root) == pre_split
     _rewrite(root, material, identifier, "2026-11-30", notes=None)
@@ -480,47 +506,136 @@ def _registry_dataset():
     return material, identifier, entry["views"][0]["eos_records"][0]
 
 
-def test_a_bound_declaration_is_refused_and_would_break_its_bindings(tmp_path, capsys):
-    material, identifier, record = _registry_dataset()
-    # In the repository the declaration is bound; the dry run refuses it.
-    refusals, plan = _refusals(ROOT, _change(ROOT, material, identifier, notes=NOTES))
-    assert refusals == {(identifier, "declaration_bound")} and not plan.changes
-    detail = next(r.detail for r in plan.refusals)
-    for path in (
-        "peritheos/data/observation-views.json",
-        "packages/peritheos-datasets/datasets.json",
-        "docs/data/numerical-redistribution-review.json",
-    ):
-        assert path in detail
-    batch = tmp_path / "batch.json"
-    batch.write_text(json.dumps(_change(ROOT, material, identifier, notes=NOTES)))
-    before = (MATERIALS / f"{material}.eosmat").read_bytes()
-    assert tool.main([str(batch), "--check"]) == 1
-    output = capsys.readouterr().out
-    assert f"REFUSED {material}/{identifier}: declaration_bound" in output
-    assert (MATERIALS / f"{material}.eosmat").read_bytes() == before
+def test_an_unknown_binding_is_refused(tmp_path):
+    material, identifier = find_dataset(has_both)
+    root = _catalog_copy(tmp_path, [material])
+    stray = root / "docs/data/stray-binding.json"
+    stray.write_text(
+        json.dumps({"bound": digest(_dataset(root, material, identifier))})
+    )
+    refusals, plan = _refusals(root, _change(root, material, identifier, notes=NOTES))
+    assert refusals == {(identifier, "unknown_binding")} and not plan.changes
+    assert "docs/data/stray-binding.json" in plan.refusals[0].detail
 
-    # Without the binding files (a bare copy) the rewrite applies; the result
-    # then fails the observation-view plan and the optional-package digest,
-    # which is exactly what the refusal prevents.
-    root = _catalog_copy(tmp_path / "copy", [material])
-    _rewrite(root, material, identifier, "2026-11-29", notes=NOTES)
+
+def _proof_dataset(path, key):
+    """A dataset bound in a rebound follow-up proof, chosen at run time."""
+    proof = json.loads((ROOT / path).read_bytes())
+    for name in sorted(proof[key]):
+        material, identifier = name.split("/", 1)
+        document = json.loads((MATERIALS / f"{material}.eosmat").read_bytes())
+        dataset = next(
+            (d for d in document["datasets"] if d["identifier"] == identifier), None
+        )
+        if dataset is not None and isinstance(dataset.get("description"), str):
+            return material, identifier
+    pytest.skip(f"no dataset bound in {path}")
+
+
+def _historical_dataset(path):
+    """A dataset bound by a historical proof (``declaration_bindings``)."""
+    proof = json.loads((ROOT / path).read_bytes())
+    for name in sorted(proof.get("declaration_bindings", {})):
+        material, identifier = name.split("/", 1)
+        if isinstance(_dataset(ROOT, material, identifier).get("description"), str):
+            return material, identifier
+    pytest.skip(f"no dataset bound in {path}")
+
+
+def test_a_rewrite_rebinds_every_binding_and_reverts_byte_exactly(
+    repo,  # noqa: F811
+    tmp_path,
+):
+    """A rewrite in a full repository copy keeps every binding check passing."""
+    from scripts.split_eosmat_audits import pre_split_bytes as recover
+
+    observed, observed_id, record = _registry_dataset()
+    picks = {
+        (observed, observed_id),
+        _proof_dataset(bindings.SHEN, "declaration_bindings"),
+        _proof_dataset(bindings.LINEAGE, "added_dataset_declarations"),
+        _historical_dataset("docs/data/restricted-source-numerical-review.json"),
+    }
+    watched = [
+        *bindings.REBOUND,
+        *bindings.HISTORICAL_BINDINGS,
+        RECEIPT.relative_to(ROOT),
+        *(f"peritheos/data/materials/{m}.eosmat" for m, _ in picks),
+        *(f"peritheos/data/audits/{m}.audit.json" for m, _ in picks),
+    ]
+    before = {str(p): (repo / p).read_bytes() for p in watched}
+    originals = {(m, i): copy.deepcopy(_dataset(repo, m, i)) for m, i in picks}
+    batches: dict = {}
+    for material, identifier in picks:
+        text = originals[(material, identifier)]["description"]
+        change = _change(repo, material, identifier, description=text + " Reworded.")
+        batches.setdefault(material, {}).setdefault(KEY, {}).update(
+            change[material][KEY]
+        )
+    plan = tool.plan_changes(batches, {}, root=repo)
+    assert plan.refusals == []
+    tool.apply_plan(plan, "2026-11-29", repo)
+
+    # Every rebound file changed; the historical proofs did not.
+    for path in bindings.REBOUND:
+        assert (repo / path).read_bytes() != before[path], path
+    for path in bindings.HISTORICAL_BINDINGS:
+        assert (repo / path).read_bytes() == before[path], path
+    current = {key: _dataset(repo, *key) for key in picks}
+    assert bindings.binding_failures(repo, current) == []
+    if HAS_TEXT_BASE:
+        assert tool.verify(root=repo, read=_read_at_revision)[1] == []
+    review = json.loads((repo / bindings.REVIEW).read_bytes())
+    policy = json.loads((repo / bindings.POLICY).read_bytes())
+    for (material, identifier), declaration in current.items():
+        # The stored hash is the one bound before the rewrite.
+        block = _sidecar(repo, material)[MATERIAL_AUDIT_KEY]["datasets"][identifier]
+        assert block["declaration_sha256"] == digest(originals[(material, identifier)])
+        for entry in review["entries"]:
+            if (entry["material"], entry["dataset"]) == (material, identifier):
+                assert entry["declaration_sha256"] == digest(declaration)
+                assert entry["decision"] in {"admit", "retain", "hold"}
+        for entry in policy["datasets"]:
+            if (entry["material"], entry["dataset"]) == (material, identifier):
+                assert entry["declaration_sha256"] == digest(declaration)
+        # Historical checks read the restored predecessor: original text.
+        restored = json.loads(recover(material, root=repo))
+        old = next(d for d in restored["datasets"] if d["identifier"] == identifier)
+        assert digest(old) == digest(originals[(material, identifier)])
+    # Follow-up proofs bind the current declaration and the review pins them.
+    for path, key in bindings.REBOUND_PROOFS.items():
+        proof = json.loads((repo / path).read_bytes())
+        for name, value in proof[key].items():
+            material, identifier = name.split("/", 1)
+            if (material, identifier) in current:
+                assert value == digest(current[(material, identifier)])
+    assert policy["redistribution_review"]["sha256"] == bindings.file_sha256(
+        (repo / bindings.REVIEW).read_bytes()
+    )
+    assert review[bindings.DECISION_KEY]["decided_by"]
+    # The observation-view plan resolves through the rebound registry.
+    registry = json.loads((repo / bindings.OBSERVATION_VIEWS).read_bytes())
     document = convert_eosmat(
-        load_eosmat(root / f"peritheos/data/materials/{material}.eosmat"), version=3
+        load_eosmat(repo / f"peritheos/data/materials/{observed}.eosmat"), version=3
     )
-    with pytest.raises(DatasetError, match="source binding changed"):
-        plan_dataset_observations(document, record, identifier)
-    # The package build hashes the declaration as the record file stores it.
-    dataset = _dataset(root, material, identifier)
-    policy = json.loads(POLICY.read_bytes())
-    bound = next(
-        e["declaration_sha256"]
-        for e in policy["datasets"]
-        if e["material"] == material and e["dataset"] == identifier
-    )
-    assert digest(dataset) != bound
-    restored = {**dataset, "notes": _dataset(ROOT, material, identifier)["notes"]}
-    assert digest(restored) == bound
-    # The unchanged repository still resolves the same view.
-    original = convert_eosmat(load_eosmat(MATERIALS / f"{material}.eosmat"), version=3)
-    assert plan_dataset_observations(original, record, identifier)
+    assert plan_dataset_observations(document, record, observed_id, registry=registry)
+    # The optional package builds: declaration digests and the review pin hold.
+    # (The build also copies the licence files, which the copy does not hold.)
+    shutil.copytree(ROOT / "LICENSES", repo / "LICENSES")
+    shutil.copyfile(ROOT / "LICENSE", repo / "LICENSE")
+    stage = stage_datasets(tmp_path / "optional", root=repo)
+    manifest = json.loads((stage / "peritheos_datasets/manifest.json").read_bytes())
+    assert manifest["dataset_count"] == len(policy["datasets"])
+
+    # Rewriting back restores every bound file byte for byte.
+    back: dict = {}
+    for material, identifier in picks:
+        text = originals[(material, identifier)]["description"]
+        back.setdefault(material, {}).setdefault(KEY, {})[identifier] = {
+            "before": {"description": text + " Reworded."},
+            "after": {"description": text},
+        }
+    plan = tool.plan_changes(back, {}, root=repo)
+    assert plan.refusals == []
+    tool.apply_plan(plan, "2026-11-30", repo)
+    assert {str(p): (repo / p).read_bytes() for p in watched} == before

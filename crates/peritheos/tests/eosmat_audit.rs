@@ -1913,7 +1913,10 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
     for datasets_block in [
         json!({
             "datasets": {"example_data": {
-                "description": null, "notes": "Original.", "superseded_on": "2026-11-29"
+                "description": null,
+                "notes": "Original.",
+                "declaration_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "superseded_on": "2026-11-29"
             }}
         }),
         json!({
@@ -1980,6 +1983,12 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
                 "superseded_on": "2026-11-28"
             }),
             "dates the notes; none are kept",
+        ),
+        (
+            json!({"datasets": {"d": {
+                "notes": "x", "declaration_sha256": "ABC", "superseded_on": "2026-11-28"
+            }}}),
+            "lowercase hexadecimal SHA-256",
         ),
     ] {
         let mut wrong = sidecar.clone();

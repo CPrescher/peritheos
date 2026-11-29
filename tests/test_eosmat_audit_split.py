@@ -256,7 +256,7 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
             new = {
                 name: dataset_text(dataset, name)
                 for name in fields
-                if name != "superseded_on"
+                if name in ("description", "notes")
             }
             revise_datasets(
                 document, sidecar, {identifier: new}, fields["superseded_on"]
