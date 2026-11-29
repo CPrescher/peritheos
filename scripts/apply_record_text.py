@@ -31,8 +31,19 @@ material's top-level notes (no other field)::
     {"<material>": {"(material)": {"before": {"notes": str|null},
                                    "after": {"notes": str|null}}}}
 
+The reserved key ``"(datasets)"`` rewrites the ``description`` and ``notes``
+of the material's datasets, addressed by dataset identifier; the originals
+are kept under ``datasets`` in the same ``superseded_material_text`` block::
+
+    {"<material>": {"(datasets)": {"<dataset>": {
+        "before": {"description": str|null, "notes": str|null},
+        "after": {same keys}}}}}
+
 ``null`` (or an empty list) in ``after`` removes the field; a ``validity``
-object left empty is removed. Labels come only from ``--labels`` (CSV columns
+object left empty is removed. A dataset field that is present may be
+rewritten but not removed (``dataset_removal``: dataset keys have no fixed
+order, so the original could not be put back in place); a field added by a
+rewrite may be removed again. Labels come only from ``--labels`` (CSV columns
 ``material, record, current_label, proposed_label, flag``); only rows flagged
 ``mechanical`` are applied.
 
@@ -51,18 +62,24 @@ of these guards fails:
     number) that does not equal, sign included, a number in the record's
     current text fields or its structured fields (a rewrite rounds nothing);
     for material notes: a number in the record file (material fields and its
-    records) or the current or stored original notes;
+    records) or the current or stored original notes; for dataset text: a
+    number in the record file (including every dataset's fields and rows) or
+    the dataset's stored originals;
 ``notes_length``
     notes over 400 characters or 3 sentences;
 ``validity_length``
     a validity note over 160 characters, or more than 2 notes;
 ``thermal_length``
     thermal notes over 250 characters;
-``no_records`` (material notes only, not overridable)
+``no_records`` (material notes and dataset text, not overridable)
     the material has no EOS records, so a file loader could not find the
     sidecar that would hold the original;
 ``material_notes_length``
     material notes over 600 characters;
+``dataset_length``
+    a dataset description over 300 characters or dataset notes over 600
+    characters, unless no longer than the current text (an over-long text may
+    be reworded without growing);
 ``label_length``
     a label over 80 characters;
 ``label_unique``
@@ -72,9 +89,9 @@ of these guards fails:
     ``LitCurate`` or ``Audit 20`` in an after text.
 
 ``--allow RECORD:GUARD`` overrides one guard for one named record
-(``MATERIAL/(material):GUARD`` for material notes); every override is listed
-in the output. A refused record is left unchanged; the
-others are applied and the exit status is 1. Every file, the receipt binding
+(``MATERIAL/(material):GUARD`` for material notes, ``MATERIAL/DATASET:GUARD``
+for a dataset); every override is listed in the output. A refused record is
+left unchanged; the others are applied and the exit status is 1. Every file, the receipt binding
 and the ledger are computed and verified before anything is written, so an
 error leaves the tree untouched.
 
@@ -88,9 +105,10 @@ Usage::
 block, that restoring the stored originals gives the record's text at the
 revision (for a record added later by ``scripts/apply_catalog_revision.py``:
 the text it was added with), that no other record's text differs from that
-revision, the same for every material's notes and its
-``superseded_material_text`` block (bound in the audit-split receipt), and
-that the ledger's copies equal the catalog. This is not an installed-package tool.
+revision, the same for every material's notes and every dataset's
+description and notes with the material's ``superseded_material_text`` block
+(bound in the audit-split receipt), and that the ledger's copies equal the
+catalog. This is not an installed-package tool.
 """
 
 from __future__ import annotations
@@ -116,6 +134,7 @@ if str(ROOT) not in sys.path:
 
 from peritheos._eosmat_audit import (  # noqa: E402
     MATERIAL_AUDIT_KEY,
+    SUPERSEDED_DATASET_TEXT_FIELDS,
     SUPERSEDED_TEXT_FIELDS,
     merge_audit,
     validate_superseded_material_text,
@@ -125,10 +144,13 @@ from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
 from scripts.split_eosmat_audits import (  # noqa: E402
     RECEIPT,
+    dataset_by_identifier,
+    dataset_text,
     receipt_text,
     record_text,
     record_text_receipt,
     restore_record_text,
+    set_dataset_text,
     set_material_notes,
     set_record_text,
 )
@@ -149,6 +171,11 @@ LABEL_MAX_CHARACTERS = 80
 MATERIAL_NOTES_MAX_CHARACTERS = 600
 #: Reserved input key, in place of a record identifier, for material notes.
 MATERIAL_KEY = "(material)"
+#: Reserved input key, in place of a record identifier, for dataset text.
+DATASETS_KEY = "(datasets)"
+#: Dataset text limits (docs/record-text-standard.md, section 2); a text over
+#: its limit may be reworded as long as it does not grow.
+DATASET_TEXT_MAX_CHARACTERS = {"description": 300, "notes": 600}
 FORBIDDEN_TEXT = ("docs/", ".json", "scripts/", "LitCurate", "Audit 20")
 GUARDS = (
     "numbers",
@@ -156,6 +183,7 @@ GUARDS = (
     "validity_length",
     "thermal_length",
     "material_notes_length",
+    "dataset_length",
     "label_length",
     "label_unique",
     "forbidden_text",
@@ -360,6 +388,7 @@ def read_batches(paths: Iterable[Path], plan: Plan) -> dict[str, dict[str, dict]
     """Merge input files; a record named twice with different content is refused."""
     merged: dict[str, dict[str, dict]] = {}
     conflicts: set[tuple[str, str]] = set()
+    dataset_conflicts: set[tuple[str, str]] = set()
     for path in paths:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
@@ -368,6 +397,9 @@ def read_batches(paths: Iterable[Path], plan: Plan) -> dict[str, dict[str, dict]
             if not isinstance(records, dict):
                 raise ValueError(f"{path}: {material} must map record identifiers")
             for record, entry in records.items():
+                if record == DATASETS_KEY:
+                    _read_datasets(path, material, entry, merged, dataset_conflicts)
+                    continue
                 if not isinstance(entry, dict) or not isinstance(
                     entry.get("before"), dict
                 ):
@@ -404,7 +436,45 @@ def read_batches(paths: Iterable[Path], plan: Plan) -> dict[str, dict[str, dict]
             Refusal(material, record, "conflict", "named twice with different text")
         )
         del merged[material][record]
+    for material, dataset in sorted(dataset_conflicts):
+        plan.refusals.append(
+            Refusal(material, dataset, "conflict", "named twice with different text")
+        )
+        datasets = merged[material][DATASETS_KEY]
+        del datasets[dataset]
+        if not datasets:
+            del merged[material][DATASETS_KEY]
     return merged
+
+
+def _read_datasets(
+    path: Path,
+    material: str,
+    entries: Any,
+    merged: dict[str, dict[str, dict]],
+    conflicts: set[tuple[str, str]],
+) -> None:
+    """Merge one file's ``"(datasets)"`` entries; conflicts are per dataset."""
+    if not isinstance(entries, dict):
+        raise ValueError(f"{path}: {material}/{DATASETS_KEY} must map datasets")
+    for dataset, entry in entries.items():
+        where = f"{path}: {material}/{DATASETS_KEY}/{dataset}"
+        if not (
+            isinstance(entry, dict)
+            and isinstance(entry.get("before"), dict)
+            and isinstance(entry.get("after"), dict)
+        ):
+            raise ValueError(f"{where} needs before/after")
+        if (set(entry["before"]) | set(entry["after"])) - set(
+            SUPERSEDED_DATASET_TEXT_FIELDS
+        ):
+            raise ValueError(f"{where} rewrites description and notes only")
+        item = {"before": dict(entry["before"]), "after": dict(entry["after"])}
+        datasets = merged.setdefault(material, {}).setdefault(DATASETS_KEY, {})
+        previous = datasets.get(dataset)
+        if previous is not None and previous != item:
+            conflicts.add((material, dataset))
+        datasets[dataset] = item
 
 
 def read_labels(
@@ -585,6 +655,123 @@ def _plan_material(
     return None if refused else {"notes": new}
 
 
+def _dataset_guards(
+    document: Mapping[str, Any],
+    dataset: Mapping[str, Any],
+    new: Mapping[str, Any],
+    stored: Mapping[str, Any],
+) -> list[tuple[str, str]]:
+    """Failed guards (name, detail) for new dataset text ``new``."""
+    failed: list[tuple[str, str]] = []
+    fields = {k: v for k, v in document.items() if k != MATERIAL_AUDIT_KEY}
+    allowed = set(_values(fields)) | set(_values(dict(stored)))
+    texts = [text for text in new.values() if not _absent(text)]
+    unknown = sorted(
+        {
+            t
+            for text in texts
+            for t in text_numbers(text)
+            if not known_number(t, allowed)
+        }
+    )
+    if unknown:
+        failed.append(("numbers", f"not in the material: {', '.join(unknown)}"))
+    for name, text in new.items():
+        if _absent(text):
+            continue
+        limit = max(
+            DATASET_TEXT_MAX_CHARACTERS[name],
+            len(dataset_text(dict(dataset), name) or ""),
+        )
+        if len(text) > limit:
+            failed.append(
+                ("dataset_length", f"{name} {len(text)} characters (limit {limit})")
+            )
+    found = sorted({word for text in texts for word in FORBIDDEN_TEXT if word in text})
+    if found:
+        failed.append(("forbidden_text", ", ".join(repr(word) for word in found)))
+    return failed
+
+
+def _plan_datasets(
+    material: str,
+    document: dict,
+    sidecar: dict,
+    entries: Mapping[str, dict],
+    binding: Mapping[str, Any] | None,
+    overrides: set[str],
+    plan: Plan,
+) -> dict[str, dict[str, Any]]:
+    """The checked dataset text changes by dataset identifier (may be empty)."""
+    block = sidecar.get(MATERIAL_AUDIT_KEY)
+    stored_all = (block or {}).get("datasets", {})
+    order = [d.get("identifier") for d in document.get("datasets", [])]
+    changes: dict[str, dict[str, Any]] = {}
+    for identifier in sorted(entries):
+        entry = entries[identifier]
+        dataset = dataset_by_identifier(document, identifier)
+        if dataset is None:
+            plan.refusals.append(
+                Refusal(material, identifier, "unknown_dataset", "not in the file")
+            )
+            continue
+        stored = stored_all.get(identifier, {})
+        reasons = []
+        new: dict[str, Any] = {}
+        for name in SUPERSEDED_DATASET_TEXT_FIELDS:
+            if name not in entry["after"]:
+                continue
+            current = dataset_text(dataset, name)
+            if name not in entry["before"]:
+                reasons.append(("before_missing", f"no before value for {name}"))
+            elif _normal(entry["before"][name]) != _normal(current):
+                reasons.append(("before_mismatch", f"{name} differs from the file"))
+            elif _normal(entry["after"][name]) != _normal(current):
+                value = _normal(entry["after"][name])
+                if value is None and not (name in stored and stored[name] is None):
+                    # Only a field the tool added may go again: dataset keys
+                    # have no fixed order, so a removed one would come back
+                    # in a different place.
+                    reasons.append(
+                        (
+                            "dataset_removal",
+                            f"{name} was present originally; rewrite it instead",
+                        )
+                    )
+                    continue
+                new[name] = value
+        if new and not document.get("eos_records"):
+            reasons.append(
+                ("no_records", "a material without EOS records cannot keep an original")
+            )
+        if (
+            new
+            and block is not None
+            and binding is not None
+            and not binding.get(MATERIAL_AUDIT_KEY)
+        ):
+            reasons.append(
+                (
+                    "predates_split",
+                    "the stored original is not bound in the audit-split receipt",
+                )
+            )
+        for reason, detail in reasons:
+            plan.refusals.append(Refusal(material, identifier, reason, detail))
+        if reasons or not new:
+            continue
+        refused = False
+        for guard, detail in _dataset_guards(document, dataset, new, stored):
+            if f"{material}/{identifier}:{guard}" in overrides:
+                plan.allowed.append(f"{material}/{identifier}:{guard} ({detail})")
+                continue
+            plan.refusals.append(Refusal(material, identifier, guard, detail, True))
+            refused = True
+        if not refused:
+            changes[identifier] = new
+    return {i: changes[i] for i in order if i in changes}
+
+
 def plan_changes(
     batches: Mapping[str, Mapping[str, dict]],
     labels: Mapping[str, Mapping[str, tuple[str, str]]],
@@ -634,8 +821,20 @@ def plan_changes(
             )
             if change is not None:
                 proposals[MATERIAL_KEY] = change
+        if DATASETS_KEY in requested:
+            datasets = _plan_datasets(
+                material,
+                document,
+                sidecar,
+                batches[material][DATASETS_KEY],
+                bindings.get(material),
+                overrides,
+                plan,
+            )
+            if datasets:
+                proposals[DATASETS_KEY] = datasets
         for identifier in sorted(requested):
-            if identifier == MATERIAL_KEY:
+            if identifier in (MATERIAL_KEY, DATASETS_KEY):
                 continue
             record = records.get(identifier)
             if record is None:
@@ -754,7 +953,9 @@ def plan_changes(
                 plan.allowed.append(f"{material}/{identifier}:label_unique")
         if proposals:
             plan.changes[material] = {
-                i: proposals[i] for i in (MATERIAL_KEY, *order) if i in proposals
+                i: proposals[i]
+                for i in (MATERIAL_KEY, DATASETS_KEY, *order)
+                if i in proposals
             }
     return plan
 
@@ -793,7 +994,7 @@ def revise_material(document: dict, sidecar: dict, notes: Any, date: str) -> Non
     The same rules as :func:`revise_record`: a stored original is never
     overwritten, and notes rewritten back to it drop the block.
     """
-    block = dict(sidecar.get(MATERIAL_AUDIT_KEY, {}))
+    block = copy.deepcopy(sidecar.get(MATERIAL_AUDIT_KEY, {}))
     added = False
     if "notes" not in block:
         block["notes"] = document.get("notes")
@@ -801,11 +1002,61 @@ def revise_material(document: dict, sidecar: dict, notes: Any, date: str) -> Non
     elif _normal(block["notes"]) == _normal(notes):
         del block["notes"]
     set_material_notes(document, notes)
+    _store_material_block(document, sidecar, block, added, date)
+
+
+def revise_datasets(
+    document: dict, sidecar: dict, changes: Mapping[str, Mapping[str, Any]], date: str
+) -> None:
+    """Write new dataset text; keep each replaced original in ``sidecar``.
+
+    ``changes`` maps a dataset identifier to its new ``description`` and/or
+    ``notes``. The originals go under ``datasets`` in the material's
+    ``superseded_material_text`` block, by the same rules as
+    :func:`revise_record`.
+    """
+    block = copy.deepcopy(sidecar.get(MATERIAL_AUDIT_KEY, {}))
+    stored = block.pop("datasets", {})
+    added = False
+    for identifier, new in changes.items():
+        dataset = dataset_by_identifier(document, identifier)
+        if dataset is None:
+            raise ValueError(f"{document.get('identifier')}: no dataset {identifier}")
+        entry = dict(stored.get(identifier, {}))
+        for name, value in new.items():
+            if name not in entry:
+                entry[name] = dataset_text(dataset, name)
+                added = True
+            elif _normal(entry[name]) == _normal(value):
+                del entry[name]
+            set_dataset_text(dataset, name, value)
+        stored[identifier] = {
+            k: entry[k] for k in SUPERSEDED_DATASET_TEXT_FIELDS if k in entry
+        }
+    order = [d.get("identifier") for d in document.get("datasets", [])]
+    stored = {i: stored[i] for i in order if stored.get(i)} | {
+        i: fields for i, fields in stored.items() if i not in order and fields
+    }
+    if stored:
+        block["datasets"] = stored
+    _store_material_block(document, sidecar, block, added, date)
+
+
+def _store_material_block(
+    document: dict, sidecar: dict, block: dict, added: bool, date: str
+) -> None:
+    """Put a revised ``superseded_material_text`` block in ``sidecar``.
+
+    ``superseded_on`` is the date of the latest rewrite that stored an
+    original; a block without originals is removed.
+    """
     if added or "superseded_on" not in block:
         block["superseded_on"] = date
     sidecar.pop(MATERIAL_AUDIT_KEY, None)
-    if "notes" in block:
-        ordered = {"notes": block["notes"], "superseded_on": block["superseded_on"]}
+    if "notes" in block or "datasets" in block:
+        ordered = {
+            k: block[k] for k in ("notes", "datasets", "superseded_on") if k in block
+        }
         validate_superseded_material_text(ordered, str(document.get("identifier")))
         sidecar[MATERIAL_AUDIT_KEY] = ordered
 
@@ -829,6 +1080,9 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         entries = sidecar["records"]
         if MATERIAL_KEY in changes:
             revise_material(document, sidecar, changes[MATERIAL_KEY]["notes"], date)
+        if DATASETS_KEY in changes:
+            revise_datasets(document, sidecar, changes[DATASETS_KEY], date)
+        if MATERIAL_KEY in changes or DATASETS_KEY in changes:
             material_text[material] = MATERIAL_AUDIT_KEY in sidecar
         for record in document["eos_records"]:
             identifier = record["identifier"]
@@ -847,7 +1101,7 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         files[material] = (record_bytes.encode("utf-8"), audit_bytes.encode("utf-8"))
         bound = set(bindings.get(material, {}).get("superseded_record_text", []))
         for identifier in changes:
-            if identifier == MATERIAL_KEY:
+            if identifier in (MATERIAL_KEY, DATASETS_KEY):
                 continue
             index = order.index(identifier)
             if "superseded_record_text" in sidecar["records"].get(identifier, {}):
@@ -972,7 +1226,7 @@ def verify(
         if material_block is not None:
             checked += 1
             validate_superseded_material_text(material_block, material)
-            notes = material_block["notes"]
+            notes = material_block.get("notes", notes)
             if material in bindings and not bindings[material].get(MATERIAL_AUDIT_KEY):
                 failures.append(f"{material}: {MATERIAL_AUDIT_KEY} is not bound")
         if old_bytes is None:
@@ -981,6 +1235,15 @@ def verify(
         elif notes != json.loads(old_bytes).get("notes"):
             what = "restored" if material_block is not None else "unrecorded change of"
             failures.append(f"{material}: {what} material notes differ from {revision}")
+        failures.extend(
+            _dataset_text_failures(
+                material,
+                current,
+                (material_block or {}).get("datasets", {}),
+                None if old_bytes is None else json.loads(old_bytes),
+                revision,
+            )
+        )
         for record in current["eos_records"]:
             identifier = record["identifier"]
             block = sidecar["records"].get(identifier, {}).get("superseded_record_text")
@@ -1020,6 +1283,45 @@ def verify(
                         f"{material}/{identifier}: {what} {name} differs from {revision}"
                     )
     return checked, failures
+
+
+def _dataset_text_failures(
+    material: str,
+    current: Mapping[str, Any],
+    stored: Mapping[str, Mapping[str, Any]],
+    old: Mapping[str, Any] | None,
+    revision: str,
+) -> list[str]:
+    """Dataset text, with stored originals restored, compared with ``revision``.
+
+    A dataset not in the revision is compared only when the block names it
+    (a failure); one without stored originals must be unchanged.
+    """
+    failures = []
+    reference = {d.get("identifier"): d for d in (old or {}).get("datasets", [])}
+    present = {d.get("identifier") for d in current.get("datasets", [])}
+    for identifier in stored:
+        if identifier not in present:
+            failures.append(f"{material}/{identifier}: stored originals of no dataset")
+    for dataset in current.get("datasets", []):
+        identifier = dataset.get("identifier")
+        restored = copy.deepcopy(dataset)
+        for name, value in stored.get(identifier, {}).items():
+            set_dataset_text(restored, name, value)
+        if identifier not in reference:
+            if identifier in stored:
+                failures.append(f"{material}/{identifier}: not in {revision}")
+            continue
+        old_dataset = reference[identifier]
+        for name in SUPERSEDED_DATASET_TEXT_FIELDS:
+            if dataset_text(restored, name) != dataset_text(old_dataset, name):
+                kept = name in stored.get(identifier, {})
+                what = "restored" if kept else "unrecorded change of"
+                failures.append(
+                    f"{material}/{identifier}: {what} dataset {name} differs from "
+                    f"{revision}"
+                )
+    return failures
 
 
 def _size(value: Any) -> int:
@@ -1086,6 +1388,15 @@ def main(argv: list[str] | None = None) -> int:
         records = {r["identifier"]: r for r in document["eos_records"]}
         records[MATERIAL_KEY] = document
         for identifier, new in changes.items():
+            if identifier == DATASETS_KEY:
+                for dataset, text in new.items():
+                    current = dataset_by_identifier(document, dataset) or {}
+                    parts = [
+                        f"{name} {_size(current.get(name))}->{_size(value)} characters"
+                        for name, value in text.items()
+                    ]
+                    lines.append(f"{material}/{dataset} (dataset): " + ", ".join(parts))
+                continue
             lines.append(_describe(material, identifier, new, records[identifier]))
     if not arguments.check:
         apply_plan(plan, arguments.date)
@@ -1095,11 +1406,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ALLOWED {allowed}")
     for refusal in plan.refusals:
         print(refusal.line())
-    fields = sum(len(c) for m in plan.changes.values() for c in m.values())
+    datasets = [
+        text for m in plan.changes.values() for text in m.get(DATASETS_KEY, {}).values()
+    ]
+    fields = sum(
+        len(c) for m in plan.changes.values() for k, c in m.items() if k != DATASETS_KEY
+    ) + sum(len(text) for text in datasets)
     notes = sum(MATERIAL_KEY in m for m in plan.changes.values())
+    records = sum(
+        len(m) - (MATERIAL_KEY in m) - (DATASETS_KEY in m)
+        for m in plan.changes.values()
+    )
     print(
-        f"{verb} {sum(len(m) for m in plan.changes.values()) - notes} records and "
-        f"{notes} material notes ({fields} fields) "
+        f"{verb} {records} records, {notes} material notes and "
+        f"{len(datasets)} datasets ({fields} fields) "
         f"in {len(plan.changes)} materials; {len(plan.refusals)} refusals; "
         f"{len(plan.allowed)} overrides."
         + (f" Label CSV flags: {counts}." if counts else "")

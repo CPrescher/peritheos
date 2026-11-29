@@ -1742,12 +1742,22 @@ pub(super) fn validate_superseded_record_text(
     Ok(())
 }
 
-/// Whether `text` is a calendar date written `YYYY-MM-DD`.
+/// Fields of the material-level `superseded_material_text` block besides
+/// `superseded_on`.
+const SUPERSEDED_MATERIAL_TEXT_FIELDS: &[&str] = &["notes", "datasets"];
+
+/// Free-text dataset fields whose original the material block keeps under
+/// `datasets.<dataset identifier>`.
+const SUPERSEDED_DATASET_TEXT_FIELDS: &[&str] = &["description", "notes"];
+
 /// Validate a material's `superseded_material_text` audit block.
 ///
 /// The block keeps the original top-level `notes` of a material replaced by a
-/// text revision (`null`: absent before) and the ISO date `superseded_on`. It
-/// never changes how the material is read.
+/// text revision (`null`: absent before), the originals of replaced dataset
+/// text under `datasets` (a non-empty object of dataset identifiers, each a
+/// non-empty object of [`SUPERSEDED_DATASET_TEXT_FIELDS`], each a string or
+/// `null`) and the ISO date `superseded_on`. It never changes how the
+/// material is read.
 pub(super) fn validate_superseded_material_text(
     value: &Value,
     location: &str,
@@ -1759,14 +1769,17 @@ pub(super) fn validate_superseded_material_text(
     let unknown: BTreeSet<&str> = object
         .keys()
         .map(String::as_str)
-        .filter(|key| *key != "superseded_on" && *key != "notes")
+        .filter(|key| *key != "superseded_on" && !SUPERSEDED_MATERIAL_TEXT_FIELDS.contains(key))
         .collect();
     if !unknown.is_empty() {
         return Err(invalid_document(format!(
             "{place} has unknown fields {unknown:?}"
         )));
     }
-    if !object.contains_key("notes") {
+    if !SUPERSEDED_MATERIAL_TEXT_FIELDS
+        .iter()
+        .any(|key| object.contains_key(*key))
+    {
         return Err(invalid_document(format!(
             "{place} names no superseded field"
         )));
@@ -1788,9 +1801,41 @@ pub(super) fn validate_superseded_material_text(
             "{place}.notes must be a string or null"
         )));
     }
+    let Some(datasets) = object.get("datasets") else {
+        return Ok(());
+    };
+    let datasets = datasets
+        .as_object()
+        .filter(|datasets| !datasets.is_empty())
+        .ok_or_else(|| invalid_document(format!("{place}.datasets must be a non-empty object")))?;
+    for (identifier, fields) in datasets {
+        let at = format!("{place}.datasets.{identifier}");
+        let fields = fields
+            .as_object()
+            .filter(|fields| !fields.is_empty())
+            .ok_or_else(|| invalid_document(format!("{at} must be a non-empty object")))?;
+        let unknown: BTreeSet<&str> = fields
+            .keys()
+            .map(String::as_str)
+            .filter(|key| !SUPERSEDED_DATASET_TEXT_FIELDS.contains(key))
+            .collect();
+        if !unknown.is_empty() {
+            return Err(invalid_document(format!(
+                "{at} has unknown fields {unknown:?}"
+            )));
+        }
+        for (key, text) in fields {
+            if !text.is_null() && !text.is_string() {
+                return Err(invalid_document(format!(
+                    "{at}.{key} must be a string or null"
+                )));
+            }
+        }
+    }
     Ok(())
 }
 
+/// Whether `text` is a calendar date written `YYYY-MM-DD`.
 fn is_iso_date(text: &str) -> bool {
     let bytes = text.as_bytes();
     if bytes.len() != 10

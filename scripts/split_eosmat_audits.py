@@ -27,9 +27,10 @@ replaced original in the record's ``superseded_record_text`` sidecar block. Its
 binding lists those records under ``superseded_record_text``; recovery first
 puts the stored originals back and removes the block (:func:`restore`), then
 undoes the split as before. The same tool rewrites a material's top-level
-``notes`` and keeps the original in the sidecar's top-level
-``superseded_material_text`` block; the binding then holds
-``"superseded_material_text": true`` and recovery restores the notes first.
+``notes`` and a dataset's ``description`` and ``notes``, and keeps the
+originals in the sidecar's top-level ``superseded_material_text`` block
+(dataset text under ``datasets``); the binding then holds
+``"superseded_material_text": true`` and recovery restores that text first.
 
 The two curated ``check`` texts (``scripts/apply_check_text.py``) live in the
 sidecar evidence: ``scientific_validation.primary_source_check.record_note``
@@ -89,6 +90,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
     GENERIC_QUALIFICATIONS,
     GENERIC_VALIDATION_NOTES,
     MATERIAL_AUDIT_KEY,
+    SUPERSEDED_DATASET_TEXT_FIELDS,
     SUPERSEDED_TEXT_FIELDS,
     audit_is_external,
     merge_audit,
@@ -211,11 +213,57 @@ def set_material_notes(document: dict, value: Any) -> None:
         document["notes"] = value
 
 
+def dataset_by_identifier(document: dict, identifier: str) -> dict | None:
+    """The material's dataset with ``identifier`` (``None`` when absent)."""
+    for dataset in document.get("datasets", []):
+        if isinstance(dataset, dict) and dataset.get("identifier") == identifier:
+            return dataset
+    return None
+
+
+def dataset_text(dataset: dict, field: str) -> Any:
+    """A dataset's ``description`` or ``notes`` (``None`` when absent)."""
+    if field not in SUPERSEDED_DATASET_TEXT_FIELDS:
+        raise ValueError(f"Unknown dataset text field {field!r}")
+    return copy.deepcopy(dataset.get(field))
+
+
+def set_dataset_text(dataset: dict, field: str, value: Any) -> None:
+    """Write a dataset's ``description`` or ``notes``; ``None`` or ``""`` removes it.
+
+    An existing field keeps its position. Dataset keys have no fixed order in
+    the formatter, so a field added here is appended and removing it again
+    gives the original layout back. Removing a field that was present and
+    restoring it would move it to the end, so ``scripts/apply_record_text.py``
+    refuses that removal.
+    """
+    if field not in SUPERSEDED_DATASET_TEXT_FIELDS:
+        raise ValueError(f"Unknown dataset text field {field!r}")
+    if value is None or value == "":
+        dataset.pop(field, None)
+    else:
+        dataset[field] = value
+
+
 def restore_material_text(document: dict) -> None:
-    """Put a material's ``superseded_material_text`` notes back; drop the block."""
+    """Put a material's ``superseded_material_text`` originals back; drop the block.
+
+    The block holds the material ``notes`` and, under ``datasets``, the
+    replaced ``description`` and ``notes`` of each named dataset.
+    """
     block = document.pop(MATERIAL_AUDIT_KEY)
     if "notes" in block:
         set_material_notes(document, block["notes"])
+    for identifier, fields in block.get("datasets", {}).items():
+        dataset = dataset_by_identifier(document, identifier)
+        if dataset is None:
+            raise ValueError(
+                f"{document.get('identifier')}: {MATERIAL_AUDIT_KEY} names unknown "
+                f"dataset {identifier!r}"
+            )
+        for field in SUPERSEDED_DATASET_TEXT_FIELDS:
+            if field in fields:
+                set_dataset_text(dataset, field, fields[field])
 
 
 #: Curated sidecar texts copied into ``check`` (``source_note`` and
@@ -764,10 +812,12 @@ RECORD_TEXT_REVISION = (
     "revised files; before_sha256 values are unchanged."
 )
 MATERIAL_TEXT_REVISION = (
-    "A material's top-level notes revised after the split keep the replaced "
-    "original verbatim in the sidecar's top-level superseded_material_text "
-    "block; its binding then holds superseded_material_text: true, and recovery "
-    "restores the notes and removes the block first."
+    "A material's top-level notes, and a dataset's description and notes, "
+    "revised after the split keep the replaced original verbatim in the "
+    "sidecar's top-level superseded_material_text block (dataset text under "
+    "datasets, by dataset identifier); its binding then holds "
+    "superseded_material_text: true, and recovery restores the text and "
+    "removes the block first."
 )
 
 
@@ -874,7 +924,7 @@ def record_text_receipt(
     )
     if result is not None:
         if any(b.get(MATERIAL_AUDIT_KEY) for b in result["materials"].values()):
-            result.setdefault("material_text_revision", MATERIAL_TEXT_REVISION)
+            result["material_text_revision"] = MATERIAL_TEXT_REVISION
         else:
             result.pop("material_text_revision", None)
     return result

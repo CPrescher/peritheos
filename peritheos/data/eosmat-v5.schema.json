@@ -3136,10 +3136,21 @@
     },
     "superseded_material_text": {
       "type": "object",
-      "description": "Audit-only: the original top-level material notes replaced by a later text revision, kept verbatim so no wording is lost; null means the material had no notes. A later revision never overwrites the stored original. superseded_on is the ISO date of the revision. Bundled materials store this block at the top level of the audit sidecar.",
+      "description": "Audit-only: the original top-level material notes, and under datasets the original description and notes of each dataset (by dataset identifier), replaced by a later text revision, kept verbatim so no wording is lost; null means the field was absent. A field appears only if it changed; a later revision never overwrites a stored original. superseded_on is the ISO date of the revision. Bundled materials store this block at the top level of the audit sidecar.",
       "required": [
-        "notes",
         "superseded_on"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "notes"
+          ]
+        },
+        {
+          "required": [
+            "datasets"
+          ]
+        }
       ],
       "properties": {
         "notes": {
@@ -3147,6 +3158,29 @@
             "string",
             "null"
           ]
+        },
+        "datasets": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
         },
         "superseded_on": {
           "type": "string",

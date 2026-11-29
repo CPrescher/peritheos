@@ -67,11 +67,16 @@ AUDIT_RECORD_KEYS = (
 SUPERSEDED_TEXT_FIELDS = ("label", "notes", "validity_notes", "thermal_notes")
 
 #: The material-level audit block: the replaced original of the material's
-#: top-level ``notes`` (``null``: absent before) and ``superseded_on``. It sits
-#: at the top level of a sidecar (after ``material``) and of a complete
-#: inline document.
+#: top-level ``notes`` (``null``: absent before), of dataset text under
+#: ``datasets`` (``{dataset identifier: {field: original}}``, fields from
+#: :data:`SUPERSEDED_DATASET_TEXT_FIELDS`) and ``superseded_on``. It sits at
+#: the top level of a sidecar (after ``material``) and of a complete inline
+#: document.
 MATERIAL_AUDIT_KEY = "superseded_material_text"
-SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes",)
+SUPERSEDED_MATERIAL_TEXT_FIELDS = ("notes", "datasets")
+#: Free-text fields of a dataset whose replaced original the material block
+#: keeps under ``datasets.<dataset identifier>``.
+SUPERSEDED_DATASET_TEXT_FIELDS = ("description", "notes")
 
 #: Fixed mapping from ``evidence.reproduction.assessment.status``.
 REPRODUCTION_HEADLINES = {
@@ -1030,14 +1035,32 @@ def validate_superseded_material_text(value: Any, location: str = "material") ->
     """Validate a material's ``superseded_material_text`` audit block.
 
     The block keeps the original top-level ``notes`` of a material replaced by
-    a text revision (``null``: absent before) and the ISO date
-    ``superseded_on``. It never changes how the material is read.
+    a text revision (``null``: absent before), the originals of replaced
+    dataset text under ``datasets`` (a non-empty object of dataset identifiers,
+    each a non-empty object of :data:`SUPERSEDED_DATASET_TEXT_FIELDS`, each a
+    string or ``null``) and the ISO date ``superseded_on``. It never changes
+    how the material is read.
     """
     where = f"{location}.{MATERIAL_AUDIT_KEY}"
     _validate_superseded_block(value, where, SUPERSEDED_MATERIAL_TEXT_FIELDS)
     notes = value.get("notes")
     if notes is not None and not isinstance(notes, str):
         raise EosmatError(f"{where}.notes must be a string or null")
+    if "datasets" not in value:
+        return
+    datasets = value["datasets"]
+    if not isinstance(datasets, Mapping) or not datasets:
+        raise EosmatError(f"{where}.datasets must be a non-empty object")
+    for identifier, fields in datasets.items():
+        place = f"{where}.datasets.{identifier}"
+        if not isinstance(fields, Mapping) or not fields:
+            raise EosmatError(f"{place} must be a non-empty object")
+        unknown = set(fields) - set(SUPERSEDED_DATASET_TEXT_FIELDS)
+        if unknown:
+            raise EosmatError(f"{place} has unknown fields {sorted(unknown)}")
+        for key, text in fields.items():
+            if text is not None and not isinstance(text, str):
+                raise EosmatError(f"{place}.{key} must be a string or null")
 
 
 def _validate_superseded_block(value: Any, where: str, fields: tuple[str, ...]) -> None:
@@ -1432,6 +1455,7 @@ __all__ = [
     "MATERIAL_AUDIT_KEY",
     "RECORD_NOTE_MAX_LENGTH",
     "REPRODUCTION_HEADLINES",
+    "SUPERSEDED_DATASET_TEXT_FIELDS",
     "SUPERSEDED_MATERIAL_TEXT_FIELDS",
     "SUPERSEDED_TEXT_FIELDS",
     "audit_entry",

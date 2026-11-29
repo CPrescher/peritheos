@@ -229,6 +229,13 @@ All notable changes to Peritheos are documented here. The project follows
   `scripts/apply_record_text.py` rewrites material notes with the input key
   `"(material)"`. Python validates the block and carries it in the complete
   document and v3/v4 exports; the Rust reader ignores it.
+- `superseded_material_text` may also hold, under `datasets`, the verbatim
+  originals of a dataset's replaced `description` and `notes`, keyed by
+  dataset identifier. Python and Rust validate it and the schema describes it.
+  `scripts/apply_record_text.py` rewrites dataset text with the input key
+  `"(datasets)"` (guards `numbers`, `dataset_length`, `forbidden_text`; a
+  present field is never removed), and `--verify` and pre-split recovery
+  restore it.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

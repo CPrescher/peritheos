@@ -412,9 +412,13 @@ overwrites a stored original, and the block never changes how the record is
 read.
 
 `superseded_material_text` does the same for the material's top-level `notes`
-(`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD"}`). It is a
-top-level key of the sidecar, after `material`; merging makes it the last
-top-level key of the complete inline document, and a split moves it back.
+and for the `description` and `notes` of its datasets, keyed by dataset
+identifier:
+`{"notes": <original or null>, "datasets": {"<dataset>": {"description": ...,
+"notes": ...}}, "superseded_on": "YYYY-MM-DD"}`. Each part appears only if
+that text changed. It is a top-level key of the sidecar, after `material`;
+merging makes it the last top-level key of the complete inline document, and a
+split moves it back.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

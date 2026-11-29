@@ -1908,6 +1908,29 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
     // Compatibility exports carry it, like Python's.
     let legacy = export_eosmat_v3(&merged.document).unwrap();
     assert_eq!(legacy["superseded_material_text"], block);
+    // Dataset text originals share the block, with or without material notes.
+    for datasets_block in [
+        json!({
+            "datasets": {"example_data": {"description": null, "notes": "Original."}},
+            "superseded_on": "2026-11-29"
+        }),
+        json!({
+            "notes": null,
+            "datasets": {"example_data": {"notes": "Original."}},
+            "superseded_on": "2026-11-29"
+        }),
+    ] {
+        let mut with_datasets = sidecar.clone();
+        with_datasets["superseded_material_text"] = datasets_block.clone();
+        let loaded =
+            load_eosmat_str_with_audit(&record_file.to_string(), &with_datasets.to_string())
+                .unwrap();
+        assert_eq!(loaded.document["superseded_material_text"], datasets_block);
+        assert_eq!(
+            export_eosmat_v3(&loaded.document).unwrap()["superseded_material_text"],
+            datasets_block
+        );
+    }
     let mut both = record_file.clone();
     both["superseded_material_text"] = block.clone();
     assert!(merge_eosmat_audit(&both, &sidecar)
@@ -1926,6 +1949,22 @@ fn superseded_material_text_is_validated_and_merged_like_python() {
         ),
         (
             json!({"notes": 3, "superseded_on": "2026-11-28"}),
+            "notes must be a string or null",
+        ),
+        (
+            json!({"datasets": {}, "superseded_on": "2026-11-28"}),
+            "datasets must be a non-empty object",
+        ),
+        (
+            json!({"datasets": {"d": {}}, "superseded_on": "2026-11-28"}),
+            "must be a non-empty object",
+        ),
+        (
+            json!({"datasets": {"d": {"label": "x"}}, "superseded_on": "2026-11-28"}),
+            "unknown fields",
+        ),
+        (
+            json!({"datasets": {"d": {"notes": 3}}, "superseded_on": "2026-11-28"}),
             "notes must be a string or null",
         ),
     ] {

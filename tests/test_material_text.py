@@ -136,13 +136,18 @@ def _catalog_copy(root, materials):
     target = root / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
-    # Notes already revised in the bundled catalog go back to their stored
-    # original first, so the copy starts without a material block.
+    # Notes and dataset text already revised in the bundled catalog go back to
+    # their stored originals first, so the copy starts without a material block.
     plan = tool.Plan()
     for material in materials:
-        block = _sidecar(root, material).get(MATERIAL_AUDIT_KEY)
-        if block is not None:
-            plan.changes[material] = {KEY: {"notes": block["notes"]}}
+        block = _sidecar(root, material).get(MATERIAL_AUDIT_KEY, {})
+        changes = {}
+        if "notes" in block:
+            changes[KEY] = {"notes": block["notes"]}
+        if "datasets" in block:
+            changes[tool.DATASETS_KEY] = block["datasets"]
+        if changes:
+            plan.changes[material] = changes
     tool.apply_plan(plan, "2026-11-28", root)
     return root
 

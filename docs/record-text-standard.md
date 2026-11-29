@@ -12,7 +12,8 @@ or `thermal.notes` is applied with `scripts/apply_record_text.py` (a repository
 maintenance tool), which keeps the complete original of every changed field
 verbatim in the record's `superseded_record_text` block of the audit sidecar
 (`peritheos/data/audits/<id>.audit.json`); a rewrite of the material `notes`
-keeps its original in the sidecar's `superseded_material_text` block. Content that belongs under a
+or of a dataset's `description` or `notes` keeps its original in the sidecar's
+`superseded_material_text` block. Content that belongs under a
 specific sidecar key (table in section 2) should also be written there.
 
 - Never change a number, a source location a user needs, or a qualification
@@ -34,10 +35,13 @@ specific sidecar key (table in section 2) should also be written there.
 | `validity.notes` | Record-specific facts about the stated range | ≤ 2 entries, ≤ 160 characters each |
 | `thermal.notes` | Conventions of the thermal model not expressed by `thermal` fields | ≤ 250 characters |
 | material `notes` | What the material/phase is; material-wide caveats | ≤ 600 characters |
+| dataset `description` | What the dataset holds, in one phrase | ≤ 300 characters |
+| dataset `notes` | How the rows were obtained or must be read, where no dataset field says it | ≤ 600 characters |
 | `check.source_note` | What was checked against the source for this record (copy of the sidecar `record_note`, else of the verbatim `finding`) | ≤ 300 characters |
 | `check.warning_reason` | Why the record's warning applies (copy of the sidecar `warning_reason`) | one clause, ≤ 140 characters |
 
-`scripts/check_record_text.py` reports every record over these limits (with
+The dataset limits are checked only when a rewrite is applied.
+`scripts/check_record_text.py` reports every record over the other limits (with
 the 80-character label limit) and every label that is not unique within its
 material; the test suite fails on a case that is not in its baseline file. A
 `record_note` within the limit resolves a record's `source_note_length` case.
@@ -202,6 +206,23 @@ review it sentence by sentence.
    block, and the guards are `numbers` (against the record file and the
    current or stored notes), `material_notes_length` (section 2) and
    `forbidden_text`, overridden with `--allow MATERIAL/(material):GUARD`.
+   Dataset text uses the reserved key `"(datasets)"`, mapping each dataset
+   identifier to `before`/`after` values of `description` and `notes`:
+
+   ```json
+   {"<material>": {"(datasets)": {"<dataset>": {
+       "before": {"notes": "Current notes, verbatim."},
+       "after": {"notes": "Reviewed notes."}}}}}
+   ```
+
+   The originals go under `datasets` in the same `superseded_material_text`
+   block. The guards are `numbers` (against the record file, including every
+   dataset's fields and rows, and the dataset's stored originals),
+   `dataset_length` (section 2; a text already over its limit may be reworded
+   as long as it does not grow) and `forbidden_text`, overridden with
+   `--allow MATERIAL/DATASET:GUARD`. A field that is present may be rewritten
+   but not removed (`dataset_removal`): dataset keys have no fixed order, so
+   the original could not be put back in place.
 2. Run `python scripts/apply_record_text.py FILE.json --labels LABELS.csv
    --check`. Every refusal is listed: a `before` text that differs from the
    file, a validity note that would create or remove the record's `validity`
