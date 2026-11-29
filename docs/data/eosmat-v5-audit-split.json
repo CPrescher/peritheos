@@ -8826,8 +8826,8 @@
     },
     "iceviii": {
       "before_sha256": "f39ace4247af35608cbe94cad405fe1f1f0e4dd32085ac93f7e3a68265813bc6",
-      "after_record_sha256": "58cd919b81edc07ce8feec6094959b6fdddb7c6d5a5711adb003003ae0884fde",
-      "after_audit_sha256": "44d963fb235c063ff1de3897c74f98942b0edaf6ba0f29cf118d0af7268b8e82",
+      "after_record_sha256": "82a006d90e3a7c8da6b864187fa8823d13211032a6284089806d8b3d44b50477",
+      "after_audit_sha256": "6a604447cca644eda90a303df027ec52c912c27898a4ad8b12760403340201ff",
       "added_check": [
         0
       ],
@@ -23990,6 +23990,6 @@
   "record_text_revision": "Free-text revisions after the split (label, notes, validity.notes, thermal.notes) keep every replaced original verbatim in the record's superseded_record_text sidecar block. A binding's superseded_record_text lists those record indices; recovery restores the originals and removes the block first. after_record_sha256 and after_audit_sha256 bind the revised files; before_sha256 values are unchanged.",
   "check_text_revision": "Curated check texts written after the split (scientific_validation.primary_source_check.record_note and scientific_validation.warning_reason, copied into check.source_note and check.warning_reason) and coded usage recommendations (scientific_validation.usage_recommendation, the source of check.warning, with the recommendation_reason and assessment qualifications derived from it, field assessment_qualifications) are bound as check_text entries [index, {field: original}], original null meaning absent; recovery restores them before removing the check blocks. finding is never changed. after_record_sha256 and after_audit_sha256 bind the revised files; before_sha256 values are unchanged.",
   "catalog_revision": "A binding's catalog_revision_sha256 is the sha256 of the pre-split reference after the material's latest revision in docs/data/catalog-revisions.json; restoring the current files with the binding gives that reference, and reversing the material's revisions recovers before_sha256, which is unchanged.",
-  "material_text_revision": "A material's top-level notes, and a dataset's description and notes, revised after the split keep the replaced original verbatim in the sidecar's top-level superseded_material_text block (dataset text under datasets, by dataset identifier); its binding then holds superseded_material_text: true, and recovery restores the text and removes the block first.",
+  "material_text_revision": "A material's top-level notes, and a dataset's description and notes, revised after the split keep the replaced original verbatim in the sidecar's top-level superseded_material_text block (dataset text under datasets, by dataset identifier); its binding then holds superseded_material_text: true, and recovery restores the text and removes the block first. A material's source.pattern_qualification revised after the split keeps its original under source in the same block.",
   "generated_check_refresh": "Generated check fields refreshed after a change of their wording (scripts/apply_check_text.py --refresh-why): each record's check block is rederived from its unchanged evidence and only check.why may change. Recovery removes every check block, so only after_record_sha256 is rebound; sidecars and before_sha256 values are unchanged."
 }

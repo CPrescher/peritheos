@@ -86,7 +86,12 @@ experimentally validated.
 The [replacement receipt](../data/calculated-pattern-replacement.json) records
 before/after document and scientific hashes, per-array original/calculated
 hashes, unchanged-content projections and the private preservation-manifest
-hash. Original arrays are not embedded in a public replacement fixture.
+hash. Its `inputs_sha256` pins the input manifest; a later correction of a
+manifest `qualification` (repository tool `scripts/revise_pattern_inputs.py`)
+re-issues it with a dated `inputs_revisions` entry that keeps the previous
+hash and the replaced text. On 29 November 2026 the ice VIII qualification was
+corrected: the bundled CIF is the 9.9 GPa row of Besson et al. (1994) Table II,
+not a 2.8 GPa / 296 K structure. Lattice, sites and peaks are unchanged. Original arrays are not embedded in a public replacement fixture.
 All EOS records, observation declarations/resource bytes, lattice metrics,
 uncertainty conventions and scientific classifications remain unchanged.
 Only ten peak arrays, their root provenance/notes and the explicitly identified

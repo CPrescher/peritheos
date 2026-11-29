@@ -249,8 +249,19 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
         block = current["superseded_material_text"]
         if "notes" in block:
             revise_material(
-                document, sidecar, current.get("notes"), block["superseded_on"]
+                document,
+                sidecar,
+                {"notes": current.get("notes")},
+                block["superseded_on"],
             )
+        for name in block.get("source", {}):
+            if name != "superseded_on":
+                revise_material(
+                    document,
+                    sidecar,
+                    {name: current["source"][name]},
+                    block["source"]["superseded_on"],
+                )
         for identifier, fields in block.get("datasets", {}).items():
             dataset = dataset_by_identifier(current, identifier)
             new = {

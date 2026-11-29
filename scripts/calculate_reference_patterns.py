@@ -3,8 +3,11 @@
 Repository maintenance only: uv run --with gemmi==0.7.4 python
 scripts/calculate_reference_patterns.py --check
 
-The default prints a report; --write changes only the ten peak arrays. See
-peritheos/data/calculated-pattern-inputs.json for assumptions and source limits.
+The default prints a report; --write changes only the ten peak arrays. --check
+also requires every material's source.pattern_qualification to equal its
+input's qualification. See peritheos/data/calculated-pattern-inputs.json for
+assumptions and source limits; correct its text with
+scripts/revise_pattern_inputs.py.
 """
 
 from __future__ import annotations
@@ -124,6 +127,18 @@ def main():
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    if args.check:
+        # Each record's source.pattern_qualification copies its input's
+        # qualification (changed with scripts/revise_pattern_inputs.py, then
+        # scripts/apply_record_text.py); --write never touches it.
+        from scripts.revise_pattern_inputs import record_mismatches
+
+        mismatches = record_mismatches(ROOT)
+        if mismatches:
+            raise SystemExit(
+                "Record and input qualification differ: "
+                + "; ".join(f"{m}: {d}" for m, d in mismatches)
+            )
     inputs = json.loads(INPUTS.read_bytes())
     for material, entry in inputs["materials"].items():
         peaks, contents = calculate(entry)
