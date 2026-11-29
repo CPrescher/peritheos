@@ -36122,7 +36122,7 @@
       "primary_source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2003GL019132",
       "reason": "The tabulated P-density observations are Hugoniot states, whereas this BM3 is a shock-reduced reference isentrope. Directly fitting the Hugoniot states to this isentrope is not a source-EOS reproduction. The thermal reduction inputs are not recoverable from this table; retain the shock observations without an invalid isentropic regression.",
       "record_identifier": "mg092fe008sio3_bridgmanite_gong_2004_adiabatic_bm3",
-      "source_notes": "The source's shock-reduced reference isentrope; not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm.",
+      "source_notes": "The source's shock-reduced reference isentrope; not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm. K0 and K0' are isentropic (K0S, K0S'); it is typed isothermal only because the format has no isentropic type.",
       "status": "not_refittable"
     },
     {
@@ -44229,7 +44229,7 @@
       "record_identifier": "nacl_b2_sakai_2011_do_pt_bm3",
       "rmse_gpa": 1.751572038560592,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {
@@ -44293,7 +44293,7 @@
       "record_identifier": "nacl_b2_sakai_2011_do_pt_vinet",
       "rmse_gpa": 1.9102536236213106,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {
@@ -44357,7 +44357,7 @@
       "record_identifier": "nacl_b2_sakai_2011_fei_pt_bm3",
       "rmse_gpa": 1.669898938809278,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {
@@ -44421,7 +44421,7 @@
       "record_identifier": "nacl_b2_sakai_2011_fei_pt_vinet",
       "rmse_gpa": 1.7942403376763154,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {
@@ -44485,7 +44485,7 @@
       "record_identifier": "nacl_b2_sakai_2011_holmes_pt_bm3",
       "rmse_gpa": 1.9041763407754038,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {
@@ -44549,7 +44549,7 @@
       "record_identifier": "nacl_b2_sakai_2011_holmes_pt_vinet",
       "rmse_gpa": 2.1397727210913047,
       "selection": "27 Sakai rows plus 27 Sata rows after explicit exclusions 8 and 11; annealed-only selection retained as sensitivity",
-      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
+      "source_notes": "Table II fit to the new data plus Sata et al. (2002), on the Pt scale named in the label. V0 is fixed in the fit; its quoted error includes the extrapolation and the B1 reference-volume error. The estimated Pt stress |t| = 2.4 GPa at 304 GPa on the Matsui et al. (2009) Pt scale (assuming alpha = 1) is a lower bound, not proof of hydrostaticity or an error to add to every pressure.",
       "status": "parity"
     },
     {

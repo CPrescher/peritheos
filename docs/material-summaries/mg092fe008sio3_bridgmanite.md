@@ -95,7 +95,7 @@ Automatic selection for equilibrium calculations.
     - **Molar mass g mol:** 102.9102
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-The source's shock-reduced reference isentrope; not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm.
+The source's shock-reduced reference isentrope; not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm. K0 and K0' are isentropic (K0S, K0S'); it is typed isothermal only because the format has no isentropic type.
 
 <details markdown="1">
 <summary>Source review</summary>
