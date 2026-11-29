@@ -4,6 +4,16 @@
   "material": "argon_fcc",
   "superseded_material_text": {
     "datasets": {
+      "argon_fcc_chen_2010_figure5_curve": {
+        "notes": "Supporting-study dataset; no executable Chen EOS record. See docs/literature-reproductions/chen-2010-argon.md.",
+        "declaration_sha256": "efd92a472c4921a148ee42051f9a554d19a18bf85bdb76342aa865a16242eb45",
+        "superseded_on": "2026-11-29"
+      },
+      "argon_fcc_chen_2010_reported_values": {
+        "notes": "Supporting-study dataset; no executable Chen EOS record. See docs/literature-reproductions/chen-2010-argon.md.",
+        "declaration_sha256": "072ca29b84e168b3c4415b1534c5ba721b89c60685dc0920b8ffbb9a8275772c",
+        "superseded_on": "2026-11-29"
+      },
       "argon_ross_1986_table2": {
         "notes": "Liquid shock states, never a room-temperature fcc isotherm. volume_a3 is a four-atom equivalent normalization only, not an actual liquid unit cell. Initial state 87 K,28.64 cm3/mol,P=0 as printed in Table II; prose separately gives model initial pressure -28 bar including quantum corrections for alpha13.2.",
         "declaration_sha256": "3a611c9a605cd921724cb609fa57d8eda89e7d66d874d91cbe953ecfaaf021cb",
