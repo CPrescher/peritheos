@@ -126,8 +126,8 @@ def test_bundled_compared_counts_and_source_check_values():
             compared[check["compared"]] = compared.get(check["compared"], 0) + 1
             source[check["source_check"]] = source.get(check["source_check"], 0) + 1
     assert compared == {
-        "published_fit": 474,
-        "peritheos_refit": 16,
+        "published_fit": 473,
+        "peritheos_refit": 17,
         "source_equation": 19,
         "none": 178,
     }

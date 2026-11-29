@@ -71965,6 +71965,716 @@
       "created_files": [],
       "previous_sha256": null,
       "content_sha256": "90facdcec02a28b0224350b1284a0d26eef53617e04f108b3c78b7237c13a8c9"
+    },
+    {
+      "id": "2026-11-29-nickel-oxide-noguchi-1999-hugoniot-reassess",
+      "material": "nickel_oxide",
+      "kind": "reassess",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Decision: a derived record whose coefficients are a Peritheos fit is not compared as a published fit. scripts/standardize_reconstruction_metadata.py now gives scope independent_refit to a derived record with evidence.fit_provenance; across the catalog this changes only this record. Its sidecar parameter_provenance gives c0 and s as a \"Peritheos 0.6.0 OLS fit to all eight Table 1 final-state Us-up pairs\", its fit_provenance names the bundled dataset nickel_oxide_noguchi_1999_table1_shock and reports that the native fit reproduced the stored coefficients, and the refit row reproduces them to 2e-11 relative. record_kind stays derived (docs/hugoniots.md); the row, coefficients and errors are unchanged.",
+      "source": {
+        "citation": "Noguchi, Uchino, Hikosaka, Atou, Kusaba, Fukuoka, Mashimo and Syono (1999), Equation of state of NiO studied by shock compression, J. Phys. Chem. Solids 60, 509-514, doi:10.1016/S0022-3697(98)00296-0",
+        "location": "Table 1, journal page 510 (the fitted observations), per the nickel_oxide sidecar parameter_provenance and fit_provenance"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Recomputes Peritheos's own reproduction assessment; no third-party content is added."
+      },
+      "acknowledge_check_change": {
+        "nickel_oxide_noguchi_1999_linear_hugoniot_2": {
+          "compared": {
+            "from": "published_fit",
+            "to": "peritheos_refit"
+          }
+        }
+      },
+      "forward": [
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "parameter_agreement",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow."
+            ]
+          },
+          "reference_before": {
+            "status": "parity",
+            "scope": "parameter_agreement",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_after": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use.",
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow."
+            ],
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow."
+            ]
+          },
+          "after_present": true,
+          "after": {
+            "status": "parity",
+            "scope": "parameter_agreement",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_before": {
+            "status": "parity",
+            "scope": "independent_refit",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use.",
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow."
+            ],
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_after": {
+            "status": "parity",
+            "scope": "parameter_agreement",
+            "source_status": "parity",
+            "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/nickel_oxide/#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "report_path": "docs/reconstruction-reports/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2",
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 5.3549770536,
+                "published_error": 0.0531157378,
+                "refit": 5.354977053622233,
+                "refit_error": 0.05311573780318259,
+                "difference": 2.2232882201933535e-11,
+                "relative_difference": 4.151816521228041e-12,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "s",
+                "published": 1.2137281492,
+                "published_error": 0.02956091343,
+                "refit": 1.2137281492244212,
+                "refit_error": 0.029560913431890334,
+                "difference": 2.4421131783469718e-11,
+                "relative_difference": 2.012075916634736e-11,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite final_particle_velocity_km_s and final_shock_velocity_km_s; 8 rows",
+              "columns": {
+                "particle_velocity": "final_particle_velocity_km_s",
+                "shock_velocity": "final_shock_velocity_km_s"
+              },
+              "absolute_sigma": false,
+              "free_parameters": [
+                "c0",
+                "s"
+              ],
+              "fixed_parameters": [
+                "V0",
+                "rho0",
+                "P0"
+              ],
+              "observations": 8,
+              "degrees_of_freedom": 6,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.05563671460959945,
+              "reduced_chi_square": 0.004127258683400022,
+              "dataset_identifiers": [
+                "nickel_oxide_noguchi_1999_table1_shock"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        }
+      ],
+      "document_sha256": {
+        "before": "e2bf233785595aeb6d4edf16f3f16370b74592128fb9b108e05730741bb2d3fb",
+        "after": "f5560c774ec6804fd4a2c2b5347cc9d2ae8135c210800771e024692cbc809d6a"
+      },
+      "reference_sha256": {
+        "before": "c3d8f7d75770a5b7d0eacfb79a11d2d92b3d6734a7b1b224cdc87fb7bb9ddcc6",
+        "after": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0"
+      },
+      "scientific": {
+        "records_before": "f91ebae7ebe7ee58032b21a8fd8d225bc1b224ac53fb3914280c7c7ccef699f3",
+        "records_after": "f91ebae7ebe7ee58032b21a8fd8d225bc1b224ac53fb3914280c7c7ccef699f3",
+        "added_records": {},
+        "catalog_before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/nickel_oxide.eosmat": {
+          "before": "2a56d3800f56d85c2186e9ee25b33d999d0453222c9dd9c27d9892e0e1363121",
+          "after": "a295a504ecd7cb321ce833b64995cdbb96c4dfea7129ad9561271b04859c92b0"
+        },
+        "peritheos/data/audits/nickel_oxide.audit.json": {
+          "before": "22c5057268eafc6e045c0ec2b381eb1bb29057e8f727abe753d4d91057b3aea5",
+          "after": "4ca433a15663259b1c0d123e357ddd71b9124851f3678a4f52589868362a0b98"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "30a0afe3d6aa6e7532aa10aa44b96a056a87a07b9f6b3fd2ccd559d6f43b693f",
+          "catalog_revision_sha256": "c3d8f7d75770a5b7d0eacfb79a11d2d92b3d6734a7b1b224cdc87fb7bb9ddcc6",
+          "catalog_revision_content_sha256": "6308f8e30acfc4921c49402ede97c96f8171231ca7c9187910775540dda387e9",
+          "after_record_sha256": "2a56d3800f56d85c2186e9ee25b33d999d0453222c9dd9c27d9892e0e1363121",
+          "after_audit_sha256": "22c5057268eafc6e045c0ec2b381eb1bb29057e8f727abe753d4d91057b3aea5",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              1,
+              {
+                "default_for": "hugoniot"
+              }
+            ]
+          ],
+          "revised_default_flags": [
+            [
+              0,
+              {
+                "default_for": "equilibrium"
+              }
+            ],
+            [
+              1,
+              {
+                "default_for": "hugoniot"
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "independent_refit"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            0,
+            1
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "c3d8f7d75770a5b7d0eacfb79a11d2d92b3d6734a7b1b224cdc87fb7bb9ddcc6",
+          "after": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0"
+        },
+        "catalog_scientific_sha256": {
+          "before": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/reconstruction-reports/figures/nickel_oxide_noguchi_1999_linear_hugoniot_2-curves-dark.svg",
+        "docs/reconstruction-reports/figures/nickel_oxide_noguchi_1999_linear_hugoniot_2-curves.svg",
+        "docs/reconstruction-reports/nickel_oxide.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "116b31578f648038ceabdf30a572763282db59220ac90f1353f62264de544c96",
+      "content_sha256": "db365484f95e07d53728b8bbda45573a6cacd765cfd3baa44538b50028c856ff"
     }
   ]
 }

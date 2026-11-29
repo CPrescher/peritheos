@@ -2,7 +2,7 @@
   "schema": "peritheos.eos-structure-rights-review.v1",
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
-  "policy_sha256": "7df2026e0d9a7a107ce50374f1c83a1d3af4bd76107323ae90db30e1fdd48465",
+  "policy_sha256": "69feacbaccd7c3b8a3fb2e24eb8cee777cb26d64c1aff582705d06e21d75b3f7",
   "catalog_scientific_sha256": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
   "limits": [
@@ -319,7 +319,7 @@
     "peritheos/data/materials/namg2al5sio12_nal.eosmat": "583e6393e9a2766aae3311cd8efdc56bc19a7f3b23a76fe6e02ca305f72859bf",
     "peritheos/data/materials/neon_fcc.eosmat": "264e18cf5d41fd09a0a1704edc29c73d1db550b71eda894b346fbd5e75f40552",
     "peritheos/data/materials/nickel.eosmat": "1eb4fde8373f540c56f7cbad7d6d9ef450de543f35fedc6a61c2c685df449806",
-    "peritheos/data/materials/nickel_oxide.eosmat": "c3d8f7d75770a5b7d0eacfb79a11d2d92b3d6734a7b1b224cdc87fb7bb9ddcc6",
+    "peritheos/data/materials/nickel_oxide.eosmat": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0",
     "peritheos/data/materials/nickel_oxide_b1.eosmat": "6b789f66780aaa97ed945a51cade8fff688b205b249815f956980967d15a866b",
     "peritheos/data/materials/niobium.eosmat": "06d29a189c0f6ae5ebdb61ecc7a6808bc5a70c1323ecbf3ed3a0c242f7260e37",
     "peritheos/data/materials/nis.eosmat": "d9c77e4471400ca695009e4b19f2422ebac2ff41ab72af5fce114187c6f83b3f",
@@ -20171,8 +20171,8 @@
       "material": "nickel_oxide",
       "identifier": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
       "evidence": "peritheos/data/materials/nickel_oxide.eosmat#/eos_records/1",
-      "source_sha256": "6c7eae3228ed90f2823ab4fb2c1854e2f36805ecbed2b16c67331b9407ca8c13",
-      "runtime_sha256": "36887d3f7a0513a6d0fd2b7da7dbdd9203c530d58e41ee71ba73082eed2213b5",
+      "source_sha256": "866d8a52e8419804be386efb83adbb65df6eea3eb3d58c8a37efe99b3a91a4e3",
+      "runtime_sha256": "539f56765282d488759ef70a666c2bd45fb59b43baa7a4c9e12c2a229eecaecb",
       "assessment": "numerical_parameter_assessment",
       "source_license": "No new source grant established by this review",
       "reference": {

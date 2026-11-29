@@ -184,9 +184,12 @@
         "reproduction": {
           "assessment": {
             "status": "parity",
-            "scope": "parameter_agreement",
+            "scope": "independent_refit",
             "source_status": "parity",
             "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+            "qualifications": [
+              "This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow."
+            ],
             "parameters": [
               {
                 "parameter": "c0",
