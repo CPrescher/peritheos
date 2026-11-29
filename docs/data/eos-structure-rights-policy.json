@@ -3,7 +3,7 @@
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
-  "catalog_scientific_sha256": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+  "catalog_scientific_sha256": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
   "material_sha256": {
     "peritheos/data/materials/akimotoite.eosmat": "9e0ad696feedc66584a70850fa2b058ec2aea22013116f9e4fd8a3727d8f7334",
     "peritheos/data/materials/al2o3_perovskite.eosmat": "6a1981f1cc4766644d4c60c99719e76f7dc1fd7deaf04f9c4677f89c978b0b2f",
@@ -63,7 +63,7 @@
     "peritheos/data/materials/fe084si016_hcp.eosmat": "04dfaf27527a6f180774c2829dd2f5ef4fe3f0ba9c3a5596357237e97fd11e36",
     "peritheos/data/materials/fe088sio3_bridgmanite.eosmat": "03d702a07f9fd5df268b4cca7f39474dbcd20dd285ffe387a20935c2a83ca8a1",
     "peritheos/data/materials/fe093o_rhombohedral.eosmat": "3242d068098311cf15e968bdc691ac6039bf6735fff9a70c5d236772c90af24e",
-    "peritheos/data/materials/fe09ni01_hcp.eosmat": "2ae60e20927b679f002ac173ed900915a86dfe83c97523dce32a9a0491e798a3",
+    "peritheos/data/materials/fe09ni01_hcp.eosmat": "8582b1a1cd6673107fafd9862f4552873c9b02f3f4ae770a3147f3cca2e7e223",
     "peritheos/data/materials/fe2o3.eosmat": "6491132b83befa378612accbe59422e98893fa3da0b325193d4bfa4ee592595a",
     "peritheos/data/materials/fe3o4.eosmat": "ac0d649f9629834c458b321e4565496c29840555334b0cc0f0d13dab8ba1cd80",
     "peritheos/data/materials/fe3s.eosmat": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
@@ -486,7 +486,8 @@
         "2026-11-28-e-feooh-gleason-2008-validity-temperature"
       ],
       "fe09ni01_hcp": [
-        "2026-11-28-fe09ni01-hcp-sakai-reassess"
+        "2026-11-28-fe09ni01-hcp-sakai-reassess",
+        "2026-11-29-fe09ni01-hcp-sakai-2014-thermal-reference-fixed"
       ],
       "feo": [
         "2026-11-28-feo-default"

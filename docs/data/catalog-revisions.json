@@ -69348,6 +69348,764 @@
       "created_files": [],
       "previous_sha256": null,
       "content_sha256": "331b56e8c35039e8ebaaef114dd2f390facb06feea2ca874ea09890c0e75f737"
+    },
+    {
+      "id": "2026-11-29-fe09ni01-hcp-sakai-2014-thermal-reference-fixed",
+      "material": "fe09ni01_hcp",
+      "kind": "set_fields",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Decision: \"fixed\" means held fixed in the final regression. The five Sakai (2014) thermal records are two-stage fits: their notes say \"Thermal fit (Tables 6–8) to P7 MgO thermal pressures on the P4 BM3 reference isotherm, whose parameters are fixed in the thermal regression.\", the sidecar parameter_provenance.reference_isotherm gives K0 and K0_prime as \"Tables 1–4; Sections 2 and 3.3–3.4: published fit\" (the first, 300 K stage), and evidence.reproduction.assessment.fit.fixed_parameters of each record lists \"K0\" and \"K0_prime\". The records flag V0 fixed but not K0 and K0'. K0 and K0' are marked fixed; values and errors are unchanged.",
+      "source": {
+        "citation": "Sakai, Takahashi, Nishitani, Mashino, Ohtani and Hirao (2014), Equation of state of pure iron and Fe0.9Ni0.1 alloy up to 3 Mbar, Phys. Earth Planet. Inter. 228, 114-126, doi:10.1016/j.pepi.2013.12.010",
+        "location": "Table 4 (P4 BM3 reference isotherm) and Tables 6-8 (thermal fits), per fe09ni01_hcp.eosmat record notes and the sidecar parameter_provenance and assessment fit of the five thermal records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Marks a parameter the source held fixed; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type1_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type1_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type2_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type2_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_1_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_1_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_2_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_2_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_3_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_3_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": true
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_3_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_3_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_2_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_2_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_1_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type4_1_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type2_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type2_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type1_thermal",
+          "path": [
+            "parameters",
+            "K0_prime",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        },
+        {
+          "op": "set",
+          "record": "fe09ni01_hcp_sakai_2014_type1_thermal",
+          "path": [
+            "parameters",
+            "K0",
+            "fixed"
+          ],
+          "before_present": true,
+          "before": true,
+          "after_present": false,
+          "after": null
+        }
+      ],
+      "document_sha256": {
+        "before": "d9dcfe7d88622cc091502d201db780d2832ced600c91ff0dbd3db89a9fa6da45",
+        "after": "6260564c2420dc8e38b027e27c18818c5e37f97aa79366e5fe1463be17dd2223"
+      },
+      "reference_sha256": {
+        "before": "2ae60e20927b679f002ac173ed900915a86dfe83c97523dce32a9a0491e798a3",
+        "after": "8582b1a1cd6673107fafd9862f4552873c9b02f3f4ae770a3147f3cca2e7e223"
+      },
+      "scientific": {
+        "records_before": "a94f9919c66bab84969756e4207e0cc187c6f5f535ea4e38f245be167a7f2a11",
+        "records_after": "50b038fd33b21d47aa458e36fce18d0fc8c18e911c5eead94d20294a66ef486b",
+        "added_records": {},
+        "catalog_before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+        "catalog_after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+      },
+      "files": {
+        "peritheos/data/materials/fe09ni01_hcp.eosmat": {
+          "before": "3827a118216455340915e892809be66092c22f5cdc30909280ab95b0a0bb989a",
+          "after": "65ce227628b9e52b5e34b2c26060d6918c5af400e1a6679881866e975390dc8c"
+        },
+        "peritheos/data/audits/fe09ni01_hcp.audit.json": {
+          "before": "4fbeaaf73790897de65f21d84a0ff48661e736b657de74c103fe484420d2acac",
+          "after": "4fbeaaf73790897de65f21d84a0ff48661e736b657de74c103fe484420d2acac"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "8cfff539d6f017b103ca8f438537ee0d8255488a69f47b5c5f5fec4b9c3e5043",
+          "catalog_revision_sha256": "2ae60e20927b679f002ac173ed900915a86dfe83c97523dce32a9a0491e798a3",
+          "catalog_revision_content_sha256": "885b0f43401a7927778e4bb68b5027905e902da4b6b85286202e0783087001d8",
+          "after_record_sha256": "3827a118216455340915e892809be66092c22f5cdc30909280ab95b0a0bb989a",
+          "after_audit_sha256": "4fbeaaf73790897de65f21d84a0ff48661e736b657de74c103fe484420d2acac",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              12,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              13,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              14,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              15,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              16,
+              [
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            [
+              17,
+              [
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            [
+              18,
+              [
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            [
+              19,
+              [
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            [
+              20,
+              [
+                [
+                  3,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "default_flags": [
+            [
+              16,
+              {
+                "default": false
+              }
+            ],
+            [
+              17,
+              {
+                "default": false
+              }
+            ],
+            [
+              18,
+              {
+                "default": false
+              }
+            ],
+            [
+              19,
+              {
+                "default": false
+              }
+            ],
+            [
+              20,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              7,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              8,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              9,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              10,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              11,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              12,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              13,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              14,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              15,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              16,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              17,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              18,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              19,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              20,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "2ae60e20927b679f002ac173ed900915a86dfe83c97523dce32a9a0491e798a3",
+          "after": "8582b1a1cd6673107fafd9862f4552873c9b02f3f4ae770a3147f3cca2e7e223"
+        },
+        "catalog_scientific_sha256": {
+          "before": "e703f4c4a19a6781e1b87c4497869b713ff046b202ba9690dbc9286cdfc0d210",
+          "after": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/fe09ni01_hcp.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "04c434c480e405cb13d4dc5fdd2578553f396a7bf56ed0e761f5c3423daf423d",
+      "content_sha256": "6e54c344a3a2e32d43b89b25daa9c320ee8046dceeb6d011668250d8689708ec"
     }
   ]
 }
