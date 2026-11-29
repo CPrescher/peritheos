@@ -2082,7 +2082,8 @@ fn statement_correction() -> Value {
         "superseded_statement": "Fictional scope note.",
         "fields": ["scope_history.0"],
         "correction": "A fictional later revision changed the scope.",
-        "revision": "2026-11-28-example-revision"
+        "revision": "2026-11-28-example-revision",
+        "contradicted_by": ["parameters.V0.error"]
     })
 }
 
@@ -2143,6 +2144,18 @@ fn statement_corrections_are_an_audit_block_validated_like_python() {
         (
             with("fields", json!(["statement_corrections.0"])),
             "is not a dotted path",
+        ),
+        (
+            with("fields", json!(["superseded_record_text.notes"])),
+            "is not a dotted path",
+        ),
+        (
+            with("contradicted_by", json!([])),
+            "contradicted_by must be a non-empty array",
+        ),
+        (
+            with("contradicted_by", json!(["parameters..V0"])),
+            "contradicted_by must be a non-empty array",
         ),
         (
             json!([statement_correction(), statement_correction()]),

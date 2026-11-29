@@ -337,16 +337,16 @@ All notable changes to Peritheos are documented here. The project follows
   regenerates the rights review and corrects the CIF review with a dated
   `text_corrections` entry. `scripts/calculate_reference_patterns.py --check`
   requires every record to equal its input text.
-- Correct the ice VIII pattern qualification: the bundled COD 1566661 CIF is
-  the 9.9 GPa row of Besson et al. (1994) Table II, not a 2.8 GPa / 296 K
-  structure. Lattice, sites and calculated peaks are unchanged.
+- Correct the ice VIII pattern qualification (9.9 GPa row of Besson Table II).
 - Add the record audit block `statement_corrections` (Python, Rust, schema):
   a dated entry quoting an audit statement a later catalog revision made
-  false, the fields it appears in, the correction and the revision, without
-  editing the statement. The repository tool
-  `scripts/apply_statement_corrections.py` adds entries and binds them in the
-  audit-split receipt; pre-split recovery removes them. Material sheets show
-  the correction in place of the statement.
+  false, the fields it appears in, the correction, the revision and the
+  record fields that revision set (`contradicted_by`), without editing the
+  statement. The repository tool `scripts/apply_statement_corrections.py`
+  adds and removes entries and binds them in the audit-split receipt;
+  pre-split recovery removes them. `scripts/apply_catalog_revision.py --undo`
+  refuses a revision an entry cites. Material sheets show the correction once
+  per section in place of the statement.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

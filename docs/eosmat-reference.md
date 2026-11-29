@@ -421,31 +421,36 @@ keyed by dataset identifier:
 "declaration_sha256": ..., "superseded_on": "YYYY-MM-DD"}}}`. Each part
 appears only if that text changed and carries the date of its own revision;
 the top-level `superseded_on` belongs to `notes`. Only a present
-`pattern_qualification` is rewritten, so its original is always text. `declaration_sha256` (optional) is the SHA-256 of the
-whole dataset declaration before the first rewrite; restoring the original
+`pattern_qualification` is rewritten, so its original is always text.
+`declaration_sha256` (optional) is the SHA-256 of the whole dataset
+declaration before the first rewrite; restoring the original
 text must reproduce it. The block is a top-level key of the sidecar, after
 `material`; merging makes it the last top-level key of the complete inline
 document, and a split moves it back.
 
-`statement_corrections` corrects a statement in the record's audit trail that
-a later [catalog revision](adding-materials-and-eos.md#changing-a-bundled-material)
+`statement_corrections` corrects a statement in the record's audit trail
+that a later
+[catalog revision](adding-materials-and-eos.md#changing-a-bundled-material)
 made false, without editing it: audit fields such as `finding` keep their
 original wording. Each entry of the list has exactly these keys:
 
 | Key | Meaning |
 | --- | --- |
 | `corrected_on` | ISO date of the correction |
-| `superseded_statement` | the false statement, quoted verbatim |
-| `fields` | every audit field that contains it, as dotted paths from the record's entry, list positions as integers (`evidence.reproduction.assessment.qualifications.1`) |
+| `superseded_statement` | the false statement, verbatim: whole sentences or a whole field value |
+| `fields` | every audit field holding it, as dotted paths from the record's entry (`evidence.scientific_validation.note`); list positions are integers; never `superseded_record_text` |
 | `correction` | what is true now |
 | `revision` | identifier of the catalog revision that made the statement false |
+| `contradicted_by` | dotted paths of the record fields that revision set and that contradict the statement (`thermal.parameters.q.error`) |
 
 A statement is corrected once per record. The block never changes how the
 record is read. Bundled materials add an entry with
-`scripts/apply_statement_corrections.py` (repository only), which checks that
-the statement is found verbatim in exactly the named fields and refuses one
-that `check.source_note` would still show; the material sheets print the
-correction in place of the statement.
+`scripts/apply_statement_corrections.py` (repository only). It checks that
+the statement is whole sentences of exactly the named fields, that the
+revision set each `contradicted_by` field and the record still holds that
+value, and refuses a statement `check.source_note` would still show. A cited
+revision cannot be undone while the entry exists. The material sheets print
+the correction in place of the statement.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

@@ -66,14 +66,19 @@ AUDIT_RECORD_KEYS = (
 #: Keys of one ``statement_corrections`` entry, all required: the date of the
 #: correction, the superseded statement quoted verbatim, the audit fields it
 #: appears in (dotted paths from the record's audit entry, list positions as
-#: integers), the correction and the catalog revision that made it false.
+#: integers), the correction, the catalog revision that made it false and the
+#: record fields that revision set which contradict it.
 STATEMENT_CORRECTION_KEYS = (
     "corrected_on",
     "superseded_statement",
     "fields",
     "correction",
     "revision",
+    "contradicted_by",
 )
+#: Audit blocks a correction never names: itself, and stored originals, which
+#: are history rather than current statements.
+UNCORRECTED_AUDIT_BLOCKS = ("statement_corrections", "superseded_record_text")
 
 #: Free-text record fields whose replaced original text a record keeps in its
 #: ``superseded_record_text`` audit block: ``label``, ``notes``,
@@ -1174,11 +1179,14 @@ def validate_statement_corrections(value: Any, location: str) -> None:
     :data:`STATEMENT_CORRECTION_KEYS`: ``corrected_on`` (ISO date),
     ``superseded_statement`` and ``correction`` (non-empty text),
     ``revision`` (the identifier of the catalog revision that made the
-    statement false) and ``fields``, a non-empty list of distinct dotted paths
-    into the record's audit blocks (not into ``statement_corrections`` itself).
-    The block corrects statements without editing them; it never changes how
-    the record is read. Whether each statement is still found verbatim in its
-    fields is checked by the repository tool, not here.
+    statement false), ``fields``, a non-empty list of distinct dotted paths
+    into the record's audit blocks (never into
+    :data:`UNCORRECTED_AUDIT_BLOCKS`), and ``contradicted_by``, a non-empty
+    list of distinct dotted paths of record fields the revision set. The block
+    corrects statements without editing them; it never changes how the record
+    is read. Whether each statement is still a whole sentence of its fields
+    and the contradicting fields still hold the revision's values is checked
+    by the repository tool, not here.
     """
     where = f"{location}.statement_corrections"
     if not isinstance(value, list) or not value:
@@ -1217,12 +1225,25 @@ def validate_statement_corrections(value: Any, location: str) -> None:
             if (
                 not _CORRECTED_FIELD_PATH.fullmatch(path)
                 or head not in AUDIT_RECORD_KEYS
-                or head == "statement_corrections"
+                or head in UNCORRECTED_AUDIT_BLOCKS
             ):
                 raise EosmatError(
                     f"{place}.fields: {path!r} is not a dotted path into the "
                     "record's audit blocks"
                 )
+        paths = entry["contradicted_by"]
+        if (
+            not isinstance(paths, list)
+            or not paths
+            or not all(
+                isinstance(p, str) and _CORRECTED_FIELD_PATH.fullmatch(p) for p in paths
+            )
+            or len(set(paths)) != len(paths)
+        ):
+            raise EosmatError(
+                f"{place}.contradicted_by must be a non-empty array of distinct "
+                "dotted record field paths"
+            )
         statements.append(entry["superseded_statement"])
     if len(set(statements)) != len(statements):
         raise EosmatError(f"{where} corrects one statement twice")
@@ -1633,6 +1654,7 @@ __all__ = [
     "SUPERSEDED_SOURCE_TEXT_FIELDS",
     "SUPERSEDED_TEXT_FIELDS",
     "STATEMENT_CORRECTION_KEYS",
+    "UNCORRECTED_AUDIT_BLOCKS",
     "audit_entry",
     "check_block",
     "compared_scope",

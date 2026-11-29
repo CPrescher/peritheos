@@ -112,28 +112,53 @@ def record_check(
     }
 
 
+#: Key under which a sheet section lists its statement corrections once.
+CORRECTIONS_KEY = "corrections"
+
+
 def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
-    """A copy showing each statement correction in place of its statement.
+    """A copy showing statement corrections in place of their statements.
 
     A record's ``statement_corrections`` quote audit statements a later
     catalog revision made false; the sidecar keeps them verbatim. In every
-    named field the sheet shows ``[Corrected <date>: <correction>]`` instead,
-    so a reader never sees the superseded statement as current.
+    named field the sheet shows ``[Corrected <date>; see Corrections below.]``
+    instead, and the audit block holding the field (one sheet section, such
+    as the source review) lists each correction once under ``corrections``
+    with a pointer to where the original wording is kept.
     """
     result = copy.deepcopy(dict(document))
     for record in result.get("eos_records", []):
         for correction in record.get("statement_corrections", []):
-            shown = f"[Corrected {correction['corrected_on']}: "
-            shown += f"{correction['correction']}]"
+            marker = f"[Corrected {correction['corrected_on']}; see Corrections below.]"
+            note = (
+                f"{correction['corrected_on']}: {correction['correction']} The "
+                "original wording is kept in the audit sidecar under "
+                "statement_corrections."
+            )
+            sections = []
             for path in correction["fields"]:
-                *parents, last = path.split(".")
+                segments = path.split(".")
+                # The sheet section is the audit block holding the field: the
+                # block below "evidence", or a top-level audit block.
+                depth = 2 if segments[0] == "evidence" else 1
                 node: Any = record
-                for segment in parents:
+                section: Any = None
+                for index, segment in enumerate(segments[:-1]):
                     node = (
                         node[int(segment)] if isinstance(node, list) else node[segment]
                     )
-                key: Any = int(last) if isinstance(node, list) else last
-                node[key] = node[key].replace(correction["superseded_statement"], shown)
+                    if index == depth - 1:
+                        section = node
+                key: Any = int(segments[-1]) if isinstance(node, list) else segments[-1]
+                node[key] = node[key].replace(
+                    correction["superseded_statement"], marker
+                )
+                if isinstance(section, dict) and all(
+                    section is not s for s in sections
+                ):
+                    sections.append(section)
+            for section in sections:
+                section.setdefault(CORRECTIONS_KEY, []).append(note)
     return result
 
 

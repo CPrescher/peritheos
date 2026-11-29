@@ -55,7 +55,38 @@ const STATEMENT_CORRECTION_KEYS: &[&str] = &[
     "fields",
     "correction",
     "revision",
+    "contradicted_by",
 ];
+
+/// Audit blocks a correction never names: itself, and stored originals.
+const UNCORRECTED_AUDIT_BLOCKS: &[&str] = &["statement_corrections", "superseded_record_text"];
+
+/// Whether `path` is dotted keys, list positions written as integers.
+fn is_dotted_path(path: &str) -> bool {
+    let identifier = |text: &str| {
+        text.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+    };
+    let mut segments = path.split('.');
+    identifier(segments.next().unwrap_or_default())
+        && segments.all(|segment| {
+            identifier(segment)
+                || (!segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()))
+        })
+}
+
+/// A non-empty array of distinct strings, or `None`.
+fn distinct_strings(value: Option<&Value>) -> Option<Vec<&str>> {
+    let items: Vec<&str> = value?
+        .as_array()?
+        .iter()
+        .map(Value::as_str)
+        .collect::<Option<_>>()?;
+    (!items.is_empty() && items.iter().collect::<BTreeSet<_>>().len() == items.len())
+        .then_some(items)
+}
 
 /// Free-text record fields whose replaced original text a record keeps in its
 /// `superseded_record_text` audit block: `label`, `notes`, `validity_notes`
@@ -1850,40 +1881,28 @@ pub(super) fn validate_statement_corrections(
                 )));
             }
         }
-        let fields: Option<Vec<&str>> = entry
-            .get("fields")
-            .and_then(Value::as_array)
-            .and_then(|fields| fields.iter().map(Value::as_str).collect());
-        let fields = fields
-            .filter(|fields| {
-                !fields.is_empty() && fields.iter().collect::<BTreeSet<_>>().len() == fields.len()
-            })
-            .ok_or_else(|| {
-                invalid_document(format!(
-                    "{at}.fields must be a non-empty array of distinct paths"
-                ))
-            })?;
+        let fields = distinct_strings(entry.get("fields")).ok_or_else(|| {
+            invalid_document(format!(
+                "{at}.fields must be a non-empty array of distinct paths"
+            ))
+        })?;
         for path in fields {
-            let mut segments = path.split('.');
-            let head = segments.next().unwrap_or_default();
-            let identifier = |text: &str| {
-                text.chars()
-                    .next()
-                    .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-                    && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-            };
-            let valid = identifier(head)
-                && AUDIT_RECORD_KEYS.contains(&head)
-                && head != "statement_corrections"
-                && segments.all(|segment| {
-                    identifier(segment)
-                        || (!segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()))
-                });
-            if !valid {
+            let head = path.split('.').next().unwrap_or_default();
+            if !is_dotted_path(path)
+                || !AUDIT_RECORD_KEYS.contains(&head)
+                || UNCORRECTED_AUDIT_BLOCKS.contains(&head)
+            {
                 return Err(invalid_document(format!(
                     "{at}.fields: {path:?} is not a dotted path into the record's audit blocks"
                 )));
             }
+        }
+        if !distinct_strings(entry.get("contradicted_by"))
+            .is_some_and(|paths| paths.iter().all(|path| is_dotted_path(path)))
+        {
+            return Err(invalid_document(format!(
+                "{at}.contradicted_by must be a non-empty array of distinct dotted record field paths"
+            )));
         }
         if !statements.insert(entry["superseded_statement"].as_str().unwrap_or_default()) {
             return Err(invalid_document(format!(

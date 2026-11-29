@@ -23,7 +23,7 @@ from peritheos._eosmat_audit import (
     source_note,
     split_document,
 )
-from peritheos._eosmat_format import format_audit
+from peritheos._eosmat_format import format_audit, format_eosmat
 from peritheos.errors import EosmatError
 from peritheos_build import AUDIT_RECORD_KEYS as BUILD_AUDIT_RECORD_KEYS
 from scripts import apply_statement_corrections as tool
@@ -42,6 +42,7 @@ def entry(**changes):
         "fields": ["scope_history.0"],
         "correction": "Fictional correction.",
         "revision": "2026-11-28-example",
+        "contradicted_by": ["parameters.V0"],
     }
     value.update(changes)
     return {k: v for k, v in value.items() if v is not None}
@@ -89,6 +90,9 @@ def test_block_is_an_audit_block_split_merged_exported_and_described():
         ([entry(fields=["notes"])], "not a dotted path"),
         ([entry(fields=["evidence..x"])], "not a dotted path"),
         ([entry(fields=[f"{KEY}.0"])], "not a dotted path"),
+        ([entry(fields=["superseded_record_text.notes"])], "not a dotted path"),
+        ([entry(contradicted_by=[])], "contradicted_by must be"),
+        ([entry(contradicted_by=["a..b"])], "contradicted_by must be"),
         ([entry(), entry()], "corrects one statement twice"),
     ],
 )
@@ -107,13 +111,16 @@ def test_invalid_block_is_rejected_inline_and_in_a_sidecar(block, message):
 
 
 def _candidate():
-    """A bundled record a catalog revision changed, with an audit statement
-    that ``check.source_note`` does not show, found at run time."""
+    """A bundled record whose latest catalog revision set a non-null field the
+    record still holds, and an audit text field ``check.source_note`` does
+    not show, found at run time."""
     ledger = tool.read_ledger()
     bindings = json.loads(RECEIPT.read_bytes())["materials"]
+    latest = {}
     for revision in ledger.values():
-        material = revision["material"]
-        if revision.get("kind") != "set_fields" or material not in bindings:
+        latest[revision["material"]] = revision
+    for material, revision in sorted(latest.items()):
+        if material not in bindings:
             continue
         sidecar = json.loads(
             (ROOT / f"peritheos/data/audits/{material}.audit.json").read_bytes()
@@ -124,20 +131,30 @@ def _candidate():
         merged = {
             r["identifier"]: r for r in merge_audit(document, sidecar)["eos_records"]
         }
-        for record, audit in sidecar["records"].items():
-            if KEY in audit or not tool.changes_record(revision, record):
+        for operation in revision.get("forward", []):
+            record = operation.get("record")
+            if not isinstance(record, str) or record not in sidecar["records"]:
+                continue
+            audit = sidecar["records"][record]
+            path = ".".join(str(s) for s in operation.get("path", []))
+            if (
+                KEY in audit
+                or operation.get("op") != "set"
+                or operation.get("after") is None
+                or tool.resolve(merged[record], path) != operation["after"]
+            ):
                 continue
             shown = source_note(merged[record]) or ""
-            for path, text in tool.text_fields(audit):
-                statement = text.split(". ")[0]
-                if len(statement) > 30 and statement not in shown:
-                    return material, record, revision, statement
+            for _, text in tool.text_fields(audit):
+                # A whole field value is a valid statement.
+                if 30 < len(text) <= 300 and text.endswith(".") and text not in shown:
+                    return material, record, revision, text, path
     pytest.skip("no revised record with an unshown audit statement")
 
 
 @pytest.fixture
 def revised_copy(tmp_path):
-    material, record, revision, statement = _candidate()
+    material, record, revision, statement, path = _candidate()
     root = _catalog_copy(tmp_path, [material])
     (root / tool.LEDGER).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / tool.LEDGER, root / tool.LEDGER)
@@ -147,6 +164,7 @@ def revised_copy(tmp_path):
         "fields": tool.holding_fields(sidecar["records"][record], statement),
         "correction": "Fictional correction written by a test.",
         "revision": revision["id"],
+        "contradicted_by": [path],
     }
     return root, material, record, revision, request
 
@@ -157,6 +175,18 @@ def _plan(root, material, record, request, date="2099-01-01", allow=()):
 
 def _reasons(result):
     return {line.split(": ")[1] for line in result.refusals}
+
+
+def _write_sidecar(root, material, sidecar):
+    (root / f"peritheos/data/audits/{material}.audit.json").write_text(
+        format_audit(sidecar)
+    )
+
+
+def _write_record(root, material, document):
+    (root / f"peritheos/data/materials/{material}.eosmat").write_text(
+        format_eosmat(document)
+    )
 
 
 def test_correction_is_bound_recovers_the_pre_split_file_and_verifies(revised_copy):
@@ -171,33 +201,55 @@ def test_correction_is_bound_recovers_the_pre_split_file_and_verifies(revised_co
     # The record file is unchanged; the statement stays verbatim.
     assert record_path.read_bytes() == record_bytes
     sidecar = _sidecar(root, material)
-    audit = sidecar["records"][record]
-    assert audit[KEY] == [{"corrected_on": "2099-01-01", **request}]
+    assert sidecar["records"][record][KEY] == [
+        {"corrected_on": "2099-01-01", **request}
+    ]
     stripped = copy.deepcopy(sidecar)
     del stripped["records"][record][KEY]
     assert stripped == sidecar_before
     receipt = json.loads((root / RECEIPT.relative_to(ROOT)).read_bytes())
-    order = [r["identifier"] for r in json.loads(record_bytes.decode())["eos_records"]]
+    order = [r["identifier"] for r in json.loads(record_bytes)["eos_records"]]
     assert receipt["materials"][material][KEY] == [order.index(record)]
     assert "statement_correction_revision" in receipt
     assert pre_split_bytes(material, root=root) == pre_split
     assert tool.verify(root) == (1, [])
-    # The same statement is not corrected twice.
     assert "duplicate" in _reasons(_plan(root, material, record, request))
-    # A later edit that drops the statement from a field is reported.
-    path = request["fields"][0]
+    # The cited revision cannot be undone while the entry cites it.
+    from scripts.apply_catalog_revision import Refused, plan_undo
+
+    with pytest.raises(Refused, match="cited_by_statement_correction"):
+        plan_undo(revision["id"], root)
+    # Removing the entry gives every file back byte for byte.
+    tool.remove(material, record, revision["id"], root)
+    assert _sidecar(root, material) == sidecar_before
+    assert (
+        KEY
+        not in json.loads((root / RECEIPT.relative_to(ROOT)).read_bytes())["materials"][
+            material
+        ]
+    )
+    assert tool.verify(root) == (0, [])
+
+
+def test_verify_fails_when_the_contradicting_value_is_gone(revised_copy):
+    # Simulates a later revision that sets the field back.
+    root, material, record, revision, request = revised_copy
+    tool.apply(_plan(root, material, record, request), root)
+    document = json.loads(
+        (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+    )
+    path = request["contradicted_by"][0]
+    target = next(r for r in document["eos_records"] if r["identifier"] == record)
     *parents, last = path.split(".")
-    node = audit
+    node = target
     for segment in parents:
         node = node[int(segment)] if isinstance(node, list) else node[segment]
-    key = int(last) if isinstance(node, list) else last
-    node[key] = node[key].replace(request["superseded_statement"], "Edited.")
-    (root / f"peritheos/data/audits/{material}.audit.json").write_text(
-        format_audit(sidecar)
-    )
+    if last not in node:
+        pytest.skip("the contradicting field is in the audit sidecar")
+    node[last] = None if not isinstance(node[last], str) else node[last] + "x"
+    _write_record(root, material, document)
     _, failures = tool.verify(root)
-    assert any("not_found" in failure for failure in failures)
-    assert any("changed" in failure for failure in failures)
+    assert any("no_longer_holds" in failure for failure in failures)
 
 
 def test_each_refusal(revised_copy):
@@ -205,10 +257,10 @@ def test_each_refusal(revised_copy):
     assert "not_found" in _reasons(
         _plan(root, material, record, {**request, "fields": ["scope_history.99"]})
     )
-    if len(request["fields"]) > 1:
-        assert "unnamed_field" in _reasons(
-            _plan(root, material, record, {**request, "fields": request["fields"][:1]})
-        )
+    fragment = request["superseded_statement"][:-1]
+    assert "not_sentence" in _reasons(
+        _plan(root, material, record, {**request, "superseded_statement": fragment})
+    )
     assert "unknown_revision" in _reasons(
         _plan(root, material, record, {**request, "revision": "no-such-revision"})
     )
@@ -221,33 +273,71 @@ def test_each_refusal(revised_copy):
     assert "revision_date" in _reasons(
         _plan(root, material, record, request, date="2000-01-01")
     )
+    assert "not_set_by_revision" in _reasons(
+        _plan(root, material, record, {**request, "contradicted_by": ["label"]})
+    )
     numbers = {**request, "correction": "Now 123.456 GPa."}
     assert "guard numbers" in _reasons(_plan(root, material, record, numbers))
     allowed = _plan(
         root, material, record, numbers, allow=[f"{material}/{record}:numbers"]
     )
     assert allowed.refusals == [] and allowed.allowed
-    # A statement the reader sees in check.source_note is refused.
-    document = json.loads(
-        (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
-    )
-    merged = {
-        r["identifier"]: r
-        for r in merge_audit(document, _sidecar(root, material))["eos_records"]
-    }
-    shown = source_note(merged[record])
-    if shown:
-        audit = _sidecar(root, material)["records"][record]
-        visible = {
-            **request,
-            "superseded_statement": shown,
-            "fields": tool.holding_fields(audit, shown),
-        }
-        assert "shown_in_source_note" in _reasons(
-            _plan(root, material, record, visible)
-        )
-    # Nothing was written.
     assert tool.verify(root) == (0, [])
+
+
+def test_statement_in_an_unnamed_field_is_refused(revised_copy):
+    root, material, record, revision, request = revised_copy
+    sidecar = _sidecar(root, material)
+    audit = sidecar["records"][record]
+    audit["scope_history"] = [
+        *audit.get("scope_history", []),
+        request["superseded_statement"],
+    ]
+    _write_sidecar(root, material, sidecar)
+    reasons = _reasons(_plan(root, material, record, request))
+    assert reasons == {"unnamed_field"}
+    # A stored original is history: it is never a field to name.
+    sidecar = _sidecar(root, material)
+    sidecar["records"][record]["scope_history"].pop()
+    sidecar["records"][record]["superseded_record_text"] = {
+        "notes": request["superseded_statement"],
+        "superseded_on": "2026-11-29",
+    }
+    _write_sidecar(root, material, sidecar)
+    assert _plan(root, material, record, request).refusals == []
+
+
+def test_statement_shown_in_the_source_note_is_refused(revised_copy):
+    root, material, record, revision, request = revised_copy
+    sidecar = _sidecar(root, material)
+    validation = (
+        sidecar["records"][record]
+        .setdefault("evidence", {})
+        .setdefault("scientific_validation", {})
+    )
+    validation.setdefault("primary_source_check", {})["record_note"] = request[
+        "superseded_statement"
+    ]
+    _write_sidecar(root, material, sidecar)
+    shown = {
+        **request,
+        "fields": tool.holding_fields(
+            sidecar["records"][record], request["superseded_statement"]
+        ),
+    }
+    assert _reasons(_plan(root, material, record, shown)) == {"shown_in_source_note"}
+
+
+def test_whole_sentences():
+    text = "First sentence. Second one, with a clause; and more. Third."
+    assert tool.whole_sentences(text, text)
+    assert tool.whole_sentences(text, "Second one, with a clause; and more.")
+    assert tool.whole_sentences(
+        text, "First sentence. Second one, with a clause; and more."
+    )
+    assert not tool.whole_sentences(text, "Second one, with a clause")
+    assert not tool.whole_sentences(text, "and more.")
+    assert not tool.whole_sentences(text, "econd one, with a clause; and more.")
 
 
 def test_bundled_corrections_verify():
@@ -255,16 +345,27 @@ def test_bundled_corrections_verify():
     assert failures == []
 
 
-def test_material_sheet_shows_the_correction_in_place_of_the_statement():
+def test_material_sheet_shows_each_correction_once_per_section():
     document = standalone()
     record = document["eos_records"][0]
-    record["evidence"]["scientific_validation"]["note"] = (
-        "Kept. Fictional statement. Also kept."
-    )
-    record[KEY] = [entry(fields=["evidence.scientific_validation.note"])]
-    shown = corrected(document)
-    assert shown["eos_records"][0]["evidence"]["scientific_validation"]["note"] == (
-        "Kept. [Corrected 2026-11-29: Fictional correction.] Also kept."
-    )
+    validation = record["evidence"]["scientific_validation"]
+    validation["note"] = "Kept. Fictional statement. Also kept."
+    validation["primary_source_check"] = {"finding": "Fictional statement."}
+    record[KEY] = [
+        entry(
+            fields=[
+                "evidence.scientific_validation.note",
+                "evidence.scientific_validation.primary_source_check.finding",
+            ]
+        )
+    ]
+    shown = corrected(document)["eos_records"][0]["evidence"]["scientific_validation"]
+    marker = "[Corrected 2026-11-29; see Corrections below.]"
+    assert shown["note"] == f"Kept. {marker} Also kept."
+    assert shown["primary_source_check"]["finding"] == marker
+    assert shown["corrections"] == [
+        "2026-11-29: Fictional correction. The original wording is kept in the "
+        "audit sidecar under statement_corrections."
+    ]
     # The document itself keeps the statement verbatim.
-    assert "Fictional statement." in record["evidence"]["scientific_validation"]["note"]
+    assert validation["primary_source_check"]["finding"] == "Fictional statement."

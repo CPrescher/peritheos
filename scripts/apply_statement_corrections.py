@@ -19,16 +19,27 @@ Request file (JSON)::
 
     {"<material>": {"<record>": [
         {"superseded_statement": str, "fields": [str, ...],
-         "correction": str, "revision": "<catalog revision id>"}]}}
+         "correction": str, "revision": "<catalog revision id>",
+         "contradicted_by": [str, ...]}]}}
 
 ``fields`` are dotted paths from the record's sidecar entry, list positions as
-integers (``evidence.reproduction.assessment.qualifications.1``). An entry is
-refused when:
+integers (``evidence.reproduction.assessment.qualifications.1``); stored
+originals (``superseded_record_text``) are history and never named.
+``contradicted_by`` are dotted paths of the record's fields
+(``thermal.parameters.q.error``) that the revision set and that contradict
+the statement. An entry is refused when:
 
 ``not_found``
     a named field is missing or does not contain the statement verbatim;
+``not_sentence``
+    the statement is not the whole field value or a run of whole sentences of
+    it (it starts the text or follows a full stop, and ends with one);
 ``unnamed_field``
     the statement also appears in an audit field the entry does not name;
+``not_set_by_revision``, ``no_longer_holds``
+    a ``contradicted_by`` field was not set by a forward operation of the
+    revision for this record, or the record no longer holds the value the
+    revision set (or holds ``null``), as after a later reverting revision;
 ``unknown_revision``, ``revision_scope``, ``revision_date``
     the revision is not in the ledger, does not change this record, or is
     dated after the correction;
@@ -52,11 +63,18 @@ Usage::
 
     python scripts/apply_statement_corrections.py REQUEST.json --check
     python scripts/apply_statement_corrections.py REQUEST.json [--date YYYY-MM-DD]
+    python scripts/apply_statement_corrections.py --remove MATERIAL/RECORD:REVISION
     python scripts/apply_statement_corrections.py --verify
 
+``--remove`` deletes a record's entries that cite a revision (and the binding
+when none is left); ``scripts/apply_catalog_revision.py --undo`` refuses to
+undo a revision that an entry cites.
+
 ``--verify`` checks, for every record holding the block, that each statement
-is still found verbatim in exactly its named fields, that each revision exists
-and changes the record, that no ``check.source_note`` shows a corrected
+is still a whole sentence of exactly its named fields, that each revision
+exists and changes the record, that every ``contradicted_by`` field still
+holds the value the revision set, that no ``check.source_note`` shows a
+corrected
 statement, and that the receipt binds exactly these records and still
 recovers each pre-split file. This is not an installed-package tool.
 """
@@ -67,6 +85,7 @@ import argparse
 import copy
 import datetime
 import json
+import re
 import sys
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -79,6 +98,7 @@ if str(ROOT) not in sys.path:
 
 from peritheos._eosmat_audit import (  # noqa: E402
     STATEMENT_CORRECTION_KEYS,
+    UNCORRECTED_AUDIT_BLOCKS,
     merge_audit,
     source_note,
     validate_statement_corrections,
@@ -104,7 +124,16 @@ LEDGER = "docs/data/catalog-revisions.json"
 #: Rust test fixtures; a sidecar there that equals the bundled one is kept equal.
 FIXTURE_AUDITS = "crates/peritheos/tests/audits"
 GUARDS = ("numbers",)
-REQUEST_KEYS = ("superseded_statement", "fields", "correction", "revision")
+REQUEST_KEYS = (
+    "superseded_statement",
+    "fields",
+    "correction",
+    "revision",
+    "contradicted_by",
+)
+#: Text before a sentence: a full stop (with any closing quote or bracket)
+#: and white space.
+_SENTENCE_BEFORE = re.compile(r"[.!?][\"')\]]*\s+$")
 
 
 @dataclass
@@ -133,7 +162,7 @@ def text_fields(entry: Any, prefix: str = "") -> Iterable[tuple[str, str]]:
     """Every text value of a sidecar entry with its dotted path."""
     if isinstance(entry, Mapping):
         for key, value in entry.items():
-            if not prefix and key == STATEMENT_CORRECTIONS:
+            if not prefix and key in UNCORRECTED_AUDIT_BLOCKS:
                 continue
             yield from text_fields(value, f"{prefix}{key}.")
     elif isinstance(entry, list):
@@ -146,6 +175,49 @@ def text_fields(entry: Any, prefix: str = "") -> Iterable[tuple[str, str]]:
 def holding_fields(entry: Mapping[str, Any], statement: str) -> list[str]:
     """Paths of every text field of ``entry`` that contains ``statement``."""
     return sorted(path for path, text in text_fields(entry) if statement in text)
+
+
+def whole_sentences(text: str, statement: str) -> bool:
+    """Whether ``statement`` is ``text`` or a run of whole sentences of it."""
+    if text.strip() == statement.strip():
+        return True
+    if not re.search(r"[.!?][\"')\]]*$", statement):
+        return False
+    start = text.find(statement)
+    while start >= 0:
+        end = start + len(statement)
+        before_ok = start == 0 or _SENTENCE_BEFORE.search(text[:start]) is not None
+        after_ok = end == len(text) or text[end].isspace()
+        if before_ok and after_ok:
+            return True
+        start = text.find(statement, start + 1)
+    return False
+
+
+#: Marks a value the revision does not give at a path.
+_ABSENT = object()
+
+
+def revision_value(revision: Mapping[str, Any], record: str, path: str) -> Any:
+    """The value a revision's forward operations set at a record field path.
+
+    ``_ABSENT`` when no ``set`` operation on ``record`` covers ``path`` (the
+    operation's path is ``path`` or a prefix of it).
+    """
+    segments = path.split(".")
+    found: Any = _ABSENT
+    for operation in revision.get("forward", []):
+        target = operation.get("path") or []
+        if operation.get("record") != record or not operation.get("after_present"):
+            continue
+        if [str(s) for s in target] != segments[: len(target)]:
+            continue
+        value = resolve(operation.get("after"), ".".join(segments[len(target) :]))
+        if len(target) == len(segments):
+            value = operation.get("after")
+        if value is not None:
+            found = value
+    return found
 
 
 def read_ledger(root: Path = ROOT) -> dict[str, dict]:
@@ -182,6 +254,10 @@ def entry_failures(
         value = resolve(entry, path)
         if not isinstance(value, str) or statement not in value:
             failures.append(("not_found", f"{path} does not contain the statement"))
+        elif not whole_sentences(value, statement):
+            failures.append(
+                ("not_sentence", f"in {path} the statement is not whole sentences")
+            )
     unnamed = sorted(set(holding_fields(entry, statement)) - set(correction["fields"]))
     if unnamed:
         failures.append(("unnamed_field", f"also in {', '.join(unnamed)}"))
@@ -204,6 +280,23 @@ def entry_failures(
             failures.append(
                 ("revision_date", f"{correction['revision']} is dated after {date}")
             )
+        for path in correction["contradicted_by"]:
+            value = revision_value(revision, identifier, path)
+            if value is _ABSENT:
+                failures.append(
+                    (
+                        "not_set_by_revision",
+                        f"{correction['revision']} does not set {path}",
+                    )
+                )
+            elif resolve(merged_record, path) != value:
+                failures.append(
+                    (
+                        "no_longer_holds",
+                        f"{path} no longer holds the value "
+                        f"{correction['revision']} set",
+                    )
+                )
     shown = source_note(merged_record)
     if shown and statement in shown:
         failures.append(
@@ -338,8 +431,7 @@ def plan(
 
 def apply(result: Plan, root: Path = ROOT) -> list[str]:
     """Write the sidecars and the receipt binding; verified in memory first."""
-    files: dict[str, tuple[bytes, bytes]] = {}
-    revised: dict[str, list[int]] = {}
+    changed = {}
     for material, records in result.entries.items():
         document, sidecar = _read(root, material)
         for identifier, corrections in records.items():
@@ -348,6 +440,15 @@ def apply(result: Plan, root: Path = ROOT) -> list[str]:
                 *entry.get(STATEMENT_CORRECTIONS, []),
                 *corrections,
             ]
+        changed[material] = (document, sidecar)
+    return _write(root, changed)
+
+
+def _write(root: Path, changed: Mapping[str, tuple[dict, dict]]) -> list[str]:
+    """Write revised sidecars and their receipt binding, checked in memory first."""
+    files: dict[str, tuple[bytes, bytes]] = {}
+    revised: dict[str, list[int]] = {}
+    for material, (document, sidecar) in changed.items():
         audit_text = format_audit(sidecar)
         record_bytes = (
             root / f"peritheos/data/materials/{material}.eosmat"
@@ -380,6 +481,22 @@ def apply(result: Plan, root: Path = ROOT) -> list[str]:
         )
         written.append(str(RECEIPT.relative_to(ROOT)))
     return written
+
+
+def remove(material: str, record: str, revision: str, root: Path = ROOT) -> list[str]:
+    """Delete a record's entries that cite ``revision``; rebind the receipt."""
+    document, sidecar = _read(root, material)
+    entry = sidecar["records"].get(record, {})
+    kept = [
+        c for c in entry.get(STATEMENT_CORRECTIONS, []) if c["revision"] != revision
+    ]
+    if len(kept) == len(entry.get(STATEMENT_CORRECTIONS, [])):
+        raise ValueError(f"{material}/{record} has no correction citing {revision}")
+    if kept:
+        entry[STATEMENT_CORRECTIONS] = kept
+    else:
+        del entry[STATEMENT_CORRECTIONS]
+    return _write(root, {material: (document, sidecar)})
 
 
 def verify(root: Path = ROOT) -> tuple[int, list[str]]:
@@ -439,6 +556,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("request", nargs="?", type=Path)
     parser.add_argument("--check", action="store_true", help="dry run")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--remove", metavar="MATERIAL/RECORD:REVISION")
     parser.add_argument("--date", default=datetime.date.today().isoformat())
     parser.add_argument(
         "--allow", action="append", default=[], metavar="MATERIAL/RECORD:GUARD"
@@ -453,6 +571,17 @@ def main(argv: list[str] | None = None) -> int:
             f"{'ok' if not failures else f'{len(failures)} failures'}."
         )
         return 1 if failures else 0
+    if arguments.remove:
+        name, _, revision = arguments.remove.partition(":")
+        material, _, record = name.partition("/")
+        try:
+            written = remove(material, record, revision)
+        except ValueError as error:
+            print(f"REFUSED {error}; nothing written.")
+            return 1
+        for path in written:
+            print(f"CHANGED {path}")
+        return 0
     if arguments.request is None:
         parser.error("a request file is required unless --verify is given")
     for item in arguments.allow:

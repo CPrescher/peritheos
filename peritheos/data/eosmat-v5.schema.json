@@ -3148,7 +3148,7 @@
     },
     "statement_corrections": {
       "type": "array",
-      "description": "Audit-only: corrections of audit statements that a later catalog revision made false. The superseded statement stays verbatim in the fields it appears in; each entry quotes it, names those fields (dotted paths from the record's audit entry, list positions as integers), and gives the correction, the ISO date of the correction and the identifier of the catalog revision that made the statement false. Bundled materials store this block in the audit sidecar.",
+      "description": "Audit-only: corrections of audit statements that a later catalog revision made false. The superseded statement stays verbatim in the fields it appears in; each entry quotes it (a whole sentence or whole field value), names those fields (dotted paths from the record's audit entry, list positions as integers; never statement_corrections or superseded_record_text), and gives the correction, its ISO date, the identifier of the catalog revision that made the statement false and contradicted_by, the record fields that revision set which contradict it. Bundled materials store this block in the audit sidecar.",
       "minItems": 1,
       "items": {
         "type": "object",
@@ -3157,7 +3157,8 @@
           "superseded_statement",
           "fields",
           "correction",
-          "revision"
+          "revision",
+          "contradicted_by"
         ],
         "properties": {
           "corrected_on": {
@@ -3174,7 +3175,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.([A-Za-z_][A-Za-z0-9_]*|[0-9]+))*$"
+              "pattern": "^(evidence|pressure_calibration|fit_input_inventory|network_reconstruction_audit|reproduction_audit|numerical_reproduction|validation_selection|migration_corrections|scope_history|author_input_followup)(\\.([A-Za-z_][A-Za-z0-9_]*|[0-9]+))*$"
             }
           },
           "correction": {
@@ -3184,6 +3185,15 @@
           "revision": {
             "type": "string",
             "minLength": 1
+          },
+          "contradicted_by": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.([A-Za-z_][A-Za-z0-9_]*|[0-9]+))*$"
+            }
           }
         },
         "additionalProperties": false
