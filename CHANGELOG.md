@@ -226,6 +226,13 @@ All notable changes to Peritheos are documented here. The project follows
 - The snapshot history check tests catalog revisions once, on the current
   catalog; it failed for a revised material that also has an older recorded
   change.
+- Reword the description and notes of 39 bundled datasets in 30 materials.
+  Remove from three brucite datasets the sentences that the bundled data show
+  belong to another dataset. Correct the notes of two argon Chen et al.
+  (2010) datasets, which said there is no executable Chen EOS record; the
+  material holds two, and the notes now say the datasets are diagnostic data
+  of the record rebuilt from the rounded constants. Originals stay in the
+  sidecars. No rows, coefficients or classifications change.
 - `scripts/apply_check_text.py` also sets a bundled record's coded
   `usage_recommendation` (the source of `check.warning`), keeping replaced
   free text as `recommendation_reason` and binding the originals so every
