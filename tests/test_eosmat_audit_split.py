@@ -219,9 +219,17 @@ def _material_text_bound(material):
     return bool(binding.get("superseded_material_text"))
 
 
+def _corrected_indices(material):
+    """Records holding statement corrections added after the split (receipt)."""
+    binding = json.loads(RECEIPT.read_bytes())["materials"].get(material, {})
+    return binding.get("statement_corrections", [])
+
+
 def _without_text_revision(document, material):
     """A merged document with the post-split text revisions undone."""
     result = copy.deepcopy(document)
+    for index in _corrected_indices(material):
+        del result["eos_records"][index]["statement_corrections"]
     if _material_text_bound(material):
         restore_material_text(result)
     for index in _revised_indices(material):
@@ -241,7 +249,8 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
     indices = _revised_indices(material)
     check_texts = _check_text_entries(material)
     material_text = _material_text_bound(material)
-    if not indices and not check_texts and not material_text:
+    corrections = _corrected_indices(material)
+    if not indices and not check_texts and not material_text and not corrections:
         return record_bytes, audit_bytes
     current = merged_document(material)
     document, sidecar = json.loads(record_bytes), json.loads(audit_bytes)
@@ -292,6 +301,12 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
                     entry, field, check_text(current["eos_records"][index], field)
                 )
         refresh_check_text({**record, **entry}, document)
+    # Statement corrections are copied: nothing in the split output holds them.
+    for index in corrections:
+        record = document["eos_records"][index]
+        sidecar["records"][record["identifier"]]["statement_corrections"] = current[
+            "eos_records"
+        ][index]["statement_corrections"]
     order = [r["identifier"] for r in document["eos_records"]]
     entries = sidecar["records"]
     sidecar["records"] = {i: entries[i] for i in order if i in entries}
