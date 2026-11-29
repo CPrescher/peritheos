@@ -80739,6 +80739,4764 @@
       "created_files": [],
       "previous_sha256": "7addb3d8af83cf20ef83b3dfdde8cf7a712ab71896501380293004af5330c891",
       "content_sha256": "c390f6ff5d37d605227b8b5c83e66d6f211fce3f62c62d70f544f6318e592773"
+    },
+    {
+      "id": "2026-11-29-diamond-double-debye-refit-not-determined",
+      "material": "diamond",
+      "kind": "reassess",
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "Decision: the two double-Debye refits are rank-deficient, so their refit coefficients are marked not determined instead of being printed at full precision, and their disagrees headline rests on the objective-minimum rule (docs/eos-labels.md). scripts/validate_primary_eos_refits.py writes these rows with refit_coefficients not_determined and the evidence computed at the refit minimum (scaled-Jacobian rank 13 of 16 free coefficients with kappa at a bound for Benedict, 12 of 14 with theta_0_0 at a bound for Correa), keeps each published value and error with refit and refit_error null, and decides the status from the unweighted pressure RMSE alone: the published coefficients give 3.18 GPa against 0.941 GPa at the refit minimum (Benedict) and 1.79 against 1.08 GPa (Correa), so the published fit is not the minimum for these data. Status parity_not_achieved and the published values are unchanged; check.why now gives the two RMSE values instead of unstable refit coefficients.",
+      "source": {
+        "citation": "Benedict, Driver, Hamel, Militzer, Qi, Correa and Schwegler (2014), Phys. Rev. B 89, 224109, doi:10.1103/PhysRevB.89.224109; Correa, Benedict, Young, Schwegler and Bonev (2008), Phys. Rev. B 78, 024101, doi:10.1103/PhysRevB.78.024101",
+        "location": "Benedict (2014) Table I diamond column and Supplemental Material solid DFT-MD table; Correa (2008) Table I diamond row and Figure 8; per docs/data/primary-eos-refits.json rows of the two records"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-11-29",
+        "statement": "Recomputes Peritheos's own reproduction rows and assessments; no third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "diamond_benedict_2014_double_debye_4",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": 45.43830640995942,
+                "refit_error": 0.16427642472030632,
+                "difference": -0.18889359004058548,
+                "relative_difference": 0.004139933856133742,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": 434.7686402071058,
+                "refit_error": 5.161777205753291,
+                "difference": 2.368640207105841,
+                "relative_difference": 0.005477891320781316,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": 3.8153628918557647,
+                "refit_error": 0.03265526034489446,
+                "difference": 0.022362891855764566,
+                "relative_difference": 0.005895832284672968,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.30427335355480856,
+                "refit_error": 0.24629048467406486,
+                "difference": -0.03122010818479143,
+                "relative_difference": 0.09305727754844756,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2162.5684216252175,
+                "refit_error": 3.7279485700375514e-07,
+                "difference": 274.76842162521757,
+                "relative_difference": 0.14554954000700157,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": -4.759027255600479,
+                "refit_error": 0.017461243041600946,
+                "difference": 0.48827619666887667,
+                "relative_difference": 0.09305278437017146,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -0.006774897358384057,
+                "refit_error": 0.1665931912876218,
+                "difference": -0.9197748973583841,
+                "relative_difference": 1.0074204790343746,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1887.9776140426209,
+                "refit_error": 2.880109814737486e-05,
+                "difference": 0.17761404262091673,
+                "relative_difference": 9.40852010917029e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 1.656209330531414,
+                "refit_error": 2.0953990760522867,
+                "difference": -1.1334963023206484,
+                "relative_difference": 0.4063139454472892,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.5605710451121859,
+                "refit_error": 1.11806921712187,
+                "difference": 0.13157104511218592,
+                "relative_difference": 0.30669241284891824,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1770.9397043826275,
+                "refit_error": 4.341827958631915e-05,
+                "difference": -116.86029561737246,
+                "relative_difference": 0.061902900528325276,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": 1.415784740358922,
+                "refit_error": 3.4888735844594683,
+                "difference": 0.010968689529847975,
+                "relative_difference": 0.0078079187117591885,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": 0.44506407104242596,
+                "refit_error": 1.014718409154025,
+                "difference": -0.05393592895757404,
+                "relative_difference": 0.10808803398311431,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": 6.099236905331258e-05,
+                "refit_error": 0.00011799979328728626,
+                "difference": 2.3092369053312584e-05,
+                "relative_difference": 0.6092973364990127,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": 0.17547488477721068,
+                "refit_error": 3.125993114650048e-07,
+                "difference": -0.17290595818878934,
+                "relative_difference": 0.4963130484349393,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": 1.0,
+                "refit_error": 1.275694309879621,
+                "difference": 1.0,
+                "relative_difference": null,
+                "similar": false,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9415488724060389,
+              "published_rmse_gpa": 3.177925436805747,
+              "reduced_chi_square": 1.0638171349549002,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9414942399220609,
+              "published_rmse_gpa": 3.177925437107045,
+              "reduced_chi_square": 1.0636936845677032,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "kappa"
+                ],
+                "free_parameters": 16,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 13,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": 45.43830640995942,
+                "refit_error": 0.16427642472030632,
+                "difference": -0.18889359004058548,
+                "relative_difference": 0.004139933856133742,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": 434.7686402071058,
+                "refit_error": 5.161777205753291,
+                "difference": 2.368640207105841,
+                "relative_difference": 0.005477891320781316,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": 3.8153628918557647,
+                "refit_error": 0.03265526034489446,
+                "difference": 0.022362891855764566,
+                "relative_difference": 0.005895832284672968,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.30427335355480856,
+                "refit_error": 0.24629048467406486,
+                "difference": -0.03122010818479143,
+                "relative_difference": 0.09305727754844756,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2162.5684216252175,
+                "refit_error": 3.7279485700375514e-07,
+                "difference": 274.76842162521757,
+                "relative_difference": 0.14554954000700157,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": -4.759027255600479,
+                "refit_error": 0.017461243041600946,
+                "difference": 0.48827619666887667,
+                "relative_difference": 0.09305278437017146,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -0.006774897358384057,
+                "refit_error": 0.1665931912876218,
+                "difference": -0.9197748973583841,
+                "relative_difference": 1.0074204790343746,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1887.9776140426209,
+                "refit_error": 2.880109814737486e-05,
+                "difference": 0.17761404262091673,
+                "relative_difference": 9.40852010917029e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 1.656209330531414,
+                "refit_error": 2.0953990760522867,
+                "difference": -1.1334963023206484,
+                "relative_difference": 0.4063139454472892,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.5605710451121859,
+                "refit_error": 1.11806921712187,
+                "difference": 0.13157104511218592,
+                "relative_difference": 0.30669241284891824,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1770.9397043826275,
+                "refit_error": 4.341827958631915e-05,
+                "difference": -116.86029561737246,
+                "relative_difference": 0.061902900528325276,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": 1.415784740358922,
+                "refit_error": 3.4888735844594683,
+                "difference": 0.010968689529847975,
+                "relative_difference": 0.0078079187117591885,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": 0.44506407104242596,
+                "refit_error": 1.014718409154025,
+                "difference": -0.05393592895757404,
+                "relative_difference": 0.10808803398311431,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": 6.099236905331258e-05,
+                "refit_error": 0.00011799979328728626,
+                "difference": 2.3092369053312584e-05,
+                "relative_difference": 0.6092973364990127,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": 0.17547488477721068,
+                "refit_error": 3.125993114650048e-07,
+                "difference": -0.17290595818878934,
+                "relative_difference": 0.4963130484349393,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": 1.0,
+                "refit_error": 1.275694309879621,
+                "difference": 1.0,
+                "relative_difference": null,
+                "similar": false,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9415488724060389,
+              "published_rmse_gpa": 3.177925436805747,
+              "reduced_chi_square": 1.0638171349549002,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9414942399220609,
+              "published_rmse_gpa": 3.177925437107045,
+              "reduced_chi_square": 1.0636936845677032,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "kappa"
+                ],
+                "free_parameters": 16,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 13,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "record": "diamond_correa_2008_double_debye_log_moment_5",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": 46.67568341560049,
+                "refit_error": 0.7247320237314758,
+                "difference": 0.39568341560048736,
+                "relative_difference": 0.008549771296466883,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": 348.6296511470743,
+                "refit_error": 31.750486487424126,
+                "difference": -19.57034885292569,
+                "relative_difference": 0.053151409160580365,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": 4.112767509943601,
+                "refit_error": 0.1424364145584015,
+                "difference": 0.07476750994360071,
+                "relative_difference": 0.018515975716592546,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.4531579639616889,
+                "refit_error": 0.18839276010015268,
+                "difference": 0.11766450222208891,
+                "relative_difference": 0.3507207014168776,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 8800.192275922882,
+                "refit_error": 0.0021508652211605734,
+                "difference": 6912.392275922882,
+                "relative_difference": 3.6616126051079996,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": 0.34052997825744297,
+                "refit_error": 5.594051377296249,
+                "difference": 5.587833430526799,
+                "relative_difference": 1.0648961855084196,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -1.69049108424988,
+                "refit_error": 1.4573942664613533,
+                "difference": -2.60349108424988,
+                "relative_difference": 2.851578405531084,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2882.0765942252824,
+                "refit_error": 0.0046442298091012415,
+                "difference": 994.2765942252825,
+                "relative_difference": 0.5266853449651883,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 2.436799666969396,
+                "refit_error": 5.666031630082069,
+                "difference": -0.35290596588266654,
+                "relative_difference": 0.12650294057078426,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.24330607028691742,
+                "refit_error": 1.0605496759066428,
+                "difference": -0.18569392971308257,
+                "relative_difference": 0.4328529830141785,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 37756.0,
+                "refit_error": 0.00015922406457022603,
+                "difference": 35868.2,
+                "relative_difference": 19.0,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": 1.5076531531149437,
+                "refit_error": 0.6482705375044794,
+                "difference": -0.6676530248827954,
+                "relative_difference": 0.30692370188427304,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": 0.3707658731740606,
+                "refit_error": 0.1443761186444315,
+                "difference": 0.1687658731740606,
+                "relative_difference": 0.8354746196735673,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": 3.8e-05,
+                "refit_error": 0.0,
+                "difference": 0.0,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0849336136496166,
+              "published_rmse_gpa": 1.7908921936844253,
+              "reduced_chi_square": 1.5603166028727558,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0848916602887437,
+              "published_rmse_gpa": 1.7908921935102013,
+              "reduced_chi_square": 1.5601959332593442,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "theta_0_0"
+                ],
+                "free_parameters": 14,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 12,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": 46.67568341560049,
+                "refit_error": 0.7247320237314758,
+                "difference": 0.39568341560048736,
+                "relative_difference": 0.008549771296466883,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": 348.6296511470743,
+                "refit_error": 31.750486487424126,
+                "difference": -19.57034885292569,
+                "relative_difference": 0.053151409160580365,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": 4.112767509943601,
+                "refit_error": 0.1424364145584015,
+                "difference": 0.07476750994360071,
+                "relative_difference": 0.018515975716592546,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.4531579639616889,
+                "refit_error": 0.18839276010015268,
+                "difference": 0.11766450222208891,
+                "relative_difference": 0.3507207014168776,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 8800.192275922882,
+                "refit_error": 0.0021508652211605734,
+                "difference": 6912.392275922882,
+                "relative_difference": 3.6616126051079996,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": 0.34052997825744297,
+                "refit_error": 5.594051377296249,
+                "difference": 5.587833430526799,
+                "relative_difference": 1.0648961855084196,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -1.69049108424988,
+                "refit_error": 1.4573942664613533,
+                "difference": -2.60349108424988,
+                "relative_difference": 2.851578405531084,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2882.0765942252824,
+                "refit_error": 0.0046442298091012415,
+                "difference": 994.2765942252825,
+                "relative_difference": 0.5266853449651883,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 2.436799666969396,
+                "refit_error": 5.666031630082069,
+                "difference": -0.35290596588266654,
+                "relative_difference": 0.12650294057078426,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.24330607028691742,
+                "refit_error": 1.0605496759066428,
+                "difference": -0.18569392971308257,
+                "relative_difference": 0.4328529830141785,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 37756.0,
+                "refit_error": 0.00015922406457022603,
+                "difference": 35868.2,
+                "relative_difference": 19.0,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": 1.5076531531149437,
+                "refit_error": 0.6482705375044794,
+                "difference": -0.6676530248827954,
+                "relative_difference": 0.30692370188427304,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": 0.3707658731740606,
+                "refit_error": 0.1443761186444315,
+                "difference": 0.1687658731740606,
+                "relative_difference": 0.8354746196735673,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": 3.8e-05,
+                "refit_error": 0.0,
+                "difference": 0.0,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0849336136496166,
+              "published_rmse_gpa": 1.7908921936844253,
+              "reduced_chi_square": 1.5603166028727558,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0848916602887437,
+              "published_rmse_gpa": 1.7908921935102013,
+              "reduced_chi_square": 1.5601959332593442,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "theta_0_0"
+                ],
+                "free_parameters": 14,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 12,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ]
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "diamond_correa_2008_double_debye_log_moment_5",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0848916602887437,
+              "published_rmse_gpa": 1.7908921935102013,
+              "reduced_chi_square": 1.5601959332593442,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "theta_0_0"
+                ],
+                "free_parameters": 14,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 12,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": 46.67568341560049,
+                "refit_error": 0.7247320237314758,
+                "difference": 0.39568341560048736,
+                "relative_difference": 0.008549771296466883,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": 348.6296511470743,
+                "refit_error": 31.750486487424126,
+                "difference": -19.57034885292569,
+                "relative_difference": 0.053151409160580365,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": 4.112767509943601,
+                "refit_error": 0.1424364145584015,
+                "difference": 0.07476750994360071,
+                "relative_difference": 0.018515975716592546,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.4531579639616889,
+                "refit_error": 0.18839276010015268,
+                "difference": 0.11766450222208891,
+                "relative_difference": 0.3507207014168776,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 8800.192275922882,
+                "refit_error": 0.0021508652211605734,
+                "difference": 6912.392275922882,
+                "relative_difference": 3.6616126051079996,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": 0.34052997825744297,
+                "refit_error": 5.594051377296249,
+                "difference": 5.587833430526799,
+                "relative_difference": 1.0648961855084196,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -1.69049108424988,
+                "refit_error": 1.4573942664613533,
+                "difference": -2.60349108424988,
+                "relative_difference": 2.851578405531084,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2882.0765942252824,
+                "refit_error": 0.0046442298091012415,
+                "difference": 994.2765942252825,
+                "relative_difference": 0.5266853449651883,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 2.436799666969396,
+                "refit_error": 5.666031630082069,
+                "difference": -0.35290596588266654,
+                "relative_difference": 0.12650294057078426,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.24330607028691742,
+                "refit_error": 1.0605496759066428,
+                "difference": -0.18569392971308257,
+                "relative_difference": 0.4328529830141785,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 37756.0,
+                "refit_error": 0.00015922406457022603,
+                "difference": 35868.2,
+                "relative_difference": 19.0,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": 1.5076531531149437,
+                "refit_error": 0.6482705375044794,
+                "difference": -0.6676530248827954,
+                "relative_difference": 0.30692370188427304,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": 0.3707658731740606,
+                "refit_error": 0.1443761186444315,
+                "difference": 0.1687658731740606,
+                "relative_difference": 0.8354746196735673,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": 3.8e-05,
+                "refit_error": 0.0,
+                "difference": 0.0,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0849336136496166,
+              "published_rmse_gpa": 1.7908921936844253,
+              "reduced_chi_square": 1.5603166028727558,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0848916602887437,
+              "published_rmse_gpa": 1.7908921935102013,
+              "reduced_chi_square": 1.5601959332593442,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "theta_0_0"
+                ],
+                "free_parameters": 14,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 12,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ]
+          },
+          "reference_after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_correa_2008_double_debye_log_moment_5",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": 46.67568341560049,
+                "refit_error": 0.7247320237314758,
+                "difference": 0.39568341560048736,
+                "relative_difference": 0.008549771296466883,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": 348.6296511470743,
+                "refit_error": 31.750486487424126,
+                "difference": -19.57034885292569,
+                "relative_difference": 0.053151409160580365,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": 4.112767509943601,
+                "refit_error": 0.1424364145584015,
+                "difference": 0.07476750994360071,
+                "relative_difference": 0.018515975716592546,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.4531579639616889,
+                "refit_error": 0.18839276010015268,
+                "difference": 0.11766450222208891,
+                "relative_difference": 0.3507207014168776,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 8800.192275922882,
+                "refit_error": 0.0021508652211605734,
+                "difference": 6912.392275922882,
+                "relative_difference": 3.6616126051079996,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": 0.34052997825744297,
+                "refit_error": 5.594051377296249,
+                "difference": 5.587833430526799,
+                "relative_difference": 1.0648961855084196,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -1.69049108424988,
+                "refit_error": 1.4573942664613533,
+                "difference": -2.60349108424988,
+                "relative_difference": 2.851578405531084,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2882.0765942252824,
+                "refit_error": 0.0046442298091012415,
+                "difference": 994.2765942252825,
+                "relative_difference": 0.5266853449651883,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 2.436799666969396,
+                "refit_error": 5.666031630082069,
+                "difference": -0.35290596588266654,
+                "relative_difference": 0.12650294057078426,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.24330607028691742,
+                "refit_error": 1.0605496759066428,
+                "difference": -0.18569392971308257,
+                "relative_difference": 0.4328529830141785,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 37756.0,
+                "refit_error": 0.00015922406457022603,
+                "difference": 35868.2,
+                "relative_difference": 19.0,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": 1.5076531531149437,
+                "refit_error": 0.6482705375044794,
+                "difference": -0.6676530248827954,
+                "relative_difference": 0.30692370188427304,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": 0.3707658731740606,
+                "refit_error": 0.1443761186444315,
+                "difference": 0.1687658731740606,
+                "relative_difference": 0.8354746196735673,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": 3.8e-05,
+                "refit_error": 0.0,
+                "difference": 0.0,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_0_0",
+                "a_0",
+                "b_0",
+                "anharmonic_a"
+              ],
+              "fixed_parameters": [],
+              "observations": 57,
+              "observed_pressure_range_gpa": [
+                169.148156,
+                740.079232
+              ],
+              "observed_temperature_range_k": [
+                488.002376,
+                9887.43671
+              ],
+              "observed_volume_range": [
+                25.68,
+                35.44
+              ],
+              "degrees_of_freedom": 43,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 1.0849336136496166,
+              "published_rmse_gpa": 1.7908921936844253,
+              "reduced_chi_square": 1.5603166028727558,
+              "dataset_identifiers": [
+                "diamond_correa_2008_figure8_dft_md_vector_digitized"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        },
+        {
+          "op": "set",
+          "record": "diamond_benedict_2014_double_debye_4",
+          "path": [
+            "evidence",
+            "reproduction",
+            "assessment"
+          ],
+          "derived": true,
+          "before_present": true,
+          "before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9414942399220609,
+              "published_rmse_gpa": 3.177925437107045,
+              "reduced_chi_square": 1.0636936845677032,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "kappa"
+                ],
+                "free_parameters": 16,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 13,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "after_present": true,
+          "after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": 45.43830640995942,
+                "refit_error": 0.16427642472030632,
+                "difference": -0.18889359004058548,
+                "relative_difference": 0.004139933856133742,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": 434.7686402071058,
+                "refit_error": 5.161777205753291,
+                "difference": 2.368640207105841,
+                "relative_difference": 0.005477891320781316,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": 3.8153628918557647,
+                "refit_error": 0.03265526034489446,
+                "difference": 0.022362891855764566,
+                "relative_difference": 0.005895832284672968,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.30427335355480856,
+                "refit_error": 0.24629048467406486,
+                "difference": -0.03122010818479143,
+                "relative_difference": 0.09305727754844756,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2162.5684216252175,
+                "refit_error": 3.7279485700375514e-07,
+                "difference": 274.76842162521757,
+                "relative_difference": 0.14554954000700157,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": -4.759027255600479,
+                "refit_error": 0.017461243041600946,
+                "difference": 0.48827619666887667,
+                "relative_difference": 0.09305278437017146,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -0.006774897358384057,
+                "refit_error": 0.1665931912876218,
+                "difference": -0.9197748973583841,
+                "relative_difference": 1.0074204790343746,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1887.9776140426209,
+                "refit_error": 2.880109814737486e-05,
+                "difference": 0.17761404262091673,
+                "relative_difference": 9.40852010917029e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 1.656209330531414,
+                "refit_error": 2.0953990760522867,
+                "difference": -1.1334963023206484,
+                "relative_difference": 0.4063139454472892,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.5605710451121859,
+                "refit_error": 1.11806921712187,
+                "difference": 0.13157104511218592,
+                "relative_difference": 0.30669241284891824,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1770.9397043826275,
+                "refit_error": 4.341827958631915e-05,
+                "difference": -116.86029561737246,
+                "relative_difference": 0.061902900528325276,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": 1.415784740358922,
+                "refit_error": 3.4888735844594683,
+                "difference": 0.010968689529847975,
+                "relative_difference": 0.0078079187117591885,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": 0.44506407104242596,
+                "refit_error": 1.014718409154025,
+                "difference": -0.05393592895757404,
+                "relative_difference": 0.10808803398311431,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": 6.099236905331258e-05,
+                "refit_error": 0.00011799979328728626,
+                "difference": 2.3092369053312584e-05,
+                "relative_difference": 0.6092973364990127,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": 0.17547488477721068,
+                "refit_error": 3.125993114650048e-07,
+                "difference": -0.17290595818878934,
+                "relative_difference": 0.4963130484349393,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": 1.0,
+                "refit_error": 1.275694309879621,
+                "difference": 1.0,
+                "relative_difference": null,
+                "similar": false,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9415488724060389,
+              "published_rmse_gpa": 3.177925436805747,
+              "reduced_chi_square": 1.0638171349549002,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ]
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json"
+          },
+          "reference_before": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9414942399220609,
+              "published_rmse_gpa": 3.177925437107045,
+              "reduced_chi_square": 1.0636936845677032,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": [
+                  "kappa"
+                ],
+                "free_parameters": 16,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 13,
+                "weighted": false
+              }
+            },
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "report": "docs/data/primary-eos-refits.json",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ]
+          },
+          "reference_after": {
+            "status": "not_reproduced",
+            "scope": "parameter_agreement",
+            "source_status": "parity_not_achieved",
+            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "qualifications": [
+              "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
+            ],
+            "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/diamond/#record-diamond_benedict_2014_double_debye_4",
+            "report_path": "docs/reconstruction-reports/diamond.md#record-diamond_benedict_2014_double_debye_4",
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": 45.43830640995942,
+                "refit_error": 0.16427642472030632,
+                "difference": -0.18889359004058548,
+                "relative_difference": 0.004139933856133742,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": 434.7686402071058,
+                "refit_error": 5.161777205753291,
+                "difference": 2.368640207105841,
+                "relative_difference": 0.005477891320781316,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": 3.8153628918557647,
+                "refit_error": 0.03265526034489446,
+                "difference": 0.022362891855764566,
+                "relative_difference": 0.005895832284672968,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.30427335355480856,
+                "refit_error": 0.24629048467406486,
+                "difference": -0.03122010818479143,
+                "relative_difference": 0.09305727754844756,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2162.5684216252175,
+                "refit_error": 3.7279485700375514e-07,
+                "difference": 274.76842162521757,
+                "relative_difference": 0.14554954000700157,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": -4.759027255600479,
+                "refit_error": 0.017461243041600946,
+                "difference": 0.48827619666887667,
+                "relative_difference": 0.09305278437017146,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -0.006774897358384057,
+                "refit_error": 0.1665931912876218,
+                "difference": -0.9197748973583841,
+                "relative_difference": 1.0074204790343746,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1887.9776140426209,
+                "refit_error": 2.880109814737486e-05,
+                "difference": 0.17761404262091673,
+                "relative_difference": 9.40852010917029e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 1.656209330531414,
+                "refit_error": 2.0953990760522867,
+                "difference": -1.1334963023206484,
+                "relative_difference": 0.4063139454472892,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.5605710451121859,
+                "refit_error": 1.11806921712187,
+                "difference": 0.13157104511218592,
+                "relative_difference": 0.30669241284891824,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1770.9397043826275,
+                "refit_error": 4.341827958631915e-05,
+                "difference": -116.86029561737246,
+                "relative_difference": 0.061902900528325276,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": 1.415784740358922,
+                "refit_error": 3.4888735844594683,
+                "difference": 0.010968689529847975,
+                "relative_difference": 0.0078079187117591885,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": 0.44506407104242596,
+                "refit_error": 1.014718409154025,
+                "difference": -0.05393592895757404,
+                "relative_difference": 0.10808803398311431,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": 6.099236905331258e-05,
+                "refit_error": 0.00011799979328728626,
+                "difference": 2.3092369053312584e-05,
+                "relative_difference": 0.6092973364990127,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": 0.17547488477721068,
+                "refit_error": 3.125993114650048e-07,
+                "difference": -0.17290595818878934,
+                "relative_difference": 0.4963130484349393,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": 1.0,
+                "refit_error": 1.275694309879621,
+                "difference": 1.0,
+                "relative_difference": null,
+                "similar": false,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "joint_pvt",
+              "objective": "pressure_residuals",
+              "selection": "all rows",
+              "columns": {
+                "pressure": "pressure_gpa",
+                "temperature": "temperature_k",
+                "volume": "volume_a3_per_atom"
+              },
+              "absolute_sigma": true,
+              "free_parameters": [
+                "rt_eos.V0",
+                "rt_eos.K0",
+                "rt_eos.K0_prime",
+                "Vp",
+                "theta_a0",
+                "a_a",
+                "b_a",
+                "theta_b0",
+                "a_b",
+                "b_b",
+                "theta_1_0",
+                "a_1",
+                "b_1",
+                "alpha0",
+                "Ve",
+                "kappa"
+              ],
+              "fixed_parameters": [],
+              "observations": 96,
+              "observed_pressure_range_gpa": [
+                40.476915,
+                871.127814
+              ],
+              "observed_temperature_range_k": [
+                2000.0,
+                9000.0
+              ],
+              "observed_volume_range": [
+                24.54661864,
+                43.12243824
+              ],
+              "degrees_of_freedom": 80,
+              "solver_success": true,
+              "solver_message": "`xtol` termination condition is satisfied.",
+              "rmse_gpa": 0.9415488724060389,
+              "published_rmse_gpa": 3.177925436805747,
+              "reduced_chi_square": 1.0638171349549002,
+              "dataset_identifiers": [
+                "diamond_benedict_2014_supplement_solid_dft_md"
+              ]
+            },
+            "report": "docs/data/primary-eos-refits.json"
+          }
+        }
+      ],
+      "document_sha256": {
+        "before": "b10d9bc3370865c40f714b20d6624f0948ed760dd140033f21ae94b813b5d7b2",
+        "after": "fdc9531c5240622fd3017643b266cef688b5327dcb9c5f734ef9b8b9d05547dc"
+      },
+      "reference_sha256": {
+        "before": "7277fc32f8c41ec3bea5b6b82420db9a566c2303d3951e4926a4fdae0b82304e",
+        "after": "b2988dcf05d5fc5d537dfad041ae9058b7ef8c379951271805f335b6102bdaae"
+      },
+      "scientific": {
+        "records_before": "aeedf46a548c4b1faf0db946febd3d7de4d16a531dd042881bbb57d2946496fc",
+        "records_after": "aeedf46a548c4b1faf0db946febd3d7de4d16a531dd042881bbb57d2946496fc",
+        "added_records": {},
+        "catalog_before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+        "catalog_after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+      },
+      "files": {
+        "peritheos/data/materials/diamond.eosmat": {
+          "before": "1178f665bcaa932153484273d9bb391e8c3bfc1a93c9e91d1d898529246393f3",
+          "after": "84e6b100499c6c1b3d9346aac7c390545a432b7a3538b350da4157086215141f"
+        },
+        "peritheos/data/audits/diamond.audit.json": {
+          "before": "808fb51763de1a012a83c7e9ce9878ae67ae608eb4f7e2d4c0b272a783dfb0e6",
+          "after": "8a91aa46cd8f77e25896594900f04a7f93926f7411f94a7f2c4e247ee7b8be74"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "3ce294f6cbc286a22be74205f1004ba250e20166e073426607b8d9f42b9d2b24",
+          "catalog_revision_sha256": "7277fc32f8c41ec3bea5b6b82420db9a566c2303d3951e4926a4fdae0b82304e",
+          "catalog_revision_content_sha256": "10e45eab0fba9428e6c157e50560c4f3b3522b5d97d2d822fe877fc1df9576b0",
+          "after_record_sha256": "1178f665bcaa932153484273d9bb391e8c3bfc1a93c9e91d1d898529246393f3",
+          "after_audit_sha256": "808fb51763de1a012a83c7e9ce9878ae67ae608eb4f7e2d4c0b272a783dfb0e6",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                1,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                2,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "source_reconstruction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                3,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                4,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "check_text": [
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "7277fc32f8c41ec3bea5b6b82420db9a566c2303d3951e4926a4fdae0b82304e",
+          "after": "b2988dcf05d5fc5d537dfad041ae9058b7ef8c379951271805f335b6102bdaae"
+        },
+        "catalog_scientific_sha256": {
+          "before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+          "after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+        }
+      },
+      "refit_rows": {
+        "diamond_benedict_2014_double_debye_4": {
+          "before": {
+            "absolute_sigma": true,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_per_atom"
+            },
+            "dataset_identifiers": [
+              "diamond_benedict_2014_supplement_solid_dft_md"
+            ],
+            "degrees_of_freedom": 80,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "joint_pvt",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "rt_eos.V0",
+              "rt_eos.K0",
+              "rt_eos.K0_prime",
+              "Vp",
+              "theta_a0",
+              "a_a",
+              "b_a",
+              "theta_b0",
+              "a_b",
+              "b_b",
+              "theta_1_0",
+              "a_1",
+              "b_1",
+              "alpha0",
+              "Ve",
+              "kappa"
+            ],
+            "label": "Benedict et al. (2014), Vinet double-Debye Helmholtz",
+            "material_identifier": "diamond",
+            "model": "Vinet",
+            "objective": "pressure_residuals",
+            "observations": 96,
+            "observed_pressure_range_gpa": [
+              40.476915,
+              871.127814
+            ],
+            "observed_temperature_range_k": [
+              2000.0,
+              9000.0
+            ],
+            "observed_volume_range": [
+              24.54661864,
+              43.12243824
+            ],
+            "parameters": [
+              {
+                "difference": -0.18889359004058548,
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": 45.43830640995942,
+                "refit_error": 0.16427642472030632,
+                "relative_difference": 0.004139933856133742,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 2.368640207105841,
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": 434.7686402071058,
+                "refit_error": 5.161777205753291,
+                "relative_difference": 0.005477891320781316,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.022362891855764566,
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": 3.8153628918557647,
+                "refit_error": 0.03265526034489446,
+                "relative_difference": 0.005895832284672968,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.03122010818479143,
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.30427335355480856,
+                "refit_error": 0.24629048467406486,
+                "relative_difference": 0.09305727754844756,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 274.76842162521757,
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2162.5684216252175,
+                "refit_error": 3.7279485700375514e-07,
+                "relative_difference": 0.14554954000700157,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.48827619666887667,
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": -4.759027255600479,
+                "refit_error": 0.017461243041600946,
+                "relative_difference": 0.09305278437017146,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.9197748973583841,
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -0.006774897358384057,
+                "refit_error": 0.1665931912876218,
+                "relative_difference": 1.0074204790343746,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.17761404262091673,
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1887.9776140426209,
+                "refit_error": 2.880109814737486e-05,
+                "relative_difference": 9.40852010917029e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -1.1334963023206484,
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 1.656209330531414,
+                "refit_error": 2.0953990760522867,
+                "relative_difference": 0.4063139454472892,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.13157104511218592,
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.5605710451121859,
+                "refit_error": 1.11806921712187,
+                "relative_difference": 0.30669241284891824,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -116.86029561737246,
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 1770.9397043826275,
+                "refit_error": 4.341827958631915e-05,
+                "relative_difference": 0.061902900528325276,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.010968689529847975,
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": 1.415784740358922,
+                "refit_error": 3.4888735844594683,
+                "relative_difference": 0.0078079187117591885,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.05393592895757404,
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": 0.44506407104242596,
+                "refit_error": 1.014718409154025,
+                "relative_difference": 0.10808803398311431,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 2.3092369053312584e-05,
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": 6.099236905331258e-05,
+                "refit_error": 0.00011799979328728626,
+                "relative_difference": 0.6092973364990127,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.17290595818878934,
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": 0.17547488477721068,
+                "refit_error": 3.125993114650048e-07,
+                "relative_difference": 0.4963130484349393,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 1.0,
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": 1.0,
+                "refit_error": 1.275694309879621,
+                "relative_difference": null,
+                "similar": false,
+                "within_combined_2sigma": null
+              }
+            ],
+            "primary_data_finding": "The exact 96-row solid DFT-MD pressure/internal-energy validation grid is bundled. It is downstream validation data; the cold-curve electronic-structure grid and phonon calculations used to fit Table I are not supplied.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://arxiv.org/pdf/1311.4577",
+            "published_rmse_gpa": 3.177925436805747,
+            "record_identifier": "diamond_benedict_2014_double_debye_4",
+            "reduced_chi_square": 1.0638171349549002,
+            "rmse_gpa": 0.9415488724060389,
+            "selection": "all rows",
+            "solver_message": "`xtol` termination condition is satisfied.",
+            "solver_success": true,
+            "source_notes": "Complete Helmholtz model of Equations 3-7, not a Vinet curve plus a generic Mie-Grüneisen-Debye correction. The Vinet term is the motionless-ion 0 K cold curve, so V0 = 5.7034 Å³/atom is not a 300 K zero-pressure volume. Published volumes are per atom; stored per eight-atom conventional cell.",
+            "status": "parity_not_achieved"
+          },
+          "after": {
+            "absolute_sigma": true,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_per_atom"
+            },
+            "dataset_identifiers": [
+              "diamond_benedict_2014_supplement_solid_dft_md"
+            ],
+            "degrees_of_freedom": 80,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "joint_pvt",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "rt_eos.V0",
+              "rt_eos.K0",
+              "rt_eos.K0_prime",
+              "Vp",
+              "theta_a0",
+              "a_a",
+              "b_a",
+              "theta_b0",
+              "a_b",
+              "b_b",
+              "theta_1_0",
+              "a_1",
+              "b_1",
+              "alpha0",
+              "Ve",
+              "kappa"
+            ],
+            "identification": {
+              "bound_active_parameters": [
+                "kappa"
+              ],
+              "free_parameters": 16,
+              "rank_threshold": 1e-08,
+              "scaled_jacobian_rank": 13,
+              "weighted": false
+            },
+            "label": "Benedict et al. (2014), Vinet double-Debye Helmholtz",
+            "material_identifier": "diamond",
+            "model": "Vinet",
+            "objective": "pressure_residuals",
+            "observations": 96,
+            "observed_pressure_range_gpa": [
+              40.476915,
+              871.127814
+            ],
+            "observed_temperature_range_k": [
+              2000.0,
+              9000.0
+            ],
+            "observed_volume_range": [
+              24.54661864,
+              43.12243824
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 45.6272,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 432.4,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 3.793,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_1_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_1",
+                "published": 1.4048160508290741,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_1",
+                "published": 0.499,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "alpha0",
+                "published": 3.79e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Ve",
+                "published": 0.348380842966,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "kappa",
+                "published": 0.0,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "primary_data_finding": "The exact 96-row solid DFT-MD pressure/internal-energy validation grid is bundled. It is downstream validation data; the cold-curve electronic-structure grid and phonon calculations used to fit Table I are not supplied.",
+            "primary_data_status": "bundled",
+            "primary_source": "https://arxiv.org/pdf/1311.4577",
+            "published_rmse_gpa": 3.177925437107045,
+            "reason": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "record_identifier": "diamond_benedict_2014_double_debye_4",
+            "reduced_chi_square": 1.0636936845677032,
+            "refit_coefficients": "not_determined",
+            "rmse_gpa": 0.9414942399220609,
+            "selection": "all rows",
+            "solver_message": "`xtol` termination condition is satisfied.",
+            "solver_success": true,
+            "source_notes": "Complete Helmholtz model of Equations 3-7, not a Vinet curve plus a generic Mie-Grüneisen-Debye correction. The Vinet term is the motionless-ion 0 K cold curve, so V0 = 5.7034 Å³/atom is not a 300 K zero-pressure volume. Published volumes are per atom; stored per eight-atom conventional cell.",
+            "status": "parity_not_achieved"
+          }
+        },
+        "diamond_correa_2008_double_debye_log_moment_5": {
+          "before": {
+            "absolute_sigma": true,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_per_atom"
+            },
+            "dataset_identifiers": [
+              "diamond_correa_2008_figure8_dft_md_vector_digitized"
+            ],
+            "degrees_of_freedom": 43,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "joint_pvt",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "rt_eos.V0",
+              "rt_eos.K0",
+              "rt_eos.K0_prime",
+              "Vp",
+              "theta_a0",
+              "a_a",
+              "b_a",
+              "theta_b0",
+              "a_b",
+              "b_b",
+              "theta_0_0",
+              "a_0",
+              "b_0",
+              "anharmonic_a"
+            ],
+            "label": "Correa et al. (2008), logarithmic-moment double-Debye Helmholtz",
+            "material_identifier": "diamond",
+            "model": "Vinet",
+            "objective": "pressure_residuals",
+            "observations": 57,
+            "observed_pressure_range_gpa": [
+              169.148156,
+              740.079232
+            ],
+            "observed_temperature_range_k": [
+              488.002376,
+              9887.43671
+            ],
+            "observed_volume_range": [
+              25.68,
+              35.44
+            ],
+            "parameters": [
+              {
+                "difference": 0.39568341560048736,
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": 46.67568341560049,
+                "refit_error": 0.7247320237314758,
+                "relative_difference": 0.008549771296466883,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -19.57034885292569,
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": 348.6296511470743,
+                "refit_error": 31.750486487424126,
+                "relative_difference": 0.053151409160580365,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.07476750994360071,
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": 4.112767509943601,
+                "refit_error": 0.1424364145584015,
+                "relative_difference": 0.018515975716592546,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.11766450222208891,
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": 0.4531579639616889,
+                "refit_error": 0.18839276010015268,
+                "relative_difference": 0.3507207014168776,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 6912.392275922882,
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 8800.192275922882,
+                "refit_error": 0.0021508652211605734,
+                "relative_difference": 3.6616126051079996,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 5.587833430526799,
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": 0.34052997825744297,
+                "refit_error": 5.594051377296249,
+                "relative_difference": 1.0648961855084196,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -2.60349108424988,
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": -1.69049108424988,
+                "refit_error": 1.4573942664613533,
+                "relative_difference": 2.851578405531084,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 994.2765942252825,
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 2882.0765942252824,
+                "refit_error": 0.0046442298091012415,
+                "relative_difference": 0.5266853449651883,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.35290596588266654,
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": 2.436799666969396,
+                "refit_error": 5.666031630082069,
+                "relative_difference": 0.12650294057078426,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.18569392971308257,
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": 0.24330607028691742,
+                "refit_error": 1.0605496759066428,
+                "relative_difference": 0.4328529830141785,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 35868.2,
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": 37756.0,
+                "refit_error": 0.00015922406457022603,
+                "relative_difference": 19.0,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -0.6676530248827954,
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": 1.5076531531149437,
+                "refit_error": 0.6482705375044794,
+                "relative_difference": 0.30692370188427304,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.1687658731740606,
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": 0.3707658731740606,
+                "refit_error": 0.1443761186444315,
+                "relative_difference": 0.8354746196735673,
+                "similar": false,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.0,
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": 3.8e-05,
+                "refit_error": 0.0,
+                "relative_difference": 0.0,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "primary_data_finding": "All 57 diamond DFT-MD pressure markers in vector Figure 8 are bundled as plot-digitized checkpoints. The paper does not tabulate the upstream cold-energy grid, phonon DOS/moments, regression weights, or covariance needed to refit the published coefficients.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.78.024101/fulltext",
+            "published_rmse_gpa": 1.7908921936844253,
+            "record_identifier": "diamond_correa_2008_double_debye_log_moment_5",
+            "reduced_chi_square": 1.5603166028727558,
+            "rmse_gpa": 1.0849336136496166,
+            "selection": "all rows",
+            "solver_message": "`xtol` termination condition is satisfied.",
+            "solver_success": true,
+            "source_notes": "Complete diamond free-energy model of Equations 2-18, with a motionless-ion DFT-GGA Vinet cold curve. The authors state that its V0 is about 3% too large after zero-point and thermal effects and may need an application-specific density shift. Published volumes are per atom; stored per eight-atom conventional cell.",
+            "status": "parity_not_achieved"
+          },
+          "after": {
+            "absolute_sigma": true,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_per_atom"
+            },
+            "dataset_identifiers": [
+              "diamond_correa_2008_figure8_dft_md_vector_digitized"
+            ],
+            "degrees_of_freedom": 43,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "joint_pvt",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "rt_eos.V0",
+              "rt_eos.K0",
+              "rt_eos.K0_prime",
+              "Vp",
+              "theta_a0",
+              "a_a",
+              "b_a",
+              "theta_b0",
+              "a_b",
+              "b_b",
+              "theta_0_0",
+              "a_0",
+              "b_0",
+              "anharmonic_a"
+            ],
+            "identification": {
+              "bound_active_parameters": [
+                "theta_0_0"
+              ],
+              "free_parameters": 14,
+              "rank_threshold": 1e-08,
+              "scaled_jacobian_rank": 12,
+              "weighted": false
+            },
+            "label": "Correa et al. (2008), logarithmic-moment double-Debye Helmholtz",
+            "material_identifier": "diamond",
+            "model": "Vinet",
+            "objective": "pressure_residuals",
+            "observations": 57,
+            "observed_pressure_range_gpa": [
+              169.148156,
+              740.079232
+            ],
+            "observed_temperature_range_k": [
+              488.002376,
+              9887.43671
+            ],
+            "observed_volume_range": [
+              25.68,
+              35.44
+            ],
+            "parameters": [
+              {
+                "parameter": "rt_eos.V0",
+                "published": 46.28,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0",
+                "published": 368.2,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "rt_eos.K0_prime",
+                "published": 4.038,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "Vp",
+                "published": 0.3354934617396,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_a0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_a",
+                "published": -5.247303452269356,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_b0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_b",
+                "published": 2.7897056328520624,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_b",
+                "published": 0.429,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "theta_0_0",
+                "published": 1887.8,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "a_0",
+                "published": 2.175306177997739,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "b_0",
+                "published": 0.202,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              },
+              {
+                "parameter": "anharmonic_a",
+                "published": 3.8e-05,
+                "published_error": null,
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
+              }
+            ],
+            "primary_data_finding": "All 57 diamond DFT-MD pressure markers in vector Figure 8 are bundled as plot-digitized checkpoints. The paper does not tabulate the upstream cold-energy grid, phonon DOS/moments, regression weights, or covariance needed to refit the published coefficients.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.78.024101/fulltext",
+            "published_rmse_gpa": 1.7908921935102013,
+            "reason": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
+            "record_identifier": "diamond_correa_2008_double_debye_log_moment_5",
+            "reduced_chi_square": 1.5601959332593442,
+            "refit_coefficients": "not_determined",
+            "rmse_gpa": 1.0848916602887437,
+            "selection": "all rows",
+            "solver_message": "`xtol` termination condition is satisfied.",
+            "solver_success": true,
+            "source_notes": "Complete diamond free-energy model of Equations 2-18, with a motionless-ion DFT-GGA Vinet cold curve. The authors state that its V0 is about 3% too large after zero-point and thermal effects and may need an application-specific density shift. Published volumes are per atom; stored per eight-atom conventional cell.",
+            "status": "parity_not_achieved"
+          }
+        }
+      },
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/diamond.md",
+        "docs/reconstruction-reports/figures/diamond_benedict_2014_double_debye_4-curves-dark.svg",
+        "docs/reconstruction-reports/figures/diamond_benedict_2014_double_debye_4-curves.svg",
+        "docs/reconstruction-reports/figures/diamond_benedict_2014_double_debye_4-dark.svg",
+        "docs/reconstruction-reports/figures/diamond_benedict_2014_double_debye_4.svg",
+        "docs/reconstruction-reports/figures/diamond_correa_2008_double_debye_log_moment_5-curves-dark.svg",
+        "docs/reconstruction-reports/figures/diamond_correa_2008_double_debye_log_moment_5-curves.svg",
+        "docs/reconstruction-reports/figures/diamond_correa_2008_double_debye_log_moment_5-dark.svg",
+        "docs/reconstruction-reports/figures/diamond_correa_2008_double_debye_log_moment_5.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "4b7a0974fdc595cabaf374fae7e6ecefec3c7cdece6d214e3768fe47db6545ab",
+      "content_sha256": "589f0a0b24ccd13d4a0ee874c508815ae41b06b1427996ba922f7fca6d886813"
     }
   ]
 }

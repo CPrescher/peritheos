@@ -267,9 +267,9 @@ use `--check` in continuous integration to detect stale generated files.
 | [`delta_alooh_vanpeteghem_2002_bm2_1`](https://doi.org/10.1029/2001GL014224) | `delta_alooh_vanpeteghem_2002_table1_pv` | 9 | `V0` 56.54 → 56.4053; `K0` 252 → 238.768 | 1.43322/0.476965 | parity |
 | [`delta_alooh_vanpeteghem_2002_bm3_2`](https://doi.org/10.1029/2001GL014224) | `delta_alooh_vanpeteghem_2002_table1_pv` | 9 | `V0` 56.54 → 56.4893; `K0` 228 → 212.646; `K0_prime` 7 → 6.67657 | 1.3627/0.437383 | parity |
 | [`diamond_benedict_2014_dewaele_anchored`](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.77.094106) | `diamond_dewaele_2008_table1_pvt, diamond_benedict_2014_supplement_solid_dft_md` | 119 | — | —/— | [source_reconstruction](#investigation-diamond_benedict_2014_dewaele_anchored) — Exact source-equation reconstruction with no composite coefficient optimization: the Dewaele reference isotherm is independently refitted, the published theory branch is tested against its source checkpoints, and the complete composed pressure and energy-increment identities are verified. |
-| [`diamond_benedict_2014_double_debye_4`](https://arxiv.org/pdf/1311.4577) | `diamond_benedict_2014_supplement_solid_dft_md` | 96 | `rt_eos.V0` 45.6272 → 45.4383; `rt_eos.K0` 432.4 → 434.769; `rt_eos.K0_prime` 3.793 → 3.81536; `Vp` 0.335493 → 0.304273; `theta_a0` 1887.8 → 2162.57; `a_a` -5.2473 → -4.75903; `b_a` 0.913 → -0.0067749; `theta_b0` 1887.8 → 1887.98; `a_b` 2.78971 → 1.65621; `b_b` 0.429 → 0.560571; `theta_1_0` 1887.8 → 1770.94; `a_1` 1.40482 → 1.41578; `b_1` 0.499 → 0.445064; `alpha0` 3.79e-05 → 6.09924e-05; `Ve` 0.348381 → 0.175475; `kappa` 0 → 1 | 3.17793/0.941549 | [parity_not_achieved](#investigation-diamond_benedict_2014_double_debye_4) |
+| [`diamond_benedict_2014_double_debye_4`](https://arxiv.org/pdf/1311.4577) | `diamond_benedict_2014_supplement_solid_dft_md` | 96 | `rt_eos.V0` 45.6272 → —; `rt_eos.K0` 432.4 → —; `rt_eos.K0_prime` 3.793 → —; `Vp` 0.335493 → —; `theta_a0` 1887.8 → —; `a_a` -5.2473 → —; `b_a` 0.913 → —; `theta_b0` 1887.8 → —; `a_b` 2.78971 → —; `b_b` 0.429 → —; `theta_1_0` 1887.8 → —; `a_1` 1.40482 → —; `b_1` 0.499 → —; `alpha0` 3.79e-05 → —; `Ve` 0.348381 → —; `kappa` 0 → — | 3.17793/0.941494 | [parity_not_achieved](#investigation-diamond_benedict_2014_double_debye_4) — Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients. |
 | [`diamond_correa_2008_dewaele_anchored`](https://journals.aps.org/prb/abstract/10.1103/PhysRevB.77.094106) | `diamond_dewaele_2008_table1_pvt, diamond_correa_2008_figure8_dft_md_vector_digitized` | 80 | — | —/— | [source_reconstruction](#investigation-diamond_correa_2008_dewaele_anchored) — Exact source-equation reconstruction with no composite coefficient optimization: the Dewaele reference isotherm is independently refitted, the published theory branch is tested against its source checkpoints, and the complete composed pressure and energy-increment identities are verified. |
-| [`diamond_correa_2008_double_debye_log_moment_5`](https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.78.024101/fulltext) | `diamond_correa_2008_figure8_dft_md_vector_digitized` | 57 | `rt_eos.V0` 46.28 → 46.6757; `rt_eos.K0` 368.2 → 348.63; `rt_eos.K0_prime` 4.038 → 4.11277; `Vp` 0.335493 → 0.453158; `theta_a0` 1887.8 → 8800.19; `a_a` -5.2473 → 0.34053; `b_a` 0.913 → -1.69049; `theta_b0` 1887.8 → 2882.08; `a_b` 2.78971 → 2.4368; `b_b` 0.429 → 0.243306; `theta_0_0` 1887.8 → 37756; `a_0` 2.17531 → 1.50765; `b_0` 0.202 → 0.370766; `anharmonic_a` 3.8e-05 → 3.8e-05 | 1.79089/1.08493 | [parity_not_achieved](#investigation-diamond_correa_2008_double_debye_log_moment_5) |
+| [`diamond_correa_2008_double_debye_log_moment_5`](https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.78.024101/fulltext) | `diamond_correa_2008_figure8_dft_md_vector_digitized` | 57 | `rt_eos.V0` 46.28 → —; `rt_eos.K0` 368.2 → —; `rt_eos.K0_prime` 4.038 → —; `Vp` 0.335493 → —; `theta_a0` 1887.8 → —; `a_a` -5.2473 → —; `b_a` 0.913 → —; `theta_b0` 1887.8 → —; `a_b` 2.78971 → —; `b_b` 0.429 → —; `theta_0_0` 1887.8 → —; `a_0` 2.17531 → —; `b_0` 0.202 → —; `anharmonic_a` 3.8e-05 → — | 1.79089/1.08489 | [parity_not_achieved](#investigation-diamond_correa_2008_double_debye_log_moment_5) — Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients. |
 | [`diamond_datchi_2007_vinet_1`](https://doi.org/10.1103/PhysRevB.75.214104) | `diamond_occelli_2003_figure2_digitized` | 14 | `K0` 443 → 444.346; `K0_prime` 3.97 → 3.9607 | —/0.277587 | parity — Every compared free central value lies inside its printed source error width, with finite reconstructed standard errors under the explicit conditional error model. This is numerical parameter parity, not a formal source-confidence test or recovery of author workflow. Agreement is conditional on the source-unconfirmed run-2/equal-volume hypothesis: 14 of 24 digitized markers, fixed source V0 and H2005 recalibration. Selection/weighting was supported by coefficient agreement, so this is hypothesis-dependent parameter agreement, not independent validation of that selection. Residual-scaled errors exclude graphical and calibration systematics; raw numerical observations and author workflow remain unavailable. Original run-2/equal-volume diagnostic in atomic A^3; digitization and calibration systematics are not estimated by residual scatter. Earlier audit statement (superseded only as to missing reconstruction uncertainty and the resulting numerical label): Conditional figure-level reproduction. The same run-2/equal-volume hypothesis approaches the independently printed MXB1986 and H2005 Table II coefficients and the H2005 chi-square, but Datchi et al. do not publish exclusions or weights and Occelli et al. do not print numerical rows. All 24 markers and all-marker sensitivity fits remain visible in the diagnostic. No refit covariance or parameter errors are inferred from the digitized points. See docs/literature-reproductions/uncertainty-reconstruction.md for the complete conditional uncertainty budget. |
 | [`diamond_dewaele_2008_vinet_2`](https://harvest.aps.org/v2/journals/articles/10.1103/PhysRevB.77.094106/fulltext) | `diamond_dewaele_2008_table1_pvt` | 23 | `V0` 45.3544 → 45.3574; `K0_prime` 4.18 → 4.09474 | 0.241967/0.231284 | parity |
 | [`diamond_sokolova_2013_holzapfel_3`](https://doi.org/10.1016/j.rgg.2013.01.005) | `diamond_dewaele_2008_table1_pvt` | 12 | — | 0.32928/0.340504 | source_reconstruction — All eleven machine-readable comparison series enter one shared Equation (20) objective against the mean Table 2 Holzapfel and Table 3 Vinet isotherm. Table 4 is retained as a post-calibration closure test. The calculation cannot recover the eleven EOS parameter sets independently because the source omits complete thermochemical/ultrasonic rows, weights, and covariance. |
@@ -837,8 +837,8 @@ Exact source-equation reconstruction with no composite coefficient optimization:
 - [`bridgmanite_dorogokupets_2015_298k_rydberg_stacey`](#investigation-bridgmanite_dorogokupets_2015_298k_rydberg_stacey): Only a partial 298 K slice of the source's joint thermoelastic objective is recoverable, and that transparent slice does not reproduce the published coefficient pair.
 - [`ca_perovskite_fu_2023_bm3_mgd_refit`](#investigation-ca_perovskite_fu_2023_bm3_mgd_refit): outside similarity limits (gamma0 1.42 → 2.44196; q 2.65 → 1.83946)
 - [`coo_clendenen_1966_murnaghan_1`](#investigation-coo_clendenen_1966_murnaghan_1): outside similarity limits (K0_prime 3.9 → 5.1481)
-- [`diamond_benedict_2014_double_debye_4`](#investigation-diamond_benedict_2014_double_debye_4): outside similarity limits (b_a 0.913 → -0.0067749; a_b 2.78971 → 1.65621; b_b 0.429 → 0.560571; alpha0 3.79e-05 → 6.09924e-05; Ve 0.348381 → 0.175475; kappa 0 → 1)
-- [`diamond_correa_2008_double_debye_log_moment_5`](#investigation-diamond_correa_2008_double_debye_log_moment_5): outside similarity limits (Vp 0.335493 → 0.453158; theta_a0 1887.8 → 8800.19; a_a -5.2473 → 0.34053; b_a 0.913 → -1.69049; theta_b0 1887.8 → 2882.08; b_b 0.429 → 0.243306; theta_0_0 1887.8 → 37756; a_0 2.17531 → 1.50765; b_0 0.202 → 0.370766)
+- [`diamond_benedict_2014_double_debye_4`](#investigation-diamond_benedict_2014_double_debye_4): Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
+- [`diamond_correa_2008_double_debye_log_moment_5`](#investigation-diamond_correa_2008_double_debye_log_moment_5): Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
 - [`fe09ni01_hcp_sakai_2014_p1_bm3`](#investigation-fe09ni01_hcp_sakai_2014_p1_bm3): Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.
 - [`fe09ni01_hcp_sakai_2014_p1_v0_dewaele_bm3`](#investigation-fe09ni01_hcp_sakai_2014_p1_v0_dewaele_bm3): Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.
 - [`fe09ni01_hcp_sakai_2014_p1_v0_dewaele_vinet`](#investigation-fe09ni01_hcp_sakai_2014_p1_v0_dewaele_vinet): Conditional independent refit; matching within printed errors is similarity, not reproduction of the original statistical procedure. V0 preliminary g-G fit not repeated.
@@ -1356,30 +1356,31 @@ the missing source fit detail is recovered.
 
 | Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
 |---|---:|---:|---:|:---:|:---:|
-| `rt_eos.V0` | 45.6272 | 45.4383 ± 0.164276 | 0.41% | — | yes |
-| `rt_eos.K0` | 432.4 | 434.769 ± 5.16178 | 0.55% | — | yes |
-| `rt_eos.K0_prime` | 3.793 | 3.81536 ± 0.0326553 | 0.59% | — | yes |
-| `Vp` | 0.335493 | 0.304273 ± 0.24629 | 9.31% | — | yes |
-| `theta_a0` | 1887.8 | 2162.57 ± 3.72795e-07 | 14.55% | — | yes |
-| `a_a` | -5.2473 | -4.75903 ± 0.0174612 | 9.31% | — | yes |
-| `b_a` | 0.913 | -0.0067749 ± 0.166593 | 100.74% | — | no |
-| `theta_b0` | 1887.8 | 1887.98 ± 2.88011e-05 | 0.01% | — | yes |
-| `a_b` | 2.78971 | 1.65621 ± 2.0954 | 40.63% | — | no |
-| `b_b` | 0.429 | 0.560571 ± 1.11807 | 30.67% | — | no |
-| `theta_1_0` | 1887.8 | 1770.94 ± 4.34183e-05 | 6.19% | — | yes |
-| `a_1` | 1.40482 | 1.41578 ± 3.48887 | 0.78% | — | yes |
-| `b_1` | 0.499 | 0.445064 ± 1.01472 | 10.81% | — | yes |
-| `alpha0` | 3.79e-05 | 6.09924e-05 ± 0.000118 | 60.93% | — | no |
-| `Ve` | 0.348381 | 0.175475 ± 3.12599e-07 | 49.63% | — | no |
-| `kappa` | 0 | 1 ± 1.27569 | — | — | no |
+| `rt_eos.V0` | 45.6272 | — | — | — | no |
+| `rt_eos.K0` | 432.4 | — | — | — | no |
+| `rt_eos.K0_prime` | 3.793 | — | — | — | no |
+| `Vp` | 0.335493 | — | — | — | no |
+| `theta_a0` | 1887.8 | — | — | — | no |
+| `a_a` | -5.2473 | — | — | — | no |
+| `b_a` | 0.913 | — | — | — | no |
+| `theta_b0` | 1887.8 | — | — | — | no |
+| `a_b` | 2.78971 | — | — | — | no |
+| `b_b` | 0.429 | — | — | — | no |
+| `theta_1_0` | 1887.8 | — | — | — | no |
+| `a_1` | 1.40482 | — | — | — | no |
+| `b_1` | 0.499 | — | — | — | no |
+| `alpha0` | 3.79e-05 | — | — | — | no |
+| `Ve` | 0.348381 | — | — | — | no |
+| `kappa` | 0 | — | — | — | no |
 
-**Fit diagnostics.** Observed pressure range: 40.4769-871.128 GPa; source-declared range: not reported; fit kind: `joint_pvt`; objective: `pressure_residuals`; published/refit pressure RMSE: 3.17793/0.941549 GPa; reduced chi-square: 1.06382; free parameters: `rt_eos.V0, rt_eos.K0, rt_eos.K0_prime, Vp, theta_a0, a_a, b_a, theta_b0, a_b, b_b, theta_1_0, a_1, b_1, alpha0, Ve, kappa`; source-fixed parameters: `none`.
+**Fit diagnostics.** Observed pressure range: 40.4769-871.128 GPa; source-declared range: not reported; fit kind: `joint_pvt`; objective: `pressure_residuals`; published/refit pressure RMSE: 3.17793/0.941494 GPa; reduced chi-square: 1.06369; free parameters: `rt_eos.V0, rt_eos.K0, rt_eos.K0_prime, Vp, theta_a0, a_a, b_a, theta_b0, a_b, b_b, theta_1_0, a_1, b_1, alpha0, Ve, kappa`; source-fixed parameters: `none`.
 
 **Source/data scope.** The exact 96-row solid DFT-MD pressure/internal-energy validation grid is bundled. It is downstream validation data; the cold-curve electronic-structure grid and phonon calculations used to fit Table I are not supplied.
 
 **Registered source-fit note.** Complete Helmholtz model of Equations 3-7, not a Vinet curve plus a generic Mie-Grüneisen-Debye correction. The Vinet term is the motionless-ion 0 K cold curve, so V0 = 5.7034 Å³/atom is not a 300 K zero-pressure volume. Published volumes are per atom; stored per eight-atom conventional cell.
 
 **Assessment and likely origin.**
+- Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
 - The lowest checked pressure is 40.4769 GPa while V0 is free, so the ambient reference volume and correlated elastic coefficients are extrapolated rather than directly anchored.
 - The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
 
@@ -1391,28 +1392,29 @@ the missing source fit detail is recovered.
 
 | Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
 |---|---:|---:|---:|:---:|:---:|
-| `rt_eos.V0` | 46.28 | 46.6757 ± 0.724732 | 0.85% | — | yes |
-| `rt_eos.K0` | 368.2 | 348.63 ± 31.7505 | 5.32% | — | yes |
-| `rt_eos.K0_prime` | 4.038 | 4.11277 ± 0.142436 | 1.85% | — | yes |
-| `Vp` | 0.335493 | 0.453158 ± 0.188393 | 35.07% | — | no |
-| `theta_a0` | 1887.8 | 8800.19 ± 0.00215087 | 366.16% | — | no |
-| `a_a` | -5.2473 | 0.34053 ± 5.59405 | 106.49% | — | no |
-| `b_a` | 0.913 | -1.69049 ± 1.45739 | 285.16% | — | no |
-| `theta_b0` | 1887.8 | 2882.08 ± 0.00464423 | 52.67% | — | no |
-| `a_b` | 2.78971 | 2.4368 ± 5.66603 | 12.65% | — | yes |
-| `b_b` | 0.429 | 0.243306 ± 1.06055 | 43.29% | — | no |
-| `theta_0_0` | 1887.8 | 37756 ± 0.000159224 | 1900.00% | — | no |
-| `a_0` | 2.17531 | 1.50765 ± 0.648271 | 30.69% | — | no |
-| `b_0` | 0.202 | 0.370766 ± 0.144376 | 83.55% | — | no |
-| `anharmonic_a` | 3.8e-05 | 3.8e-05 ± 0 | 0.00% | — | yes |
+| `rt_eos.V0` | 46.28 | — | — | — | no |
+| `rt_eos.K0` | 368.2 | — | — | — | no |
+| `rt_eos.K0_prime` | 4.038 | — | — | — | no |
+| `Vp` | 0.335493 | — | — | — | no |
+| `theta_a0` | 1887.8 | — | — | — | no |
+| `a_a` | -5.2473 | — | — | — | no |
+| `b_a` | 0.913 | — | — | — | no |
+| `theta_b0` | 1887.8 | — | — | — | no |
+| `a_b` | 2.78971 | — | — | — | no |
+| `b_b` | 0.429 | — | — | — | no |
+| `theta_0_0` | 1887.8 | — | — | — | no |
+| `a_0` | 2.17531 | — | — | — | no |
+| `b_0` | 0.202 | — | — | — | no |
+| `anharmonic_a` | 3.8e-05 | — | — | — | no |
 
-**Fit diagnostics.** Observed pressure range: 169.148-740.079 GPa; source-declared range: not reported; fit kind: `joint_pvt`; objective: `pressure_residuals`; published/refit pressure RMSE: 1.79089/1.08493 GPa; reduced chi-square: 1.56032; free parameters: `rt_eos.V0, rt_eos.K0, rt_eos.K0_prime, Vp, theta_a0, a_a, b_a, theta_b0, a_b, b_b, theta_0_0, a_0, b_0, anharmonic_a`; source-fixed parameters: `none`.
+**Fit diagnostics.** Observed pressure range: 169.148-740.079 GPa; source-declared range: not reported; fit kind: `joint_pvt`; objective: `pressure_residuals`; published/refit pressure RMSE: 1.79089/1.08489 GPa; reduced chi-square: 1.5602; free parameters: `rt_eos.V0, rt_eos.K0, rt_eos.K0_prime, Vp, theta_a0, a_a, b_a, theta_b0, a_b, b_b, theta_0_0, a_0, b_0, anharmonic_a`; source-fixed parameters: `none`.
 
 **Source/data scope.** All 57 diamond DFT-MD pressure markers in vector Figure 8 are bundled as plot-digitized checkpoints. The paper does not tabulate the upstream cold-energy grid, phonon DOS/moments, regression weights, or covariance needed to refit the published coefficients.
 
 **Registered source-fit note.** Complete diamond free-energy model of Equations 2-18, with a motionless-ion DFT-GGA Vinet cold curve. The authors state that its V0 is about 3% too large after zero-point and thermal effects and may need an application-specific density shift. Published volumes are per atom; stored per eight-atom conventional cell.
 
 **Assessment and likely origin.**
+- Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
 - The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
 - The lowest checked pressure is 169.148 GPa while V0 is free, so the ambient reference volume and correlated elastic coefficients are extrapolated rather than directly anchored.
 

@@ -134,7 +134,7 @@
       "check": {
         "reproduction": "disagrees",
         "compared": "published_fit",
-        "why": "Refit vs published: 9 coefficients differ by more than the agreement limit; largest: theta_0_0 (37756 vs 1887.8), theta_a0 (8800.19 vs 1887.8) and b_a.",
+        "why": "Refit vs published: the published coefficients give an RMSE of 1.79 GPa against 1.08 GPa at the refit minimum; the data do not determine the coefficients.",
         "warning": null,
         "source_check": "verified",
         "source_checked_on": "2026-09-01",
@@ -198,7 +198,7 @@
       "check": {
         "reproduction": "disagrees",
         "compared": "published_fit",
-        "why": "Refit vs published: 6 coefficients differ by more than the agreement limit; largest: b_a (-0.0068 vs 0.913), alpha0 (+60.9%) and Ve (-49.6%).",
+        "why": "Refit vs published: the published coefficients give an RMSE of 3.18 GPa against 0.941 GPa at the refit minimum; the data do not determine the coefficients.",
         "warning": null,
         "source_check": "verified",
         "source_checked_on": "2026-09-01",

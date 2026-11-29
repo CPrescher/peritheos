@@ -488,161 +488,133 @@
             "status": "not_reproduced",
             "scope": "parameter_agreement",
             "source_status": "parity_not_achieved",
-            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta_0_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
             "parameters": [
               {
                 "parameter": "rt_eos.V0",
                 "published": 46.28,
                 "published_error": null,
-                "refit": 46.67568341560049,
-                "refit_error": 0.7247320237314758,
-                "difference": 0.39568341560048736,
-                "relative_difference": 0.008549771296466883,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "rt_eos.K0",
                 "published": 368.2,
                 "published_error": null,
-                "refit": 348.6296511470743,
-                "refit_error": 31.750486487424126,
-                "difference": -19.57034885292569,
-                "relative_difference": 0.053151409160580365,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "rt_eos.K0_prime",
                 "published": 4.038,
                 "published_error": null,
-                "refit": 4.112767509943601,
-                "refit_error": 0.1424364145584015,
-                "difference": 0.07476750994360071,
-                "relative_difference": 0.018515975716592546,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "Vp",
                 "published": 0.3354934617396,
                 "published_error": null,
-                "refit": 0.4531579639616889,
-                "refit_error": 0.18839276010015268,
-                "difference": 0.11766450222208891,
-                "relative_difference": 0.3507207014168776,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_a0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 8800.192275922882,
-                "refit_error": 0.0021508652211605734,
-                "difference": 6912.392275922882,
-                "relative_difference": 3.6616126051079996,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_a",
                 "published": -5.247303452269356,
                 "published_error": null,
-                "refit": 0.34052997825744297,
-                "refit_error": 5.594051377296249,
-                "difference": 5.587833430526799,
-                "relative_difference": 1.0648961855084196,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_a",
                 "published": 0.913,
                 "published_error": null,
-                "refit": -1.69049108424988,
-                "refit_error": 1.4573942664613533,
-                "difference": -2.60349108424988,
-                "relative_difference": 2.851578405531084,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_b0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 2882.0765942252824,
-                "refit_error": 0.0046442298091012415,
-                "difference": 994.2765942252825,
-                "relative_difference": 0.5266853449651883,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_b",
                 "published": 2.7897056328520624,
                 "published_error": null,
-                "refit": 2.436799666969396,
-                "refit_error": 5.666031630082069,
-                "difference": -0.35290596588266654,
-                "relative_difference": 0.12650294057078426,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_b",
                 "published": 0.429,
                 "published_error": null,
-                "refit": 0.24330607028691742,
-                "refit_error": 1.0605496759066428,
-                "difference": -0.18569392971308257,
-                "relative_difference": 0.4328529830141785,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_0_0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 37756.0,
-                "refit_error": 0.00015922406457022603,
-                "difference": 35868.2,
-                "relative_difference": 19.0,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_0",
                 "published": 2.175306177997739,
                 "published_error": null,
-                "refit": 1.5076531531149437,
-                "refit_error": 0.6482705375044794,
-                "difference": -0.6676530248827954,
-                "relative_difference": 0.30692370188427304,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_0",
                 "published": 0.202,
                 "published_error": null,
-                "refit": 0.3707658731740606,
-                "refit_error": 0.1443761186444315,
-                "difference": 0.1687658731740606,
-                "relative_difference": 0.8354746196735673,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "anharmonic_a",
                 "published": 3.8e-05,
                 "published_error": null,
-                "refit": 3.8e-05,
-                "refit_error": 0.0,
-                "difference": 0.0,
-                "relative_difference": 0.0,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               }
             ],
             "fit": {
@@ -675,10 +647,18 @@
               "degrees_of_freedom": 43,
               "solver_success": true,
               "solver_message": "`xtol` termination condition is satisfied.",
-              "rmse_gpa": 1.0849336136496166,
-              "published_rmse_gpa": 1.7908921936844253,
-              "reduced_chi_square": 1.5603166028727558,
-              "dataset_identifiers": ["diamond_correa_2008_figure8_dft_md_vector_digitized"]
+              "rmse_gpa": 1.0848916602887437,
+              "published_rmse_gpa": 1.7908921935102013,
+              "reduced_chi_square": 1.5601959332593442,
+              "dataset_identifiers": ["diamond_correa_2008_figure8_dft_md_vector_digitized"],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": ["theta_0_0"],
+                "free_parameters": 14,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 12,
+                "weighted": false
+              }
             }
           }
         },
@@ -739,183 +719,151 @@
             "status": "not_reproduced",
             "scope": "parameter_agreement",
             "source_status": "parity_not_achieved",
-            "basis": "The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.",
+            "basis": "Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.",
             "parameters": [
               {
                 "parameter": "rt_eos.V0",
                 "published": 45.6272,
                 "published_error": null,
-                "refit": 45.43830640995942,
-                "refit_error": 0.16427642472030632,
-                "difference": -0.18889359004058548,
-                "relative_difference": 0.004139933856133742,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "rt_eos.K0",
                 "published": 432.4,
                 "published_error": null,
-                "refit": 434.7686402071058,
-                "refit_error": 5.161777205753291,
-                "difference": 2.368640207105841,
-                "relative_difference": 0.005477891320781316,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "rt_eos.K0_prime",
                 "published": 3.793,
                 "published_error": null,
-                "refit": 3.8153628918557647,
-                "refit_error": 0.03265526034489446,
-                "difference": 0.022362891855764566,
-                "relative_difference": 0.005895832284672968,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "Vp",
                 "published": 0.3354934617396,
                 "published_error": null,
-                "refit": 0.30427335355480856,
-                "refit_error": 0.24629048467406486,
-                "difference": -0.03122010818479143,
-                "relative_difference": 0.09305727754844756,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_a0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 2162.5684216252175,
-                "refit_error": 3.7279485700375514e-07,
-                "difference": 274.76842162521757,
-                "relative_difference": 0.14554954000700157,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_a",
                 "published": -5.247303452269356,
                 "published_error": null,
-                "refit": -4.759027255600479,
-                "refit_error": 0.017461243041600946,
-                "difference": 0.48827619666887667,
-                "relative_difference": 0.09305278437017146,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_a",
                 "published": 0.913,
                 "published_error": null,
-                "refit": -0.006774897358384057,
-                "refit_error": 0.1665931912876218,
-                "difference": -0.9197748973583841,
-                "relative_difference": 1.0074204790343746,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_b0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 1887.9776140426209,
-                "refit_error": 2.880109814737486e-05,
-                "difference": 0.17761404262091673,
-                "relative_difference": 9.40852010917029e-05,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_b",
                 "published": 2.7897056328520624,
                 "published_error": null,
-                "refit": 1.656209330531414,
-                "refit_error": 2.0953990760522867,
-                "difference": -1.1334963023206484,
-                "relative_difference": 0.4063139454472892,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_b",
                 "published": 0.429,
                 "published_error": null,
-                "refit": 0.5605710451121859,
-                "refit_error": 1.11806921712187,
-                "difference": 0.13157104511218592,
-                "relative_difference": 0.30669241284891824,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "theta_1_0",
                 "published": 1887.8,
                 "published_error": null,
-                "refit": 1770.9397043826275,
-                "refit_error": 4.341827958631915e-05,
-                "difference": -116.86029561737246,
-                "relative_difference": 0.061902900528325276,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "a_1",
                 "published": 1.4048160508290741,
                 "published_error": null,
-                "refit": 1.415784740358922,
-                "refit_error": 3.4888735844594683,
-                "difference": 0.010968689529847975,
-                "relative_difference": 0.0078079187117591885,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "b_1",
                 "published": 0.499,
                 "published_error": null,
-                "refit": 0.44506407104242596,
-                "refit_error": 1.014718409154025,
-                "difference": -0.05393592895757404,
-                "relative_difference": 0.10808803398311431,
-                "similar": true,
-                "within_combined_2sigma": null
+                "refit": null,
+                "refit_error": null,
+                "similar": false,
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "alpha0",
                 "published": 3.79e-05,
                 "published_error": null,
-                "refit": 6.099236905331258e-05,
-                "refit_error": 0.00011799979328728626,
-                "difference": 2.3092369053312584e-05,
-                "relative_difference": 0.6092973364990127,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "Ve",
                 "published": 0.348380842966,
                 "published_error": null,
-                "refit": 0.17547488477721068,
-                "refit_error": 3.125993114650048e-07,
-                "difference": -0.17290595818878934,
-                "relative_difference": 0.4963130484349393,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               },
               {
                 "parameter": "kappa",
                 "published": 0.0,
                 "published_error": null,
-                "refit": 1.0,
-                "refit_error": 1.275694309879621,
-                "difference": 1.0,
-                "relative_difference": null,
+                "refit": null,
+                "refit_error": null,
                 "similar": false,
-                "within_combined_2sigma": null
+                "similar_criterion": "objective_minimum"
               }
             ],
             "fit": {
@@ -950,10 +898,18 @@
               "degrees_of_freedom": 80,
               "solver_success": true,
               "solver_message": "`xtol` termination condition is satisfied.",
-              "rmse_gpa": 0.9415488724060389,
-              "published_rmse_gpa": 3.177925436805747,
-              "reduced_chi_square": 1.0638171349549002,
-              "dataset_identifiers": ["diamond_benedict_2014_supplement_solid_dft_md"]
+              "rmse_gpa": 0.9414942399220609,
+              "published_rmse_gpa": 3.177925437107045,
+              "reduced_chi_square": 1.0636936845677032,
+              "dataset_identifiers": ["diamond_benedict_2014_supplement_solid_dft_md"],
+              "refit_coefficients": "not_determined",
+              "identification": {
+                "bound_active_parameters": ["kappa"],
+                "free_parameters": 16,
+                "rank_threshold": 1e-08,
+                "scaled_jacobian_rank": 13,
+                "weighted": false
+              }
             }
           }
         },
