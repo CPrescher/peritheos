@@ -1,5 +1,6 @@
 """Preserve the distinct author fit and published structural observations."""
 
+import copy
 import csv
 import hashlib
 import json
@@ -17,6 +18,7 @@ from scripts.reproduce_prescher_2015_fe7c3 import (
     ledger_outcome,
     observations,
 )
+from scripts.split_eosmat_audits import restore_material_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "peritheos/data/datasets"
@@ -61,7 +63,12 @@ def test_fit_association_and_table_prohibition_survive_native_legacy_roundtrip()
         assert record["parameters"]["K0"]["value"] == 168.0
         table, author = document["datasets"]
         assert table["usage_recommendation"] == "do_not_use_for_scientific_calculations"
-        assert "should not be used" in table["notes"]
+        # The notes were reworded by a text revision; the prohibition is kept
+        # and the original sentence survives verbatim in the sidecar.
+        assert "Not for scientific calculations" in table["notes"]
+        restored = copy.deepcopy(document)
+        restore_material_text(restored)
+        assert "should not be used" in restored["datasets"][0]["notes"]
         assert table["used_by_eos_records"] == []
         assert author["used_by_eos_records"] == [RECORD_ID]
         historical = record["evidence"]["reproduction"][
