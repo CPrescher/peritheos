@@ -5,6 +5,7 @@
   "formula": "SiO2",
   "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
   "formula_units_per_cell": 16,
+  "default_records": {"equilibrium": "coesite_i_iii_bykova_2018_300k_bm3"},
   "eos_records": [
     {
       "identifier": "coesite_levien_1981_bm3_1",

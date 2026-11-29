@@ -29,7 +29,7 @@ Composition-specific record for synthetic run 5K2667. The material formula prese
 
 ## Automatic selections
 
-- **Equilibrium:** [mg088fe010al014si090o3\_bridgmanite\_fu\_2024\_bm2\_1](#record-mg088fe010al014si090o3_bridgmanite_fu_2024_bm2_1)
+- **Equilibrium:** [mg088fe010al014si090o3\_bridgmanite\_fu\_2024\_bm3\_2](#record-mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -67,8 +67,6 @@ extrapolation.
 Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mg088fe010al014si090o3_bridgmanite.md#record-mg088fe010al014si090o3_bridgmanite_fu_2024_bm2_1)
 
 **Source check:** Coefficients from Table 1, unit-cell first row (page 874), fitted with the EosFit7-GUI program. The article does not say whether the fit used the merged Table S1/CIF series or the separate platelet volumes of Figure S2.
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -202,6 +200,8 @@ Eulerian BM2 fit at 293 K, co-reported with the BM3 fit; neither is designated p
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/mg088fe010al014si090o3_bridgmanite.md#record-mg088fe010al014si090o3_bridgmanite_fu_2024_bm3_2)
 
 **Source check:** Coefficients from Table 1, unit-cell second row (page 874), fitted with the EosFit7-GUI program. Table S1 and the deposited CIF print slightly different lattice values and errors; both versions are kept.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

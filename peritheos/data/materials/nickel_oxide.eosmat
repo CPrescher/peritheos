@@ -6,7 +6,7 @@
   "phase": "rhombohedral B1",
   "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
   "formula_units_per_cell": 3,
-  "default_records": {"hugoniot": "nickel_oxide_noguchi_1999_linear_hugoniot_2"},
+  "default_records": {"equilibrium": "nickel_oxide_noguchi_1999_bm3_1", "hugoniot": "nickel_oxide_noguchi_1999_linear_hugoniot_2"},
   "eos_records": [
     {
       "identifier": "nickel_oxide_noguchi_1999_bm3_1",

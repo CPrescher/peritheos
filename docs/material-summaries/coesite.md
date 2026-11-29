@@ -26,7 +26,7 @@ Ambient coordinates are from Levien and Prewitt, American Mineralogist 66, 324-3
 
 ## Automatic selections
 
-- **Equilibrium:** [coesite\_levien\_1981\_bm3\_1](#record-coesite_levien_1981_bm3_1)
+- **Equilibrium:** [coesite\_i\_iii\_bykova\_2018\_300k\_bm3](#record-coesite_i_iii_bykova_2018_300k_bm3)
 - **Hugoniot:** None
 
 ## EOS comparison
@@ -60,8 +60,6 @@ extrapolation.
 Reproduction: **close** · [Reconstruction report](../reconstruction-reports/coesite.md#record-coesite_levien_1981_bm3_1)
 
 **Source check:** K0 and K0' from the unweighted Birch-Murnaghan fit on p. 328 to the Table 7 data; V0 is calculated from the paper's ambient lattice parameters for the conventional cell.
-
-Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
@@ -134,6 +132,8 @@ V0 is the volume of the cited ambient structure; no V0 error was reported.
 Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/coesite.md#record-coesite_i_iii_bykova_2018_300k_bm3)
 
 **Source check:** Coefficients from the Results paragraph and Figure 1 caption, printed per formula unit and stored per Z = 16 cell. The author supplied the fit inputs, including one derived Cernok ambient anchor, and reports pressure-only inverse-variance weights.
+
+Automatic selection for equilibrium calculations.
 
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |

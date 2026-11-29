@@ -193,6 +193,7 @@ def test_source_covariance_propagates_in_public_cell_units(name):
 
 
 def test_preservation_receipt_rejects_changes_to_new_or_old_scientific_values():
+    from scripts.catalog_revisions import prior_revision_snapshot
     from scripts.scientific_source_snapshot import (
         assert_snapshot_lineage,
         scientific_snapshot,
@@ -203,12 +204,29 @@ def test_preservation_receipt_rejects_changes_to_new_or_old_scientific_values():
     )
     snapshot = scientific_snapshot()
     assert_snapshot_lineage(snapshot, proof["before_scientific_sha256"])
+    # Catalog revisions (such as the pyrope default) are the newest step and
+    # reject any change to a revised material first. Reverse them through the
+    # ledger, as assert_snapshot_lineage does, so the tamper reaches the
+    # preservation receipt itself.
+    previous = prior_revision_snapshot(snapshot)
+    assert previous is not None
+    assert_snapshot_lineage(
+        previous, proof["before_scientific_sha256"], _revisions_checked=True
+    )
     for material in ["grossular", "pyrope"]:
-        changed = copy.deepcopy(snapshot)
+        changed = copy.deepcopy(previous)
         document = next(d for d in changed["documents"] if d["identifier"] == material)
         document["eos_records"][0]["parameters"]["K0"]["value"] += 1
         with pytest.raises(AssertionError):
-            assert_snapshot_lineage(changed, proof["before_scientific_sha256"])
+            assert_snapshot_lineage(
+                changed, proof["before_scientific_sha256"], _revisions_checked=True
+            )
+    # The same tamper on the current snapshot is rejected by the ledger check.
+    changed = copy.deepcopy(snapshot)
+    document = next(d for d in changed["documents"] if d["identifier"] == "pyrope")
+    document["eos_records"][0]["parameters"]["K0"]["value"] += 1
+    with pytest.raises(ValueError, match="Catalog revision snapshot changed: pyrope"):
+        assert_snapshot_lineage(changed, proof["before_scientific_sha256"])
 
 
 def test_additive_source_binding_recovers_the_frozen_pyrope_document():

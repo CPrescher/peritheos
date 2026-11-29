@@ -6,6 +6,7 @@
   "phase": "post-perovskite, CaIrO3-type orthorhombic Cmcm",
   "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
   "formula_units_per_cell": 4,
+  "default_records": {"equilibrium": "mgsio3_post_perovskite_mosenfelder_2009_bm3_1"},
   "eos_records": [
     {
       "identifier": "mgsio3_post_perovskite_mosenfelder_2009_bm3_1",

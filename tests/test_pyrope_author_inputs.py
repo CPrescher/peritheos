@@ -130,7 +130,7 @@ def test_public_assessment_exposes_processed_input_replay_without_replacing_sour
     assert assessment["fit"]["degrees_of_freedom"] == 189
     assert len(assessment["parameters"]) == 5
     assert "raw-study" in " ".join(assessment["qualifications"])
-    assert not record["default"]
+    assert record["default"]
     p, _ = source("pyrope")
     assert record["parameters"]["K0"]["value"] == p[2]
     assert record["thermal"]["parameters"]["theta0"]["value"] == p[11]
