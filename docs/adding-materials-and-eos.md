@@ -626,6 +626,17 @@ in `fixed_parameters`; the row's status, published values and errors are not
 recomputed. It does so only where the row shows the stage: its `stages`, or
 the coefficients the producing script names as `first_stage_coefficients`.
 
+A refit whose free coefficients the data do not determine (two numerical
+builds stop at coefficients far apart with the same residual) is listed in
+`NOT_DETERMINED_REFITS` of `scripts/validate_primary_eos_refits.py`. Its row
+says `refit_coefficients: not_determined` with a `reason`, keeps each
+published value and error with `refit` and `refit_error` null, and is checked
+on its stable quantities (pressure RMSE of the refit minimum and of the
+published coefficients, reduced chi-square, with a 1e-3 relative tolerance)
+and its fit design. Its status is not recomputed, the assessment basis is the
+row's reason and no `check.why` is generated. A reassessment of the record
+brings the change into the catalog.
+
 The **rights statement** is required because the rights review
 (`docs/data/eos-structure-rights-policy.json`) pins the whole reviewed content
 of each material. It names who reviewed and when, and states what was

@@ -1180,3 +1180,65 @@ def test_the_saved_ledger_has_no_first_stage_hint():
     from scripts.validate_primary_eos_refits import FIRST_STAGE_HINT
 
     assert not any(FIRST_STAGE_HINT in row for row in load_ledger()["records"])
+
+
+def test_an_undetermined_refit_keeps_published_values_and_stable_quantities():
+    from scripts.validate_primary_eos_refits import (
+        DETERMINATION_KEY,
+        NOT_DETERMINED,
+        mark_not_determined,
+    )
+
+    outcome = {
+        "status": "parity_not_achieved",
+        "observations": 96,
+        "free_parameters": ["K0", "b_a"],
+        "rmse_gpa": 0.9415488724060389,
+        "published_rmse_gpa": 3.177925436805747,
+        "reduced_chi_square": 1.0638171349549002,
+        "parameters": [
+            {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": None,
+                "refit": -0.0068,
+                "refit_error": 0.17,
+                "difference": -0.92,
+                "relative_difference": 1.007,
+                "similar": False,
+                "within_combined_2sigma": None,
+            }
+        ],
+    }
+    row = mark_not_determined(outcome, "13% (b_a)")
+    assert row[DETERMINATION_KEY] == NOT_DETERMINED
+    assert "13% (b_a)" in row["reason"] and "96 rows" in row["reason"]
+    assert row["parameters"] == [
+        {
+            "parameter": "b_a",
+            "published": 0.913,
+            "published_error": None,
+            "refit": None,
+            "refit_error": None,
+        }
+    ]
+    for key in ("status", "rmse_gpa", "published_rmse_gpa", "free_parameters"):
+        assert row[key] == outcome[key]
+    # Another numerical build: the RMSE and chi-square move by ~1e-4
+    # relative (measured), which such a row accepts; a real change is not.
+    other = {
+        **row,
+        "rmse_gpa": 0.9414942399220609,
+        "reduced_chi_square": 1.0636936845677032,
+    }
+    check_ledger_values(row, other)
+    with pytest.raises(ValueError, match="calculated value"):
+        check_ledger_values(row, {**row, "rmse_gpa": 0.95})
+    with pytest.raises(ValueError, match="published"):
+        check_ledger_values(
+            row, {**row, "parameters": [{**row["parameters"][0], "published": 0.9}]}
+        )
+    # A determined row keeps the 1e-5 tolerance.
+    determined = {k: v for k, v in row.items() if k != DETERMINATION_KEY}
+    with pytest.raises(ValueError, match="calculated value"):
+        check_ledger_values(determined, {**determined, "rmse_gpa": 0.9414942399220609})

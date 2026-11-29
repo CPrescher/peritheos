@@ -57,6 +57,9 @@ errors and says nothing they do not:
   tested against twice the combined error." Where the published error decided
   the screen, the line says "within the published error". A coefficient the
   record holds fixed is not a candidate for the test and is not named.
+- A refit whose coefficients the data do not determine compares no
+  coefficient, so it has no `why`; the audit's basis says why the
+  coefficients are not determined and what was compared instead.
 
 ## Warning
 

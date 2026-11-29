@@ -138,6 +138,14 @@ All notable changes to Peritheos are documented here. The project follows
   Komabayashi (2008) post-perovskite, Fei (2007) NaCl-B2 and Hirose/Fei gold
   refit rows show their first stage; no row changes until their records mark
   the coefficient fixed.
+- The refit-ledger rows of the Benedict (2014) and Correa (2008) diamond
+  double-Debye fits can say `refit_coefficients: not_determined`: two
+  numerical builds stop at coefficients up to 13% apart with the same
+  pressure RMSE. Such a row keeps the published values and errors, compares
+  no refit coefficient and is checked on its pressure RMSE, the published
+  coefficients' RMSE and reduced chi-square (1e-3 relative); its status is
+  unchanged and its record gets no generated `why`. The saved rows and the
+  records' assessments change with a reassessment of the two records.
 - A catalog revision can change a record that
   `docs/data/uncertainty-reconstruction-inputs.json` pins by digest: the pin
   is checked on the record as it was before any revision. The RbCl record of

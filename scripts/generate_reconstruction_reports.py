@@ -550,6 +550,10 @@ def record_section(
                 row.get("refit_error", row.get("refit_sigma")),
                 row.get("display_decimal_places"),
             )
+            if row["refit"] is None and "refit_error" in row:
+                # The data do not determine the refit coefficients (the
+                # assessment basis says why); nothing was left unreported.
+                refit, refit_error = "Not determined", "—"
             values = (
                 row["parameter"],
                 published,

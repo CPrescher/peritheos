@@ -5515,6 +5515,57 @@ def separate_first_stage(
     return result
 
 
+#: Row key saying whether the data determine the refit coefficients; only
+#: written as ``not_determined`` (see :func:`mark_not_determined`).
+DETERMINATION_KEY = "refit_coefficients"
+NOT_DETERMINED = "not_determined"
+#: Refits whose free coefficients the data do not determine: two numerical
+#: builds stop at coefficients this far apart with the same pressure RMSE
+#: (measured 2026-11-29 against the saved ledger rows). Value: the largest
+#: measured move of one coefficient, and which.
+NOT_DETERMINED_REFITS = {
+    "diamond_benedict_2014_double_debye_4": "13% (b_a)",
+    "diamond_correa_2008_double_debye_log_moment_5": "9% (a_a)",
+}
+#: Relative tolerance of the calculated numbers of a ``not_determined`` row
+#: (pressure RMSE, reduced chi-square), which the builds above reproduce to
+#: 1.2e-4 relative; the default 1e-5 is for determined fits.
+NOT_DETERMINED_RELATIVE_TOLERANCE = 1e-3
+
+
+def mark_not_determined(outcome: dict[str, Any], largest_move: str) -> dict[str, Any]:
+    """A refit row whose coefficients the data do not determine.
+
+    The row says so (:data:`DETERMINATION_KEY` and ``reason``); each
+    comparison keeps its parameter, published value and published error,
+    with ``refit`` and ``refit_error`` null and no difference or criterion
+    flags. The status, the fit design (free and fixed parameters, rows,
+    objective) and the stable fit quantities (pressure RMSE of the refit
+    minimum and of the published coefficients, reduced chi-square) stay.
+    """
+    result = dict(outcome)
+    free = len(result.get("free_parameters") or ())
+    result[DETERMINATION_KEY] = NOT_DETERMINED
+    result["reason"] = (
+        f"Refit coefficients not determined: the {result['observations']} rows do "
+        f"not fix all {free} free coefficients. Two numerical builds stop at "
+        f"coefficients that differ by up to {largest_move} with the same pressure "
+        "RMSE, so no refit coefficient is compared; the pressure RMSE of the "
+        "published coefficients and of the refit minimum are."
+    )
+    result["parameters"] = [
+        {
+            "parameter": p["parameter"],
+            "published": p["published"],
+            "published_error": p.get("published_error"),
+            "refit": None,
+            "refit_error": None,
+        }
+        for p in result.get("parameters") or []
+    ]
+    return result
+
+
 def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
     """The refit ledger; ``materials`` limits it to those materials' rows.
 
@@ -5979,6 +6030,12 @@ def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
 
             outcome = augment_outcome(record, outcome)
             outcome = augment_parameter_scope(record, outcome)
+            if record["identifier"] in NOT_DETERMINED_REFITS and outcome.get(
+                "parameters"
+            ):
+                outcome = mark_not_determined(
+                    outcome, NOT_DETERMINED_REFITS[record["identifier"]]
+                )
             results.append(
                 separate_first_stage({**base, **outcome}, base["fixed_parameters"])
             )
@@ -6081,6 +6138,8 @@ def _range_text(value: list[float] | None, unit: str) -> str:
 def _investigation_findings(item: dict[str, Any]) -> list[str]:
     parameters = item.get("parameters", [])
     findings = []
+    if item.get(DETERMINATION_KEY) == NOT_DETERMINED:
+        findings.append(item["reason"])
     if item.get("data_agreement_status") == "poor":
         findings.append(item["reason"])
         findings.append(item["qualification"])
@@ -6168,7 +6227,9 @@ def _investigation_findings(item: dict[str, Any]) -> list[str]:
     boundary = [
         p["parameter"]
         for p in parameters
-        if abs(p["refit"]) <= 1.0e-8 and p["parameter"].endswith(("K0_prime", "q"))
+        if p["refit"] is not None
+        and abs(p["refit"]) <= 1.0e-8
+        and p["parameter"].endswith(("K0_prime", "q"))
     ]
     if boundary:
         findings.append(
@@ -6447,7 +6508,7 @@ def render_markdown(ledger: dict[str, Any]) -> str:
             mismatches = [
                 parameter
                 for parameter in item.get("parameters", [])
-                if not parameter["similar"]
+                if parameter.get("similar") is False
             ]
             detail = "; ".join(
                 f"{parameter['parameter']} {_fmt(parameter['published'])} → "
@@ -6609,6 +6670,8 @@ def render_markdown(ledger: dict[str, Any]) -> str:
             relative_text = "—" if relative is None else f"{100.0 * relative:.2f}%"
             within = parameter.get("within_combined_2sigma")
             within_text = "—" if within is None else "yes" if within else "no"
+            similar = parameter.get("similar")
+            similar_text = "—" if similar is None else "yes" if similar else "no"
             error = parameter.get("refit_error")
             refit_text = _fmt(parameter["refit"])
             if error is not None:
@@ -6616,7 +6679,7 @@ def render_markdown(ledger: dict[str, Any]) -> str:
             lines.append(
                 f"| `{parameter['parameter']}` | {_fmt(parameter['published'])} | "
                 f"{refit_text} | {relative_text} | {within_text} | "
-                f"{'yes' if parameter['similar'] else 'no'} |"
+                f"{similar_text} |"
             )
         if item.get("acoustic_parameters"):
             lines.extend(
@@ -6804,7 +6867,13 @@ def _square_matrix(value) -> bool:
 
 
 def check_ledger_values(
-    saved, current, *, path="ledger", calculated=True, absolute_tolerance=1e-10
+    saved,
+    current,
+    *,
+    path="ledger",
+    calculated=True,
+    absolute_tolerance=1e-10,
+    relative_tolerance=1e-5,
 ):
     """Keep source facts exact while allowing optimizer/BLAS output roundoff.
 
@@ -6815,12 +6884,21 @@ def check_ledger_values(
     structure must match exactly everywhere. Named exceptions:
     ``SELF_CONSISTENCY_KEYS`` (1e-9 absolute), ``COVARIANCE_KEYS``
     (off-diagonals on the correlation scale), ``SOLVER_WORK_KEYS`` (not
-    compared after solver success) and ``SOLVER_CONDITION_KEYS`` (1e-3
-    relative after solver success).
+    compared after solver success), ``SOLVER_CONDITION_KEYS`` (1e-3
+    relative after solver success) and the calculated numbers of a row whose
+    coefficients are not determined (``refit_coefficients: not_determined``,
+    1e-3 relative; it compares no refit coefficient).
     """
     if isinstance(current, dict):
         if not isinstance(saved, dict) or saved.keys() != current.keys():
             raise ValueError(f"{path}: fields differ")
+        if (
+            current.get(DETERMINATION_KEY) == NOT_DETERMINED
+            and saved.get(DETERMINATION_KEY) == NOT_DETERMINED
+        ):
+            relative_tolerance = max(
+                relative_tolerance, NOT_DETERMINED_RELATIVE_TOLERANCE
+            )
         for key, value in current.items():
             # Different numerical builds can satisfy different successful SciPy
             # stopping criteria. Source facts, success flags and verdicts stay exact.
@@ -6887,6 +6965,7 @@ def check_ledger_values(
                             path=f"{path}.{key}[{i}][{j}]",
                             calculated=True,
                             absolute_tolerance=max(absolute_tolerance, scale),
+                            relative_tolerance=relative_tolerance,
                         )
                 continue
             tolerance = absolute_tolerance
@@ -6909,6 +6988,7 @@ def check_ledger_values(
                 path=f"{path}.{key}",
                 calculated=derived,
                 absolute_tolerance=tolerance,
+                relative_tolerance=relative_tolerance,
             )
     elif isinstance(current, list):
         if not isinstance(saved, list) or len(saved) != len(current):
@@ -6929,10 +7009,11 @@ def check_ledger_values(
                 path=f"{path}[{index}]",
                 calculated=calculated,
                 absolute_tolerance=absolute_tolerance,
+                relative_tolerance=relative_tolerance,
             )
     elif isinstance(current, float) and calculated:
         if not isinstance(saved, (int, float)) or not math.isclose(
-            saved, current, rel_tol=1e-5, abs_tol=absolute_tolerance
+            saved, current, rel_tol=relative_tolerance, abs_tol=absolute_tolerance
         ):
             raise ValueError(
                 f"{path}: calculated value differs ({saved!r}, {current!r})"
