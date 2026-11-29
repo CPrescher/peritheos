@@ -58,7 +58,7 @@ def test_published_coefficients_fixed_measured_error_and_source_scope(
     assert all(p["within_combined_2sigma"] is None for p in a["parameters"])
     assert (
         get_material("cementite").default_equilibrium_record().identifier
-        == "cementite_prescher_2012_full_range_bm3"
+        == "cementite_scott_2001_bm3_1"
     )
 
 

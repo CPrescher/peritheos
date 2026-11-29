@@ -195,15 +195,19 @@ All notable changes to Peritheos are documented here. The project follows
   Sakai et al. (2011) NaCl-B2 stress estimate, the CaIrO3 extrapolation
   caution and the isentropic coefficients of the Gong et al. (2004)
   bridgmanite record. Originals stay in the sidecars.
-- The default calculation of four materials changes: cementite now defaults
-  to the full-range BM3 of Prescher et al. (2012) in place of Scott et al.
-  (2001), coesite to the coesite-I/II/III 300 K BM3 of Bykova et al. (2018) in
-  place of Levien and Prewitt (1981), the Fe10-Al14 bridgmanite
-  `mg088fe010al014si090o3_bridgmanite` to the BM3 of Fu et al. (2024) in
-  place of their BM2, and pyrope to the q-compromise Debye BM3 of Angel et al.
-  (2022) in place of Milani et al. (2015). The replaced records remain
-  selectable. The pyrope material note now says that its cell parameter is
-  the cube root of the Milani et al. (2015) V0, not of the default's.
+- The default calculation of three materials changes. Coesite now defaults
+  to the coesite-I/II/III 300 K BM3 of Bykova et al. (2018) in place of
+  Levien and Prewitt (1981), so its default range grows from 0-5.2 to
+  0-36.9 GPa. The Fe10-Al14 bridgmanite
+  `mg088fe010al014si090o3_bridgmanite` defaults to the BM3 of Fu et al.
+  (2024) in place of their BM2. Pyrope defaults to the q-compromise Debye
+  BM3 of Angel et al. (2022) in place of the 298 K isotherm of Milani et
+  al. (2015), so its default is now a thermal model (reference 298 K,
+  100-1700 K, 0-33.4 GPa) that also evaluates at 300 K, where the 298 K
+  isotherm raised an error. Volumes at ambient conditions shift by up
+  to about 0.5 %. The replaced records remain selectable. The pyrope
+  material note now says that its cell parameter is the cube root of the
+  Milani et al. (2015) V0, not of the default's.
 - Five materials name the record they already use as their default, so no
   default calculation changes: magnesite
   (`mg0991fe0008mn0001co3_magnesite`, Redfern et al. 1993 with K0' fixed),

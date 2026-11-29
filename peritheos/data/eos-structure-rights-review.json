@@ -2,7 +2,7 @@
   "schema": "peritheos.eos-structure-rights-review.v1",
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
-  "policy_sha256": "b9aaa349a6db17b70d60efe9082ee25e33b3da9f6bc5f086079127c7d45403db",
+  "policy_sha256": "7df2026e0d9a7a107ce50374f1c83a1d3af4bd76107323ae90db30e1fdd48465",
   "catalog_scientific_sha256": "64b540f64ac2c479b3bc5bcfb9bbc8a06f56cb09d7e2d55f6c7b76d6fc28eb70",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
   "limits": [
@@ -178,7 +178,7 @@
     "peritheos/data/materials/cao_b2.eosmat": "4fae546981f9fef3cb2a9116c12c340277b4faa61cafe46827ce73baad7adee5",
     "peritheos/data/materials/casio2o5_titanite.eosmat": "c5c75ce84a104ed6f32d219e089d9d2b61ae40afcfd1da4a39af1270de55a399",
     "peritheos/data/materials/casio3_perovskite_tetragonal.eosmat": "f013c12b9155d448859a0afe5a96e26e32aa68a48aa3026af63c92b23e27d424",
-    "peritheos/data/materials/cementite.eosmat": "2c2b97199a32ce9423d94aaba17ad86dfa12320e2f3e2912514b1bf96b96ea71",
+    "peritheos/data/materials/cementite.eosmat": "34619d4469bcebc374cd08cc3e3bf9a3f5c882ac52b67ef19463b2af85c341dd",
     "peritheos/data/materials/cementite_nonmagnetic.eosmat": "165bf9b64a3480d6a28cb4e6777ba770dc2d4591bbee71bf31d548d50a1b67da",
     "peritheos/data/materials/cerium_dioxide.eosmat": "d201f54099b0c9c5ca65ff31361ec1e17b161529521eb571c06b15cae28d10db",
     "peritheos/data/materials/chromium.eosmat": "2b571ee41b2b74595e3e84eeca7775987bb7e6d3afbf3b4e8b21720a7910eebe",
@@ -4855,8 +4855,8 @@
       "material": "cementite",
       "identifier": "cementite_prescher_2012_full_range_bm3",
       "evidence": "peritheos/data/materials/cementite.eosmat#/eos_records/1",
-      "source_sha256": "fc4b2c3570a3e18e684fadbc2eba29471912a7051a95b947acf1477090f6b254",
-      "runtime_sha256": "1a5a25e7c41e0c2c5742a1c9189a09e34b8efdb194c1013a3b0f0329fdcf4f65",
+      "source_sha256": "13678ed3efa2f1f036d489cbd3a5c0fced59225f64db67bd67c90f93390e1604",
+      "runtime_sha256": "a88c8b9e4ce209457c487e955c5734a64408aa4e80efcd2ac3182e4f428a3a97",
       "assessment": "numerical_parameter_assessment",
       "source_license": "No new source grant established by this review",
       "reference": {

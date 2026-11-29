@@ -83,7 +83,7 @@ def test_original_parameters_adopted_anchor_and_strict_scope(
     assert r["evidence"]["reproduction"]["author_workflow_reproduced"] is False
     assert (
         get_material("cementite").default_equilibrium_record().identifier
-        == "cementite_prescher_2012_full_range_bm3"
+        == "cementite_scott_2001_bm3_1"
     )
 
 
