@@ -1588,26 +1588,6 @@
             ],
             "parameters": [
               {
-                "parameter": "K0",
-                "published": 26.88910688628862,
-                "published_error": null,
-                "refit": 26.88910684272275,
-                "refit_error": 2.1296181357073074,
-                "relative_difference": 1.6202051380393563e-09,
-                "similar": true,
-                "within_combined_2sigma": null
-              },
-              {
-                "parameter": "K0_prime",
-                "published": 5.246912395711911,
-                "published_error": null,
-                "refit": 5.2469124012106825,
-                "refit_error": 0.27006889403636436,
-                "relative_difference": 1.0480013389651975e-09,
-                "similar": true,
-                "within_combined_2sigma": null
-              },
-              {
                 "parameter": "q",
                 "published": 0.9933854990920269,
                 "published_error": 0.4388146078612062,
@@ -1621,11 +1601,33 @@
             "fit": {
               "fit_kind": "stored_staged_thermal_refit_reproduction",
               "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
-              "free_parameters": ["K0", "K0_prime", "q"],
-              "fixed_parameters": ["V0", "gamma0", "theta0", "n", "Tr"],
+              "free_parameters": ["q"],
+              "fixed_parameters": ["V0", "gamma0", "theta0", "n", "Tr", "K0", "K0_prime"],
               "observations": 24,
               "solver_success": true,
-              "dataset_identifiers": ["nacl_b2_fei_2007_figure3_digitized", "nacl_b2_fei_2007_figure4_digitized"]
+              "dataset_identifiers": ["nacl_b2_fei_2007_figure3_digitized", "nacl_b2_fei_2007_figure4_digitized"],
+              "first_stage_parameters": [
+                {
+                  "parameter": "K0",
+                  "published": 26.88910688628862,
+                  "published_error": null,
+                  "refit": 26.88910684272275,
+                  "refit_error": 2.1296181357073074,
+                  "relative_difference": 1.6202051380393563e-09,
+                  "similar": true,
+                  "within_combined_2sigma": null
+                },
+                {
+                  "parameter": "K0_prime",
+                  "published": 5.246912395711911,
+                  "published_error": null,
+                  "refit": 5.2469124012106825,
+                  "refit_error": 0.27006889403636436,
+                  "relative_difference": 1.0480013389651975e-09,
+                  "similar": true,
+                  "within_combined_2sigma": null
+                }
+              ]
             }
           }
         },
@@ -1729,7 +1731,7 @@
             "predicate": "Figure 3 at 300 K, then Figure 4 at 1000 K; both touching hot markers retained. Figure 4 cold duplicates, comparison markers and calculated curves excluded."
           },
           "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
-          "refined_parameters": ["K0", "K0_prime", "q"],
+          "refined_parameters": ["q"],
           "fixed_parameters": ["V0", "gamma0", "theta0", "n", "Tr"],
           "solver": {
             "method": "trf",
@@ -1777,7 +1779,8 @@
               "nacl_b2_fei_2007_figure3_digitized": "926cbcfaf0a14aad1ca4e52271023dc59e3e7998c81754f23ed8394222000673",
               "nacl_b2_fei_2007_figure4_digitized": "d4bca161dbcc1d9b744d734d5e1788b10fe8c92fb371ab34e98cddb7ab66cdbb"
             }
-          }
+          },
+          "first_stage_refined_parameters": ["K0", "K0_prime"]
         }
       },
       "superseded_record_text": {

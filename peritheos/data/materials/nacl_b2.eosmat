@@ -641,8 +641,8 @@
       "temperature_ref": 300.0,
       "parameters": {
         "V0": {"value": 41.35, "error": null, "fixed": true},
-        "K0": {"value": 26.88910688628862, "error": null},
-        "K0_prime": {"value": 5.246912395711911, "error": null}
+        "K0": {"value": 26.88910688628862, "error": null, "fixed": true},
+        "K0_prime": {"value": 5.246912395711911, "error": null, "fixed": true}
       },
       "thermal": {
         "model": "MieGruneisenDebye",

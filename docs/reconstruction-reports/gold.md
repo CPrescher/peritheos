@@ -1294,7 +1294,7 @@ The source/target values below are the stored **Peritheos refit**. Agreement wit
 - **Observations:** 47
 - **Fit kind:** staged\_cold\_then\_thermal\_bm3\_reference\_state
 - **Objective:** sum of squared pressure residuals with equal weights at each stage
-- **Fixed parameters:** V0; K0; Tr; alpha0; alpha1; dK\_dT
+- **Fixed parameters:** V0; K0; K0\_prime; Tr; alpha0; alpha1; dK\_dT
 
 ### Curves and residuals
 
@@ -1315,7 +1315,6 @@ Both fits use the same 47 recovered audit input rows. **Volume coordinate:** vol
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| rt\_eos.K0\_prime | 5.58115 | Not reported | 5.58115 | Not reported | See protocol |
 | beta1 | 11e-7 | 4e-7 | 1.09176e-06 | Not reported | See protocol |
 | beta2 | 4e-10 | 4e-10 | 3.96643e-10 | Not reported | See protocol |
 | beta3 | 17e-14 | 9e-14 | 1.6538e-13 | Not reported | See protocol |
@@ -1326,5 +1325,14 @@ Both fits use the same 47 recovered audit input rows. **Volume coordinate:** vol
 
 - **Solver success:** True
 - **Rmse gpa:** 0.396463
+- **First stage parameters:**
+    - **Parameter:** rt\_eos.K0\_prime
+    - **Published:** 5.58115
+    - **Published error:** Not reported
+    - **Refit:** 5.58115
+    - **Refit error:** Not reported
+    - **Relative difference:** 0
+    - **Similar:** True
+    - **Within combined 2sigma:** Not specified
 
 </details>

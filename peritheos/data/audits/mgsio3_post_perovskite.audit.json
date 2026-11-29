@@ -1317,18 +1317,6 @@
             ],
             "parameters": [
               {
-                "parameter": "K0",
-                "published": 223.2,
-                "published_error": 0.2,
-                "refit": 223.1705607183403,
-                "refit_error": 0.5721735927218992,
-                "difference": -0.029439281659676908,
-                "relative_difference": 0.00013189642320643777,
-                "similar": true,
-                "within_combined_2sigma": null,
-                "within_reported_error": true
-              },
-              {
                 "parameter": "alpha1",
                 "published": 1.13e-09,
                 "published_error": 1.14e-08,
@@ -1359,8 +1347,8 @@
               "selection": "All 21 Table 1 rows with PPv volume, using original Speziale-MgO pressures; the Pv-only row is excluded",
               "weighting": "Cold-stage K0 uncertainty propagated into the thermal stage, including covariance from reuse of the three cold observations; fixed V0, K0-prime and alpha(300) conditioned on.",
               "absolute_sigma": false,
-              "free_parameters": ["K0", "alpha1", "dK_dT"],
-              "fixed_parameters": ["V0", "K0_prime", "Tr"],
+              "free_parameters": ["alpha1", "dK_dT"],
+              "fixed_parameters": ["V0", "K0", "K0_prime", "Tr"],
               "fixed_values": {"K0_prime": 4, "Tr": 300, "V0": 163.813, "alpha_at_300k": 1.7e-05},
               "observations": 21,
               "observed_pressure_range_gpa": [114.5, 129.7],
@@ -1523,7 +1511,22 @@
                   "observations": 21,
                   "stage": "P-V-T"
                 }
-              ]
+              ],
+              "first_stage_parameters": [
+                {
+                  "parameter": "K0",
+                  "published": 223.2,
+                  "published_error": 0.2,
+                  "refit": 223.1705607183403,
+                  "refit_error": 0.5721735927218992,
+                  "difference": -0.029439281659676908,
+                  "relative_difference": 0.00013189642320643777,
+                  "similar": true,
+                  "within_combined_2sigma": null,
+                  "within_reported_error": true
+                }
+              ],
+              "parameter_covariance_parameters": ["K0", "alpha1", "dK_dT"]
             }
           }
         },

@@ -729,8 +729,8 @@ The source/target values below are the stored **Peritheos refit**. Agreement wit
 - **Observations:** 24
 - **Fit kind:** stored\_staged\_thermal\_refit\_reproduction
 - **Objective:** At each stage minimize sum((P\_model(V,T)-P\_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0\_prime first, then hot q with the cold fit frozen.
-- **Free parameters:** K0; K0\_prime; q
-- **Fixed parameters:** V0; gamma0; theta0; n; Tr
+- **Free parameters:** q
+- **Fixed parameters:** V0; gamma0; theta0; n; Tr; K0; K0\_prime
 
 ### Curves and residuals
 
@@ -751,14 +751,29 @@ Both fits use the same 24 recovered audit input rows. **Volume coordinate:** vol
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| K0 | 26.8891 | Not reported | 26.9 | 2.1 | Free |
-| K0\_prime | 5.24691 | Not reported | 5.25 | 0.27 | Free |
 | q | 1.0 | 0.4 | 1.0 | 0.4 | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
 
 - **Solver success:** True
+- **First stage parameters:**
+    - **Parameter:** K0
+    - **Published:** 26.8891
+    - **Published error:** Not reported
+    - **Refit:** 26.9
+    - **Refit error:** 2.1
+    - **Relative difference:** 1.62021e-09
+    - **Similar:** True
+    - **Within combined 2sigma:** Not specified
+    - **Parameter:** K0\_prime
+    - **Published:** 5.24691
+    - **Published error:** Not reported
+    - **Refit:** 5.25
+    - **Refit error:** 0.27
+    - **Relative difference:** 1.048e-09
+    - **Similar:** True
+    - **Within combined 2sigma:** Not specified
 
 </details>
 

@@ -477,8 +477,8 @@ Both fits use the same 27 recovered audit input rows. **Volume coordinate:** aud
 - **Objective:** unweighted pressure residuals
 - **Weighting:** Cold-stage K0 uncertainty propagated into the thermal stage, including covariance from reuse of the three cold observations; fixed V0, K0-prime and alpha(300) conditioned on.
 - **Absolute sigma:** False
-- **Free parameters:** K0; alpha1; dK\_dT
-- **Fixed parameters:** V0; K0\_prime; Tr
+- **Free parameters:** alpha1; dK\_dT
+- **Fixed parameters:** V0; K0; K0\_prime; Tr
 - **Fixed values:**
     - **K0 prime:** 4
     - **Tr:** 300
@@ -504,7 +504,6 @@ Both fits use the same 21 recovered audit input rows. **Volume coordinate:** aud
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| K0 | 223.20 | 0.20 | 223.2 | 0.6 | Free |
 | alpha1 | 0.1e-8 | 1.1e-8 | 1.1e-9 | 2.0e-9 | Free |
 | dK\_dT | -0.0085 | 0.0011 | -0.0084 | 0.0022 | Free |
 
@@ -557,6 +556,18 @@ Both fits use the same 21 recovered audit input rows. **Volume coordinate:** aud
     - **Free parameters:** alpha1; dK\_dT
     - **Observations:** 21
     - **Stage:** P-V-T
+- **First stage parameters:**
+    - **Parameter:** K0
+    - **Published:** 223.20
+    - **Published error:** 0.20
+    - **Refit:** 223.2
+    - **Refit error:** 0.6
+    - **Difference:** -0.0294393
+    - **Relative difference:** 0.000131896
+    - **Similar:** True
+    - **Within combined 2sigma:** Not specified
+    - **Within reported error:** True
+- **Parameter covariance parameters:** K0; alpha1; dK\_dT
 
 </details>
 

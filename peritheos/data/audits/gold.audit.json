@@ -3150,16 +3150,6 @@
             ],
             "parameters": [
               {
-                "parameter": "rt_eos.K0_prime",
-                "published": 5.581150323572888,
-                "published_error": null,
-                "refit": 5.581150323572888,
-                "refit_error": null,
-                "relative_difference": 0.0,
-                "similar": true,
-                "within_combined_2sigma": null
-              },
-              {
                 "parameter": "beta1",
                 "published": 1.0917527108795146e-06,
                 "published_error": 4.060873824366569e-07,
@@ -3203,11 +3193,23 @@
             "fit": {
               "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
               "objective": "sum of squared pressure residuals with equal weights at each stage",
-              "fixed_parameters": ["V0", "K0", "Tr", "alpha0", "alpha1", "dK_dT"],
+              "fixed_parameters": ["V0", "K0", "K0_prime", "Tr", "alpha0", "alpha1", "dK_dT"],
               "observations": 47,
               "solver_success": true,
               "rmse_gpa": 0.39646284569240897,
-              "dataset_identifiers": ["gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"]
+              "dataset_identifiers": ["gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt"],
+              "first_stage_parameters": [
+                {
+                  "parameter": "rt_eos.K0_prime",
+                  "published": 5.581150323572888,
+                  "published_error": null,
+                  "refit": 5.581150323572888,
+                  "refit_error": null,
+                  "relative_difference": 0.0,
+                  "similar": true,
+                  "within_combined_2sigma": null
+                }
+              ]
             }
           }
         },
@@ -3263,7 +3265,7 @@
             "predicate": "All nine cold Hirose rows first, then all 26 Fei2004 plus 12 hot Hirose2008 rows; 8.64 GPa Fei source row retained; repeated Hirose2006 rows not added"
           },
           "objective": "sum of squared pressure residuals with equal weights at each stage",
-          "refined_parameters": ["rt_eos.K0_prime", "beta1", "beta2", "beta3", "kprime_log_coefficient"],
+          "refined_parameters": ["beta1", "beta2", "beta3", "kprime_log_coefficient"],
           "fixed_parameters": ["rt_eos.V0", "rt_eos.K0", "Tr", "alpha0", "alpha1", "dK_dT"],
           "statistics": {
             "observations": 47,
@@ -3279,7 +3281,8 @@
               "gold-fei-2004-table1.csv": "9341ee703e18ce373ebc409c11b217479c5f92fc0464147b459307944cd440ef"
             },
             "derived_csv_sha256": "0cbe94de992f1563bf638c621a5516a3e283144a74920f4834fa0d9062ba4cd7"
-          }
+          },
+          "first_stage_refined_parameters": ["rt_eos.K0_prime"]
         }
       },
       "superseded_record_text": {

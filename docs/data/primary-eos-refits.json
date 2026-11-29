@@ -22537,10 +22537,23 @@
         300.0,
         2330.0
       ],
+      "first_stage_parameters": [
+        {
+          "parameter": "rt_eos.K0_prime",
+          "published": 5.581150323572888,
+          "published_error": null,
+          "refit": 5.581150323572888,
+          "refit_error": null,
+          "relative_difference": 0.0,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
       "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
       "fixed_parameters": [
         "V0",
         "K0",
+        "K0_prime",
         "Tr",
         "alpha0",
         "alpha1",
@@ -22553,16 +22566,6 @@
       "observations": 47,
       "original_publication_reproduction_status": "not_reproduced",
       "parameters": [
-        {
-          "parameter": "rt_eos.K0_prime",
-          "published": 5.581150323572888,
-          "published_error": null,
-          "refit": 5.581150323572888,
-          "refit_error": null,
-          "relative_difference": 0.0,
-          "similar": true,
-          "within_combined_2sigma": null
-        },
         {
           "parameter": "beta1",
           "published": 1.0917527108795146e-06,
@@ -40918,9 +40921,24 @@
         300,
         2330
       ],
+      "first_stage_parameters": [
+        {
+          "difference": -0.029439281659676908,
+          "parameter": "K0",
+          "published": 223.2,
+          "published_error": 0.2,
+          "refit": 223.1705607183403,
+          "refit_error": 0.5721735927218992,
+          "relative_difference": 0.00013189642320643777,
+          "similar": true,
+          "within_combined_2sigma": null,
+          "within_reported_error": true
+        }
+      ],
       "fit_kind": "original_scale_source_constrained_bm3",
       "fixed_parameters": [
         "V0",
+        "K0",
         "K0_prime",
         "Tr"
       ],
@@ -40931,7 +40949,6 @@
         "alpha_at_300k": 1.7e-05
       },
       "free_parameters": [
-        "K0",
         "alpha1",
         "dK_dT"
       ],
@@ -40965,19 +40982,12 @@
           4.66757862967167e-06
         ]
       ],
+      "parameter_covariance_parameters": [
+        "K0",
+        "alpha1",
+        "dK_dT"
+      ],
       "parameters": [
-        {
-          "difference": -0.029439281659676908,
-          "parameter": "K0",
-          "published": 223.2,
-          "published_error": 0.2,
-          "refit": 223.1705607183403,
-          "refit_error": 0.5721735927218992,
-          "relative_difference": 0.00013189642320643777,
-          "similar": true,
-          "within_combined_2sigma": null,
-          "within_reported_error": true
-        },
         {
           "difference": -3.300432505327552e-11,
           "parameter": "alpha1",
@@ -43668,26 +43678,7 @@
         300.0,
         1000.0
       ],
-      "fit_kind": "stored_staged_thermal_refit_reproduction",
-      "fixed_parameters": [
-        "V0",
-        "gamma0",
-        "theta0",
-        "n",
-        "Tr"
-      ],
-      "free_parameters": [
-        "K0",
-        "K0_prime",
-        "q"
-      ],
-      "label": "Peritheos refit of Fei et al. (2007), digitized Vinet thermal",
-      "material_identifier": "nacl_b2",
-      "model": "Vinet",
-      "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
-      "observations": 24,
-      "original_publication_reproduction_status": "not_reproduced",
-      "parameters": [
+      "first_stage_parameters": [
         {
           "parameter": "K0",
           "published": 26.88910688628862,
@@ -43707,7 +43698,28 @@
           "relative_difference": 1.0480013389651975e-09,
           "similar": true,
           "within_combined_2sigma": null
-        },
+        }
+      ],
+      "fit_kind": "stored_staged_thermal_refit_reproduction",
+      "fixed_parameters": [
+        "V0",
+        "gamma0",
+        "theta0",
+        "n",
+        "Tr",
+        "K0",
+        "K0_prime"
+      ],
+      "free_parameters": [
+        "q"
+      ],
+      "label": "Peritheos refit of Fei et al. (2007), digitized Vinet thermal",
+      "material_identifier": "nacl_b2",
+      "model": "Vinet",
+      "objective": "At each stage minimize sum((P_model(V,T)-P_digitized)^2) in GPa^2 with equal pressure-residual weights; cold K0/K0_prime first, then hot q with the cold fit frozen.",
+      "observations": 24,
+      "original_publication_reproduction_status": "not_reproduced",
+      "parameters": [
         {
           "parameter": "q",
           "published": 0.9933854990920269,

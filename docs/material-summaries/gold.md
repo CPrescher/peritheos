@@ -83,7 +83,7 @@ Gold pressure calibrant.
 | [Yokoo et al. (2009), Au fitted BM3 isotherm, 300 K](#record-gold_yokoo_2009_bm3_300k) | 67.72 (fixed) | 167.5 | 5.79 |
 | [Yokoo et al. (2009), Au fitted Vinet isotherm, 300 K](#record-gold_yokoo_2009_vinet_300k) | 67.72 (fixed) | 167.5 | 5.94 |
 | [Yokoo et al. (2009), Table III P-V-T reconstruction](#record-gold_yokoo_2009_pvt_reconstruction) | 67.05486228267088 | 180.0 (fixed) | 5.610130908250963 |
-| [Peritheos refit of Hirose et al. (2008) + Fei (2004), BM3](#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit) | 67.85 (fixed) | 167 (fixed) | 5.581150323572888 |
+| [Peritheos refit of Hirose et al. (2008) + Fei (2004), BM3](#record-gold_hirose_2008_fei_2004_speziale_2001_bm3_refit) | 67.85 (fixed) | 167 (fixed) | 5.581150323572888 (fixed) |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -2342,7 +2342,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 67.85 | Not reported | Yes |
 | Primary | K0 | 167 | Not reported | Yes |
-| Primary | K0\_prime | 5.581150323572888 | Not reported | Not listed |
+| Primary | K0\_prime | 5.581150323572888 | Not reported | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | alpha0 | 3.824e-05 | Not reported | Yes |
 | Thermal | alpha1 | 1.499e-08 | Not reported | Yes |
