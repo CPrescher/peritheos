@@ -1938,7 +1938,7 @@
       "identifier": "gold_sakai_2025_dewaele_2004_au_input",
       "used_by_eos_records": ["gold_sakai_2025_rydberg_stacey_1"],
       "description": "Sakai Table S8 Au input: reuses all source rows of gold_dewaele_2004_table1_compression. Original source coordinates/errors are preserved; computed IPPS-Ruby2020 or MgO pressures are separate in the recovery report.",
-      "notes": "Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
+      "notes": "Reuses an existing source table; not new measurements. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
       "provenance": {
         "reused_dataset_identifier": "gold_dewaele_2004_table1_compression",
         "sakai_source_manifest": "datasets/sakai-2025-au-source.json"
@@ -1980,7 +1980,7 @@
       "identifier": "gold_sakai_2025_takemura_2008_au_input",
       "used_by_eos_records": ["gold_sakai_2025_rydberg_stacey_1"],
       "description": "Sakai Table S8 Au input: reuses all source rows of gold_takemura_2008_table3_compression. Original source coordinates/errors are preserved; computed IPPS-Ruby2020 or MgO pressures are separate in the recovery report.",
-      "notes": "Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
+      "notes": "Reuses an existing source table; not new measurements. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
       "provenance": {
         "reused_dataset_identifier": "gold_takemura_2008_table3_compression",
         "sakai_source_manifest": "datasets/sakai-2025-au-source.json"
@@ -3197,12 +3197,12 @@
       },
       "used_by_eos_records": ["gold_yokoo_2009_bm3_300k", "gold_yokoo_2009_vinet_300k", "gold_yokoo_2009_pvt_reconstruction"],
       "provenance": {"type": "transcribed_from_primary_source_table", "manifest": "datasets/platinum-matsui-2009-source.json"},
-      "notes": "Both original Au pressures and corrected 2003 values retained; corrections at 3100-3900 K lie above Yokoo Table III. Au source-node diagnostics only; no interpolation, thermal record or caloric function inferred in this audit."
+      "notes": "Both original Au pressures and corrected 2003 values retained; corrections at 3100-3900 K lie above Yokoo Table III. Used only as Au comparison points at the source nodes; no interpolation, thermal record or caloric function is inferred in this audit."
     },
     {
       "identifier": "gold_hirose_2006_table1",
       "kind": "pressure_volume_temperature",
-      "description": "All 13 original Hirose 2006 Table 1 rows, with exact printed tokens and derived cell volumes. Only two hot MgO-paired rows enter the Fei 2007 Au thermal replay.",
+      "description": "All 13 original Hirose 2006 Table 1 rows, with exact printed tokens and derived cell volumes. Only two hot rows with MgO pressures enter the Fei 2007 Au thermal reconstruction.",
       "reference": {
         "authors": ["Hirose", "Sinmyo", "Sata", "Ohishi"],
         "year": 2006,
@@ -3316,7 +3316,7 @@
           "doi": "10.1029/2000JB900318"
         }
       ],
-      "description": "Nine cold and twelve hot Hirose observations plus 26 hot Fei observations; pressure recalculated with published Speziale MgO",
+      "description": "Nine cold and twelve hot Hirose observations plus 26 hot Fei observations; pressure recalculated with the published Speziale MgO equation of state.",
       "source_location": "Hirose2008 Table1 and Fei2004 Table1; source identifiers and row numbers preserved",
       "columns": [
         {"name": "source", "quantity": "source", "unit": "1", "role": "flag"},
@@ -3364,7 +3364,7 @@
           "gold-fei-2004-table1.csv": "9341ee703e18ce373ebc409c11b217479c5f92fc0464147b459307944cd440ef"
         }
       },
-      "notes": "Third-party source rights remain with their owners; no source-rights transfer or source CC0 claim. Fei EOS work remains paused; source measurements are used for the separate combined refit."
+      "notes": "Third-party source rights remain with their owners; no source-rights transfer or source CC0 claim. Work on a Fei EOS from these data is paused. The source measurements are used for the separate combined refit."
     },
     {
       "identifier": "gold_sakai_2025_independent_calibration_lineage",

@@ -188,7 +188,7 @@
         "sha256": "7cd46004e3df3205260b5bf7f9e070ebd1b3b7bc4972c14e92ffa75d3ae4ae65"
       },
       "used_by_eos_records": ["fes_vi_morard_2026_bm3_mgd"],
-      "notes": "Observed KCl edge/error are original GSAS values. Marker volume=a^3; marker temperature and replayed pressure are derived audit quantities. T_KCl=0.75*T_FeS+0.25*295 K exactly reproduces Table S1 using the cited Dewaele (2012) calibration. It is not a measured marker temperature. Audit JSON retains matched scan labels and every duplicate source-line location."
+      "notes": "The observed KCl cell edge and its error are the original GSAS values. Marker volume=a^3; the marker temperature and the recalculated pressure are derived quantities. T_KCl=0.75*T_FeS+0.25*295 K, with the cited Dewaele (2012) calibration, reproduces Table S1 exactly; it is not a measured marker temperature. The matched scan labels and every duplicate source-line location are kept in the audit record."
     },
     {
       "identifier": "fes_morard_2026_author_without_additional_cold_pvt",

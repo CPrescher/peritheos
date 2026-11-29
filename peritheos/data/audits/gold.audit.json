@@ -4,7 +4,35 @@
   "material": "gold",
   "superseded_material_text": {
     "notes": "Gold pressure calibrant with multiple literature EoS records; Fei et al. (2007) is the default.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "gold_sakai_2025_dewaele_2004_au_input": {
+        "notes": "Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
+        "declaration_sha256": "963c22a2ba1dee9d3a9f587f29ee8a8707948ec76f5f67068a2d7423c0030c04",
+        "superseded_on": "2026-11-29"
+      },
+      "gold_sakai_2025_takemura_2008_au_input": {
+        "notes": "Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.",
+        "declaration_sha256": "6672cb6bfd779e7871bdeaca1d9d8e0b832f22864e11d6e81847d3b33c50bf2e",
+        "superseded_on": "2026-11-29"
+      },
+      "tsuchiya_kawamura_2002_table1_electronic_pressure": {
+        "notes": "Both original Au pressures and corrected 2003 values retained; corrections at 3100-3900 K lie above Yokoo Table III. Au source-node diagnostics only; no interpolation, thermal record or caloric function inferred in this audit.",
+        "declaration_sha256": "aaa527d6c4ae9fb8acc2da28066e354155b27b3c9d8ca642fc17264b8eca40f9",
+        "superseded_on": "2026-11-29"
+      },
+      "gold_hirose_2006_table1": {
+        "description": "All 13 original Hirose 2006 Table 1 rows, with exact printed tokens and derived cell volumes. Only two hot MgO-paired rows enter the Fei 2007 Au thermal replay.",
+        "declaration_sha256": "9af24d95d6c8fa33ae62f3c15a041562a0420272f4780a73d2fa2762dd950a34",
+        "superseded_on": "2026-11-29"
+      },
+      "gold_hirose_2008_fei_2004_speziale_2001_recalculated_pvt": {
+        "description": "Nine cold and twelve hot Hirose observations plus 26 hot Fei observations; pressure recalculated with published Speziale MgO",
+        "notes": "Third-party source rights remain with their owners; no source-rights transfer or source CC0 claim. Fei EOS work remains paused; source measurements are used for the separate combined refit.",
+        "declaration_sha256": "2d90e216ac77ae1ddcef7245952d9cfb6eabbf4cb78d2aedcf56f0d883830bc2",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "gold_sakai_2025_rydberg_stacey_1": {

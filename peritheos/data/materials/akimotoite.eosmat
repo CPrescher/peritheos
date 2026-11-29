@@ -805,7 +805,7 @@
     {
       "identifier": "dorogokupets_2015_akimotoite_298k_reconstruction",
       "kind": "literature_reconstruction_diagnostic",
-      "description": "Recoverable 298 K akimotoite slice of the Dorogokupets et al. joint optimization, including Wang and preserving both non-independent Reynard ruby and ice-VII pressure assignments.",
+      "description": "The recoverable 298 K akimotoite part of the Dorogokupets et al. joint optimization, including the Wang data and both Reynard pressure assignments (ruby and ice-VII), which are not independent.",
       "source_location": "Dorogokupets et al. (2015), MgSiO3-akimotoite subsection and Figures 6-7; Reynard et al. (1996), Table 1 and Figure 3; Wang et al. (2004), Tables 1-2; Zhou et al. (2014), Table 1",
       "source_url": "https://doi.org/10.1016/j.rgg.2015.01.011",
       "columns": [
@@ -856,7 +856,7 @@
         "weights": "No 2015 point-weighting rule is stated. The primary diagnostic is unweighted; sensitivity weights use source error/spread fields plus projected volume uncertainty. Ice-VII brackets are maximum gradients, not one-sigma errors.",
         "covariance": "not_reported"
       },
-      "notes": "This is a partial fit reconstruction, not the full joint thermoelastic optimization. The complete Wang P-V-T and Zhou elasticity source tables are bundled; the remaining limitation is the unpublished joint residual construction/fixed-free mask and the still-unbundled Ashida thermal constraints."
+      "notes": "A partial reconstruction of the fit, not the full joint thermoelastic optimization. The complete Wang P-V-T and Zhou elasticity source tables are bundled. Still missing: the unpublished construction of the joint residuals and which parameters were fixed or free, and the Ashida thermal constraints, which are not bundled."
     }
   ]
 }

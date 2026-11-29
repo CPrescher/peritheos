@@ -299,7 +299,7 @@ Published joint empirical fit to the Table 2 coesite-IV and coesite-V room-tempe
 - **Uncertainty:**
     - **Reported as:** parenthetical error widths; confidence convention unspecified
     - **Covariance:** not\_reported
-- **Notes:** Cell V and printed V/Z have different rounding; preserve both. Regression use of error widths is unknown. The unweighted diagnostic uses cell V; no paired Ne volumes recovered.
+- **Notes:** Cell V and the printed V/Z are rounded differently; both are kept. Whether the authors used the error widths in their regression is unknown. The unweighted comparison fit uses cell V; no paired Ne volumes were recovered.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/coesite-iv-v-bykova-2018-table2-pv.csv)
 — SHA-256 `b750673a49ef8c2d56241bd810a4d8f0b0ada801c65df850573ae579089f57de`.

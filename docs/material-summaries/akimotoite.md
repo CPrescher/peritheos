@@ -1131,7 +1131,7 @@ K0 is the static isothermal value, not the acoustic K0S = 219.4(7) GPa; K0' is f
 
 ### dorogokupets\_2015\_akimotoite\_298k\_reconstruction
 
-- **Description:** Recoverable 298 K akimotoite slice of the Dorogokupets et al. joint optimization, including Wang and preserving both non-independent Reynard ruby and ice-VII pressure assignments.
+- **Description:** The recoverable 298 K akimotoite part of the Dorogokupets et al. joint optimization, including the Wang data and both Reynard pressure assignments (ruby and ice-VII), which are not independent.
 - **Kind:** literature\_reconstruction\_diagnostic
 - **Reference:**
     - **Authors:** Dorogokupets; Dymshits; Sokolova; Danilov; Litasov
@@ -1145,7 +1145,7 @@ K0 is the static isothermal value, not the acoustic K0S = 219.4(7) GPa; K0' is f
 - **Uncertainty:**
     - **Weights:** No 2015 point-weighting rule is stated. The primary diagnostic is unweighted; sensitivity weights use source error/spread fields plus projected volume uncertainty. Ice-VII brackets are maximum gradients, not one-sigma errors.
     - **Covariance:** not\_reported
-- **Notes:** This is a partial fit reconstruction, not the full joint thermoelastic optimization. The complete Wang P-V-T and Zhou elasticity source tables are bundled; the remaining limitation is the unpublished joint residual construction/fixed-free mask and the still-unbundled Ashida thermal constraints.
+- **Notes:** A partial reconstruction of the fit, not the full joint thermoelastic optimization. The complete Wang P-V-T and Zhou elasticity source tables are bundled. Still missing: the unpublished construction of the joint residuals and which parameters were fixed or free, and the Ashida thermal constraints, which are not bundled.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/dorogokupets-2015-298k-literature-reconstruction.csv)
 — SHA-256 `bb907e4b498914ec023cb9df421e9bda908b66b02ca304ead2bbef44785b1ef1`.

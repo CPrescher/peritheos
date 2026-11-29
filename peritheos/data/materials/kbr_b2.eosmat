@@ -54,7 +54,7 @@
     {
       "identifier": "kbr_b2_dewaele_2012_table1_compression",
       "kind": "pressure_volume",
-      "description": "Complete 121-row 298 K KBR B2 compression table from five runs.",
+      "description": "Complete 121-row 298 K KBr B2 compression table from five runs.",
       "reference": {
         "authors": ["Dewaele", "Belonoshko", "Garbarino", "Occelli", "Bouvier", "Hanfland", "Mezouar"],
         "year": 2012,
@@ -80,7 +80,7 @@
         "media_type": "text/csv"
       },
       "used_by_eos_records": ["kbr_b2_dewaele_2012_vinet_1"],
-      "notes": "The paper reports pressure uncertainty below 2% through 162 GPa and relative volume uncertainty below 0.001 under 50 GPa and below 0.005 above 50 GPa; row-wise values are not printed. The KCl value at 3.45 GPa is transcribed as 47.783 angstrom^3 rather than the text extractor's dropped leading 4.",
+      "notes": "The paper reports pressure uncertainty below 2% through 162 GPa and relative volume uncertainty below 0.001 under 50 GPa and below 0.005 above 50 GPa; row-wise values are not printed.",
       "source_url": "https://doi.org/10.1103/PhysRevB.85.214105"
     }
   ]

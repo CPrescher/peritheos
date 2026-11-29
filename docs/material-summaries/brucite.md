@@ -394,7 +394,7 @@ Empirical lattice-average volume EOS of layered brucite, including the H rearran
 - **Associated EOS records:** brucite\_fukui\_2003\_300k\_bm3; brucite\_fukui\_2003\_473k\_bm3; brucite\_fukui\_2003\_673k\_bm3
 - **Uncertainty:**
     - **Notes:** Parentheses are estimated standard deviations of the last significant digit. No row temperature errors; ambient temperature fluctuation below 0.2 K is an apparatus statement, not a row standard uncertainty.
-- **Notes:** Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.
+- **Notes:** Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Raw printed tokens are in datasets/brucite-source.json.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/brucite-fukui-2003-table1.csv)
 — SHA-256 `6a55f95a1e0072268fc821c3d13463c4e5366cf7ab4cc95ecf7d911b48cfbc94`.
@@ -415,7 +415,7 @@ Empirical lattice-average volume EOS of layered brucite, including the H rearran
 - **Associated EOS records:** brucite\_fukui\_2003\_300k\_bm3; brucite\_fukui\_2003\_473k\_bm3; brucite\_fukui\_2003\_673k\_bm3
 - **Uncertainty:**
     - **Notes:** Lattice/volume parentheses: estimated standard deviations. Pressure parentheses: errors propagated from estimated standard deviations of gold lattice parameter, excluding pressure-scale systematic uncertainty. No row temperature errors.
-- **Notes:** Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.
+- **Notes:** Blank means not reported or not applicable; it is never an invented zero. Raw printed tokens are in datasets/brucite-source.json.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/brucite-fukui-2003-table4.csv)
 — SHA-256 `75f41a98f09ff132927697af0da45bc9a89a4e354f7d32d7ffad7648963a1b56`.
@@ -436,7 +436,7 @@ Empirical lattice-average volume EOS of layered brucite, including the H rearran
 - **Associated EOS records:** None declared
 - **Uncertainty:**
     - **Notes:** Parenthetical errors retained; confidence convention not explicitly defined. Source says pressure uncertainty &lt;0.2 GPa overall; it is not a row-wise sigma. No row temperature errors or paired NaCl lattice readings.
-- **Notes:** Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.
+- **Notes:** Blank means not reported or not applicable; it is never an invented zero. These rows are recovered evidence for an alternative EOS that is on hold; they are not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/brucite-xia-1998-table6.csv)
 — SHA-256 `a90d369351cee748dfa954ba78b66d4adcab205367f1244d7d0902a75c6c14bb`.

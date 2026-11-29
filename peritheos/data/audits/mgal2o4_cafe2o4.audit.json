@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "mgal2o4_cafe2o4",
+  "superseded_material_text": {
+    "datasets": {
+      "mgal2o4_cafe2o4_sueda_2009_table1_pvt": {
+        "notes": "All parenthetical uncertainties are retained with unspecified confidence. Blank uncertainties and calibrant values are missing, not zero. Ambient pressure is printed as 10^-4 GPa. M194 at 2000 K prints V=221.8(20), retained as 2.0 A3 uncertainty. Published volumes are not overwritten by products of rounded axes. static_refit_included denotes this audit's 16-row 300 K reconstruction; thermal_fit_included follows the source's explicit all-Table-1 selection.",
+        "declaration_sha256": "ef96462f1b9a180e8042a354aaa6edfbae74cb54291dfdead349a13d9354721c",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "mgal2o4_cafe2o4_funamori_1998_bm2_1": {
       "pressure_calibration": {

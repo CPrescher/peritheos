@@ -383,7 +383,7 @@ Static 0 K first-principles BM3 for the proton-transferred high-pressure (HP) co
 - **Uncertainty:**
     - **Reported as:** not\_reported
     - **Covariance:** not\_reported
-- **Notes:** Rows are transcribed verbatim at printed workbook precision. The source energy values used for its E(V) fit are not present, so these pressure rows are used only for a transparently qualified diagnostic P(V) refit. No explicit data license is stated in the deposit.
+- **Notes:** Rows are transcribed verbatim at printed workbook precision. The source energy values used for its E(V) fit are not present, so these pressure rows support only a P(V) refit that is labeled as a comparison, not the source's E(V) fit. No explicit data license is stated in the deposit.
 
 11 rows embedded in the EOSMAT source.
 

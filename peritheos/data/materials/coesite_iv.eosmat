@@ -376,7 +376,7 @@
         "row_count": 16
       },
       "uncertainty": {"reported_as": "parenthetical error widths; confidence convention unspecified", "covariance": "not_reported"},
-      "notes": "Cell V and printed V/Z have different rounding; preserve both. Regression use of error widths is unknown. The unweighted diagnostic uses cell V; no paired Ne volumes recovered."
+      "notes": "Cell V and the printed V/Z are rounded differently; both are kept. Whether the authors used the error widths in their regression is unknown. The unweighted comparison fit uses cell V; no paired Ne volumes were recovered."
     }
   ]
 }

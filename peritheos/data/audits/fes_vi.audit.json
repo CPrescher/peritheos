@@ -4,7 +4,14 @@
   "material": "fes_vi",
   "superseded_material_text": {
     "notes": "Experimental FeS-VI structure is independent of the Morard EOS. Fixed coordinates are a reference diffraction model and are not a refinement of all hot FeS polymorphs. The published common FeS EOS is accepted on parameter agreement within reported uncertainties. Its residual-envelope discrepancy is informational; the FeS-VI structure does not supply a phase-stability map.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "fes_morard_2026_paired_kcl": {
+        "notes": "Observed KCl edge/error are original GSAS values. Marker volume=a^3; marker temperature and replayed pressure are derived audit quantities. T_KCl=0.75*T_FeS+0.25*295 K exactly reproduces Table S1 using the cited Dewaele (2012) calibration. It is not a measured marker temperature. Audit JSON retains matched scan labels and every duplicate source-line location.",
+        "declaration_sha256": "6f6871c8c6610f8be0c070ce50529c41f8453f5e0545520f77ed8182bbfde097",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "fes_vi_morard_2026_bm3_mgd": {

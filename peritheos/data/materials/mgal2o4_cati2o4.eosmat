@@ -251,7 +251,7 @@
         "media_type": "text/csv"
       },
       "used_by_eos_records": ["mgal2o4_cati2o4_ono_2006_bm2_2"],
-      "notes": "All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The independent diagnostic uses unweighted pressure residuals, with an explicitly labeled high-pressure-only sensitivity fit."
+      "notes": "All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The Peritheos comparison fit uses unweighted pressure residuals; a separately labeled sensitivity fit uses only the high-pressure rows."
     }
   ],
   "source": {

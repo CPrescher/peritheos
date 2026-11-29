@@ -4,7 +4,14 @@
   "material": "feo",
   "superseded_material_text": {
     "notes": "B1 FeO conventional cubic structural card. Campbell (2009) and Fischer (2011) thermal EOS describe iron-saturated, approximately stoichiometric FeO at high P-T; starting-powder nonstoichiometry is not the equilibrated EOS composition. Other historical records retain their own source-specific qualifications.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "campbell_2009_independent_buffer_polynomial_grid": {
+        "notes": "Calculated model output on 0-100 GPa and 1000-2600 K grid. A polynomial approximation, not thermochemical reintegration or a validated replacement EOS. IW actual maximum mismatch is 0.0513611263 versus source stated 0.046; NNO maximum is 0.0538999287. Original integration table and scientific dispositions are preserved. Not used for EOS fitting or validation promotion.",
+        "declaration_sha256": "af196ca7c2401e941a9d39fadba2ac5e08a2ed47e1f6e40a27d54aebcf74c0a4",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "feo_fischer_2011_bm3_2": {

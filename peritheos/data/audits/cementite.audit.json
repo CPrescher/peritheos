@@ -2,6 +2,20 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "cementite",
+  "superseded_material_text": {
+    "datasets": {
+      "cementite_prescher_2012_table_s1": {
+        "description": "Primary experimental dataset for the Prescher (2012) full-range EOS: all 19 numbered p1-p19 final Table S1 states, with published ruby pressures and source coordinate widths at 293 K. No ambient point is included. The p16 source volume is 133.25 A^3; intermediate/alternate archived cells are not substituted. Supporting data for other cementite records, not input to Scott (2001). Original axis setting and raw tokens are retained.",
+        "declaration_sha256": "3400f0b3773b395d647919e3fc06948c46db6bac4ac87d00dc43a3d0ae84c37d",
+        "superseded_on": "2026-11-29"
+      },
+      "cementite_prescher_2012_figure1_digitized": {
+        "description": "Supplementary graphical evidence: all 22 digitized Figure 1 markers, including the ambient marker and two nonambient markers absent from Table S1. The primary numerical series for the full-range comparison is the 19 numbered p1-p19 Table S1 observations. These overlapping datasets are kept separate and do not represent independent additional measurements. Earlier graph-based comparisons remain historical audit evidence.",
+        "declaration_sha256": "575da38b2c0f90ad5bdbbced013dabd7b4d83181e1005306c0a568b9cf0f9e59",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "cementite_scott_2001_bm3_1": {
       "pressure_calibration": {

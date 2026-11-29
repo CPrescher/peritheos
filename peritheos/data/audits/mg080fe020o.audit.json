@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "mg080fe020o",
+  "superseded_material_text": {
+    "datasets": {
+      "mg080fe020o_fei_2007_table_s1_pv": {
+        "notes": "Only original lattice parameters, printed errors and pressure columns are reported observations. Volume a^3 and its first-order error 3a^2*error(a), path assignment, and NaCl phase are curator derivations. Printed 0.0000 errors remain literal zeros (not exact measurements); missing errors remain blank. No pressure uncertainties are invented. The fp39 mw39c block is decompression (paragraph 8/Figure 2 and reversed pressure sequence); no separate decompression EOS is published. For mw58 at >=44 GPa the scalar a_mw58 does not specify a full rhombohedral cell, so volume and its error are deliberately blank. The 42.75 GPa B1 row is retained, although the caption rounds the HS fit limit to 42 GPa. Linked full tables contain observations outside the fitted branch; use record validation_selection explicitly.",
+        "declaration_sha256": "654b5aa4242a75c74e1583968d57e60568d54fbc7e6c0beefc29b60c953e3f39",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "mg080fe020o_speziale_2007_high_spin_bm3_1": {
       "pressure_calibration": {

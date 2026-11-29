@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "kcl",
+  "superseded_material_text": {
+    "datasets": {
+      "kcl_tateno_2019_table_s1_pvt": {
+        "notes": "Pressure was calculated by the authors from the Pt volume using the Sokolova et al. (2016) Pt EOS. The published Pt differential stress t and KCl St diagnostic are retained. At high temperature, t was calculated using the Pt elastic-anisotropy factor at 300 K, as stated in the Table S1 footnote. This transcription follows the row alignment in the official MSA XLSX deposit; an earlier transcription from the split accepted-manuscript table incorrectly paired the Pt and KCl halves for runs 3 and 4. The October 2026 audit also corrects the Pt lattice/volume column permutation in runs 3/4 against the official workbook; every changed field is recorded in datasets/kcl_variant_sources/manifest.json. P, T, KCl volume and stress diagnostics are retained.",
+        "declaration_sha256": "63bc223d1eba655636068bdc20d4830e79a93d76cc15a6d163bf145fe46f4554",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "kcl_campbell_1991_bm2_1": {
       "pressure_calibration": {

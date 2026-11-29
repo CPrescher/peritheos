@@ -4,7 +4,29 @@
   "material": "ca_perovskite",
   "superseded_material_text": {
     "notes": "Consolidated from the equivalent cubic CaSiO3 perovskite cards in the beamline JCPDS collection. The ideal Pm-3m aristotype is shared by the literature EOS records; Caracas et al. is a static 0 K DFT branch, Mao et al. and Shim et al. provide room-temperature experiments, and Kawai-Tsuchiya, Noguchi et al., Sun et al., and the explicitly non-preferred Shim et al. JGR DAC-only alternative provide thermal parameterizations. The Noguchi and Sun records apply only to the high-temperature cubic phase; Noguchi's 700 K reference isotherm is preserved exactly and is not combined with a 300 K record.",
-    "superseded_on": "2026-11-29"
+    "superseded_on": "2026-11-29",
+    "datasets": {
+      "ca_perovskite_shim_2000_jgr_table1_dac_pvt": {
+        "notes": "Table 1 is printed as parallel blocks. Rows are normalized as all 17 experiment-1/NaCl entries followed by all 17 experiments-2-to-4/argon entries, preserving the source order within each block. Every parenthetical value is expanded as the source's estimated 1-sigma uncertainty. The two greater-than-90-GPa observations shown only in Figures 7-8 were excluded from all reported fits because Pt and Ar diffraction peaks overlapped; they are not part of Table 1 and are not digitized here. This dataset is complete for the published DAC-only alternative, but not for the preferred combined fit, whose exact combined-fit selection remains unaudited. The full Wang et al. (1996) Table 1 is now bundled separately as ca_perovskite_wang_1996_table1_pvt.",
+        "declaration_sha256": "230d43af3384316eb562d636fcc138518a01d0d6b5a0658c218bde12899f8202",
+        "superseded_on": "2026-11-29"
+      },
+      "ca_perovskite_wang_1996_table1_room_temperature": {
+        "notes": "The 12 observations at 2.66-10.07 GPa have fit_included=1. The two lower-pressure states have fit_included=0 because the authors attribute their high differential stress to amorphization and explicitly omit them. Pressures and temperatures are transcribed at the precision printed in Table 1. Audit 2026-10-08: the printed footnote glyphs after 1.13 and 0.59 GPa had been misread as trailing digits; corrected the two excluded pressures from 1.137 and 0.595 GPa. The 12 fit-included rows are unchanged. This is a subset of the full Table 1 dataset; do not concatenate them as independent observations.",
+        "declaration_sha256": "a4708554aaf0ef7fea860739f9fee410a6065a20afe29ec3be5bfeff3ece08c3",
+        "superseded_on": "2026-11-29"
+      },
+      "ca_perovskite_sun_2016_table1_pvt": {
+        "notes": "All 144 printed rows are retained, including repeated observations. The CSV contains only factual numbers and minimal source-order labels, not article prose, table imagery, or the publisher's layout. It is distinct from the removed Sun et al. (2010) theoretical benchmark.",
+        "declaration_sha256": "c342aefaf0fb63f7ad0419ece3cf4c82c29056a6269c57f08ec0008eb95fa4ea",
+        "superseded_on": "2026-11-29"
+      },
+      "ca_perovskite_fu_2023_candidate_composite_external": {
+        "notes": "The legacy identifier ending in _external is retained for compatibility; rows are now bundled. Sun row order references the existing 144-row transcription; rows above 2200 K are excluded. Gréaux source_order indexes the 34 cubic Figure 3b observations, excluding the tetragonal Figure 3a sheet. Uses measured PNaCl, not derived PFS. V=116.162/(0.602214076*rho), KS=rho*(Vp^2-4*Vs^2/3), mu=rho*Vs^2. Cubic CaSiO3 has Z=1, so formula-unit and conventional-cell volumes coincide. Empty Sun elastic cells denote unavailable observations. These are experimental constraints, not model-generated checkpoints.",
+        "declaration_sha256": "e8df66b1323f33e9d7a936ca32133c3b30f8e7e54a363f5e627839bc3ef13168",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "ca_perovskite_mao_1989_bm3_2": {

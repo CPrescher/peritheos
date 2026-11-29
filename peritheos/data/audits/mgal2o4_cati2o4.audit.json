@@ -2,6 +2,15 @@
   "format": "peritheos.eosmat-audit",
   "format_version": 5,
   "material": "mgal2o4_cati2o4",
+  "superseded_material_text": {
+    "datasets": {
+      "mgal2o4_cati2o4_ono_2006_table3": {
+        "notes": "All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The independent diagnostic uses unweighted pressure residuals, with an explicitly labeled high-pressure-only sensitivity fit.",
+        "declaration_sha256": "326f06a2651d3e1308d9660ac90216a790673f43445d3a8f0eaa1d17bc551cf4",
+        "superseded_on": "2026-11-29"
+      }
+    }
+  },
   "records": {
     "mgal2o4_cati2o4_funamori_1998_bm2_1": {
       "pressure_calibration": {

@@ -33,6 +33,7 @@ from scripts.hu_2019_fe3c import (
 from scripts.split_eosmat_audits import (
     CHECK_TEXT_FIELDS,
     check_text,
+    restore_material_text,
     restore_record_text,
     set_check_text,
 )
@@ -62,7 +63,14 @@ def test_all_source_rows_absolute_error_tokens_and_quantity_origins():
     assert manifest["source_cell_values"]["E8"] == raw[-1]["shock_velocity_km_s"]
     d = get_material_document("cementite_nonmagnetic", format_version=4)
     ds = next(x for x in d["datasets"] if x["identifier"] == DATASET)
-    assert ds == catalog_dataset()
+    # The integration script wrote the description later reworded by a text
+    # revision; its original is kept verbatim in superseded_material_text.
+    restored = copy.deepcopy(d)
+    restore_material_text(restored)
+    assert (
+        next(x for x in restored["datasets"] if x["identifier"] == DATASET)
+        == catalog_dataset()
+    )
     assert ds["license"] == "CC-BY-4.0"
     assert "NOT measured" in ds["quantity_origins"]["calculated_hugoniot_temperature_k"]
     typed = get_material("cementite_nonmagnetic").get_dataset(DATASET)

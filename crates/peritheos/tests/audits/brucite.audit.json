@@ -4,7 +4,24 @@
   "material": "brucite",
   "superseded_material_text": {
     "notes": "Layered brucite lattice-average empirical volume EOS, including H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui describes a higher-order H change; Sun (2025) XRD supports the layered average lattice beyond this range. Ambient atomic sites are a reference only. Ambient Mg(OH)2 structure from Zigan and Rothbauer (1967), CC0 COD 1000054; original structural paper not directly inspected. Source structure and EOS samples differ; no rescaling. All 102 Fukui/Xia observations preserved.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "brucite_fukui_2003_table1": {
+        "notes": "Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.",
+        "declaration_sha256": "c82bd11d8a2e4c2183a614bbda374bd2d3cfecd3b4a4ffd882b0d53179293975",
+        "superseded_on": "2026-11-29"
+      },
+      "brucite_fukui_2003_table4": {
+        "notes": "Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.",
+        "declaration_sha256": "f0e08f2e0bdb46acb3240f85e9fa27efdfa84f390e1a9a0547f42f8bacd15fc7",
+        "superseded_on": "2026-11-29"
+      },
+      "brucite_xia_1998_table6": {
+        "notes": "Blank means not reported or not applicable; it is never an invented zero. Table 1 has no numerical pressure column. Xia rows are recovered evidence for a held alternative, not inputs to the Fukui fits. Raw printed tokens are in datasets/brucite-source.json.",
+        "declaration_sha256": "512ddb931870d3d1e20601e7a047b55933311d449f968303f6453f8d62208f57",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "brucite_fukui_2003_300k_bm3": {

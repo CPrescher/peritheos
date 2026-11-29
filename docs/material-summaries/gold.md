@@ -2561,7 +2561,7 @@ Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the 
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Source location:** Table I, journal page 094112-4
 - **Associated EOS records:** gold\_sakai\_2025\_rydberg\_stacey\_1
-- **Notes:** Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.
+- **Notes:** Reuses an existing source table; not new measurements. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/gold-dewaele-2004-table1-compression.csv)
 — SHA-256 `c3a52a211b94cef2cd46198577e18efe4fc66befd7d38aa4f20063d290e97438`.
@@ -2579,7 +2579,7 @@ Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the 
     - **DOI:** 10.1103/PhysRevB.78.104119
 - **Source location:** Table III, all runs; P, P-prime, and am(111) columns
 - **Associated EOS records:** gold\_sakai\_2025\_rydberg\_stacey\_1
-- **Notes:** Resource alias, not new measurements. Hirose: retain all 21 rows but only nine 300 K rows enter the diagnostic Au isotherm. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.
+- **Notes:** Reuses an existing source table; not new measurements. Ruby conversions use inferred shifts from rounded reported pressures, not recovered spectra.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/gold-takemura-2008-table3-compression.csv)
 — SHA-256 `04e2015f65f5203d89966ebf4b08eb3000d9a3fb7bfc7e3fd032e253e72b3858`.
@@ -2956,14 +2956,14 @@ Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the 
     - **DOI:** 10.1103/PhysRevB.66.094115
 - **Source location:** Table I, page 094115-4; 2003 erratum
 - **Associated EOS records:** gold\_yokoo\_2009\_bm3\_300k; gold\_yokoo\_2009\_vinet\_300k; gold\_yokoo\_2009\_pvt\_reconstruction
-- **Notes:** Both original Au pressures and corrected 2003 values retained; corrections at 3100-3900 K lie above Yokoo Table III. Au source-node diagnostics only; no interpolation, thermal record or caloric function inferred in this audit.
+- **Notes:** Both original Au pressures and corrected 2003 values retained; corrections at 3100-3900 K lie above Yokoo Table III. Used only as Au comparison points at the source nodes; no interpolation, thermal record or caloric function is inferred in this audit.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/tsuchiya-kawamura-2002-table1-electronic-pressure.csv)
 — SHA-256 `bbd613896d18cf04f78a51337960286812eefd7304633f6ce030f8596cf41336`.
 
 ### gold\_hirose\_2006\_table1
 
-- **Description:** All 13 original Hirose 2006 Table 1 rows, with exact printed tokens and derived cell volumes. Only two hot MgO-paired rows enter the Fei 2007 Au thermal replay.
+- **Description:** All 13 original Hirose 2006 Table 1 rows, with exact printed tokens and derived cell volumes. Only two hot rows with MgO pressures enter the Fei 2007 Au thermal reconstruction.
 - **Kind:** pressure\_volume\_temperature
 - **Reference:**
     - **Authors:** Hirose; Sinmyo; Sata; Ohishi
@@ -2982,7 +2982,7 @@ Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the 
 
 ### gold\_hirose\_2008\_fei\_2004\_speziale\_2001\_recalculated\_pvt
 
-- **Description:** Nine cold and twelve hot Hirose observations plus 26 hot Fei observations; pressure recalculated with published Speziale MgO
+- **Description:** Nine cold and twelve hot Hirose observations plus 26 hot Fei observations; pressure recalculated with the published Speziale MgO equation of state.
 - **Kind:** recalculated\_pressure\_volume\_temperature
 - **Reference:**
     - **Authors:** Hirose; Sata; Komabayashi; Ohishi
@@ -2996,7 +2996,7 @@ Peritheos staged refit, not a Hirose or Fei author fit. Pressures come from the 
 - **Associated EOS records:** gold\_hirose\_2008\_fei\_2004\_speziale\_2001\_bm3\_refit
 - **Uncertainty:**
     - **Notes:** Original pressure widths refer to reported pressures only; no uncertainty on recalculated pressure or missing Au-volume width is invented. Source confidence conventions and covariance are unknown.
-- **Notes:** Third-party source rights remain with their owners; no source-rights transfer or source CC0 claim. Fei EOS work remains paused; source measurements are used for the separate combined refit.
+- **Notes:** Third-party source rights remain with their owners; no source-rights transfer or source CC0 claim. Work on a Fei EOS from these data is paused. The source measurements are used for the separate combined refit.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/gold-hirose-2008-fei-2004-speziale-2001-recalculated-pvt.csv)
 — SHA-256 `0cbe94de992f1563bf638c621a5516a3e283144a74920f4834fa0d9062ba4cd7`.

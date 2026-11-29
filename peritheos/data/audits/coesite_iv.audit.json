@@ -4,7 +4,14 @@
   "material": "coesite_iv",
   "superseded_material_text": {
     "notes": "Metastable high-pressure silica polymorph containing tetra-, penta-, and hexa-coordinated Si. The conditional Peritheos static AM05 refit and the published room-temperature joint coesite-IV/V empirical curve are separate records. The joint curve uses an explicit 32.7 GPa pressure reference, is not a pure-phase EOS and is not an automatic default; see each record's qualifications.",
-    "superseded_on": "2026-11-28"
+    "superseded_on": "2026-11-28",
+    "datasets": {
+      "coesite_iv_v_bykova_2018_table2_pv": {
+        "notes": "Cell V and printed V/Z have different rounding; preserve both. Regression use of error widths is unknown. The unweighted diagnostic uses cell V; no paired Ne volumes recovered.",
+        "declaration_sha256": "fb9413b80035fdb77877ec75a664e084e1c371989de5a5675ce1bd1c4b58a4ba",
+        "superseded_on": "2026-11-29"
+      }
+    }
   },
   "records": {
     "coesite_iv_bykova_2018_am05_static_bm3_refit": {

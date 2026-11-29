@@ -182,7 +182,7 @@ The source's zero-pressure reference isentrope for its candidate high-pressure m
 
 ### mgsio3\_liquid\_akins\_2004\_mosenfelder\_2009\_rereduced\_melt
 
-- **Description:** The three Akins et al. (2004) enstatite shock states assigned to melt in the official Mosenfelder et al. (2009) author-team re-reduction and used for the bounded validation reconstruction.
+- **Description:** The three Akins et al. (2004) enstatite shock states assigned to melt in the official Mosenfelder et al. (2009) author-team re-reduction, used to check the record's reconstruction within stated bounds.
 - **Kind:** shock\_hugoniot
 - **Reference:**
     - **Authors:** Mosenfelder; Asimow; Frost; Rubie; Ahrens
@@ -197,7 +197,7 @@ The source's zero-pressure reference isentrope for its candidate high-pressure m
 - **Uncertainty:**
     - **Reported as:** Parenthetical last-digit uncertainties expanded to decimal columns; the paper states +/-0.01 km/s for Caltech flyer velocities.
     - **Covariance:** not\_reported
-- **Notes:** Shock velocity is measured from streak-camera records. Particle velocity, pressure, shock density, and internal energy are calculated by impedance matching. The phase-state label is an interpretation. The diagnostic fit compares theoretical Hugoniot pressure with these reduced states and does not regress the stored BM3 directly against P-rho.
+- **Notes:** Shock velocity is measured from streak-camera records. Particle velocity, pressure, shock density, and internal energy are calculated by impedance matching. The phase-state label is an interpretation. The comparison fit compares theoretical Hugoniot pressure with these reduced states and does not regress the stored BM3 directly against P-rho.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/mgsio3-liquid-akins-2004-mosenfelder-2009-rereduced-melt.csv)
 — SHA-256 `75eff1a3b9615b49696f6629b844554143a22050b53618dac44a8c19e4fe9add`.
