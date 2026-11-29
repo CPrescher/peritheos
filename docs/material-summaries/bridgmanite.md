@@ -23,7 +23,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Stored EOS records | 24 |
 | Observation datasets | 9 |
 
-Ambient lattice: Vanpeteghem et al., Geophysical Research Letters 33, L03306 (2006), doi:10.1029/2005GL024955. Ambient fractional coordinates: Yagi et al., Physics and Chemistry of Minerals 3, 97-110 (1978), doi:10.1007/BF00308114, COD 9005757. Phase-line intensities were calculated from the cited structure using independent-atom X-ray form factors.
+Ambient lattice: Vanpeteghem et al., Geophysical Research Letters 33, L03306 (2006), doi:10.1029/2005GL024955. Ambient fractional coordinates: Yagi et al., Physics and Chemistry of Minerals 3, 97-110 (1978), doi:10.1007/BF00308114, COD 9005757.
 
 ## Automatic selections
 
@@ -1920,7 +1920,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Molar mass g mol:** 100.387
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
-Third-order branch b of the static calculation. K0' = 4 is fixed by the paper's Birch truncation (second order in energy, third order in pressure).
+Branch b of the static calculation, which the paper calls third order: its Birch expansion is second order in energy and third order in pressure, which fixes K0' = 4.
 
 <details markdown="1">
 <summary>Source review</summary>

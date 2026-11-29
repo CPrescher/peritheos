@@ -4860,7 +4860,7 @@
       "primary_source": "http://cpl.iphy.ac.cn/en/article/pdf/preview/40292.pdf",
       "reason": "Calculations were performed every 10 GPa through 120 GPa, but their numerical volume grid is plotted rather than tabulated.",
       "record_identifier": "bridgmanite_deng_2006_lda_bm3",
-      "source_notes": "Third-order branch b of the static calculation. K0' = 4 is fixed by the paper's Birch truncation (second order in energy, third order in pressure).",
+      "source_notes": "Branch b of the static calculation, which the paper calls third order: its Birch expansion is second order in energy and third order in pressure, which fixes K0' = 4.",
       "status": "not_refittable"
     },
     {
