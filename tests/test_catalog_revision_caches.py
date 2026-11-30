@@ -147,6 +147,32 @@ def test_a_rewritten_earlier_revision_is_walked_again(catalog):
     assert _original(material, catalog) == before
 
 
+def test_a_changed_reference_is_refused_after_a_cached_walk(catalog):
+    """The starting-hash check comes before the cache lookup."""
+    material = _revised_twice()
+    reference = split.pre_split_bytes(material, root=catalog)
+    prior_revision_bytes(reference, material, catalog)
+    with pytest.raises(ValueError, match="revision reference changed"):
+        prior_revision_bytes(reference + b" ", material, catalog)
+
+
+def test_an_earlier_revision_off_its_digest_is_refused_after_a_cached_walk(
+    catalog,
+):
+    """Every revision's content digest is checked on a cache hit too."""
+    material = _revised_twice()
+    reference = split.pre_split_bytes(material, root=catalog)
+    prior_revision_bytes(reference, material, catalog)
+    ledger = read_ledger(catalog)
+    first = next(r for r in ledger["revisions"] if r["material"] == material)
+    first["reason"] = first["reason"][:-1] + (
+        "?" if first["reason"][-1] != "?" else "!"
+    )
+    (catalog / LEDGER).write_text(ledger_text(ledger))
+    with pytest.raises(ValueError, match="differs from its content digest"):
+        prior_revision_bytes(reference, material, catalog)
+
+
 @pytest.mark.parametrize("revised", [True, False])
 def test_a_changed_receipt_binding_is_seen_after_a_cached_recovery(catalog, revised):
     material = _revised_twice() if revised else _unrevised()
