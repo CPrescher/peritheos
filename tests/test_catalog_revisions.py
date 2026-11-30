@@ -925,7 +925,8 @@ def test_an_added_bound_must_contain_the_data_span(pristine):
                 identifier,
                 ["validity", "temperature_k"],
                 ABSENT,
-                [min(low, reference), high - 0.5 * (high - low) - 1.0],
+                # Leaves the low end of the data span outside.
+                [low + 1.0, high + 100.0],
             )
         ],
     )

@@ -35,7 +35,7 @@ from peritheos._eosmat_audit import (
 from peritheos._eosmat_format import format_audit, format_eosmat
 from peritheos.eosmat import list_material_documents
 from peritheos.errors import EosmatError
-from peritheos.materials import _material_from_eosmat
+from peritheos.materials import _closed_interval, _material_from_eosmat
 from scripts.apply_record_text import revise_datasets, revise_material, revise_record
 from scripts.split_eosmat_audits import (
     CHECK_TEXT_BINDING_FIELDS,
@@ -225,9 +225,32 @@ def _corrected_indices(material):
     return binding.get("statement_corrections", [])
 
 
-def _without_text_revision(document, material):
-    """A merged document with the post-split text revisions undone."""
+def _undo_single_range(document, material):
+    from scripts.split_eosmat_audits import restore_single_range
+
     result = copy.deepcopy(document)
+    for index, entry in _single_range_entries(material):
+        restore_single_range(result["eos_records"][index], entry)
+    return result
+
+
+def _single_range_entries(material):
+    binding = json.loads(RECEIPT.read_bytes())["materials"].get(material, {})
+    return binding.get("single_range", [])
+
+
+def _without_text_revision(document, material, single_range=True):
+    """A merged document with the post-split text revisions undone.
+
+    The single-range migration, the latest layer, is undone first (a v3 or v4
+    export already states the range in the legacy fields: ``single_range``
+    false).
+    """
+    result = (
+        _undo_single_range(document, material)
+        if single_range
+        else copy.deepcopy(document)
+    )
     for index in _corrected_indices(material):
         del result["eos_records"][index]["statement_corrections"]
     if _material_text_bound(material):
@@ -239,7 +262,42 @@ def _without_text_revision(document, material):
     return result
 
 
+def _replay_single_range(material, record_bytes, audit_bytes):
+    """Apply the bound single-range migration to split files.
+
+    The migration is planned on the files (scripts/migrate_single_range.py);
+    its binding entries must be the receipt's.
+    """
+    import tempfile
+
+    from scripts.migrate_single_range import plan_material
+
+    entries = _single_range_entries(material)
+    if not entries:
+        return record_bytes, audit_bytes
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        for relative, content in (
+            (f"peritheos/data/materials/{material}.eosmat", record_bytes),
+            (f"peritheos/data/audits/{material}.audit.json", audit_bytes),
+        ):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_bytes(content)
+        plan = plan_material(root, material, None)
+    assert not plan.refused and plan.files is not None, plan.refused
+    assert plan.entries == entries
+    return plan.files
+
+
 def _replay_text_revision(material, record_bytes, audit_bytes):
+    """Apply the bound revisions to freshly split files: text revisions, then
+    the single-range migration (:func:`_replay_single_range`).
+    """
+    record_bytes, audit_bytes = _replay_texts(material, record_bytes, audit_bytes)
+    return _replay_single_range(material, record_bytes, audit_bytes)
+
+
+def _replay_texts(material, record_bytes, audit_bytes):
     """Apply the bound text revision to freshly split files.
 
     The revised text is taken from the committed record file; the stored
@@ -252,7 +310,9 @@ def _replay_text_revision(material, record_bytes, audit_bytes):
     corrections = _corrected_indices(material)
     if not indices and not check_texts and not material_text and not corrections:
         return record_bytes, audit_bytes
-    current = merged_document(material)
+    # The text as it was before the single-range migration, which is replayed
+    # after the text revisions.
+    current = _undo_single_range(merged_document(material), material)
     document, sidecar = json.loads(record_bytes), json.loads(audit_bytes)
     if material_text:
         block = current["superseded_material_text"]
@@ -487,7 +547,9 @@ def test_compatibility_exports_contain_the_full_evidence():
                         if r["identifier"] == identifier
                     )
                     assert record["default_for"] == category
-        dioptas = _without_text_revision(get_material_document(material), material)
+        dioptas = _without_text_revision(
+            get_material_document(material), material, single_range=False
+        )
         assert _default_flags_as_selection(dioptas) == _default_flags_as_selection(
             convert_eosmat(before, version=3, legacy_uncertainty_units=False)
         )
@@ -545,13 +607,20 @@ def test_bundled_records_evaluate_identical_pressures_before_and_after():
             assert old.parameter_error_confidence == new.parameter_error_confidence
             assert old.parameter_covariance == new.parameter_covariance
             assert old.covariance_parameters == new.covariance_parameters
+            stated = new.validity
             if "superseded_record_text" in new.audit:
                 # Only the validity notes text may have been revised.
                 stored = new.audit["superseded_record_text"]
                 notes = stored.get("validity_notes", list(new.validity.notes)) or ()
-                assert old.validity == replace(new.validity, notes=tuple(notes))
-            else:
-                assert old.validity == new.validity
+                stated = replace(stated, notes=tuple(notes))
+            if not new.is_thermal:
+                # Accepted only at temperature_ref: the single-range migration
+                # drops a temperature bound that admits it.
+                reference = np.asarray(new.reference_temperature)
+                assert bool(_closed_interval(reference, old.validity.temperature_k))
+                assert bool(_closed_interval(reference, stated.temperature_k))
+                stated = replace(stated, temperature_k=old.validity.temperature_k)
+            assert old.validity == stated
             assert old.is_default == new.is_default
             assert old.equation_kind == new.equation_kind
             assert old.reproduction == new.reproduction

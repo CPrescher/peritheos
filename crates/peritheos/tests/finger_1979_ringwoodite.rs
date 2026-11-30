@@ -37,10 +37,9 @@ fn installed_finger_static_curve_keeps_its_reference_and_metadata() {
         raw["validity"]["pressure_gpa"],
         serde_json::json!([0.0, 4.0])
     );
-    assert_eq!(
-        raw["validity"]["temperature_k"],
-        serde_json::json!([296.15, 296.15])
-    );
+    // An isothermal record accepts only temperature_ref; its stated range
+    // has no temperature bound (single-range form).
+    assert!(raw["validity"].get("temperature_k").is_none());
     assert!(raw.get("thermal").is_none());
     let restored = load_eosmat_str(&material.to_json().unwrap()).unwrap();
     assert_eq!(restored.document, material.document);

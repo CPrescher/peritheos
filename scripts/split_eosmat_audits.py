@@ -175,8 +175,10 @@ def restore_single_range(record: dict, entry: Mapping[str, Any]) -> None:
     range is removed while it still equals that range; a dropped bound is put
     back. The ``validity`` keys return to their canonical order. The record's
     ``range_evidence.legacy_validity`` must state the same ``created`` or
-    dropped bound as ``entry`` (``ValueError`` otherwise).
+    dropped bound as ``entry`` (``ValueError`` otherwise); a record without
+    ``range_evidence`` (a historical export) is not compared.
     """
+    in_single_form = RANGE_EVIDENCE_KEY in record
     evidence = record.pop(RANGE_EVIDENCE_KEY, None) or {}
     stated = evidence.get(LEGACY_VALIDITY_KEY)
     expected = (
@@ -186,7 +188,9 @@ def restore_single_range(record: dict, entry: Mapping[str, Any]) -> None:
         if "temperature_k" in (entry.get("dropped") or {})
         else None
     )
-    if stated != expected:
+    # A historical export already states the legacy fields and carries no
+    # range_evidence; there is nothing to compare.
+    if in_single_form and stated != expected:
         raise ValueError(
             f"{record.get('identifier')}: range_evidence.legacy_validity "
             f"{json.dumps(stated)} disagrees with the single_range binding entry "
