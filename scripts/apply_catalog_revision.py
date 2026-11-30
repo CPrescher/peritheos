@@ -115,6 +115,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
     bundled_audit_reference,
     check_block,
     compact_entry,
+    data_span,
     expand_entry,
     merge_audit,
 )
@@ -1423,9 +1424,17 @@ BARE_MEANS = {"error": None, "fixed": False}
 def _uncontained(
     record: Mapping[str, Any], bound: str, verb: str = "does not contain"
 ) -> str | None:
-    """Why ``validity.<bound>`` fails to contain the matching stated range."""
+    """Why ``validity.<bound>`` fails to contain the matching data span.
+
+    The span is the legacy experimental range, or on a record in the
+    single-range form its ``range_evidence`` copy (``record`` then holds its
+    audit entry merged in).
+    """
     stated = {b: s for s, b in NEW_VALIDITY_BOUNDS.items()}.get(bound)
-    span = record.get(stated) if stated else None
+    span = data_span(record, stated) if stated else None
+    if stated and record.get(stated) is None and span is not None:
+        name = "data_" + stated.split("_", 1)[1].replace("_range", "")
+        stated = f"{RANGE_EVIDENCE_KEY}.{name}"
     validity = record.get("validity")
     value = validity.get(bound) if isinstance(validity, dict) else None
     if not (isinstance(span, list) and len(span) == 2 and isinstance(value, list)):
@@ -1446,9 +1455,15 @@ def _check_new_validity(record: Mapping[str, Any], where: str) -> None:
     """A created validity object bounds every stated range and contains it."""
     validity = record["validity"]
     for stated, bound in NEW_VALIDITY_BOUNDS.items():
-        span = record.get(stated)
-        if span is None or (bound == "temperature_k" and not _thermal(record)):
+        if bound == "temperature_k" and not _thermal(record):
             # An isothermal or Hugoniot record accepts only temperature_ref.
+            continue
+        span = record.get(stated)
+        if span is None:
+            # A data span kept in range_evidence (single-range form) was not
+            # enforced; a bound set now must still contain it.
+            if bound in validity:
+                _check_contains(record, bound, where)
             continue
         if bound not in validity:
             raise Refused(
@@ -1865,9 +1880,10 @@ def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict
         _apply_to_files(document, sidecar, [operation])
         forward.append(operation)
     for identifier in created:
-        _check_new_validity(records[identifier], identifier)
+        _check_new_validity({**records[identifier], **audit(identifier)}, identifier)
     for identifier, bound in added_bounds:
-        _check_contains(records[identifier], bound, identifier)
+        # The data span may be in the sidecar (single-range form).
+        _check_contains({**records[identifier], **audit(identifier)}, bound, identifier)
     for identifier in dict.fromkeys(o["record"] for o in forward):
         paths = [o["path"] for o in forward if o["record"] == identifier]
         _check_record(
