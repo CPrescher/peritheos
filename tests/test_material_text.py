@@ -33,6 +33,7 @@ from scripts.split_eosmat_audits import (
     pre_split_view,
     verify_catalog,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER
 from tests.test_catalog_revisions import (
     HAS_TEXT_BASE,
     SIDERITE,
@@ -41,6 +42,7 @@ from tests.test_catalog_revisions import (
     add_request,
     apply,
     assert_history,
+    assert_tree_but_text_ledger,
     record_text_failures,
     repo,  # noqa: F401 - fixture
     undo,
@@ -136,6 +138,8 @@ def _catalog_copy(root, materials):
     target = root / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     # Notes and dataset text already revised in the bundled catalog go back to
     # their stored originals first, so the copy starts without a material block.
     plan = tool.Plan()
@@ -374,7 +378,7 @@ def test_notes_rewrite_then_catalog_revision_then_undo(repo):  # noqa: F811
     _all_verifies_pass(repo)
     previous = json.loads(original[f"peritheos/data/materials/{SIDERITE}.eosmat"])
     _rewrite(repo, SIDERITE, previous["notes"], "2026-11-29")
-    assert _tree(repo) == original
+    assert_tree_but_text_ledger(repo, original, [SIDERITE] * 2)
 
 
 def test_catalog_revision_then_notes_rewrite_then_undo(repo):  # noqa: F811
@@ -392,7 +396,7 @@ def test_catalog_revision_then_notes_rewrite_then_undo(repo):  # noqa: F811
     _all_verifies_pass(repo)
     previous = json.loads(original[f"peritheos/data/materials/{SIDERITE}.eosmat"])
     _rewrite(repo, SIDERITE, previous["notes"], "2026-11-29")
-    assert _tree(repo) == original
+    assert_tree_but_text_ledger(repo, original, [SIDERITE] * 2)
 
 
 def test_a_lazily_loaded_material_exports_its_superseded_material_text():

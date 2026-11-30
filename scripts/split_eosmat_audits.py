@@ -33,6 +33,11 @@ top-level ``superseded_material_text`` block (source text under ``source``,
 dataset text under ``datasets``); the binding then holds
 ``"superseded_material_text": true`` and recovery restores that text first.
 
+Recovery puts every stored text original back, so it does not see the
+current wording of revised text. The text ledger ``docs/data/
+text-revisions.json`` binds that wording (``scripts/text_revisions.py``);
+``--verify`` checks it too.
+
 A statement in a record's audit trail that a later catalog revision made
 false is never edited; ``scripts/apply_statement_corrections.py`` adds a dated
 entry to the record's ``statement_corrections`` sidecar block instead. Its
@@ -1001,8 +1006,11 @@ def verify_catalog(root: Path = ROOT) -> int:
         if _sha(original) != binding["before_sha256"]:
             raise ValueError(f"EOSMAT audit split predecessor not reached: {material}")
     from scripts.catalog_revisions import check_bindings
+    from scripts.text_revisions import verify as text_failures
 
-    failures = check_bindings(root)
+    # Recovery puts the stored originals back; the text ledger binds the
+    # current wording of every reworded field.
+    failures = check_bindings(root) + text_failures(root)
     if failures:
         raise ValueError("; ".join(failures))
     return len(receipt["materials"])

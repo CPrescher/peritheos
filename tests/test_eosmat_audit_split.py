@@ -56,6 +56,7 @@ from scripts.split_eosmat_audits import (
     split_material,
     verify_catalog,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER
 from tests.catalog_state import added_records
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -773,6 +774,8 @@ def _split_catalog_copy(tmp_path, materials):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     return target
 
 

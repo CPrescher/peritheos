@@ -119,9 +119,15 @@ Usage::
     python scripts/apply_check_text.py --verify
 
 Every changed record's resulting ``check.warning`` is printed, in the dry run
-too. ``--verify`` confirms that every bundled ``check`` block equals its
+too. Each run appends one entry per changed material to the text ledger
+``docs/data/text-revisions.json`` (``scripts/text_revisions.py``; ``--date``
+dates it) with the digest of every changed field's new value, and is refused
+when a material it changes holds wording the ledger does not bind.
+
+``--verify`` confirms that every bundled ``check`` block equals its
 derivation from the merged sidecar (so ``source_note``, ``warning`` and
-``warning_reason`` are current), that every material holding a bound field
+``warning_reason`` are current), that every field with a bound original holds
+the value the text ledger binds, that every material holding a bound field
 still recovers its pre-split file exactly and that the ledger's
 ``usage_recommendation`` and ``recommendation_reason`` copies equal the
 sidecars. This is not an installed-package tool.
@@ -131,6 +137,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import datetime
 import json
 import sys
 from collections.abc import Iterable, Mapping
@@ -153,6 +160,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
 )
 from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
+from scripts import text_revisions  # noqa: E402
 from scripts.apply_record_text import (  # noqa: E402
     FORBIDDEN_TEXT,
     LEDGER,
@@ -729,15 +737,19 @@ def plan_changes(
 
 
 def build_changes(
-    plan: Plan, root: Path = ROOT
+    plan: Plan, root: Path = ROOT, date: str | None = None
 ) -> tuple[dict[str, tuple[bytes, bytes]], dict | None, dict[Path, str], dict]:
     """Compute and verify every file a plan writes, without writing.
 
     Returns the new record and sidecar bytes per material, the new receipt
-    (``None``: no split material changes), the ledger files by path and each
-    changed record's resulting ``check.warning`` by material and record.
-    Raises ``ValueError`` if anything would not verify, including a pre-split
-    file that would no longer be recovered exactly.
+    (``None``: no split material changes), the ledger files by path (the
+    refit ledger and its page, and the text ledger ``docs/data/
+    text-revisions.json`` with one entry, dated ``date`` (default: today),
+    per material whose check text changed) and each changed record's
+    resulting ``check.warning`` by material and record. Raises ``ValueError``
+    if anything would not verify, including a pre-split file that would no
+    longer be recovered exactly, or if a material's current wording is not
+    the one the text ledger binds.
     """
     receipt = _receipt(root)
     bindings = receipt.get("materials", {})
@@ -747,8 +759,15 @@ def build_changes(
     files: dict[str, tuple[bytes, bytes]] = {}
     new_rows: dict[str, dict] = {}
     warnings: dict[str, dict[str, Any]] = {}
+    date = date or datetime.date.today().isoformat()
+    failures = text_revisions.verify(root, plan.changes)
+    if failures:
+        raise ValueError("; ".join(failures))
+    text_ledger = text_revisions.read_ledger(root)
+    bound_entries = len(text_ledger["revisions"])
     for material, changes in plan.changes.items():
         document, sidecar = _read(root, material)
+        texts_before = text_revisions.current_texts(document, sidecar)
         originals = _originals(bindings.get(material, {}))
         try:
             material_rows, warnings[material] = _revise_material(
@@ -757,6 +776,19 @@ def build_changes(
         except _Refused as error:
             raise ValueError(f"{material}: {error}") from None
         new_rows.update(material_rows)
+        text_ledger = text_revisions.appended(
+            text_ledger,
+            [
+                text_revisions.new_entry(
+                    text_ledger,
+                    material,
+                    date,
+                    text_revisions.CHECK_TOOL,
+                    texts_before,
+                    text_revisions.current_texts(document, sidecar),
+                )
+            ],
+        )
         record_text = format_eosmat(document)
         audit_text = format_audit(sidecar)
         validate_eosmat_document(json.loads(record_text))
@@ -778,10 +810,16 @@ def build_changes(
             root / LEDGER: json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
             root / LEDGER_MARKDOWN: render_markdown(ledger, root=root),
         }
+    if len(text_ledger["revisions"]) != bound_entries:
+        ledger_texts[root / text_revisions.LEDGER] = text_revisions.ledger_text(
+            text_ledger
+        )
     return files, new_receipt, ledger_texts, warnings
 
 
-def apply_plan(plan: Plan, root: Path = ROOT) -> dict[str, dict[str, Any]]:
+def apply_plan(
+    plan: Plan, root: Path = ROOT, date: str | None = None
+) -> dict[str, dict[str, Any]]:
     """Write the planned changes, regenerate ``check``, bind and verify.
 
     Every material's new files, the receipt binding and the ledger copies are
@@ -789,7 +827,7 @@ def apply_plan(plan: Plan, root: Path = ROOT) -> dict[str, dict[str, Any]]:
     written only when the whole plan is valid, so a failure leaves the tree
     untouched. Returns each changed record's resulting ``check.warning``.
     """
-    files, new_receipt, ledger_texts, warnings = build_changes(plan, root)
+    files, new_receipt, ledger_texts, warnings = build_changes(plan, root, date)
     for material, (record_bytes, audit_bytes) in files.items():
         record_path, audit_path = _paths(root, material)
         record_path.write_bytes(record_bytes)
@@ -899,6 +937,9 @@ def verify(root: Path = ROOT) -> tuple[int, list[str]]:
     from scripts.catalog_revisions import check_bindings
 
     failures: list[str] = check_bindings(root)
+    # The curated check texts are those the text ledger binds; recovery below
+    # puts the bound originals back.
+    failures.extend(text_revisions.verify(root))
     curated = 0
     bound = _receipt(root).get("materials", {})
     rows = _ledger_rows(_ledger(root))
@@ -978,6 +1019,11 @@ def main(argv: list[str] | None = None) -> int:
         help="rederive every bundled check block; only check.why may change",
     )
     parser.add_argument("--report", type=Path, help="write a JSON report")
+    parser.add_argument(
+        "--date",
+        default=datetime.date.today().isoformat(),
+        help="date of the text-ledger entries",
+    )
     arguments = parser.parse_args(argv)
     if arguments.refresh_why:
         if arguments.batches or arguments.allow or arguments.verify:
@@ -1021,7 +1067,11 @@ def main(argv: list[str] | None = None) -> int:
         ("Would change", "WOULD-CHANGE") if arguments.check else ("Changed", "CHANGED")
     )
     try:
-        warnings = build_changes(plan)[3] if arguments.check else apply_plan(plan)
+        warnings = (
+            build_changes(plan, date=arguments.date)[3]
+            if arguments.check
+            else apply_plan(plan, date=arguments.date)
+        )
     except ValueError as error:
         print(f"FAILED {error}; nothing was written.")
         return 1
