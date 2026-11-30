@@ -535,11 +535,12 @@ _SHARED_PLANS: list[Path] = []
 def _shared_plans(request, tmp_path_factory):
     base = tmp_path_factory.getbasetemp()
     # Only a real xdist worker shares its parent: the run's base temporary
-    # directory, made fresh for each run. Anywhere else (no workers, or a
-    # nested run that merely inherited PYTEST_XDIST_WORKER) the answers stay
-    # in this session's own temporary directory.
+    # directory, made fresh for each run (a worker's own is popen-<id> in it).
+    # Anywhere else (no workers, or a nested run that merely inherited
+    # PYTEST_XDIST_WORKER) the answers stay in this session's own directory.
     worker = getattr(request.config, "workerinput", {}).get("workerid")
-    shared = base.parent if worker is not None and base.name == worker else base
+    real = worker is not None and base.name == f"popen-{worker}"
+    shared = base.parent if real else base
     directory = shared / "candidate-plans"
     directory.mkdir(exist_ok=True)
     _SHARED_PLANS[:] = [directory]
