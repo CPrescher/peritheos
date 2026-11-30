@@ -1309,7 +1309,7 @@ fn why_says_what_differs_in_plain_words() {
         "similar_criterion": "objective_minimum"
     }]));
     undetermined["eos_records"][0]["evidence"]["reproduction"]["assessment"]["fit"] =
-        json!({"published_rmse_gpa": 3.177925437107045, "rmse_gpa": 0.9414942399220609});
+        json!({"published_rmse_gpa": 3.177_925_437_107_045, "rmse_gpa": 0.941_494_239_922_060_9});
     assert_eq!(
         why(&undetermined).as_deref(),
         Some(
