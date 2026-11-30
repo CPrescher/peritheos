@@ -174,8 +174,10 @@ All notable changes to Peritheos are documented here. The project follows
   Jacobian, bound-active coefficients); `--check` compares their refit RMSE
   and reduced chi-square to 1e-3 relative. Their reports keep the curve
   figure (source curve, refit minimum by its RMS) and drop the coefficient
-  figures, and `scripts.generate_reconstruction_reports --check` now fails on
-  any figure no record produces. The saved rows and the records' assessments
+  figures; the reports index counts them among the records with a stored
+  coefficient or objective comparison.
+  `scripts.generate_reconstruction_reports --check` now fails on any figure
+  no record produces. The saved rows and the records' assessments
   change with a reassessment of the two records.
 - A catalog revision can change a record that
   `docs/data/uncertainty-reconstruction-inputs.json` pins by digest: the pin

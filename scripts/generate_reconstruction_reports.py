@@ -657,6 +657,10 @@ def generated_outputs(root: Path = ROOT, *, plots: bool = True) -> dict[Path, by
                         figure = comparison_svg(assessment)
                     assert figure is not None
                     outputs[relative] = figure
+            elif (
+                assessment.get("fit", {}).get("refit_coefficients") == "not_determined"
+            ):
+                count += 1  # compared by its objective (objective-minimum rule)
         outputs[Path(material + ".md")] = report_page(
             document, root=root, comparisons=comparisons
         ).encode()
@@ -700,7 +704,7 @@ def generated_outputs(root: Path = ROOT, *, plots: bool = True) -> dict[Path, by
         + " |",
         "",
         f"{total_curves} of {total_coefficients} records with a stored coefficient "
-        "comparison have curve/residual plots, including "
+        "or objective comparison have curve/residual plots, including "
         f"{len(partials)} explicitly partial replays listed below.",
     ]
     if partials:

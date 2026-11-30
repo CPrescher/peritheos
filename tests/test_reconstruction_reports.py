@@ -32,7 +32,11 @@ from scripts.generate_reconstruction_reports import (
     illustrated_mentions,
     report_page,
 )
-from scripts.reconstruction_figures import current_curve, curve_svg
+from scripts.reconstruction_figures import (
+    current_curve,
+    current_objective_curve,
+    curve_svg,
+)
 from scripts.reconstruction_links import DOCS_URL, report_links
 from scripts.reconstruction_plot_data import curve_comparison
 from scripts.report_numbers import value_error
@@ -287,14 +291,18 @@ def test_every_bundled_link_opens_its_record_and_each_graph_matches_its_input():
     records = charts = curves = 0
     outputs = generated_outputs(plots=False)
     index = outputs[Path("index.md")].decode()
-    # Every record with a stored coefficient comparison has curve plots; 494
-    # of them were curated before the catalog revision ledger.
+    # Every record with a stored coefficient or objective comparison has curve
+    # plots; 494 of them were curated before the catalog revision ledger.
     added = added_records()
     documents = [
         load_eosmat(p)
         for p in sorted((ROOT / "peritheos/data/materials").glob("*.eosmat"))
     ]
-    replayed = re.search(r"(\d+) of (\d+) records with a stored coefficient", index)
+    replayed = re.search(
+        r"(\d+) of (\d+) records with a stored coefficient or objective "
+        r"comparison have curve/residual plots",
+        index,
+    )
     assert replayed is not None and replayed[1] == replayed[2]
     assert (
         int(replayed[1])
@@ -367,9 +375,18 @@ def test_every_bundled_link_opens_its_record_and_each_graph_matches_its_input():
                 curve = figure.with_stem(figure.stem + "-curves")
                 assert current_curve(curve.read_bytes(), comparison)
                 curves += int(record["identifier"] not in added)
+            elif assessment["fit"].get("refit_coefficients") == "not_determined":
+                # Compared by its objective: a curve figure, no coefficient chart.
+                comparison, reason = curve_comparison(document, record)
+                assert comparison is not None, (record["identifier"], reason)
+                curve = figure.with_stem(figure.stem + "-curves")
+                assert current_objective_curve(curve.read_bytes(), comparison)
+                assert f"figures/{curve.name}" in page
+                curves += int(record["identifier"] not in added)
             records += int(record["identifier"] not in added)
-    # Counts of the records curated before the catalog revision ledger.
-    assert records == 687 and charts == curves == 494
+    # Counts of the records curated before the catalog revision ledger; the
+    # two diamond double-Debye records have curves but no coefficient chart.
+    assert records == 687 and charts == 492 and curves == 494
     for light in (ROOT / "docs/reconstruction-reports/figures").glob("*.svg"):
         if not light.stem.endswith("-dark"):
             dark = light.with_name(Path(dark_path(light.name)).name)
