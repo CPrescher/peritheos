@@ -114,11 +114,9 @@ blocks `pressure_calibration`, `evidence`, `superseded_record_text` and
 | `thermal` | no | object | Thermal-pressure component; see [Thermal component](#thermal-component). |
 | `parameter_error_confidence` | no | number in (0, 1) or `null` | Two-sided confidence of the printed error half-widths; see [Parameters](#parameters). |
 | `parameter_covariance` | no | object or `null` | `parameter_order` and square `matrix`; see [Covariance](#covariance). |
-| `validity` | no | object | The stated envelope of the record: `pressure_gpa` (GPa), `temperature_k` (K), `volume_ratio` (V/V0), each `[low, high]`, and `notes` (array of text). |
-| `experimental_pressure_range_gpa` | no | `[low, high]` GPa | Pressure span of the data behind the fit. |
-| `experimental_temperature_range_k` | no | `[low, high]` K | Temperature span of the data behind the fit. |
-| `pressure_range_status` | no | enum | Where the pressure span comes from: `reported_exactly` (endpoints printed in the source), `reported_qualitatively` (source states the span without exact endpoints), `theoretical` (calculated states) or `reference_parameterization` (span of a reference or database parameterization, not of one experimental fit). |
+| `validity` | no | object | The record's one stated range; see [The stated range](#the-stated-range). `pressure_gpa` (GPa), `temperature_k` (K, thermal records), `volume_ratio` (V/V0), each `[low, high]`, at least one of them; `pressure_basis` (how the pressure endpoints were obtained) and `notes` (array of text). |
 | `range_provenance` | no | object or text | Source locations behind the ranges, usually keyed `pressure` and `temperature`. |
+| `experimental_pressure_range_gpa`, `experimental_temperature_range_k`, `pressure_range_status` | no | | Legacy range fields of older files; see [Legacy range fields](#legacy-range-fields). New records use `validity`. |
 | `determination_method` | no | enum | How the coefficients were determined: `experimental`, `theoretical`, `hybrid` or `unknown` (the reader's value when absent). Defined in [Material catalog](catalog.md#eos-record-categories). |
 | `record_kind` | no | enum | `published`, `refit`, `derived` or `diagnostic` ([record origin](eos-labels.md#record-origin)). The validator treats absence as `published`; `create_eosmat` writes `diagnostic`. A `refit` needs `fit_provenance` (in `evidence` or the sidecar); a `derived` record needs `derivation`. |
 | `notes` | no | text | Record-specific qualifications. |
@@ -156,31 +154,76 @@ evidence blocks (`scientific_validation`, `parameter_provenance`,
 Their parameters and equations are in [EOS models](models.md) and the
 [equation reference](equation-reference.md). An unknown model is an error.
 
-### Which range the reader uses
+### The stated range
 
-`EOSRecord.validity` is the envelope used by `within_calibration_range()` and
-by evaluation with `check_validity=True`:
+A record states one range, its `validity` object. For a 300 K isotherm
+fitted to data up to 30 GPa:
 
-- When the record has a `validity` object, only that object is used. A range it
-  omits is unbounded (temperature: any positive value), even if the record
-  gives an experimental range for that quantity.
-- Without `validity`, the envelope is `experimental_pressure_range_gpa` and
-  `experimental_temperature_range_k`; a missing one is unbounded.
+```json
+"validity": {"pressure_gpa": [0, 30], "pressure_basis": "reported_exactly"}
+```
 
-Catalog search (`search_eos_records`) instead takes each quantity separately:
-`validity`, else the experimental range, else, for the temperature of an
-isothermal record, `temperature_ref`. A quantity with no range never matches a
-range query. Write `validity` with every quantity you want enforced.
+A thermal record adds its temperature span, for example
+`"temperature_k": [300, 2000]`. An isothermal or Hugoniot record has no
+temperature range to state: it accepts only its `temperature_ref`, and any
+other temperature is an error with or without a range. `volume_ratio` bounds
+V/V0 where the source states compressions rather than pressures. The object
+must give at least one of the three bounds: writing a v5 file refuses a
+`validity` that holds only notes. A quantity without a bound is unbounded
+(temperature: any positive value).
 
-Every stated range (`validity`, `experimental_pressure_range_gpa`,
-`experimental_temperature_range_k`) is the envelope of the published fit or of
-its observations. It is not a phase-stability field and does not license
-extrapolation; records do not repeat this.
+`pressure_basis` says how the pressure endpoints were obtained:
+`reported_exactly` (printed in the source), `reported_qualitatively` (the
+source states the span without exact endpoints), `theoretical` (calculated
+states) or `reference_parameterization` (the span of a reference or database
+parameterization, not of one experimental fit). It requires `pressure_gpa`.
+`notes` explain a bound, for example why it differs from the data.
 
-One exception is stated here, once: a `validity` temperature range may start
-at the reference temperature `temperature_ref` when that lies below the lowest
-observation, so that a thermal record can be evaluated at its own reference
-state. The experimental range keeps the span of the data.
+`EOSRecord.validity` is this range as loaded. `within_calibration_range()`,
+evaluation with `check_validity=True` and catalog search
+(`search_eos_records`) all use it, so search finds a record exactly where a
+checked evaluation accepts it. A quantity with no bound never matches a range
+query; the temperature of an isothermal or Hugoniot record is its
+`temperature_ref`.
+
+A stated range is the envelope of the published fit or of its observations
+and does not license extrapolation. Bundled records follow these conventions,
+stated here once and not repeated in records:
+
+- A measured or fixed ambient V0 puts 0 GPa inside the range, so the lower
+  pressure bound may be 0 GPa above which the lowest compressed datum lies.
+- A thermal range may start at `temperature_ref` when that lies below the
+  lowest observation, so the record can be evaluated at its reference state.
+  A thermal range may also exclude `temperature_ref` when the fit used only
+  high-temperature data and took its reference-isotherm parameters from
+  other work; evaluation at `temperature_ref` with `check_validity=True` then
+  fails.
+- Where the source names an application or stability interval narrower than
+  its calculated or observed span, or a recommended domain wider than the
+  data (a pressure scale extended by modelled or shock states), the record
+  may state that interval; `validity.notes` names it as such.
+
+Where the stated range differs from the span of the data, a bundled record
+keeps that span in its audit sidecar ([`range_evidence`](#audit-sidecar)).
+
+### Legacy range fields
+
+Files written before the single `validity` object may also state
+`experimental_pressure_range_gpa` and `experimental_temperature_range_k`
+(`[low, high]`, the span of the data behind the fit) and
+`pressure_range_status` (the codes of `pressure_basis`). Readers accept them
+in every version with their original meaning:
+
+- When the record has a `validity` object, only that object is enforced; a
+  quantity it omits is unbounded even if an experimental range gives it.
+- Without `validity`, the experimental ranges are enforced; a missing one is
+  unbounded.
+
+A record may not give both `pressure_range_status` and
+`validity.pressure_basis`. Saving keeps the fields as they are. A v3 or v4
+export writes `validity.pressure_basis` as `pressure_range_status`, the name
+older readers know. Readers of every version also still accept a `validity`
+object without a bound (it enforces nothing).
 
 ## Parameters
 
@@ -395,7 +438,7 @@ Rules:
   `fit_input_inventory`, `network_reconstruction_audit`, `reproduction_audit`,
   `numerical_reproduction`, `validation_selection`, `migration_corrections`,
   `scope_history`, `author_input_followup`, `superseded_record_text` and
-  `statement_corrections`. Each keeps its inline meaning.
+  `statement_corrections` and `range_evidence`. Each keeps its inline meaning.
 - A record uses its entry when `check.audit` names it and the record holds none
   of these blocks inline. The path is resolved relative to the record file; the
   fragment must equal the record identifier.
@@ -410,6 +453,14 @@ revision under the [record text standard](record-text-standard.md) replaced:
 absent), with the revision date `superseded_on`. A later revision never
 overwrites a stored original, and the block never changes how the record is
 read.
+
+`range_evidence` keeps the span of the data behind a fit whose record states
+only its `validity` range: `data_pressure_gpa` and `data_temperature_k`
+(`[low, high]`, the former `experimental_pressure_range_gpa` and
+`experimental_temperature_range_k`, verbatim), and `pressure_basis` where it
+describes this data span rather than `validity.pressure_gpa`. Bundled records
+keep it also where it equals the stated range. It never changes how the
+record is read; the record overview shows it as the data range.
 
 `superseded_material_text` does the same for the material's top-level `notes`,
 for `source.pattern_qualification` (the qualification of a calculated

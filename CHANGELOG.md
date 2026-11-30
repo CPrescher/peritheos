@@ -7,6 +7,30 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### EOSMAT v5
 
+- State one range per record: `validity`. It takes the pressure basis
+  (`pressure_basis`, the codes of the former top-level
+  `pressure_range_status`) and must give at least one bound when a v5 file is
+  written; `save_eosmat`, v5 conversion and Rust serialization refuse a
+  `validity` object that holds only notes. Readers still accept the legacy
+  `experimental_pressure_range_gpa`, `experimental_temperature_range_k` and
+  `pressure_range_status`, and an unbounded `validity` object, in every
+  version and with their old meaning, so existing files load and enforce
+  exactly as before. v3/v4 exports write `pressure_basis` as
+  `pressure_range_status`. New v5 exports of programmatic records no longer
+  repeat `validity` as experimental ranges. The audit block `range_evidence`
+  keeps the span of the data behind a fit (`data_pressure_gpa`,
+  `data_temperature_k`) and is shown as the data range in the record
+  overview.
+- Catalog search uses the range `check_validity=True` enforces
+  (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
+  ranges, so search and checked evaluation never disagree; an isothermal or
+  Hugoniot record is found at its reference temperature only.
+- Add the repository tools `scripts/migrate_single_range.py`, which moves
+  bundled records to the single range without changing enforcement (bound in
+  the audit-split receipt as `single_range`), and
+  `scripts/check_single_range.py`, which compares every record's enforced
+  range in two catalogs.
+
 - Standardize file errors to their parameter units and covariance entries to
   the product of their parameter units. V5 uses the existing readable native
   layout without uncertainty unit-switch fields. New authoring defaults to v5;

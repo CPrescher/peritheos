@@ -85,16 +85,17 @@ belongs in the sidecar (keys under `records.<record id>`):
 | Audit dates | `evidence.scientific_validation.audit_date` |
 | Curation history, related Peritheos models, the replaced wording itself | `superseded_record_text` (kept verbatim by the apply tool) |
 
-**`validity.notes`.** Only in a record that has a `validity` object; a
-`validity` object replaces the experimental ranges as the enforced envelope
-([Which range the reader uses](eosmat-reference.md#which-range-the-reader-uses)),
-so a note never creates one: in a record without it, range facts go in
+**`validity.notes`.** Only in a record whose `validity` object states a
+bound ([The stated range](eosmat-reference.md#the-stated-range)); a note never
+creates the object: in a record without a stated range, range facts go in
 `notes`. Only statements about the range: why a bound differs
-from the paper's headline number; where data are sparse inside the rectangle
+from the paper's headline number or from the data span (which the sidecar's
+`range_evidence` keeps); that a bound is the source's application, stability
+or recommended domain; where data are sparse inside the rectangle
 (e.g. "Thermal data cover 92.7-148.9 GPa only"); a usage restriction on the
-domain ("Not for the mixed-spin region"). Never: the range itself; the generic
-envelope statement (section 5); anything that is not about the range (move it
-to `notes`).
+domain ("Not for the mixed-spin region"). Never: the range itself or the data
+span as numbers; a convention stated once in the reference (section 5);
+anything that is not about the range (move it to `notes`).
 
 **`thermal.notes`.** Which variant of the paper's thermal model, and
 integration or reference conventions. Never thermal parameters or their errors.
@@ -169,9 +170,11 @@ unexplained.
 A caveat that holds for every record is stated once and not repeated in
 records:
 
-- A stated range is the published fit or observation envelope, not a
-  phase-stability field or an extrapolation guarantee
-  ([Which range the reader uses](eosmat-reference.md#which-range-the-reader-uses)).
+- A stated range is the published fit or observation envelope, not an
+  extrapolation guarantee; a 0 GPa lower bound from an ambient V0, a thermal
+  range starting at or excluding `temperature_ref`, and a source's named
+  application, stability or recommended domain follow the conventions of
+  [The stated range](eosmat-reference.md#the-stated-range).
 - An absent or `null` `parameter_error_confidence` or `parameter_covariance`
   means the source did not report it; errors without a stated confidence are
   used as 1 sigma ([Parameters](eosmat-reference.md#parameters)). Retire a record's sentence

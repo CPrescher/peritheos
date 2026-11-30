@@ -367,7 +367,9 @@ exact fields, and an existing reviewed material with the same model family.
 
 The **record** holds what a reader needs to use the EOS: identifier and label,
 citation, coefficients with errors and fixed flags, units, `temperature_ref`,
-experimental ranges, linked datasets, and a `check`
+one stated range (`validity`, with `pressure_basis` and a note where a bound
+differs from the data; see [The stated range](eosmat-reference.md#the-stated-range)),
+linked datasets, and a `check`
 block. `check.reproduction`, `compared`, `why` and `source_check` follow
 mechanically from the audit's outcome code, scope, coefficient table and
 source-validation status ([fields](eosmat-reference.md#the-check-block); words in
@@ -386,7 +388,8 @@ maintainer's decision is applied as a `set_default` catalog revision (below).
 The **audit sidecar** `peritheos/data/audits/<id>.audit.json` holds the trail:
 detailed outcome code, scope, basis, conditions, fixed parameters, refit
 coefficients and statistics, pressure calibration, source-check locations,
-verified fields and unresolved issues. Standalone user files may keep evidence inline and need
+verified fields and unresolved issues, and in `range_evidence` the span of
+the data behind the fit. Standalone user files may keep evidence inline and need
 neither a sidecar nor a `check` block.
 
 A **new** bundled material may be written as one complete inline-evidence v5
@@ -415,6 +418,16 @@ no longer be verified. Use the repository tool for the kind of change:
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
 | Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record | `python scripts/apply_catalog_revision.py` |
 | Re-derive existing records' refit-ledger rows, assessments and `check` after their reproduction code changed | `python scripts/apply_catalog_revision.py` with `"kind": "reassess"` |
+| Move records that still state the legacy `experimental_*` ranges and `pressure_range_status` to the single `validity` range, with the data span in `range_evidence` (enforcement unchanged) | `python scripts/migrate_single_range.py` (`--check` first; it refuses a record it cannot move losslessly) |
+
+`migrate_single_range.py` changes layout, not enforcement. It works in a
+staging copy, binds each migrated record in the audit-split receipt (a
+`single_range` entry, from which the pre-split file is still recovered byte
+for byte), keeps the scientific snapshot unchanged and compares every
+record's enforced range before and after with
+`python scripts/check_single_range.py --before ROOT --after ROOT`, which fails
+on any difference. A range that should change is a catalog revision of its
+own, applied first. `--output-root DIR` migrates a copy instead of the tree.
 
 `apply_catalog_revision.py` takes one request file per revision and records it
 in the ledger `docs/data/catalog-revisions.json`: who decided it and why, the
@@ -506,7 +519,8 @@ or re-added field takes its usual place in the object (`value`, `error`,
 `fixed`), which keeps every removal exactly undoable.
 
 A `validity` object, when present, is the only enforced range (the
-experimental ranges are then not enforced). A revision may add a missing bound
+experimental ranges of a record that still states them are then not
+enforced). A revision may add a missing bound
 to an existing object (`"expected_absent": true`), for example to enforce a
 stated pressure range on a record whose object holds only notes. It may also
 create the object on a record that has none: the same request must then set

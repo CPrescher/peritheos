@@ -21,6 +21,10 @@
         "thermal_pressure_reference": "reference_temperature",
         "debye_temperature_law": "integrated_gruneisen"
       },
+      "validity": {
+        "pressure_gpa": [0, 30],
+        "temperature_k": [300, 2000]
+      },
       "record_kind": "diagnostic",
       "reference": "Fictional teaching coefficients; no experimental validation."
     }

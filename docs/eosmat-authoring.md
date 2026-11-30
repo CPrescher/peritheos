@@ -234,7 +234,7 @@ layout only, retaining every JSON value and array order; `--check` is read-only.
 
 In v5, saved records put the identifier, label and `check` first, then the
 model, reference temperature, coefficients and thermal terms, the error
-convention and covariance, validity and experimental ranges, how the values
+convention and covariance, the stated range (`validity`), how the values
 were determined, notes, linked datasets and the citation; pressure calibration
 and audit evidence come last. Thermal blocks use `model`, then `parameters`,
 then the explicit law/reference choices. Material-level recommendation holds and

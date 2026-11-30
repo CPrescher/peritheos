@@ -156,7 +156,7 @@ Record overview keys, in order:
 | `parameters` | In model order: `component` (`model` or `thermal_model`), `name`, `display_name` (`K0'`), stored `value` and `error` (parameter units), `fixed` (`None` for records built in Python), `unit` (see below) |
 | `error_confidence`, `covariance_parameters` | Stated error confidence, else `None`; the covariance parameter order, else `None` |
 | `correlation` | Correlation coefficients computed from the stored covariance, as rows in `covariance_parameters` order, else `None` |
-| `ranges` | `validity` and `experimental` (with its `status`) as stored, and `effective`: what `check_validity=True` enforces (`source` names which stored range that is; open bounds are `None`), plus a Hugoniot's always-enforced `particle_velocity_km_s` branch domain |
+| `ranges` | `validity` as stored; `experimental`: the data span (legacy `experimental_*` fields, or the audit `range_evidence` block) with its `status` (`pressure_basis`); and `effective`: what `check_validity=True` enforces (`source` names which stored range that is; open bounds are `None`), plus a Hugoniot's always-enforced `particle_velocity_km_s` branch domain |
 | `pressure_scale` | With `include_audit=True`: the audit's `pressure_calibration` `status` and `methods` (`kind`, `material`, `reference_eos_record`, `reference_calibration_record`, `citation`, `scope`); otherwise `None` |
 | `notes`, `thermal_notes`, `validity_notes` | Stored text, unmodified |
 | `audit` | The stored `check.audit` reference |
@@ -205,8 +205,8 @@ text, name, alias, formula, phase, model family, DOI, author/reference,
 thermal or caloric capability, calibration pressure/temperature, uncertainty,
 and validation status. Results are executable objects ordered by stable
 identifier. A two-value range uses `range_semantics="contains"` by default;
-`"overlaps"` requests any closed-interval overlap. Records with missing range
-metadata do not satisfy a range filter. See [Material
+`"overlaps"` requests any closed-interval overlap. The range is the one
+`check_validity=True` enforces; a quantity without a bound does not satisfy a range filter. See [Material
 catalog](catalog.md) for signatures and examples.
 
 ## Supporting-study datasets
