@@ -39,19 +39,31 @@ def test_native_practical_information_precedes_long_citations_and_evidence(tmp_p
         "temperature_ref",
         "parameters",
     ]
-    for key in (
-        "parameter_error_confidence",
-        "experimental_pressure_range_gpa",
-        "experimental_temperature_range_k",
-        "notes",
-    ):
+    # The stated range (validity, or the legacy experimental ranges of a file
+    # not yet in the single-range form) precedes the citation.
+    stated = [
+        key
+        for key in (
+            "parameter_error_confidence",
+            "validity",
+            "experimental_pressure_range_gpa",
+            "experimental_temperature_range_k",
+            "notes",
+        )
+        if key in keys
+    ]
+    assert "notes" in stated
+    assert "validity" in stated or "experimental_pressure_range_gpa" in stated
+    for key in stated:
         assert keys.index(key) < keys.index("reference") < keys.index("evidence")
     # Extensions keep their place after the named fields, ahead of the audit.
     assert keys.index("reference") < keys.index("source_specific_limit")
     assert keys.index("source_specific_limit") < keys.index("evidence")
-    # A replaced-text block, when the record has one, is the very last key.
-    if "superseded_record_text" in keys:
-        assert keys.pop() == "superseded_record_text"
+    # The data span and a replaced-text block, when the record has them, close
+    # the record in that order.
+    for block in ("superseded_record_text", "range_evidence"):
+        if block in keys:
+            assert keys.pop() == block
     assert keys[-1] == "evidence"
     extension = result["eos_records"][0]["extension"]
     assert list(extension["thermal"]) == ["parameters", "model"]

@@ -895,6 +895,8 @@ def _catalog_names(root: Path) -> tuple[set[str], set[str]]:
             names.update(record.get("aliases") or [])
             keys.update(record)
     keys.discard("check")
+    # Both range forms stay accepted after the single-range migration.
+    keys.update(RANGE_FIELDS)
     return names, keys
 
 

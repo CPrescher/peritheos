@@ -435,40 +435,13 @@ def test_a_temperature_bound_holding_notes_is_kept(tmp_path):
     assert reloaded.eos_records[0].validity == after.validity
 
 
-def test_bundled_copper_migrates_with_its_kept_temperature_bound(tmp_path):
-    material, identifier = "copper", "copper_fratanduono_2020_vinet3_298k"
-    receipt = json.loads(RECEIPT.read_bytes())
-    for relative in (
-        f"peritheos/data/materials/{material}.eosmat",
-        f"peritheos/data/audits/{material}.audit.json",
-    ):
-        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, tmp_path / relative)
-    plan = plan_material(tmp_path, material, receipt["materials"][material])
-    assert not plan.refused and plan.files is not None
-    assert plan.categories["nonthermal_temperature_kept_for_notes"] == 1
-    record = next(
-        r
-        for r in json.loads(plan.files[0])["eos_records"]
-        if r["identifier"] == identifier
-    )
-    assert record["validity"]["temperature_k"] == [298.0, 298.0]
-    assert json.loads(plan.files[1])["records"][identifier]["range_evidence"] == {
-        "pressure_basis": "reference_parameterization"
-    }
-    (tmp_path / f"peritheos/data/materials/{material}.eosmat").write_bytes(
-        plan.files[0]
-    )
-    (tmp_path / f"peritheos/data/audits/{material}.audit.json").write_bytes(
-        plan.files[1]
-    )
-    rows, failures = table(load_rows(ROOT, [material]), load_rows(tmp_path, [material]))
-    assert not failures
-    assert all(row["equal"] == "True" for row in rows)
+def _migrated_bundled(tmp_path, material):
+    """The material's migrated files and binding, and whether this run made them.
 
-
-def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
-    material = "akimotoite"
+    Before the bundled catalog is migrated the migration is planned on a copy
+    and checked against the bundled files (same enforcement, record by
+    record); afterwards the bundled files are the migrated ones.
+    """
     receipt = json.loads(RECEIPT.read_bytes())
     binding = receipt["materials"][material]
     for relative in (
@@ -477,6 +450,15 @@ def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
     ):
         (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, tmp_path / relative)
+    if SINGLE_RANGE in binding:
+        files = tuple(
+            (tmp_path / relative).read_bytes()
+            for relative in (
+                f"peritheos/data/materials/{material}.eosmat",
+                f"peritheos/data/audits/{material}.audit.json",
+            )
+        )
+        return files, binding, None
     plan = plan_material(tmp_path, material, binding)
     assert not plan.refused and plan.files is not None
     revised = single_range_receipt(
@@ -485,17 +467,6 @@ def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
     new_binding = revised["materials"][material]
     assert new_binding[SINGLE_RANGE] == plan.entries
     assert "single_range_revision" in revised
-    expected = binding.get("catalog_revision_sha256", binding["before_sha256"])
-    recovered = recover_pre_split(material, *plan.files, new_binding)
-    assert hashlib.sha256(recovered).hexdigest() == expected
-    # The migrated files state one range per record and keep the data span.
-    record_file = json.loads(plan.files[0])
-    sidecar = json.loads(plan.files[1])
-    for record in record_file["eos_records"]:
-        assert "experimental_pressure_range_gpa" not in record
-        assert "pressure_range_status" not in record
-    assert any("range_evidence" in entry for entry in sidecar["records"].values())
-    # Same enforcement, record by record.
     (tmp_path / f"peritheos/data/materials/{material}.eosmat").write_bytes(
         plan.files[0]
     )
@@ -504,8 +475,45 @@ def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
     )
     rows, failures = table(load_rows(ROOT, [material]), load_rows(tmp_path, [material]))
     assert rows and not failures
+    assert all(row["equal"] == "True" for row in rows)
+    return plan.files, new_binding, plan
+
+
+def test_bundled_copper_migrates_with_its_kept_temperature_bound(tmp_path):
+    material, identifier = "copper", "copper_fratanduono_2020_vinet3_298k"
+    files, binding, plan = _migrated_bundled(tmp_path, material)
+    if plan is not None:
+        assert plan.categories["nonthermal_temperature_kept_for_notes"] == 1
+    record = next(
+        r for r in json.loads(files[0])["eos_records"] if r["identifier"] == identifier
+    )
+    assert record["validity"]["temperature_k"] == [298.0, 298.0]
+    assert "pressure_range_status" not in record
+    assert json.loads(files[1])["records"][identifier]["range_evidence"] == {
+        "pressure_basis": "reference_parameterization"
+    }
+    index = [r["identifier"] for r in json.loads(files[0])["eos_records"]].index(
+        identifier
+    )
+    assert dict(binding[SINGLE_RANGE])[index] == {}
+
+
+def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
+    material = "akimotoite"
+    original = json.loads(RECEIPT.read_bytes())["materials"][material]
+    files, binding, _ = _migrated_bundled(tmp_path, material)
+    expected = original.get("catalog_revision_sha256", original["before_sha256"])
+    recovered = recover_pre_split(material, *files, binding)
+    assert hashlib.sha256(recovered).hexdigest() == expected
+    # The migrated files state one range per record and keep the data span.
+    record_file = json.loads(files[0])
+    sidecar = json.loads(files[1])
+    for record in record_file["eos_records"]:
+        assert "experimental_pressure_range_gpa" not in record
+        assert "pressure_range_status" not in record
+    assert any("range_evidence" in entry for entry in sidecar["records"].values())
     # Idempotent: a second plan changes nothing.
-    again = plan_material(tmp_path, material, new_binding)
+    again = plan_material(tmp_path, material, binding)
     assert again.files is None and not again.refused
 
 
