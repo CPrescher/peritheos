@@ -13,6 +13,7 @@ from peritheos import (
     load_eosmat,
     validate_eosmat_document,
 )
+from peritheos._eosmat_audit import restore_legacy_ranges
 from scripts import reproduce_bykova_2018_coesite_iv as audit
 from scripts.eosmat_io import read_material
 from scripts.generate_reconstruction_reports import report_page
@@ -80,10 +81,21 @@ def test_original_coefficients_and_source_table_are_preserved():
     recovered = convert_eosmat(convert_eosmat(native, version=3), version=4)
     # The v5 check headline is derived from evidence; older layouts omit it.
     # Older layouts also carry an explicit per-record default flag.
+    # They state the range in the legacy fields: validity.pressure_basis as
+    # pressure_range_status, the audit range_evidence as the experimental_*
+    # ranges (docs/eosmat-reference.md, "Legacy range fields").
     assert all(r.pop("default") is False for r in recovered["eos_records"])
-    assert recovered["eos_records"] == [
-        {k: v for k, v in r.items() if k != "check"} for r in native["eos_records"]
+    expected = [
+        {k: v for k, v in r.items() if k != "check"}
+        for r in copy.deepcopy(native["eos_records"])
     ]
+    for r in expected:
+        restore_legacy_ranges(r)
+    assert recovered["eos_records"] == expected
+    refit = recovered["eos_records"][0]
+    assert refit["experimental_pressure_range_gpa"] == [27.0, 48.0]
+    assert refit["pressure_range_status"] == "theoretical"
+    assert refit["validity"]["pressure_gpa"] == [27.0, 48.0]
     assert recovered["datasets"] == native["datasets"]
     material = get_material("coesite_iv")
     figure = material.get_dataset(audit.FIGURE_ID)
