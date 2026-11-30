@@ -60,6 +60,15 @@ pre-split file the older receipts expect. :func:`prior_revision_snapshot` does
 the same for the scientific snapshot. With no revisions both return their input
 unchanged (``None`` for the snapshot), so every existing check behaves as
 before. Not an installed-package tool.
+
+Two in-process caches keep repeated catalog-wide checks from re-parsing and
+re-walking unchanged inputs. :func:`material_revisions` keeps each material's
+revisions with the exact ledger bytes they came from and compares them with the
+file on every call, so a changed ledger is always parsed again; each call
+returns new objects. A successful walk of :func:`prior_revision_bytes` is kept
+under the layout, the starting reference hash and every revision's content
+digest, all checked before the lookup; the walk reads nothing else, so equal
+keys give equal bytes. Failures are never kept.
 """
 
 from __future__ import annotations

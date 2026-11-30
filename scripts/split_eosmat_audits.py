@@ -75,6 +75,15 @@ When the wording of a generated ``check`` field changes in the library,
 block from its unchanged evidence; only ``check.why`` may change. Recovery
 removes ``check``, so only ``after_record_sha256`` is rebound
 (:func:`generated_check_receipt`).
+
+Two in-process caches keep repeated catalog-wide checks from redoing work on
+unchanged files. :func:`pre_split_bytes` reads each binding from the receipt
+bytes last parsed, compared with the file on every call, and gets a new copy
+each time. A successful :func:`recover_pre_split` is kept under the material
+and the binding's full text: the binding pins the record file and sidecar by
+hash (checked before the lookup) and holds every key recovery reads
+(statement corrections and text originals included), so equal keys give equal
+bytes. Failures are never kept.
 """
 
 from __future__ import annotations
