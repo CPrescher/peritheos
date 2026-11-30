@@ -68,7 +68,12 @@ catalog is then loaded through the library (every material, the
 pressure-calibration graph and the revised records with primary validation),
 and every recovery check runs on it, before any file is written. ``--undo ID``
 reverses a material's most recent revision, also after later text revisions
-of the same material; without them the files return byte for byte.
+of the same material; without them the files return byte for byte. The one
+exception is the append-only text ledger ``docs/data/text-revisions.json``:
+where a revision re-derives a check field the ledger binds (a record's
+assessment qualifications with a ``check_text`` original), apply and undo
+each append an entry binding the value they write, so the undo leaves the
+ledger two entries longer, its earlier entries unchanged.
 
 Usage::
 
@@ -155,6 +160,8 @@ from scripts.split_eosmat_audits import (  # noqa: E402
     receipt_text,
     recover_pre_split,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER  # noqa: E402
+from scripts.text_revisions import verify as verify_text_revisions  # noqa: E402
 
 RECEIPT_PATH = RECEIPT.relative_to(ROOT).as_posix()
 REFITS = "docs/data/primary-eos-refits.json"
@@ -2754,6 +2761,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         # Bookkeeping in the stage.
         (stage / record_path).write_bytes(files[0])
         (stage / audit_path).write_bytes(files[1])
+        _bind_text(stage, root, material, request["date"], files, binding)
         for identifier, pair in refit_rows.items():
             records = refits["records"]
             if pair["before"] is None:
@@ -2862,7 +2870,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
                 )
         previous = [r for r in ledger["revisions"] if r["material"] == material]
         files_changed = _changed_files(stage, root)
-        own = {record_path, audit_path, RECEIPT_PATH, LEDGER}
+        own = {record_path, audit_path, RECEIPT_PATH, LEDGER, TEXT_LEDGER}
         revision.update(
             {
                 "document_sha256": {
@@ -3292,6 +3300,41 @@ def _check_snapshot(
         )
 
 
+def _bind_text(
+    stage: Path,
+    root: Path,
+    material: str,
+    date: str,
+    files: tuple[bytes, bytes],
+    binding: Mapping[str, Any],
+) -> None:
+    """Append a text-ledger entry for bound text the revision changes.
+
+    A revision changes no curated text itself (text fields are protected),
+    but re-derives ``evidence.reproduction.assessment``; where a record's
+    ``check_text`` binding holds ``assessment_qualifications``, the derived
+    qualifications are bound text, and an undo derives them back. The text
+    ledger is append-only, so neither the revision nor its undo removes an
+    entry: each appends one (``scripts/text_revisions.py``), and apply then
+    undo leaves every other file byte for byte as it was, the ledger longer
+    by two entries whose last binds the restored value. Nothing is appended
+    when no bound field changes.
+    """
+    from scripts import text_revisions
+
+    before = _read(root, material)
+    after = (json.loads(files[0]), json.loads(files[1]))
+    ledger = text_revisions.read_ledger(stage)
+    entry = text_revisions.revision_entry(
+        ledger, material, date, before, after, binding
+    )
+    if entry is not None:
+        (stage / TEXT_LEDGER).write_text(
+            text_revisions.ledger_text(text_revisions.appended(ledger, [entry])),
+            encoding="utf-8",
+        )
+
+
 def _verify_stage(stage: Path, root: Path, material: str, before: dict) -> None:
     """Every recovery check on the staged files; raises on the first failure."""
     from scripts.apply_check_text import verify as verify_check_text
@@ -3626,6 +3669,9 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
         (stage / audit_path).write_bytes(files[1])
         (stage / RECEIPT_PATH).write_bytes(receipt_text(receipt).encode("utf-8"))
         (stage / LEDGER).write_bytes(ledger_text(new_ledger).encode("utf-8"))
+        _bind_text(
+            stage, root, material, datetime.date.today().isoformat(), files, binding
+        )
         refits = _refit_ledger_raw(stage)
         for identifier, pair in revision["refit_rows"].items():
             rows = refits["records"]
@@ -3676,7 +3722,7 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
         records = _material_records(scientific_snapshot(stage), material)
         if fingerprint(records) != revision["scientific"]["records_before"]:
             raise Refused("not_exact", "the scientific snapshot would not return")
-        failures = verify_ledger(stage)
+        failures = verify_ledger(stage) + verify_text_revisions(stage)
         if failures:
             raise Refused("lineage", "; ".join(failures))
         plan = Plan(revision=revision, undo=True)

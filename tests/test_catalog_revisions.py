@@ -2846,6 +2846,88 @@ def test_a_reassessment_and_a_default_change_undo_in_order(repo):
     assert _tree(repo) == before
 
 
+def _bound_qualifications(root: Path) -> tuple[str, str]:
+    """A record whose check_text binding holds assessment_qualifications."""
+    bindings = json.loads((root / RECEIPT_PATH).read_bytes())["materials"]
+    for material, binding in sorted(bindings.items()):
+        for index, fields in binding.get("check_text", []):
+            if "assessment_qualifications" in fields:
+                return material, _records(root, material)[index]["identifier"]
+    raise AssertionError("no bound assessment_qualifications")
+
+
+EXTRA_QUALIFICATION = "Reassessed in a mechanism test on a temporary copy."
+
+
+def _derive_with_extra(monkeypatch, identifier: str) -> None:
+    """The derived assessment of ``identifier`` gains one qualification."""
+    from scripts import standardize_reconstruction_metadata as metadata
+
+    derive = metadata.assessment_for_record
+
+    def changed(record, row):
+        result = derive(record, row)
+        if record.get("identifier") == identifier:
+            result = {
+                **result,
+                "qualifications": [
+                    *(result.get("qualifications") or []),
+                    EXTRA_QUALIFICATION,
+                ],
+            }
+        return result
+
+    monkeypatch.setattr(metadata, "assessment_for_record", changed)
+
+
+@pytest.mark.parametrize("kind", ["reassess", "set_fields"])
+def test_a_derived_bound_qualification_is_bound_on_apply_and_undo(
+    repo, monkeypatch, kind
+):
+    """A revision re-deriving bound check text appends text-ledger entries.
+
+    No bundled path changes a bound ``assessment_qualifications`` today, so a
+    changed derivation stands in for changed reproduction code.
+    """
+    from scripts import text_revisions
+
+    material, identifier = _bound_qualifications(repo)
+    before = _tree(repo)
+    _derive_with_extra(monkeypatch, identifier)
+    if kind == "reassess":
+        request = reassess_request("t-bound-qualification", material, [identifier])
+    else:
+        request = set_request(
+            "t-bound-qualification",
+            material,
+            [
+                change(
+                    identifier,
+                    ["parameter_error_confidence"],
+                    catalog_revisions.ABSENT,
+                    ONE_SIGMA,
+                )
+            ],
+        )
+    apply(repo, request)
+    entry = text_revisions.read_ledger(repo)["revisions"][-1]
+    assert (entry["material"], entry["tool"], entry["date"]) == (
+        material,
+        text_revisions.REVISION_TOOL,
+        request["date"],
+    )
+    assert [(f["target"], f["identifier"], f["field"]) for f in entry["fields"]] == [
+        ("check", identifier, "assessment_qualifications")
+    ]
+    assert verify_text_revisions(repo) == []
+    assert_history(repo, [material])
+    undo(repo, "t-bound-qualification")
+    assert_history(repo, [])
+    # Every other file returns byte for byte; the append-only ledger keeps
+    # both entries, the last binding the restored qualifications.
+    assert_tree_but_text_ledger(repo, before, [material, material])
+
+
 def test_reassess_keeps_saved_roundoff_and_takes_what_changed():
     from scripts.validate_primary_eos_refits import retain_saved_values
 
