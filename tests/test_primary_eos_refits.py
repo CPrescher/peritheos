@@ -1021,6 +1021,8 @@ def test_active_bound_mask_is_decided_from_the_distance_to_the_bound():
     for v0 in (299.99999999846654, 299.99999999999994):
         assert active_bound_mask([v0, 0.078, 14.48], lower, upper) == [1, 0, 0]
     assert active_bound_mask([299.9, 0.01, 14.48], lower, upper) == [0, -1, 0]
+    with pytest.raises(ValueError, match="same length"):
+        active_bound_mask([299.9, 0.01], lower, upper)
     # The bounds are those the reproduction script passes to least_squares.
     assert "bounds=([80, 0.01, 1], [300, 50, 15])" in inspect.getsource(errandonea)
     row = next(
