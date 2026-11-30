@@ -21,9 +21,18 @@ the only range in the record file, without changing what is enforced:
   move verbatim to the record's sidecar block ``range_evidence``
   (``data_pressure_gpa``, ``data_temperature_k``): the span of the data is
   kept, also where it equals the stated range.
-* ``pressure_range_status`` becomes ``validity.pressure_basis`` when
-  ``validity.pressure_gpa`` is that experimental pressure range, and
-  ``range_evidence.pressure_basis`` otherwise (it describes the data span).
+* What a v3 or v4 export needs to write the record exactly as before and
+  cannot derive goes to ``range_evidence.legacy_validity`` (export
+  bookkeeping, :func:`legacy_validity`): ``created`` or the dropped
+  ``temperature_k``, the same facts as the binding entry.
+* ``pressure_range_status`` becomes ``validity.pressure_basis`` whenever the
+  record states a pressure range (``validity.pressure_gpa``) and has no
+  different data pressure span the status could describe instead: the span
+  equals the stated range, or the record has none (``status_to_validity``).
+  It becomes ``range_evidence.pressure_basis`` only where a data pressure span
+  exists and differs from the stated range, which it then describes
+  (``status_to_sidecar_data_span_differs``), or where the record states no
+  pressure range at all (``status_to_sidecar_no_pressure_range``).
 
 Refused, with the reason: a ``validity`` object without a bound, a record whose
 migrated ``validity`` would hold notes but no bound, a non-thermal temperature
@@ -64,7 +73,7 @@ import json
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -77,6 +86,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from peritheos._eosmat_audit import (  # noqa: E402
+    LEGACY_VALIDITY_KEY,
     RANGE_EVIDENCE_KEY,
     RANGE_EVIDENCE_LEGACY,
     merge_audit,
@@ -90,7 +100,11 @@ from scripts.apply_catalog_revision import (  # noqa: E402
     _run,
     copy_repository,
 )
-from scripts.check_single_range import load_rows, table  # noqa: E402
+from scripts.check_single_range import (  # noqa: E402
+    OUTPUT_COLUMNS,
+    load_rows,
+    table,
+)
 from scripts.split_eosmat_audits import (  # noqa: E402
     RECEIPT,
     SINGLE_RANGE,
@@ -134,6 +148,21 @@ def _ordered(values: dict) -> dict:
         **{key: values[key] for key in VALIDITY_ORDER if key in values},
         **{key: values[key] for key in values if key not in VALIDITY_ORDER},
     }
+
+
+def legacy_validity(entry: Mapping[str, Any]) -> dict | None:
+    """The ``range_evidence.legacy_validity`` of a binding entry, if any.
+
+    ``{"created": true}`` for a ``validity`` made from the legacy ranges,
+    ``{"temperature_k": <dropped bound>}`` for a dropped non-thermal bound
+    (verbatim), ``None`` otherwise. The migration never does both.
+    """
+    if entry.get("created"):
+        return {"created": True}
+    dropped = entry.get("dropped") or {}
+    if "temperature_k" in dropped:
+        return {"temperature_k": copy.deepcopy(dropped["temperature_k"])}
+    return None
 
 
 def _holds_notes(validity: dict) -> bool:
@@ -215,12 +244,21 @@ def migrate_record(record: dict, *, thermal: bool, reference: float) -> RecordPl
     if temperature is not None:
         evidence["data_temperature_k"] = copy.deepcopy(temperature)
     if status is not None:
-        if pressure is not None and values.get("pressure_gpa") == pressure:
+        if values.get("pressure_gpa") is None:
+            # No stated pressure range: the basis describes the data span.
+            evidence["pressure_basis"] = status
+            categories.append("status_to_sidecar_no_pressure_range")
+        elif pressure is not None and values["pressure_gpa"] != pressure:
+            # It describes the data span, which differs from the stated range.
+            evidence["pressure_basis"] = status
+            categories.append("status_to_sidecar_data_span_differs")
+        else:
             values["pressure_basis"] = status
             categories.append("status_to_validity")
-        else:
-            evidence["pressure_basis"] = status
-            categories.append("status_to_sidecar")
+    # Last in the block, where an undo of a later revision puts it back.
+    bookkeeping = legacy_validity(entry)
+    if bookkeeping is not None:
+        evidence[LEGACY_VALIDITY_KEY] = bookkeeping
     if values and not any(values.get(b) is not None for b in BOUNDS):
         raise Refused(
             "notes_without_bound",
@@ -406,6 +444,9 @@ def _verify(root: Path, stage: Path, report: dict[str, Any]) -> None:
     rows, failures = table(load_rows(root), load_rows(stage))
     report["rows"] = len(rows)
     report["differing_rows"] = sum(row["equal"] != "True" for row in rows)
+    report["outputs"] = {
+        name: Counter(row[f"{name}_equal"] for row in rows) for name in OUTPUT_COLUMNS
+    }
     if failures:
         raise Refused("enforcement_changed", "; ".join(failures[:10]))
     before = fingerprint(scientific_snapshot(root))
@@ -446,6 +487,10 @@ def main(argv: list[str] | None = None) -> int:
             f"enforced ranges: {report['rows']} records, "
             f"{report['differing_rows']} differing"
         )
+        for name, kinds in report["outputs"].items():
+            print(
+                f"  {name}: " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items()))
+            )
     for material, reasons in sorted(report["refused"].items()):
         for reason in reasons:
             print(f"refused {material}: {reason}")

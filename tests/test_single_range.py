@@ -13,9 +13,14 @@ import pytest
 from peritheos import Material, convert_eosmat, load_eosmat, save_eosmat
 from peritheos.catalog_search import _calibration_range
 from peritheos.eosmat import list_material_documents, validate_eosmat_document
-from peritheos.errors import EosmatError, MaterialError
+from peritheos.errors import EosmatError
 from scripts.check_single_range import load_rows, table
-from scripts.migrate_single_range import Refused, migrate_record, plan_material
+from scripts.migrate_single_range import (
+    LEGACY_FIELDS,
+    Refused,
+    migrate_record,
+    plan_material,
+)
 from scripts.split_eosmat_audits import (
     RECEIPT,
     ROOT,
@@ -120,13 +125,17 @@ def test_a_validity_object_without_a_bound_still_loads_and_enforces_nothing(
     }
 
 
-def test_writing_a_v5_validity_object_without_a_bound_is_refused(tmp_path):
+def test_a_v5_validity_object_without_a_bound_saves_and_round_trips(tmp_path):
+    # Existing files keep loading and saving; the bundled catalog and the
+    # revision tool require a bound instead (test below, apply_catalog_revision).
     unbounded = document(isothermal(validity={"notes": ["Why no range."]}))
-    with pytest.raises(EosmatError, match="states no bound"):
-        save_eosmat(tmp_path / "new.eosmat", unbounded)
-    with pytest.raises(EosmatError, match="states no bound"):
-        convert_eosmat(document(*unbounded["eos_records"], version=4), version=5)
-    # A historical version keeps its accepted meaning.
+    save_eosmat(tmp_path / "new.eosmat", unbounded)
+    assert load_eosmat(tmp_path / "new.eosmat") == unbounded
+    converted = convert_eosmat(
+        document(*unbounded["eos_records"], version=4), version=5
+    )
+    assert converted["eos_records"][0]["validity"] == {"notes": ["Why no range."]}
+    validate_eosmat_document(converted)
     save_eosmat(tmp_path / "v4.eosmat", document(*unbounded["eos_records"], version=4))
 
 
@@ -159,8 +168,8 @@ def test_programmatic_v5_export_writes_validity_only():
     unbounded = programmatic(
         record, pressure_gpa=(-math.inf, math.inf), notes=("A note.",)
     )
-    with pytest.raises(MaterialError, match="no validity bound"):
-        unbounded.to_eosmat(format_version=5)
+    native = unbounded.to_eosmat(format_version=5)["eos_records"][0]
+    assert native["validity"] == {"notes": ["A note."]}
 
 
 # Validation of the new fields --------------------------------------------------
@@ -371,8 +380,38 @@ def test_status_moves_into_validity_only_when_it_describes_validity():
     assert differs.evidence == {
         "data_pressure_gpa": [1, 30],
         "pressure_basis": "reported_qualitatively",
+        # Export bookkeeping: the dropped bound, as the binding entry says.
+        "legacy_validity": {"temperature_k": [300, 300]},
     }
     assert differs.entry == {"dropped": {"temperature_k": [300, 300]}}
+    assert same.evidence == {
+        "data_pressure_gpa": [0, 30],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {"created": True},
+    }
+    # A stated pressure range without a data pressure span keeps the basis.
+    plain = migrate_record(
+        isothermal(
+            validity={"pressure_gpa": [0, 40]},
+            pressure_range_status="reported_exactly",
+        ),
+        thermal=False,
+        reference=300.0,
+    )
+    assert plain.record["validity"]["pressure_basis"] == "reported_exactly"
+    assert plain.categories.count("status_to_validity") == 1
+    # No stated pressure range: the basis goes to the sidecar.
+    unstated = migrate_record(
+        isothermal(
+            validity={"volume_ratio": [0.8, 1.0]},
+            pressure_range_status="theoretical",
+        ),
+        thermal=False,
+        reference=300.0,
+    )
+    assert unstated.evidence == {"pressure_basis": "theoretical"}
+    assert "status_to_sidecar_no_pressure_range" in unstated.categories
+    assert "status_to_sidecar_data_span_differs" in differs.categories
 
 
 @pytest.mark.parametrize(
@@ -530,7 +569,14 @@ def test_check_fails_on_a_changed_range_unless_a_decision_lists_it(tmp_path):
     assert len(rows) == 1 and rows[0]["equal"] == "True" and not failures
     rows, failures = table(before, after)
     assert rows[0]["equal"] == "False" and rows[0]["probe_vector_equal"] == "False"
-    assert failures == ["example_oxide/example_oxide_bm3: enforced range differs"]
+    # The exports and the summary state the changed range too.
+    assert failures == [
+        "example_oxide/example_oxide_bm3: enforced range differs",
+        "example_oxide/example_oxide_bm3: v3_export differs",
+        "example_oxide/example_oxide_bm3: v4_export differs",
+        "example_oxide/example_oxide_bm3: object_v3_export differs",
+        "example_oxide/example_oxide_bm3: summary differs",
+    ]
     rows, failures = table(before, after, {"example_oxide_bm3": "D9"})
     assert not failures and rows[0]["change_reason"] == "D9"
     _, failures = table(before, before, {"missing_record": "D9"})
@@ -549,6 +595,68 @@ def test_bundled_catalog_has_no_validity_object_without_a_bound():
                     key in validity
                     for key in ("pressure_gpa", "temperature_k", "volume_ratio")
                 ), record["identifier"]
+
+
+@pytest.mark.parametrize("index", range(5))
+def test_historical_exports_of_a_migrated_record_are_unchanged(index):
+    """v3 and v4 exports, and ``to_eosmat(3)``, give the record as before.
+
+    The record is first written in the native key order, as bundled files are.
+    """
+    from peritheos._eosmat_format import format_eosmat
+
+    record, is_thermal = legacy_records()[index]
+    original = json.loads(format_eosmat(document(record)))["eos_records"][0]
+    plan = migrate_record(original, thermal=is_thermal, reference=300.0)
+    migrated = copy.deepcopy(plan.record)
+    if plan.evidence:
+        migrated["range_evidence"] = plan.evidence
+    for version in (3, 4):
+        old = convert_eosmat(document(original), version=version)
+        new = convert_eosmat(document(migrated), version=version)
+        assert json.dumps(new) == json.dumps(old), version
+    # The object export keeps the values; its key order follows the loaded
+    # metadata, and the before/after check compares the bundled catalog's
+    # bytes (scripts/check_single_range.py).
+    old = Material.from_eosmat(document(original), require_primary_validation=False)
+    new = Material.from_eosmat(document(migrated), require_primary_validation=False)
+    assert new.to_eosmat(format_version=3) == old.to_eosmat(format_version=3)
+    # v5 reading ignores the bookkeeping: a same-version conversion keeps it.
+    assert convert_eosmat(document(migrated)) == document(migrated)
+
+
+def test_bundled_catalog_states_its_ranges_in_one_form():
+    """All or nothing: once migrated, no bundled record holds a legacy field.
+
+    Before the migration no binding holds ``single_range`` and no sidecar
+    ``range_evidence``; after it every material with legacy fields is migrated,
+    and the export bookkeeping of each sidecar agrees with its binding.
+    """
+    from scripts.migrate_single_range import legacy_validity
+
+    bindings = json.loads(RECEIPT.read_bytes())["materials"]
+    migrated = {m for m, b in bindings.items() if SINGLE_RANGE in b}
+    legacy, evidence = set(), set()
+    for material in list_material_documents():
+        records = json.loads(
+            (ROOT / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+        )["eos_records"]
+        audit = ROOT / f"peritheos/data/audits/{material}.audit.json"
+        entries = json.loads(audit.read_bytes())["records"] if audit.exists() else {}
+        for index, record in enumerate(records):
+            if any(key in record for key in LEGACY_FIELDS):
+                legacy.add(material)
+            block = entries.get(record["identifier"], {}).get("range_evidence")
+            if block is not None:
+                evidence.add(material)
+            if material in migrated:
+                entry = dict(bindings[material][SINGLE_RANGE]).get(index, {})
+                stated = (block or {}).get("legacy_validity")
+                assert stated == legacy_validity(entry), record["identifier"]
+    if migrated:
+        assert not legacy, sorted(legacy)
+    else:
+        assert not evidence, sorted(evidence)
 
 
 CASES = ROOT / "crates/peritheos/tests/data/single_range_cases.json"

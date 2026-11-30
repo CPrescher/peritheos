@@ -107,6 +107,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
     AUDIT_RECORD_KEYS,
     GENERIC_QUALIFICATIONS,
     GENERIC_VALIDATION_NOTES,
+    LEGACY_VALIDITY_KEY,
     MATERIAL_AUDIT_KEY,
     RANGE_EVIDENCE_KEY,
     RANGE_EVIDENCE_LEGACY,
@@ -172,9 +173,25 @@ def restore_single_range(record: dict, entry: Mapping[str, Any]) -> None:
     and ``pressure_range_status``; ``validity.pressure_basis`` returns to
     ``pressure_range_status``. A bound the migration created from a legacy
     range is removed while it still equals that range; a dropped bound is put
-    back. The ``validity`` keys return to their canonical order.
+    back. The ``validity`` keys return to their canonical order. The record's
+    ``range_evidence.legacy_validity`` must state the same ``created`` or
+    dropped bound as ``entry`` (``ValueError`` otherwise).
     """
     evidence = record.pop(RANGE_EVIDENCE_KEY, None) or {}
+    stated = evidence.get(LEGACY_VALIDITY_KEY)
+    expected = (
+        {"created": True}
+        if entry.get("created")
+        else {"temperature_k": entry["dropped"]["temperature_k"]}
+        if "temperature_k" in (entry.get("dropped") or {})
+        else None
+    )
+    if stated != expected:
+        raise ValueError(
+            f"{record.get('identifier')}: range_evidence.legacy_validity "
+            f"{json.dumps(stated)} disagrees with the single_range binding entry "
+            f"{json.dumps(dict(entry))}"
+        )
     validity = record.get("validity")
     values = dict(validity) if isinstance(validity, Mapping) else None
     basis = values.pop("pressure_basis", None) if values is not None else None
@@ -1261,8 +1278,10 @@ SINGLE_RANGE_REVISION = (
     "range per record: validity. The legacy experimental_pressure_range_gpa and "
     "experimental_temperature_range_k move verbatim to the record's sidecar "
     "range_evidence block (data_pressure_gpa, data_temperature_k), "
-    "pressure_range_status to validity.pressure_basis where it describes "
-    "validity.pressure_gpa and to range_evidence.pressure_basis otherwise. A "
+    "pressure_range_status to validity.pressure_basis where the record states "
+    "a pressure range and no different data pressure span, and to "
+    "range_evidence.pressure_basis where the data span differs from the "
+    "stated range or no pressure range is stated. A "
     "binding's single_range lists [index, entry] per migrated record: created "
     "(validity made from the legacy ranges) and dropped (validity bounds "
     "removed: the temperature of a non-thermal record, which accepts only "

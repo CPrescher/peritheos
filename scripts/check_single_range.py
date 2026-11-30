@@ -1,9 +1,9 @@
 """Repository maintenance: compare the enforced range of every record in two catalogs.
 
 The single-range migration (``scripts/migrate_single_range.py``) must not change
-what ``check_validity=True`` enforces. This check loads every EOS record of a
-*before* and an *after* catalog with the library and writes one row per
-record:
+what ``check_validity=True`` enforces, what historical exports contain or what
+a record's summary says. This check loads every EOS record of a *before* and
+an *after* catalog and writes one row per record:
 
 * the enforced pressure, temperature and V/V0 ranges, read from the loaded
   ``EOSRecord.validity`` (what ``within_calibration_range`` and
@@ -15,45 +15,70 @@ record:
 * a probe vector: ``ValidityRange.contains`` on a grid built from every finite
   bound of both rows (each bound, the bound times ``1 ± 1e-6``, midpoints and
   ``±inf``), at ``temperature_ref`` for a non-thermal record and on the same
-  kind of temperature grid for a thermal one, compared exactly.
+  kind of temperature grid for a thermal one, compared exactly;
+* whether the record's entry of the v3 and of the v4 export of its material
+  document, of the material's ``Material.to_eosmat(format_version=3)``, and
+  the text of ``EOSRecord.summary()`` are equal on both sides.
 
-The check fails on any differing row (or a record present on one side only)
-unless the record is listed with a decision identifier in ``--decisions``, a
-JSON object ``{"<record>": "<decision id>"}``.
+A row is ``equal`` when the enforced range, the admission of
+``temperature_ref``, the search range and the probe vector agree. The check
+fails on a row that is not ``equal``, on any differing export or summary and
+on a record present on one side only, unless the record is listed with a
+decision identifier in ``--decisions``, a JSON object
+``{"<record>": "<decision id>"}``. The count of equal exports and summaries is
+always printed. Two summary changes the migration makes by design are
+reported by kind and are not failures (:func:`summary_change`):
+``temperature_only`` (a non-thermal record's validity line no longer prints
+the temperature bound the migration drops) and ``validity_stated`` (a record
+whose validity the migration made names that range as the stated one).
+
+Two ways to read the catalogs:
+
+* by default both are read with the library of this checkout, from the files
+  under each root (record file merged with its sidecar);
+* ``--bundled`` reads each side through the bundled-catalog API of its own
+  tree's library (``get_material_document``, ``get_eos_record``,
+  ``get_material``) in a subprocess; ``--before-rev REV`` builds the *before*
+  tree from ``git archive REV`` of this repository (with this checkout's
+  compiled extension), so the *before* catalog is read by the library it was
+  written for. The probe vectors are evaluated here from the bounds each side
+  reports.
 
 Usage::
 
     python scripts/check_single_range.py --before ROOT --after ROOT \\
         [--decisions decisions.json] [--output rows.csv]
+    python scripts/check_single_range.py --bundled --before-rev REV \\
+        --after ROOT [--decisions decisions.json] [--output rows.csv]
 
 ``ROOT`` is a repository root (``peritheos/data/materials`` and
-``peritheos/data/audits``). Both catalogs are read with the library of this
-checkout. This is not an installed-package tool.
+``peritheos/data/audits``; with ``--bundled`` also the ``peritheos`` package
+with its compiled extension). This is not an installed-package tool.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 import math
+import shutil
+import subprocess
 import sys
+import tarfile
+import tempfile
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from peritheos._eosmat_audit import merge_audit  # noqa: E402
-from peritheos.catalog_search import _calibration_range  # noqa: E402
-from peritheos.materials import EOSRecord, Material, _closed_interval  # noqa: E402
 
 #: Relative offset of the probes beside each finite bound.
 PROBE_OFFSET = 1.0e-6
+#: Columns comparing what a user reads besides the enforced range.
+OUTPUT_COLUMNS = ("v3_export", "v4_export", "object_v3_export", "summary")
 COLUMNS = (
     "material",
     "record",
@@ -71,23 +96,78 @@ COLUMNS = (
     "after_search",
     "probe_vector_equal",
     "equal",
+    *(f"{name}_equal" for name in OUTPUT_COLUMNS),
     "change_reason",
 )
 
 
-def _kind(record: EOSRecord) -> str:
+def _digest(value: Any) -> str:
+    # Key order included: the bytes a consumer serializes.
+    text = json.dumps(value, ensure_ascii=False, allow_nan=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _entries(document: Mapping[str, Any]) -> dict[str, str]:
+    """Digest of each record entry of an exported document."""
+    return {
+        record.get("identifier"): _digest(record)
+        for record in document.get("eos_records", [])
+    }
+
+
+def _kind(record: Any) -> str:
     if record.is_hugoniot:
         return "hugoniot"
     return "thermal" if record.is_thermal else "isothermal"
 
 
+def _pair(values: Any) -> tuple[float, float] | None:
+    return None if values is None else tuple(float(v) for v in values)
+
+
+def _row(material: str, record: Any, outputs: Mapping[str, Any]) -> dict[str, Any]:
+    """The enforced range of one loaded record and its output digests."""
+    import numpy as np
+
+    from peritheos.catalog_search import _calibration_range
+    from peritheos.materials import _closed_interval
+
+    validity = record.validity
+    reference = float(record.reference_temperature)
+    return {
+        "material": material,
+        "record": record.identifier,
+        "equation_kind": _kind(record),
+        "temperature_ref": reference,
+        "thermal": bool(record.is_thermal),
+        "pressure_gpa": _pair(validity.pressure_gpa),
+        "temperature_k": _pair(validity.temperature_k),
+        "volume_ratio": _pair(validity.volume_ratio),
+        "admits_temperature_ref": bool(
+            _closed_interval(np.asarray(reference), validity.temperature_k)
+        ),
+        "search": (
+            _pair(_calibration_range(record, "pressure_gpa")),
+            _pair(_calibration_range(record, "temperature_k")),
+        ),
+        **outputs,
+    }
+
+
 def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
     """``{(material, record): row}`` of every EOS record under ``root``.
 
-    A material file is merged with its sidecar when it has one and loaded
-    with every record (including explicit-selection records) and without the
-    primary-validation requirement.
+    Read with the library of this checkout: a material file is merged with
+    its sidecar when it has one and loaded with every record (including
+    explicit-selection records) and without the primary-validation
+    requirement. Exports are converted from the merged document.
     """
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from peritheos._eosmat_audit import merge_audit
+    from peritheos.eosmat import convert_eosmat
+    from peritheos.materials import Material
+
     root = Path(root)
     names = (
         sorted(p.stem for p in (root / "peritheos/data/materials").glob("*.eosmat"))
@@ -105,46 +185,110 @@ def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
         identifiers = [r["identifier"] for r in document.get("eos_records", [])]
         if not identifiers:
             continue
+        exports = {
+            "v3_export": _entries(
+                convert_eosmat(document, version=3, legacy_uncertainty_units=False)
+            ),
+            "v4_export": _entries(
+                convert_eosmat(document, version=4, legacy_uncertainty_units=False)
+            ),
+        }
         loaded = Material.from_eosmat(
             document,
             require_primary_validation=False,
             record_identifiers=identifiers,
         )
+        exports["object_v3_export"] = _entries(loaded.to_eosmat(format_version=3))
         for record in loaded.eos_records:
-            rows[(material, record.identifier)] = record_row(material, record)
+            outputs = {
+                name: values.get(record.identifier) for name, values in exports.items()
+            }
+            outputs["summary"] = record.summary()
+            rows[(material, record.identifier)] = _row(material, record, outputs)
     return rows
 
 
-def record_row(material: str, record: EOSRecord) -> dict[str, Any]:
-    """The enforced range of one loaded record (see the module docstring)."""
-    validity = record.validity
-    reference = float(record.reference_temperature)
-    return {
-        "material": material,
-        "record": record.identifier,
-        "equation_kind": _kind(record),
-        "temperature_ref": reference,
-        "thermal": bool(record.is_thermal),
-        "pressure_gpa": tuple(float(v) for v in validity.pressure_gpa),
-        "temperature_k": tuple(float(v) for v in validity.temperature_k),
-        "volume_ratio": (
-            None
-            if validity.volume_ratio is None
-            else tuple(float(v) for v in validity.volume_ratio)
-        ),
-        "admits_temperature_ref": bool(
-            _closed_interval(np.asarray(reference), validity.temperature_k)
-        ),
-        "search": (
-            _calibration_range(record, "pressure_gpa"),
-            _calibration_range(record, "temperature_k"),
-        ),
-        "validity": validity,
-    }
+def emit_rows() -> list[dict[str, Any]]:
+    """Rows of the bundled catalog of the library on ``sys.path`` (``--emit``).
+
+    Uses only the public bundled-catalog API, so the library of any commit
+    since the v5 catalog can run it.
+    """
+    from peritheos import get_eos_record, get_material
+    from peritheos.eosmat import get_material_document, list_material_documents
+
+    rows = []
+    for material in list_material_documents():
+        stored = get_material_document(material, format_version=None)
+        identifiers = [r["identifier"] for r in stored.get("eos_records", [])]
+        if not identifiers:
+            continue
+        exports = {
+            "v3_export": _entries(get_material_document(material)),
+            "v4_export": _entries(get_material_document(material, format_version=4)),
+        }
+        try:
+            objects = _entries(get_material(material).to_eosmat(format_version=3))
+        except Exception:  # noqa: BLE001 - a card without executable records
+            objects = {}
+        exports["object_v3_export"] = objects
+        for identifier in identifiers:
+            record = get_eos_record(identifier)
+            outputs = {name: values.get(identifier) for name, values in exports.items()}
+            outputs["summary"] = record.summary()
+            rows.append(_row(material, record, outputs))
+    return rows
 
 
-def _grid(*bounds: tuple[float, float] | None) -> np.ndarray:
+def bundled_rows(tree: Path) -> dict:
+    """Rows of ``tree``'s bundled catalog, read by ``tree``'s own library."""
+    result = subprocess.run(
+        [sys.executable, "-I", str(Path(__file__).resolve()), "--emit", str(tree)],
+        cwd=tree,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"reading {tree} failed:\n{result.stderr[-4000:]}")
+    rows = {}
+    for row in json.loads(result.stdout):
+        for name in ("pressure_gpa", "temperature_k", "volume_ratio"):
+            row[name] = _pair(row[name])
+        row["search"] = tuple(_pair(v) for v in row["search"])
+        rows[(row["material"], row["record"])] = row
+    return rows
+
+
+def archived_tree(revision: str, target: Path) -> Path:
+    """``git archive REVISION`` of this repository, with this checkout's
+    compiled extension, unpacked under ``target``."""
+    archive = subprocess.run(
+        ["git", "-C", str(ROOT), "archive", revision],
+        capture_output=True,
+        check=True,
+    ).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+        bundle.extractall(target, filter="data")
+    for extension in (ROOT / "peritheos").glob("_rust*"):
+        shutil.copy2(extension, target / "peritheos" / extension.name)
+    return target
+
+
+def _validity(row: Mapping[str, Any]) -> Any:
+    from peritheos.materials import ValidityRange
+
+    return ValidityRange(
+        pressure_gpa=row["pressure_gpa"],
+        temperature_k=row["temperature_k"],
+        volume_ratio=row["volume_ratio"],
+    )
+
+
+def _grid(*bounds: tuple[float, float] | None) -> Any:
     """Probe points beside every finite bound, midpoints and infinities."""
+    import numpy as np
+
     points = {-math.inf, math.inf}
     for pair in bounds:
         if pair is None:
@@ -158,8 +302,10 @@ def _grid(*bounds: tuple[float, float] | None) -> np.ndarray:
     return np.array(sorted(points))
 
 
-def probe_vector(row: Mapping[str, Any], other: Mapping[str, Any]) -> np.ndarray:
+def probe_vector(row: Mapping[str, Any], other: Mapping[str, Any]) -> Any:
     """``contains`` of ``row`` on the grid built from ``row`` and ``other``."""
+    import numpy as np
+
     pressure = _grid(row["pressure_gpa"], other["pressure_gpa"])
     ratios = [r for r in (row["volume_ratio"], other["volume_ratio"]) if r]
     volume = _grid(*ratios) if ratios else np.array([1.0])
@@ -169,7 +315,7 @@ def probe_vector(row: Mapping[str, Any], other: Mapping[str, Any]) -> np.ndarray
     else:
         temperature = np.array([row["temperature_ref"]])
     p, t, v = np.meshgrid(pressure, temperature, volume, indexing="ij")
-    return np.asarray(row["validity"].contains(p, t, v))
+    return np.asarray(_validity(row).contains(p, t, v))
 
 
 def _temperature(row: Mapping[str, Any]) -> Any:
@@ -180,6 +326,8 @@ def _temperature(row: Mapping[str, Any]) -> Any:
 
 def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> tuple[bool, bool]:
     """``(equal, probe vector equal)`` of two rows of the same record."""
+    import numpy as np
+
     probes = bool(
         np.array_equal(probe_vector(before, after), probe_vector(after, before))
     )
@@ -194,6 +342,69 @@ def compare(before: Mapping[str, Any], after: Mapping[str, Any]) -> tuple[bool, 
         and probes
     )
     return same, probes
+
+
+#: ``summary_equal`` of a summary whose only change is the temperature a
+#: non-thermal record's validity line no longer prints: the migration drops
+#: that bound (the record accepts only ``temperature_ref`` either way).
+TEMPERATURE_ONLY = "temperature_only"
+#: ``summary_equal`` of a record whose ``validity`` the migration made from
+#: its experimental ranges: the line that named the experimental range as
+#: enforced now names the stated (validity) range, and the data range follows
+#: unchanged.
+VALIDITY_STATED = "validity_stated"
+ENFORCED = " (enforced by check_validity=True)"
+_VALIDITY = "    Validity range"
+_DATA = "    Experimental data range"
+
+
+def _without_temperature(line: str) -> str:
+    prefix, _, ranges = line.partition(": ")
+    kept = [part for part in ranges.split(", ") if not part.startswith("T ")]
+    return f"{prefix}: {', '.join(kept)}"
+
+
+def summary_change(before: Mapping[str, Any], after: Mapping[str, Any]) -> Any:
+    """``False``, or the one expected kind of change between two summaries.
+
+    :data:`TEMPERATURE_ONLY`: exactly one line of a non-thermal record
+    differs, by the temperature bound it no longer states as enforced (the
+    validity line without it, or a data range of only that temperature no
+    longer marked as enforced).
+    :data:`VALIDITY_STATED`: the line naming the experimental data range as
+    enforced is replaced by the validity line with that range (without the
+    temperature of a non-thermal record) and the unchanged data-range line.
+    Every other line is equal.
+    """
+    old = before["summary"].splitlines()
+    new = after["summary"].splitlines()
+    thermal = before["thermal"] or after["thermal"]
+    if len(old) == len(new):
+        changed = [(a, b) for a, b in zip(old, new) if a != b]
+        if not thermal and len(changed) == 1:
+            line, revised = changed[0]
+            if line.startswith(_VALIDITY) and revised == _without_temperature(line):
+                return TEMPERATURE_ONLY
+            # A record whose only stated range was that temperature.
+            ranges = line.partition(": ")[2].split(", ")
+            if (
+                line.startswith(_DATA + ENFORCED)
+                and revised == line.replace(ENFORCED, "", 1)
+                and all(part.startswith("T ") for part in ranges)
+            ):
+                return TEMPERATURE_ONLY
+        return False
+    if len(new) != len(old) + 1:
+        return False
+    for index, line in enumerate(old):
+        if line.startswith(_DATA + ENFORCED):
+            data = line.replace(ENFORCED, "", 1)
+            stated = _VALIDITY + ENFORCED + data[len(_DATA) :]
+            if not thermal:
+                stated = _without_temperature(stated)
+            expected = [*old[:index], stated, data, *old[index + 1 :]]
+            return VALIDITY_STATED if new == expected else False
+    return False
 
 
 def _text(value: Any) -> str:
@@ -220,8 +431,12 @@ def table(
         reason = decisions.get(key[1], "")
         if old is None or new is None:
             equal = probes = False
+            outputs = dict.fromkeys(OUTPUT_COLUMNS, False)
         else:
             equal, probes = compare(old, new)
+            outputs = {name: old.get(name) == new.get(name) for name in OUTPUT_COLUMNS}
+            if not outputs["summary"]:
+                outputs["summary"] = summary_change(old, new)
         base = new or old
         assert base is not None
         rows.append(
@@ -251,11 +466,15 @@ def table(
                 },
                 "probe_vector_equal": str(probes),
                 "equal": str(equal),
+                **{f"{name}_equal": str(same) for name, same in outputs.items()},
                 "change_reason": reason,
             }
         )
         if not equal and not reason:
             failures.append(f"{key[0]}/{key[1]}: enforced range differs")
+        for name, same in outputs.items():
+            if same is False and not reason:
+                failures.append(f"{key[0]}/{key[1]}: {name} differs")
     rows = [{column: row[column] for column in COLUMNS} for row in rows]
     unused = set(decisions) - {key[1] for key in {*before, *after}}
     failures.extend(
@@ -272,24 +491,54 @@ def write_csv(rows: list[dict[str, str]], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    arguments = sys.argv[1:] if argv is None else argv
+    if arguments[:1] == ["--emit"]:
+        # Run by bundled_rows with ``-I`` in the tree: import its library.
+        sys.path.insert(0, str(Path(arguments[1]).resolve()))
+        print(json.dumps(emit_rows(), allow_nan=True))
+        return 0
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--before", type=Path, required=True)
+    parser.add_argument("--before", type=Path)
+    parser.add_argument("--before-rev")
     parser.add_argument("--after", type=Path, required=True)
+    parser.add_argument("--bundled", action="store_true")
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--output", type=Path)
-    arguments = parser.parse_args(argv)
+    parsed = parser.parse_args(arguments)
+    if (parsed.before is None) == (parsed.before_rev is None):
+        parser.error("give exactly one of --before and --before-rev")
+    if parsed.before_rev is not None and not parsed.bundled:
+        parser.error("--before-rev reads the before catalog with --bundled")
     decisions = (
-        json.loads(arguments.decisions.read_text(encoding="utf-8"))
-        if arguments.decisions
+        json.loads(parsed.decisions.read_text(encoding="utf-8"))
+        if parsed.decisions
         else {}
     )
-    rows, failures = table(
-        load_rows(arguments.before), load_rows(arguments.after), decisions
-    )
-    if arguments.output:
-        write_csv(rows, arguments.output)
+    with tempfile.TemporaryDirectory(prefix="single-range-base-") as name:
+        if parsed.bundled:
+            before_tree = (
+                archived_tree(parsed.before_rev, Path(name))
+                if parsed.before_rev is not None
+                else parsed.before
+            )
+            before, after = bundled_rows(before_tree), bundled_rows(parsed.after)
+        else:
+            before, after = load_rows(parsed.before), load_rows(parsed.after)
+    rows, failures = table(before, after, decisions)
+    if parsed.output:
+        write_csv(rows, parsed.output)
     differing = sum(row["equal"] != "True" for row in rows)
     print(f"{len(rows)} records, {differing} differing, {len(failures)} unexplained")
+    for name in OUTPUT_COLUMNS:
+        same = sum(row[f"{name}_equal"] == "True" for row in rows)
+        kinds = {
+            kind: sum(row[f"{name}_equal"] == kind for row in rows)
+            for kind in (TEMPERATURE_ONLY, VALIDITY_STATED)
+        }
+        print(
+            f"  {name}: {same} of {len(rows)} equal"
+            + "".join(f", {n} {kind}" for kind, n in kinds.items() if n)
+        )
     for failure in failures:
         print(failure)
     return 1 if failures else 0
