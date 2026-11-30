@@ -592,6 +592,9 @@ fn significant(value: f64, digits: i32) -> String {
     if value == 0.0 {
         return "0".to_owned();
     }
+    // The decimal exponent of a finite f64 fits an i32, and `max(0)` makes the
+    // count non-negative.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let decimals = (digits - 1 - value.abs().log10().floor() as i32).max(0) as usize;
     let text = format!("{value:.decimals$}");
     if text.contains('.') {
