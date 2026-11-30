@@ -82,7 +82,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Volume:** 103
     - **Locator:** 20813-20818
     - **DOI:** 10.1029/98JB01575
-- **Reported pressure coverage (GPa):** \[0.0, 64.3\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 64.3\]
@@ -195,9 +194,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 200-206
     - **DOI:** 10.1007/s00269-006-0068-z
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 91.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 91.2\]
     - **Temperature k:** \[300.0, 300.0\]

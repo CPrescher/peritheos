@@ -83,7 +83,6 @@ Automatic selection for equilibrium calculations.
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[0.0, 100.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 4.0\]
     - **Temperature k:** \[300.0, 300.0\]

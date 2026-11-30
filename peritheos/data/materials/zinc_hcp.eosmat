@@ -31,10 +31,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 157.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 157.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Mao-1986 ruby scale. The Dorogokupets-2007 ruby-scale record is the same data on the other scale, not an independent experiment.",
@@ -71,10 +69,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 157.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 157.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Dorogokupets-2007 ruby scale. The Mao-1986 ruby-scale record is the same data on the other scale, not an independent experiment.",
@@ -110,8 +106,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 156.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 156.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit. V0 is fixed from a separate fit to the 0-5 GPa data. Run-2 Ag/Mo points with revised pressure above 100 GPa are excluded (Section III); the 2008 ruby calibration derived later in the paper is not the pressure scale of these fits.",
@@ -148,8 +146,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 156.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 156.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit. V0 is fixed from a separate fit to the 0-5 GPa data; K0 is adopted from ultrasonic data and fixed. Run-2 Ag/Mo points with revised pressure above 100 GPa are excluded (Section III); the 2008 ruby calibration derived later in the paper is not the pressure scale of these fits.",

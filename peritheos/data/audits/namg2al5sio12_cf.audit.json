@@ -166,6 +166,13 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 150.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Published static-theory parameterization. All three printed coefficients are treated as fitted; no statistical errors are reported. There is no pressure calibration. The LitCurate description 'orthorhombic perovskite' is corrected to calcium-ferrite type Pbnm.",
         "validity_notes": [

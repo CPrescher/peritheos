@@ -127,6 +127,11 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [55.0, 147.0],
+        "data_temperature_k": [300.0, 3500.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Laser-heated DAC thermal EoS; BM2 fixes K0'=4 and the thermal fit fixes q=1.",
         "superseded_on": "2026-11-16"

@@ -31,12 +31,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 8.71],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.9645476773, 1.0]
+        "volume_ratio": [0.9645476773, 1.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 8.71],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' preferred fit. The source calls it BM3, but with K0' = 4 fixed it reduces algebraically to BM2. The two decompression runs (ap and ku) were normalized to their own measured ambient volumes, 163.6 and 163.5 Å³, and this record uses the more precise ap value, 163.6(4) Å³.",
@@ -85,12 +82,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 8.71],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.9645476773, 1.0]
+        "volume_ratio": [0.9645476773, 1.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 8.71],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Not the authors' preferred fit: they state that less than 4% compression cannot determine K0' accurately. V0 comes from the measured run-specific ambient volumes, not from a shared three-parameter fit.",

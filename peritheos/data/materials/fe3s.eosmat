@@ -25,7 +25,9 @@
         "K0": {"value": 150.0, "error": 2.0},
         "K0_prime": {"value": 4.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 40.0],
+      "validity": {
+        "pressure_gpa": [0.0, 40.0]
+      },
       "determination_method": "experimental",
       "reference": {
         "authors": ["Fei", "Li", "Bertka", "Prewitt"],

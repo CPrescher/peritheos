@@ -123,6 +123,7 @@ _V4_RECORD_TAIL = (
     "check",
     "pressure_calibration",
     "evidence",
+    "range_evidence",
     "superseded_record_text",
     "statement_corrections",
 )
@@ -186,6 +187,7 @@ _V5_RECORD_KEYS = (
 _V5_RECORD_TAIL = (
     "pressure_calibration",
     "evidence",
+    "range_evidence",
     "superseded_record_text",
     "statement_corrections",
 )

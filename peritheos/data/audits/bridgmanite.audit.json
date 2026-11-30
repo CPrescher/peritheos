@@ -154,6 +154,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: EOS formulation; Table 2, BM3 and Vinet rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [28.0, 108.0],
+        "data_temperature_k": [300.0, 2430.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Preferred default for mantle work. The fit combines multi-anvil data at 28-63 GPa and 300-1500 K with laser-heated DAC data at 52-108 GPa and 300 or 1500-2430 K; the study reports measurements up to 110 GPa and 2500 K. V0=162.373 A^3 was fixed to an independent ambient measurement; theta0=950(150) K, gamma0=1.54(9), and q=1.5(3). The paper calls the exponent b; with its fixed a=1, the published Gruneisen expression reduces exactly to gamma=gamma0(V/V0)^b used here.",
         "superseded_on": "2026-11-16"
@@ -299,6 +304,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: EOS formulation; Table 2, BM3 and Vinet rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [28.0, 108.0],
+        "data_temperature_k": [300.0, 2430.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Alternative Vinet fit to the same multi-anvil and laser-heated DAC dataset, measured up to 110 GPa and 2500 K. V0=162.373 A^3 was fixed to an independent ambient measurement; theta0=940(140) K, gamma0=1.55(9), and q=1.1(3). The paper calls the exponent b; with a fixed to 1, it is the q parameter of the conventional MGD volume dependence stored here.",
         "superseded_on": "2026-11-16"
@@ -394,6 +404,11 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation-of-state section; Table 1."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 10.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Single-crystal P-V data to 10 GPa. Retained as a low-pressure structural reference, not as the default mantle-range EoS. The normalized-stress plot supported a second-order Birch-Murnaghan fit, so K0_prime=4 is implicit in BM2 rather than stored as a fitted parameter.",
@@ -573,6 +588,13 @@
           "K0_prime": "Abstract, page 226, and Equation 16, page 230: K'_300=4. The value is prescribed by the published temperature-dependent model and is fixed in this 300 K slice.",
           "volume_basis": "The article reports formula-molar MgSiO3 volumes in cm^3/mol. The existing orthorhombic Pbnm bridgmanite conventional cell has four MgSiO3 formula units, so both the reference and observation conversions use Z=4.",
           "temperature_ref": "The executable slice uses the source's explicitly tabulated 300 K reference. The source calls its ambient-volume table a one-atmosphere calculation and its elastic coefficients zero-pressure quantities; at the article's printed precision both define the conventional 300 K zero-pressure BM3 reference."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 82.5],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -771,6 +793,14 @@
           "temperature_ref": "Original article equations 1-2 define P(V,300) as the 300 K reference pressure."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [18.9, 52.6],
+        "data_temperature_k": [300.0, 2500.0],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Preferred source-reported room-temperature BM3 for pure MgSiO3 bridgmanite. The formal corrigendum corrects Table 1 but states that no EOS parameters change. The static record is separate from the article's MGD and high-temperature-BM formulations and is not made the material default.",
         "validity_notes": [
@@ -882,6 +912,14 @@
           "K0": "Original article section 4.1: assumed K_T0=253 GPa as a Brillouin-comparison sensitivity value.",
           "K0_prime": "Original article section 4.1: the present dataset gives K'_T0=4.1(2) when K_T0 is assumed to be 253 GPa.",
           "temperature_ref": "Original article equations 1-2 define the 300 K reference isotherm."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [18.9, 52.6],
+        "data_temperature_k": [300.0, 2500.0],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -1101,6 +1139,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [27.96, 108.51],
+        "data_temperature_k": [300.0, 2430.0]
+      },
       "superseded_record_text": {
         "notes": "Published Fe-free comparison record from Wolf et al.'s homogeneous reanalysis, deliberately separate from the original Tange et al. BM3-MGD and Vinet-MGD records. V0, K0, K0', gamma0, and q were fitted; Tr=300 K, theta0=1000 K, and the 20-atom conventional-cell count were fixed. The complete five-parameter covariance is reconstructed from Tables 3-4 rather than treating strongly correlated errors as independent. Table 5 provides an independent source-output check: at 108.7 GPa and 2429 K the implementation gives density 5.17 g/cm3, gamma=1.22, and Cv/(3Nk)=0.9839 at printed precision, and KS=603.81 GPa versus the printed 603.7 GPa (a 0.11 GPa difference attributable to rounded coefficients).",
         "validity_notes": [
@@ -1228,6 +1270,13 @@
           "K0_prime": "Section 3.3: K'_TR0=3.73(2).",
           "volume_basis": "Conventional orthorhombic Pbnm bridgmanite cell containing four MgSiO3 formula units.",
           "temperature_ref": "All density and elasticity observations are room-temperature measurements; 300 K is the executable numerical reference."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 78.8],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -1379,6 +1428,13 @@
           "weighting": "The source used generalized least squares after Tarantola and Valette (1982), but does not publish the complete covariance or numerical input configuration for the room-temperature subset."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [29.5, 90.57],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {
+          "temperature_k": [298.0, 298.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "All three coefficients were fitted by the authors; none is marked fixed. Parenthetical uncertainties are preserved, while the confidence convention and covariance are not reported for this room-temperature fit.",
         "validity_notes": [
@@ -1452,6 +1508,12 @@
           "K0": "Table 1(c): 258.7857 GPa.",
           "K0_prime": "Table 1 note and Section 3.2: fixed at 3.94.",
           "uncertainties": "No coefficient errors or covariance are reported."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 150.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {
@@ -1529,6 +1591,12 @@
           "method": "Static VASP GGA, 1000 eV cutoff, fully relaxed at fixed volume."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [-10.440117, 230.833063],
+        "legacy_validity": {
+          "temperature_k": [0, 0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Source-specific theoretical comparison; it does not replace the experimental catalog default.",
         "validity_notes": ["Static 0 K GGA calculation envelope; not an experimental stability field."],
@@ -1591,6 +1659,13 @@
           "volume_conversion": "40.15 A3 per MgSiO3 multiplied by crystallographic Z=4."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 160.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": ["Anharmonic phonon-quasiparticle LDA reference isotherm; this is not an experimental stability field."],
@@ -1651,6 +1726,13 @@
           "equation": "Section III identifies a third-order Birch-Murnaghan fit to F(V,T).",
           "parameters": "Table I, Pv PBE row at 300 K.",
           "volume_conversion": "42.44 A3 per MgSiO3 multiplied by crystallographic Z=4."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 160.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -1794,6 +1876,11 @@
           "fit_scope": "The shared elastic coefficient was fitted only to the nine 300 K Fe10 rows in Table 2. The MgSiO3 and Fe20 rows demonstrate indistinguishable compression, while their Table 1 V0 values remain composition specific."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 30.0],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "BM2 is represented as BM3 with V0 and K0_prime fixed, which is algebraically identical. The final article fits K0 only to Fe10 data and applies the indistinguishable compression curve to all three composition-specific ambient volumes.",
         "superseded_on": "2026-11-16"
@@ -1864,6 +1951,13 @@
           "unit_conversion": "V0=2.445 J/bar/mol =24.45 cm3/mol, converted to A3 and Z=4; K0=2510 kbar; K0''=-0.00160 kbar^-1."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 30.0],
+        "data_temperature_k": [298.15, 298.15],
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
+        }
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": ["298 K reference isotherm of the tc-ds62 thermodynamic endmember; not an individual experimental fit."],
@@ -1915,7 +2009,8 @@
           "parameters": "Table 1, this-study perovskite row.",
           "volume_basis": "Pnma conventional cell, Z=4."
         }
-      }
+      },
+      "range_evidence": {"pressure_basis": "theoretical"}
     },
     "bridgmanite_li_zeng_2009_gga_vinet": {
       "pressure_calibration": {
@@ -1962,7 +2057,8 @@
           "parameters": "Table 1, this-study perovskite row.",
           "volume_basis": "Pnma conventional cell, Z=4."
         }
-      }
+      },
+      "range_evidence": {"pressure_basis": "theoretical"}
     },
     "bridgmanite_li_zeng_2009_gga_natural_strain3": {
       "pressure_calibration": {
@@ -2009,7 +2105,8 @@
           "parameters": "Table 1, this-study perovskite row.",
           "volume_basis": "Pnma conventional cell, Z=4."
         }
-      }
+      },
+      "range_evidence": {"pressure_basis": "theoretical"}
     },
     "bridgmanite_kiefer_2002_gga_bm3": {
       "pressure_calibration": {
@@ -2055,6 +2152,13 @@
           "equation": "Text following Table 1 identifies values derived from the equation of state; the computational method uses a third-order finite-strain energy expansion equivalent to BM3.",
           "parameters": "Text following Table 1: V0=159.6 A^3, K0=264.3 GPa, K0'=3.94 for x=0.",
           "method": "Variable-cell plane-wave pseudopotential GGA calculation."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 136.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {
@@ -2107,6 +2211,13 @@
           "equation": "Equation below the discussion of the E-V fit gives the third-order finite-strain energy expression; Table 1 identifies branch b as the third-order fit.",
           "parameters": "Table 1 theory (0 K), superscript b: V0=161.658 A^3, K0=255.0 GPa, K0'=4.00.",
           "method": "ABINIT plane-wave Troullier-Martins/Teter pseudopotential calculation in Perdew-Wang-92 LDA; 20-atom Pbnm cell."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 120.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {
@@ -2162,6 +2273,13 @@
           "equation": "Equation (10), third-order Birch-Murnaghan pressure-volume EOS.",
           "parameters": "Table 1 calculation column: V0=162.378 A^3, B0=244 GPa, B0'=4.0.",
           "method": "CASTEP ultrasoft-pseudopotential PBE-GGA static calculation."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 140.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {
@@ -2225,6 +2343,13 @@
           "equation": "Section III.A: calculated 0-150 GPa volumes fitted by least squares to third-order Birch-Murnaghan.",
           "parameters": "Table I, this-study GGA column.",
           "method": "PBE-GGA plane-wave pseudopotential calculations, 380 eV cutoff and 5x5x4 k-point mesh."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 150.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {
@@ -2338,6 +2463,13 @@
           "K_infinity_prime": "Table 1 fixes k=5 for molecular compounds; therefore K_infinity_prime=5/3."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 130.0],
+        "data_temperature_k": [298.15, 298.15],
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
+        }
+      },
       "superseded_record_text": {
         "notes": "Accepted corrected mapping for LitCurate source row 867 (litcurate_7828334f1795f436). The dedicated partial reconstruction is documented in docs/literature-reproductions/dorogokupets-2015-mgsio3-refit.md; the published coefficients are retained because exact parity is not achieved.",
         "validity_notes": [
@@ -2413,6 +2545,13 @@
           "V0": "The source reports rho0=4.030 g/cm3. Using M=100.387 g/mol, exact N_A, and Z=4 gives 165.45561819988183 A3.",
           "K0": "Compression-data subsection: calculated K_T0=271 GPa.",
           "K0_prime": "Compression-data subsection: calculated K'_T0=4.4."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 140.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {

@@ -61,6 +61,7 @@
           "determination_method": "Baty (2024), supplementary Table S3: static 0 K DFT P(V) fit; separate from the experimental 300 K Pd record."
         }
       },
+      "range_evidence": {"pressure_basis": "theoretical"},
       "superseded_record_text": {
         "notes": "Static 0 K DFT cold curve for fcc Pd, fitted to calculated P(V) values and reported as V0=14.6167 A^3/atom, K0=195.0(2.5) GPa, and K0'=5.1(1). The stored conventional-cell volume is four times the atomic value. This is the green curve in Figure 3 and the 'This work' column in supplementary Table S3; it is distinct from the authors' experimental 300 K BM3 fit.",
         "superseded_on": "2026-11-16"
@@ -133,6 +134,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Experimental methods; Pure-Pd compression discussion; Pure-Pd EOS figure."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [5.0, 65.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Room-temperature Vinet fit to pure Pd compressed in neon during the Pd-hydride study. The paper reports V0=14.75(4) A^3/atom, K0=162(2) GPa, and K0'=6.2(9); the stored conventional-cell V0 is multiplied by four. Frost et al. identify 65 GPa as the maximum pressure of the Guigue pure-Pd study; the article title's 100 GPa refers to the broader hydride study, not the pure-Pd EOS range.",
@@ -271,6 +276,10 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Section 3.1; Table 1; Equation 1; Figure 1; Table 2."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 31.2],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Room-temperature BM3 fit to the 15 pure-Pd Table 1 observations measured with neon as pressure medium and marker. All three BM3 parameters remain free because the source does not state that V0 was fixed. Table 2 prints 58.863(2) A^3, but Table 1, the fit paragraph, and the Figure 1 caption independently agree on 58.868(2) A^3; the repeated value is used here and the source inconsistency is documented.",
         "superseded_on": "2026-11-16"
@@ -396,6 +405,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Section 3.1; Table 1; Table 2."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 31.2],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Fedotenko et al. (2020), constrained BM2 (poor fit; diagnostic only)",
@@ -545,6 +558,10 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Abstract; Methods, page 035901-2; Table I; Figure 1 and caption; Results and discussion; Data availability; Supplementary Section II.A and Tables I-III."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 182.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Room-temperature Vinet fit to three hydrogen-free fcc-Pd DAC loadings compressed in neon to 182 GPa. The fit used nonlinear Marquardt-Levenberg least squares accounting for 0.1 GPa pressure uncertainties and volume uncertainties from Le Bail refinement. The fitted conventional-cell V0=58.678(73) A^3 is an extrapolated coefficient and is lower than the separately reported ambient a=3.8909(1) A (V=58.9047 A^3). This is the black curve reproduced in Baty et al. Figure 3. Full final-paper protocol rechecked on 2026-10-17: author objective and covariance convention remain unresolved. Conditional uncertainty agreement depends on covariance scaling. Quantitative recommendation remains on hold pending protocol clarification. Published coefficients and observations are preserved.",
         "superseded_on": "2026-11-16"
@@ -691,6 +708,10 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Methods, page 035901-2; Table I; Figure 1 and caption; Results and discussion; Data availability; Supplementary Section II.A and Tables I-III."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 182.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Alternative room-temperature BM3 fit to the same three hydrogen-free fcc-Pd DAC loadings in neon as the preferred Vinet record. All three coefficients were fitted using nonlinear Marquardt-Levenberg least squares accounting for 0.1 GPa pressure uncertainties and volume uncertainties from Le Bail refinement. The fitted V0=58.588(76) A^3 is an extrapolated coefficient and is lower than the separately reported ambient a=3.8909(1) A (V=58.9047 A^3). Full final-paper protocol rechecked on 2026-10-17: author objective and covariance convention remain unresolved. Conditional uncertainty agreement depends on covariance scaling. Quantitative recommendation remains on hold pending protocol clarification. Published coefficients and observations are preserved.",
         "superseded_on": "2026-11-16"
@@ -820,6 +841,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation 1; Figure 3, own 300 K P-V data; Supplementary Table S1; Figure 4."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 80.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Experimental 0-80 GPa BM3 fit; published V0=14.72(4) A^3/atom is multiplied by four atoms in the conventional fcc cell.",

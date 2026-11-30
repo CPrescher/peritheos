@@ -86,9 +86,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** e2020JB019964
     - **DOI:** 10.1029/2020JB019964
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[26.8, 102.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[26.8, 102.2\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -194,9 +192,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** e2020JB019964
     - **DOI:** 10.1029/2020JB019964
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[29.0, 102.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[29.0, 102.2\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -302,9 +298,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** e2020JB019964
     - **DOI:** 10.1029/2020JB019964
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[27.5, 103.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[27.5, 103.6\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -410,9 +404,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 1258389
     - **DOI:** 10.3389/fchem.2023.1258389
 - **Reference temperature (K):** 293.0
-- **Reported pressure coverage (GPa):** \[10.8, 60.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[293.0, 293.0\]
 - **Validity:**
     - **Pressure gpa:** \[10.8, 60.0\]
     - **Temperature k:** \[293.0, 293.0\]

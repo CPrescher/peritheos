@@ -104,6 +104,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation-of-state section; Table 3."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 5.0],
+        "data_temperature_k": [302.0, 302.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {"notes": "The room-temperature fit fixed K0'=5.3.", "superseded_on": "2026-11-16"}
     }
   }

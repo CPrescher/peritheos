@@ -85,9 +85,7 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mg0
     - **Locator:** 872-881
     - **DOI:** 10.2138/am-2023-8969
 - **Reference temperature (K):** 293.0
-- **Reported pressure coverage (GPa):** \[4.2, 64.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[293.0, 293.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.2, 64.6\]
     - **Temperature k:** \[293.0, 293.0\]
@@ -221,9 +219,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 872-881
     - **DOI:** 10.2138/am-2023-8969
 - **Reference temperature (K):** 293.0
-- **Reported pressure coverage (GPa):** \[4.2, 64.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[293.0, 293.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.2, 64.6\]
     - **Temperature k:** \[293.0, 293.0\]
@@ -356,9 +352,7 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mg0
     - **Locator:** 719-730
     - **DOI:** 10.2138/am-2022-8435
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 72.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 72.6\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -441,9 +435,7 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mg0
     - **Locator:** 719-730
     - **DOI:** 10.2138/am-2022-8435
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 72.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 72.6\]
     - **Temperature k:** \[300.0, 300.0\]

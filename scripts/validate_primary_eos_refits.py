@@ -30,6 +30,7 @@ from scipy.constants import Avogadro
 from scipy.optimize import least_squares, minimize
 
 from peritheos import get_eos_record, get_material_document, list_material_documents
+from peritheos._eosmat_audit import data_span
 from peritheos.eos import ThermalEOS
 from peritheos.eos.rt import BM2, BM3, BM4, Baonza, Murnaghan, NaturalStrain3, Vinet
 from peritheos.eos.thermal import (
@@ -4681,7 +4682,9 @@ def _zhu_2025_thermal_outcome(
         "dataset_identifiers": list(record["fit_datasets"]),
         "observations": observations,
         "selection": "All released v3 fit-input rows for this material",
-        "observed_pressure_range_gpa": record["experimental_pressure_range_gpa"],
+        "observed_pressure_range_gpa": data_span(
+            record, "experimental_pressure_range_gpa"
+        ),
         "fit_kind": "iterative_robust_bisquare_gruneisen_refit",
         "objective": (
             "Released v3 energy-balance transformation followed by robust "
@@ -5146,7 +5149,9 @@ def _noguchi_2013_outcome(record: dict[str, Any]) -> dict[str, Any]:
             "high-temperature rows for the thermal stage; source orders 12, 14, "
             "and 20 excluded only as directed by Table 1 footnote e"
         ),
-        "observed_pressure_range_gpa": record["experimental_pressure_range_gpa"],
+        "observed_pressure_range_gpa": data_span(
+            record, "experimental_pressure_range_gpa"
+        ),
         "fit_kind": "staged_bm2_then_mie_gruneisen_debye",
         "objective": "unweighted pressure residuals",
         "free_parameters": ["V0", "K0", "theta0", "gamma0", "q"],
@@ -5774,11 +5779,11 @@ def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
                 ].get("access_url"),
                 "source_notes": record.get("notes"),
                 "primary_data_finding": check.get("finding"),
-                "experimental_pressure_range_gpa": record.get(
-                    "experimental_pressure_range_gpa"
+                "experimental_pressure_range_gpa": data_span(
+                    record, "experimental_pressure_range_gpa"
                 ),
-                "experimental_temperature_range_k": record.get(
-                    "experimental_temperature_range_k"
+                "experimental_temperature_range_k": data_span(
+                    record, "experimental_temperature_range_k"
                 ),
                 "fixed_parameters": list(record.get("fixed_parameters", ()))
                 + list(record["eos"].get("fixed_parameters", ()))

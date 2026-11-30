@@ -131,6 +131,14 @@
           "fit_relationship": "The paired branches, transition pressure, and transition width form one source spin-crossover model; Peritheos currently stores only the independently executable reference branches."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0, 82.9],
+        "data_temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": [
@@ -262,6 +270,14 @@
           "K0_prime": "Table 7: low-spin K0' fixed to 4.",
           "original_dataset": "Fp48 data measured in this study.",
           "fit_relationship": "The paired branches, transition pressure, and transition width form one source spin-crossover model; Peritheos currently stores only the independently executable reference branches."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0, 82.9],
+        "data_temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {

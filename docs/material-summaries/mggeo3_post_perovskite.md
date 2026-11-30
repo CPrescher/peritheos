@@ -89,7 +89,6 @@ Automatic selection for equilibrium calculations.
     - **DOI:** 10.1029/2006GL025686
     - **Locations:** Experimental method, paragraphs 4-9; Results and discussion, paragraphs 10-19; Table 1; Table 2; Figure 3; Supporting Information Table S1 and readme
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[47.3, 196.3\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[47.3, 196.3\]
@@ -187,7 +186,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **DOI:** 10.1029/2006GL025686
     - **Locations:** Results and discussion, paragraph 17; Figure 3; Supporting Information Table S1
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[47.3, 196.3\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[47.3, 196.3\]
@@ -281,9 +279,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 262-265
     - **DOI:** 10.2138/am.2005.1702
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[6.25, 78.55\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[6.25, 78.55\]
     - **Temperature k:** \[300, 300\]
@@ -377,9 +373,7 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mgg
     - **Locator:** 262-265
     - **DOI:** 10.2138/am.2005.1702
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[6.25, 78.55\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[6.25, 78.55\]
     - **Temperature k:** \[300, 300\]

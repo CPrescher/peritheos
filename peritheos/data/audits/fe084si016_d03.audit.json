@@ -150,6 +150,11 @@
           "fit_protocol": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 28.788509683548785],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged. BM3 is the source-preferred default; Vinet is a separately preserved published alternative. Room-temperature compression can retain metastable phases because of slow kinetics.",
         "superseded_on": "2026-11-16"
@@ -292,6 +297,11 @@
           "uncertainties": "Source-reported errors; confidence convention and covariance unspecified. Measured V0 errors remain recorded even when V0 is fixed.",
           "fit_protocol": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 28.788509683548785],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged. BM3 is the source-preferred default; Vinet is a separately preserved published alternative. Room-temperature compression can retain metastable phases because of slow kinetics.",

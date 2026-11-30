@@ -43,8 +43,10 @@
         "debye_temperature_law": "integrated_gruneisen"
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [70.8, 326.4],
-      "experimental_temperature_range_k": [300, 2600],
+      "validity": {
+        "pressure_gpa": [70.8, 326.4],
+        "temperature_k": [300, 2600]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published five-parameter fit on the KBr pressure scale, with theta0 fixed to the Litasov (2013) value. High-pressure 300 K SiO2-marker states supplement the KBr/MgO rows. The data workbook includes a 2600 K row although the article text states 2450 K.",
@@ -90,8 +92,10 @@
         "debye_temperature_law": "integrated_gruneisen"
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [69.3, 326.4],
-      "experimental_temperature_range_k": [300, 2600],
+      "validity": {
+        "pressure_gpa": [69.3, 326.4],
+        "temperature_k": [300, 2600]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published five-parameter fit on the MgO pressure scale, with theta0 fixed to the Litasov (2013) value. High-pressure 300 K SiO2-marker states supplement the KBr/MgO rows. The data workbook includes a 2600 K row although the article text states 2450 K.",
@@ -129,15 +133,12 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [27.2, 186.6],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Below 49.87 GPa the range rests only on the three Li (2002) points; Sata's nine new states span 49.87-186.60 GPa.",
           "Minor Fe7C3 and Re peaks occur at the highest pressure; Fe3C peaks were refined separately."
         ]
       },
-      "experimental_pressure_range_gpa": [27.2, 186.6],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Final Table 1 nine rows plus paragraph 15's Li measured rows >25 GPa: 27.2, 30.3 and 30.5 GPa.",
         "temperature": "Final paragraph 6: XRD after thermal annealing at room temperature; Table 6/figures use 300 K. Annealing temperatures are not PVT observations."
@@ -196,14 +197,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [85.6, 245.0],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The 300 K bounds are the precursor normalization only. Shock temperatures vary and are calculated by the source, not measured."
         ]
       },
-      "experimental_pressure_range_gpa": [85.6, 245.0],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "All six Table 1 shots span 85.6-245 GPa and enter the published fit. Section 3.1.2 discusses possible melting at higher pressures; it does not impose a 171.6 GPa fit limit.",
         "temperature": "Ambient precursor normalized to 300 K; no constant-T shock path or measured 1190-5530 K PVT dataset implied."

@@ -27,8 +27,10 @@
         "K0": {"value": 161.2, "error": null},
         "K0_prime": {"value": 4.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 9.72],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 9.72],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature MgSiO3 tetragonal-garnet BM3 with V0 fixed at the measured one-bar volume and K0' = 4 assumed. The crystal structure in this file is an independent 1518.5 Å³ cell, not this V0.",
       "reference": {

@@ -34,9 +34,11 @@
           "alpha_KT": {"value": 0.0037, "error": 0.0004}
         }
       },
-      "experimental_pressure_range_gpa": [16.6, 62],
-      "experimental_temperature_range_k": [1018, 2553],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [16.6, 62],
+        "temperature_k": [1018, 2553],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fit to high-temperature data only: there are no reliable room-temperature volumes, so the 300 K reference curve and V0 are extrapolations, not measured ambient cotunnite properties. Phase coexistence and kinetic inhibition occur.",

@@ -100,6 +100,11 @@
           "equation": "Abstract explicitly identifies a third-order Birch-Murnaghan equation.",
           "parameters": "Abstract and Table 2: K0=252(3) GPa with K0'=4 fixed; Table 1 ambient V0=56.54(9) A3."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 22.51],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
       }
     },
     "delta_alooh_vanpeteghem_2002_bm3_2": {
@@ -210,6 +215,11 @@
           "equation": "Same third-order Birch-Murnaghan convention stated in the paper.",
           "parameters": "Table 2 present-work alternative: K0=228(7) GPa and K0'=7(1), with Table 1 V0=56.54(9) A3."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 22.51],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

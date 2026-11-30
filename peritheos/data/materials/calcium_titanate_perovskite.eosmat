@@ -31,13 +31,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.001, 9.7],
-        "temperature_k": [298.0, 298.0],
         "volume_ratio": [0.952820827, 1.000022345],
+        "pressure_basis": "reported_exactly",
         "notes": ["No phase transition or significant change in distortion was detected to 9.7 GPa."]
       },
-      "experimental_pressure_range_gpa": [0.001, 9.7],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["calcium_titanate_perovskite_ross_1999_table1_compression"],

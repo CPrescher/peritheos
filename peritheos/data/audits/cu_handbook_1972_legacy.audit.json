@@ -168,6 +168,13 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.5, 34.0],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
+        }
+      },
       "superseded_record_text": {
         "label": "AIP Handbook Cu low-pressure Vinet m=8 refit",
         "notes": "Independent Peritheos refit of the manually verified Cu column in AIP Handbook Table 4d-12. It is intentionally separate from the Sun et al. source-author Vinet record. The handbook values are rounded derived-isotherm points rather than experiment-level raw observations.",

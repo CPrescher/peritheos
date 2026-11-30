@@ -31,15 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 106.0],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.771164, 1.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Only the recovered V0 and the 83-106 GPa coexisting-phase observations constrain this fit, so pressures between them are interpolated."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 106.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg090fe009al0005ca0005sio3_shieh_2006_figure2_pv_digitized"],

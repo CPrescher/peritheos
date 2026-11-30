@@ -68,6 +68,11 @@
           "model": "Static LSDA+Usc, self-consistent and structurally consistent Hubbard U, Quantum ESPRESSO, 80 Ry cutoff, shifted 2x2x2 k mesh."
         }
       },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [0, 0]
+        }
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": [
@@ -140,6 +145,11 @@
           "K0": "Table I: 172.1 GPa.",
           "K0_prime": "Table I: 4.15.",
           "model": "Static LSDA+Usc, self-consistent and structurally consistent Hubbard U, Quantum ESPRESSO, 80 Ry cutoff, shifted 2x2x2 k mesh."
+        }
+      },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [0, 0]
         }
       },
       "superseded_record_text": {

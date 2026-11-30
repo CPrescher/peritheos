@@ -368,8 +368,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 718-723
     - **DOI:** 10.2138/am-2019-6779
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[4.2, 228.6\]
-- **Reported temperature coverage (K):** \[300.0, 2560.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.2, 228.6\]
     - **Temperature k:** \[300.0, 2560.0\]
@@ -463,8 +461,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 094107
     - **DOI:** 10.1103/PhysRevB.104.094107
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[2.6, 167.52\]
-- **Reported temperature coverage (K):** \[300.0, 2377.0\]
 - **Validity:**
     - **Pressure gpa:** \[2.6, 167.52\]
     - **Temperature k:** \[300.0, 2377.0\]
@@ -561,8 +557,6 @@ Published pressure-scale alternative of [kcl\_b2\_tateno\_2019\_vinet\_4](#recor
     - **Locator:** 718-723
     - **DOI:** 10.2138/am-2019-6779
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[4.1561738823899645, 233.49079710343722\]
-- **Reported temperature coverage (K):** \[300.0, 2560.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.1561738823899645, 233.49079710343722\]
     - **Temperature k:** \[300.0, 2560.0\]
@@ -667,8 +661,6 @@ Published pressure-scale alternative of [kcl\_b2\_tateno\_2019\_sokolova\_vinet\
     - **Locator:** 718-723
     - **DOI:** 10.2138/am-2019-6779
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[4.1561738823899645, 233.49079710343722\]
-- **Reported temperature coverage (K):** \[300.0, 2560.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.1561738823899645, 233.49079710343722\]
     - **Temperature k:** \[300.0, 2560.0\]
@@ -761,8 +753,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 718-723
     - **DOI:** 10.2138/am-2019-6779
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[4.2, 228.6\]
-- **Reported temperature coverage (K):** \[300.0, 2560.0\]
 - **Validity:**
     - **Pressure gpa:** \[4.2, 228.6\]
     - **Temperature k:** \[300.0, 2560.0\]
@@ -856,8 +846,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 094107
     - **DOI:** 10.1103/PhysRevB.104.094107
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[2.6, 167.52\]
-- **Reported temperature coverage (K):** \[300.0, 2377.0\]
 - **Validity:**
     - **Pressure gpa:** \[2.6, 167.52\]
     - **Temperature k:** \[300.0, 2377.0\]
@@ -960,7 +948,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** e2024JB028819
     - **DOI:** 10.1029/2024JB028819
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[3.1578608426387715, 85.0\]
 - **Coverage provenance:** reported\_qualitatively
 - **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**

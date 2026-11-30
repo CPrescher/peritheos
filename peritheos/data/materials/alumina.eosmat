@@ -28,7 +28,9 @@
         "K0_prime": {"value": 4.0, "error": 0.15}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.56, 165.0],
+      "validity": {
+        "pressure_gpa": [0.56, 165.0]
+      },
       "determination_method": "experimental",
       "notes": "Quasihydrostatic 300 K Vinet fit to corundum data, with all three parameters free.",
       "reference": {
@@ -72,9 +74,11 @@
         "debye_temperature_law": "integrated_gruneisen"
       },
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 97.7],
-      "experimental_temperature_range_k": [300.0, 2980.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 97.7],
+        "temperature_k": [300.0, 2980.0],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Corundum model 3, selected in Table 1 and Table S3. The prose calls the cold term Murnaghan, but Equation 2 is algebraically BM3, and with K0' = 4 fixed its cold curve is numerically BM2. V0 is the hexagonal six-formula-unit cell of Lutterotti and Scardi (1990), held fixed.",
       "fit_datasets": ["alumina_shi_2022_table_s1_pvt"],

@@ -29,15 +29,11 @@
       },
       "validity": {
         "pressure_gpa": [30.0, 150.0],
-        "temperature_k": [300.0, 300.0],
         "notes": [
           "The 30-150 GPa bounds are the intended application range; the 300 K P-V data cover 21.5-199.2 GPa.",
           "Quenched tetragonal I4/mcm phase only; not a thermal EOS or a cubic-phase parameterization."
         ]
       },
-      "experimental_pressure_range_gpa": [21.5, 199.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Fixed-K0' fit of Table 2. Published V0 = 45.6(2) Å³ per formula unit (Z = 1); stored per conventional I4/mcm cell (Z = 4, ×4). Data: 14 quenched observations of Sun et al. (2016), reanalyzed on the common Pt scale, and nine new 2022 observations.",
       "fit_datasets": ["ca_perovskite_tetragonal_sun_2022_table1_pv"],
@@ -74,12 +70,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [13.0, 100.0],
-        "temperature_k": [300.0, 300.0],
         "notes": ["The lower bound is where the source finds I4/mcm the stable 300 K Ca-perovskite modification (above 13 GPa)."]
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Table 2 gives V0 per formula unit (Z = 1); stored per conventional I4/mcm cell (×4).",
@@ -118,12 +110,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [13.0, 100.0],
-        "temperature_k": [300.0, 300.0],
         "notes": ["The lower bound is where the source finds I4/mcm the stable 300 K Ca-perovskite modification (above 13 GPa)."]
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Table 2 gives V0 per formula unit (Z = 1); stored per conventional I4/mcm cell (×4).",
@@ -162,11 +150,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 160],
-        "temperature_k": [0, 0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0, 160],
-      "experimental_temperature_range_k": [0, 0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static 0 K calculation of the I4/mcm (a0a0c-) octahedral-tilt branch; the source also fits BM4 to the same series. The source's energy accuracy of about 20 meV/molecule is not a coefficient error.",
@@ -206,11 +191,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 160],
-        "temperature_k": [0, 0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0, 160],
-      "experimental_temperature_range_k": [0, 0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static 0 K calculation of the I4/mcm (a0a0c-) octahedral-tilt branch; the source also fits BM3 to the same series. The source's energy accuracy of about 20 meV/molecule is not a coefficient error.",
@@ -249,11 +231,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [28.824, 62.477],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [28.824, 62.477],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to seven observations (Table 1) of thermally stress-annealed tetragonal I4/mcm CaSiO3 in a neon pressure medium. V0 is an extrapolated fit parameter because CaSiO3 perovskite is unstable at one bar.",

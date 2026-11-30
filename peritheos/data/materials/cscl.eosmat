@@ -26,8 +26,10 @@
         "K0": {"value": 17.01, "error": 0.29},
         "K0_prime": {"value": 5.49, "error": 0.15}
       },
-      "experimental_pressure_range_gpa": [0.0, 28.7],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 28.7],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit to the authors' Table 1 data plus corrected compression ratios of Yagi (1978). V0 is fixed from the paper's a0 = 4.123 Å for the one-formula-unit Pm-3m cell.",
       "fit_datasets": ["cscl_campbell_1994_table1_compression", "cscl_yagi_1978_table1_compression"],

@@ -122,6 +122,22 @@ def _common(identifier: str, material: str, kind: str) -> dict:
 
 
 def add_request(root: Path, revision: str = "t-add") -> dict:
+    """A thermal BM3 record for siderite in the material's range form.
+
+    The legacy form while siderite is not migrated, the single-range form
+    once it is (a migrated material refuses the legacy form).
+    """
+    if _is_migrated(root, SIDERITE):
+        return single_range_add_request(root, revision)
+    return legacy_add_request(root, revision)
+
+
+def _is_migrated(root: Path, material: str) -> bool:
+    receipt = json.loads((root / RECEIPT_PATH).read_bytes())
+    return "single_range" in receipt["materials"][material]
+
+
+def legacy_add_request(root: Path, revision: str = "t-add") -> dict:
     """A thermal BM3 record for siderite, under a free identifier and label."""
     taken = _identifiers(root)
     number = next(n for n in range(1, 1000) if f"{SIDERITE}_test_{n}" not in taken)
@@ -517,6 +533,30 @@ def test_a_row_that_does_not_take_the_stored_values_is_refused(pristine):
 # mass, after which it no longer serves as an example of the bare case.
 
 ABSENT = catalog_revisions.ABSENT
+#: Tests of revisions that set the legacy experimental ranges, or create a
+#: validity on a record that still states them: there is no such bundled
+#: record once the catalog is in the single-range form, where a legacy field
+#: is refused (test_a_migrated_material_keeps_one_range_form).
+LEGACY_FORM = pytest.mark.skipif(
+    any(
+        "single_range" in binding
+        for binding in json.loads((ROOT / RECEIPT_PATH).read_bytes())[
+            "materials"
+        ].values()
+    ),
+    reason="the bundled catalog is in the single-range form",
+)
+#: The single-range counterparts: they need records in that form, which the
+#: bundled catalog has once it is migrated.
+SINGLE_FORM = pytest.mark.skipif(
+    not any(
+        "single_range" in binding
+        for binding in json.loads((ROOT / RECEIPT_PATH).read_bytes())[
+            "materials"
+        ].values()
+    ),
+    reason="the bundled catalog is not yet in the single-range form",
+)
 RANGE_FIELDS = {
     "pressure_gpa": "experimental_pressure_range_gpa",
     "temperature_k": "experimental_temperature_range_k",
@@ -735,17 +775,12 @@ def molar_mass_request(root: Path, revision: str = "t-molar") -> dict:
     return set_request(revision, material, _molar_mass_changes(record))
 
 
-def test_bare_parameters_validity_and_molar_mass_undo_exactly(repo):
+def test_bare_parameters_and_molar_mass_undo_exactly(repo):
     before = _tree(repo)
     material, identifier, path, value = bare_parameter(repo)
-    bound_material, bound_record, bound = lacking_bound(repo)
-    created_material, created_record = without_validity(repo)
-    stored_validity = _record(repo, bound_material, bound_record)["validity"]
     bare = bare_fixed_request(repo)
-    bound_change = bound_request(repo)
-    created = validity_request(repo)
     molar = molar_mass_request(repo)
-    requests = (bare, bound_change, created, molar)
+    requests = (bare, molar)
     plans = [apply(repo, request) for request in requests]
     assert_history(repo, sorted({request["material"] for request in requests}))
     # A bare number takes the object form with the same value, also in the
@@ -762,6 +797,22 @@ def test_bare_parameters_validity_and_molar_mass_undo_exactly(repo):
     operation = plans[0].revision["forward"][0]
     assert operation["path"] == path
     assert operation["before"] == value
+    for request in reversed(requests):
+        undo(repo, request["id"])
+    assert _tree(repo) == before
+
+
+@LEGACY_FORM
+def test_legacy_bound_and_new_validity_undo_exactly(repo):
+    before = _tree(repo)
+    bound_material, bound_record, bound = lacking_bound(repo)
+    created_material, created_record = without_validity(repo)
+    stored_validity = _record(repo, bound_material, bound_record)["validity"]
+    bound_change = bound_request(repo)
+    created = validity_request(repo)
+    requests = (bound_change, created)
+    plans = [None, *(apply(repo, request) for request in requests)]
+    assert_history(repo, sorted({request["material"] for request in requests}))
     # The bound is inserted at its canonical place (before any notes) and
     # becomes the enforced range.
     validity = _record(repo, bound_material, bound_record)["validity"]
@@ -782,6 +833,211 @@ def test_bare_parameters_validity_and_molar_mass_undo_exactly(repo):
     for request in reversed(requests):
         undo(repo, request["id"])
     assert _tree(repo) == before
+
+
+def _single_form(root: Path):
+    """(material, record merged with its sidecar entry) of single-form records."""
+    for path in sorted((root / "peritheos/data/materials").glob("*.eosmat")):
+        sidecar = root / f"peritheos/data/audits/{path.stem}.audit.json"
+        entries = (
+            json.loads(sidecar.read_bytes())["records"] if sidecar.exists() else {}
+        )
+        for record in json.loads(path.read_bytes())["eos_records"]:
+            if not set(RANGE_FIELDS.values()) & set(record) and (
+                "pressure_range_status" not in record
+            ):
+                yield path.stem, {**record, **entries.get(record["identifier"], {})}
+
+
+def _single_form_record(root: Path, accept) -> tuple[str, dict]:
+    return next((m, r) for m, r in _single_form(root) if accept(r))
+
+
+@SINGLE_FORM
+def test_a_single_form_bound_and_new_validity_undo_exactly(repo):
+    before = _tree(repo)
+    # A bound added to an existing validity takes its canonical place.
+    material, record = _single_form_record(
+        repo,
+        lambda r: (
+            "notes" in (r.get("validity") or {}) and "volume_ratio" not in r["validity"]
+        ),
+    )
+    identifier = record["identifier"]
+    added = set_request(
+        "t-single-bound",
+        material,
+        [change(identifier, ["validity", "volume_ratio"], ABSENT, [0.8, 1.0])],
+    )
+    plan = apply(repo, added)
+    validity = _record(repo, material, identifier)["validity"]
+    assert list(validity) == sorted(
+        [*record["validity"], "volume_ratio"], key=VALIDITY_ORDER.index
+    )
+    assert list(validity)[-1] == "notes"
+    assert any("V/V0 [0.8, 1.0]" in line for line in plan.shown)
+    # A new validity object on a record without one.
+    created_material, created = _single_form_record(
+        repo, lambda r: "validity" not in r and r["identifier"] != identifier
+    )
+    new = set_request(
+        "t-single-new",
+        created_material,
+        [change(created["identifier"], ["validity", "pressure_gpa"], ABSENT, [0, 10])],
+    )
+    plan = apply(repo, new)
+    operation = plan.revision["forward"][0]
+    assert operation["path"] == ["validity"] and operation["before_present"] is False
+    assert _record(repo, created_material, created["identifier"])["validity"] == {
+        "pressure_gpa": [0, 10]
+    }
+    assert_history(repo, sorted({material, created_material}))
+    undo(repo, "t-single-new")
+    undo(repo, "t-single-bound")
+    assert _tree(repo) == before
+
+
+def _thermal_without_temperature_bound(root: Path) -> tuple[str, dict]:
+    """A thermal single-form record whose validity has no temperature bound
+    but whose data span (range_evidence) states one."""
+    return _single_form_record(
+        root,
+        lambda r: (
+            "thermal" in r
+            and isinstance(r.get("validity"), dict)
+            and "temperature_k" not in r["validity"]
+            and "data_temperature_k" in (r.get("range_evidence") or {})
+        ),
+    )
+
+
+@SINGLE_FORM
+def test_an_added_bound_must_contain_the_data_span(pristine):
+    material, record = _thermal_without_temperature_bound(pristine)
+    identifier = record["identifier"]
+    low, high = record["range_evidence"]["data_temperature_k"]
+    reference = record["temperature_ref"]
+    narrower = set_request(
+        "t",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "temperature_k"],
+                ABSENT,
+                # Leaves the low end of the data span outside.
+                [low + 1.0, high + 100.0],
+            )
+        ],
+    )
+    with pytest.raises(tool.Refused, match="validity_narrower.*data_temperature_k"):
+        tool.plan_revision(narrower, pristine, derived=False)
+    wider = set_request(
+        "t",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "temperature_k"],
+                ABSENT,
+                [min(low, reference) - 10.0, high + 10.0],
+            )
+        ],
+    )
+    plan = tool.plan_revision(wider, pristine, derived=False)
+    # The dry run shows the widened enforced range.
+    assert any(
+        f"temperature [{min(low, reference) - 10.0!r}, {high + 10.0!r}] K" in line
+        for line in plan.shown
+    )
+
+
+@SINGLE_FORM
+def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys):
+    material, record = _thermal_without_temperature_bound(pristine)
+    low, high = record["range_evidence"]["data_temperature_k"]
+    widened = [min(low, record["temperature_ref"]) - 10.0, high + 10.0]
+    path = tmp_path / "request.json"
+    path.write_text(
+        json.dumps(
+            set_request(
+                "t",
+                material,
+                [
+                    change(
+                        record["identifier"],
+                        ["validity", "temperature_k"],
+                        ABSENT,
+                        widened,
+                    )
+                ],
+            )
+        )
+    )
+    assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
+    output = capsys.readouterr().out
+    assert f"validity.temperature_k: absent -> {json.dumps(widened)}" in output
+    assert f"temperature [{widened[0]!r}, {widened[1]!r}] K" in output
+
+
+@SINGLE_FORM
+def test_a_reference_temperature_outside_a_thermal_range_is_refused(pristine):
+    """A thermal record's validity.temperature_k must contain temperature_ref."""
+
+    def accepts(record):
+        thermal = record.get("thermal") or {}
+        tr = (thermal.get("parameters") or {}).get("Tr")
+        # temperature_ref must also equal a stored Tr value; a bare Tr is not.
+        return (
+            bool(thermal)
+            and "temperature_k" in (record.get("validity") or {})
+            and not isinstance(tr, dict)
+        )
+
+    material, record = _single_form_record(pristine, accepts)
+    high = record["validity"]["temperature_k"][1]
+    request = set_request(
+        "t",
+        material,
+        [
+            change(
+                record["identifier"],
+                ["temperature_ref"],
+                record["temperature_ref"],
+                high + 100.0,
+            )
+        ],
+    )
+    with pytest.raises(tool.Refused, match="outside validity.temperature_k"):
+        tool.plan_revision(request, pristine, derived=False)
+
+
+def test_a_validity_bound_or_note_is_not_set_or_removed_freely(pristine):
+    material, record = next(
+        (material, record)
+        for material, record in _catalog(pristine)
+        if "pressure_gpa" in (record.get("validity") or {})
+    )
+    removal = set_request(
+        "t",
+        material,
+        [
+            _removal(
+                record["identifier"],
+                ["validity", "pressure_gpa"],
+                record["validity"]["pressure_gpa"],
+            )
+        ],
+    )
+    with pytest.raises(tool.Refused, match="cannot be removed"):
+        tool.plan_revision(removal, pristine, derived=False)
+    notes = set_request(
+        "t",
+        material,
+        [change(record["identifier"], ["validity", "notes"], ABSENT, ["Why."])],
+    )
+    with pytest.raises(tool.Refused, match="protected_field"):
+        tool.plan_revision(notes, pristine, derived=False)
 
 
 def test_removing_the_last_field_returns_the_bare_number(repo):
@@ -837,6 +1093,7 @@ def test_a_bare_parameter_keeps_its_published_value(pristine, field, make, reaso
         tool.plan_revision(removal, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
     request = validity_request(pristine)
     only_pressure = copy.deepcopy(request)
@@ -873,6 +1130,7 @@ def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
         tool.plan_revision(removal, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_a_new_validity_object_shows_the_widened_range(pristine, tmp_path, capsys):
     path = tmp_path / "request.json"
     path.write_text(json.dumps(validity_request(pristine)))
@@ -1076,6 +1334,7 @@ def test_a_no_op_on_a_bare_number_is_refused(pristine, changes):
         tool.plan_revision(request, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_an_added_bound_must_contain_the_stated_range(pristine):
     request = bound_request(pristine)
     material, identifier, _ = lacking_bound(pristine)
@@ -1106,7 +1365,12 @@ def test_a_changed_bound_that_leaves_data_outside_is_shown(pristine):
     material, identifier = "akimotoite", "akimotoite_zhou_2014_300k_bm3"
     record = _record(pristine, material, identifier)
     bound = record["validity"]["pressure_gpa"]
-    span = record["experimental_pressure_range_gpa"]
+    # The data span: the legacy field, or range_evidence in the sidecar.
+    span = record.get("experimental_pressure_range_gpa")
+    name = "experimental_pressure_range_gpa"
+    if span is None:
+        span = _evidence(pristine, material, identifier)["data_pressure_gpa"]
+        name = "range_evidence.data_pressure_gpa"
     assert bound[0] <= span[0] and span[1] <= bound[1]
     request = set_request(
         "t",
@@ -1123,11 +1387,12 @@ def test_a_changed_bound_that_leaves_data_outside_is_shown(pristine):
     plan = tool.plan_revision(request, pristine, derived=False)
     assert any(
         line.startswith("  NOTE validity.pressure_gpa")
-        and "no longer contains experimental_pressure_range_gpa" in line
+        and f"no longer contains {name}" in line
         for line in plan.shown
     )
 
 
+@LEGACY_FORM
 def test_a_created_validity_object_takes_a_volume_ratio(pristine):
     material, identifier = without_validity(pristine)
     request = validity_request(pristine)
@@ -1881,12 +2146,33 @@ def test_fixing_a_covariance_parameter_is_refused(pristine):
 @pytest.mark.parametrize(
     ("path", "value", "reason"),
     [
-        (["experimental_pressure_range_gpa"], [0, 3000], "outside"),
-        (["experimental_pressure_range_gpa"], [0, float("inf")], "finite numbers"),
-        (["experimental_temperature_range_k"], [0, 300], "outside"),
-        (["pressure_range_status"], "approximately", "is not one of"),
+        pytest.param(
+            ["experimental_pressure_range_gpa"], [0, 3000], "outside", marks=LEGACY_FORM
+        ),
+        pytest.param(
+            ["experimental_pressure_range_gpa"],
+            [0, float("inf")],
+            "finite numbers",
+            marks=LEGACY_FORM,
+        ),
+        pytest.param(
+            ["experimental_temperature_range_k"], [0, 300], "outside", marks=LEGACY_FORM
+        ),
+        pytest.param(
+            ["pressure_range_status"],
+            "approximately",
+            "is not one of",
+            marks=LEGACY_FORM,
+        ),
         (["parameters", "K0", "error"], float("nan"), "value"),
-        (["temperature_ref"], 310.0, "outside the stated temperature range"),
+        # An isothermal record in the single-range form states no temperature
+        # range for temperature_ref to leave.
+        pytest.param(
+            ["temperature_ref"],
+            310.0,
+            "outside the stated temperature range",
+            marks=LEGACY_FORM,
+        ),
     ],
 )
 def test_ranges_and_values_are_validated(pristine, path, value, reason):
@@ -1902,17 +2188,392 @@ def test_ranges_and_values_are_validated(pristine, path, value, reason):
         tool.plan_revision(request, pristine, derived=False)
 
 
+@SINGLE_FORM
+@pytest.mark.parametrize(
+    ("bound", "value", "reason"),
+    [
+        ("pressure_gpa", [0, 3000], "outside"),
+        ("pressure_gpa", [0, float("inf")], "finite numbers"),
+        ("temperature_k", [0, 300], "outside"),
+        # A thermal range must contain temperature_ref.
+        ("temperature_k", "above_reference", "outside validity.temperature_k"),
+    ],
+)
+def test_single_form_ranges_are_validated(pristine, bound, value, reason):
+    material, record = _single_form_record(
+        pristine,
+        lambda r: "thermal" in r and "temperature_k" in (r.get("validity") or {}),
+    )
+    current = record["validity"][bound] if bound in record["validity"] else ABSENT
+    if value == "above_reference":
+        value = [record["temperature_ref"] + 100.0, record["temperature_ref"] + 500.0]
+    request = set_request(
+        "t",
+        material,
+        [change(record["identifier"], ["validity", bound], current, value)],
+    )
+    with pytest.raises(tool.Refused, match=reason):
+        tool.plan_revision(request, pristine, derived=False)
+
+
 def test_an_added_record_is_validated_like_a_change(pristine):
-    for edit, reason in (
-        (lambda r: r.update(temperature_ref=298.0), "differs from thermal Tr"),
-        (lambda r: r.update(experimental_pressure_range_gpa=[0.0, 5000.0]), "outside"),
-        (lambda r: r.update(pressure_range_status="roughly"), "is not one of"),
-        (lambda r: r["parameters"]["K0"].update(error=-2.0), "error must be"),
-    ):
-        request = add_request(pristine)
+    cases = [
+        (
+            add_request,
+            lambda r: r.update(temperature_ref=298.0),
+            "differs from thermal Tr",
+        ),
+        (
+            add_request,
+            lambda r: r["parameters"]["K0"].update(error=-2.0),
+            "error must be",
+        ),
+        (
+            single_range_add_request,
+            lambda r: r["validity"].update(pressure_gpa=[0.0, 5000.0]),
+            "outside",
+        ),
+        (
+            single_range_add_request,
+            lambda r: r["validity"].update(pressure_basis="roughly"),
+            "one of",
+        ),
+    ]
+    if not _is_migrated(pristine, SIDERITE):
+        cases += [
+            (
+                legacy_add_request,
+                lambda r: r.update(experimental_pressure_range_gpa=[0.0, 5000.0]),
+                "outside",
+            ),
+            (
+                legacy_add_request,
+                lambda r: r.update(pressure_range_status="roughly"),
+                "is not one of",
+            ),
+        ]
+    for build, edit, reason in cases:
+        request = build(pristine)
         edit(request["record"])
         with pytest.raises(tool.Refused, match=reason):
             tool.plan_revision(request, pristine, derived=False)
+
+
+def single_range_add_request(root: Path, revision: str = "t-add-single") -> dict:
+    """:func:`legacy_add_request` with its range in the single-range form."""
+    request = legacy_add_request(root, revision)
+    record = request["record"]
+    pressure = record.pop("experimental_pressure_range_gpa")
+    temperature = record.pop("experimental_temperature_range_k")
+    record["validity"] = {
+        "pressure_gpa": pressure,
+        "temperature_k": temperature,
+        "pressure_basis": "reported_exactly",
+    }
+    record["range_evidence"] = {"data_pressure_gpa": pressure}
+    return request
+
+
+def test_add_record_takes_the_single_range_form_and_undoes_exactly(repo):
+    before = _tree(repo)
+    request = single_range_add_request(repo)
+    identifier = request["record"]["identifier"]
+    apply(repo, request)
+    assert_history(repo, [SIDERITE])
+    record = _record(repo, SIDERITE, identifier)
+    assert record["validity"] == request["record"]["validity"]
+    assert not set(RANGE_FIELDS.values()) & set(record)
+    assert "range_evidence" not in record
+    sidecar = json.loads(
+        (repo / f"peritheos/data/audits/{SIDERITE}.audit.json").read_bytes()
+    )
+    assert sidecar["records"][identifier]["range_evidence"] == {
+        "data_pressure_gpa": [0.0, 33.01]
+    }
+    undo(repo, request["id"])
+    assert _tree(repo) == before
+
+
+@pytest.mark.parametrize(
+    ("edit", "reason"),
+    [
+        # Mixed forms.
+        (
+            lambda r: r.update(experimental_pressure_range_gpa=[0.0, 33.01]),
+            "mixed range forms|mixed_range_forms",
+        ),
+        (
+            lambda r: (
+                r.pop("range_evidence"),
+                r["validity"].pop("pressure_basis"),
+                r.update(pressure_range_status="reported_exactly"),
+            ),
+            "legacy range form needs|mixed_range_forms",
+        ),
+        # No range stated.
+        (lambda r: r["validity"].pop("pressure_gpa"), "states its range"),
+        (lambda r: r.pop("validity"), "states its range"),
+        # Temperature rules of the single-range form.
+        (lambda r: r["validity"].update(temperature_k=[400.0, 1673.0]), "outside"),
+        (
+            lambda r: (
+                r.pop("thermal"),
+                r["validity"].update(temperature_k=[300.0, 300.0]),
+            ),
+            "accepts only temperature_ref",
+        ),
+    ],
+)
+def test_a_single_range_record_is_refused_where_its_range_is_unclear(
+    pristine, edit, reason
+):
+    request = single_range_add_request(pristine)
+    edit(request["record"])
+    with pytest.raises(tool.Refused, match=reason):
+        tool.plan_revision(request, pristine, derived=False)
+
+
+#: A thermal record whose validity the single-range migration creates from
+#: its legacy ranges, with pressure_range_status moving into validity.
+CREATED = ("thorianite", "thorianite_chidester_2018_bm3_linear_thermal")
+
+
+def _migrated(root: Path, material: str) -> None:
+    """Run the single-range migration on one material of a repository copy."""
+    from scripts.migrate_single_range import migrate
+
+    if _is_migrated(root, material):
+        return  # the bundled catalog is already migrated
+    report = migrate(root, materials=[material], generators=False)
+    assert report["migrated_materials"] == [material]
+
+
+def test_a_migrated_material_keeps_one_range_form(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    validity = _record(repo, material, identifier)["validity"]
+    # A legacy range field would mix the two forms in one bundled file.
+    legacy = set_request(
+        "t-mixed",
+        material,
+        [
+            change(
+                identifier,
+                ["experimental_pressure_range_gpa"],
+                ABSENT,
+                validity["pressure_gpa"],
+            )
+        ],
+    )
+    with pytest.raises(tool.Refused, match="mixed_range_forms"):
+        tool.plan_revision(legacy, repo, derived=False)
+    added = legacy_add_request(repo)
+    added["material"] = material
+    with pytest.raises(tool.Refused, match="mixed_range_forms"):
+        tool.plan_revision(added, repo, derived=False)
+
+
+def _evidence(root: Path, material: str, identifier: str) -> dict:
+    sidecar = json.loads(
+        (root / f"peritheos/data/audits/{material}.audit.json").read_bytes()
+    )
+    return sidecar["records"][identifier].get("range_evidence", {})
+
+
+def _v3(root: Path, material: str, identifier: str) -> dict:
+    """The record's entry in the v3 export of the material document."""
+    from peritheos.eosmat import convert_eosmat
+
+    document = merge_audit(
+        json.loads((root / f"peritheos/data/materials/{material}.eosmat").read_bytes()),
+        json.loads(
+            (root / f"peritheos/data/audits/{material}.audit.json").read_bytes()
+        ),
+    )
+    exported = convert_eosmat(document, version=3, legacy_uncertainty_units=False)
+    return next(r for r in exported["eos_records"] if r["identifier"] == identifier)
+
+
+def _single_range_entry(root: Path, material: str, identifier: str) -> dict:
+    binding = json.loads((root / RECEIPT_PATH).read_bytes())["materials"][material]
+    index = [r["identifier"] for r in _records(root, material)].index(identifier)
+    return dict(binding["single_range"])[index]
+
+
+def test_a_bound_of_a_migration_created_validity_is_revised_and_undone(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    validity = _record(repo, material, identifier)["validity"]
+    assert _single_range_entry(repo, material, identifier) == {"created": True}
+    assert _evidence(repo, material, identifier)["legacy_validity"] == {"created": True}
+    reference = json.loads(pre_split_bytes(material, root=repo))
+    original = next(
+        r for r in reference["eos_records"] if r["identifier"] == identifier
+    )
+    assert "validity" not in original
+    # Before any revision the v3 export is the record before the migration.
+    assert "validity" not in _v3(repo, material, identifier)
+    before = _tree(repo)
+    pressure = [validity["pressure_gpa"][0], validity["pressure_gpa"][1] + 2]
+    request = set_request(
+        "t-created",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "pressure_gpa"],
+                validity["pressure_gpa"],
+                pressure,
+            ),
+            change(identifier, ["validity", "volume_ratio"], ABSENT, [0.8, 1.0]),
+        ],
+    )
+    apply(repo, request)
+    assert_history(repo, [material])
+    # Recovery keeps the revised object whole.
+    assert _single_range_entry(repo, material, identifier) == {}
+    revised = next(
+        r
+        for r in json.loads(pre_split_bytes(material, root=repo))["eos_records"]
+        if r["identifier"] == identifier
+    )
+    # The reference states the record file's enforced range; its legacy
+    # fields keep their values.
+    assert revised["validity"] == {
+        "pressure_gpa": pressure,
+        "temperature_k": validity["temperature_k"],
+        "volume_ratio": [0.8, 1.0],
+    }
+    assert {k: v for k, v in revised.items() if k != "validity"} == original
+    # pressure_basis now describes the data span, not the revised bound.
+    assert "pressure_basis" not in _record(repo, material, identifier)["validity"]
+    sidecar = json.loads(
+        (repo / f"peritheos/data/audits/{material}.audit.json").read_bytes()
+    )
+    evidence = sidecar["records"][identifier]["range_evidence"]
+    assert evidence["pressure_basis"] == validity["pressure_basis"]
+    assert evidence["data_pressure_gpa"] == validity["pressure_gpa"]
+    # The export bookkeeping goes with the binding's created flag, so the v3
+    # export shows the revised stated range, never the stale data span.
+    assert "legacy_validity" not in evidence
+    exported = _v3(repo, material, identifier)
+    assert exported["validity"] == revised["validity"]
+    assert exported["experimental_pressure_range_gpa"] == validity["pressure_gpa"]
+    assert exported["pressure_range_status"] == validity["pressure_basis"]
+    forward = read_ledger(repo)["revisions"][-1]["forward"]
+    assert forward[0]["single_range"] == {"before": {"created": True}, "after": {}}
+    assert forward[0]["reference"]["path"] == ["validity"]
+    assert [o["path"] for o in forward[1:]] == [
+        ["validity", "volume_ratio"],
+        ["validity", "pressure_basis"],
+        ["range_evidence", "pressure_basis"],
+        ["range_evidence", "legacy_validity"],
+    ]
+    assert all(o["reference"] is None for o in forward[1:])
+    # The bound set back to the data span takes pressure_basis back; the
+    # object, no longer created, stays in the reference.
+    back = set_request(
+        "t-created-back",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "pressure_gpa"],
+                pressure,
+                validity["pressure_gpa"],
+            )
+        ],
+    )
+    apply(repo, back)
+    assert_history(repo, [material])
+    assert (
+        _record(repo, material, identifier)["validity"]["pressure_basis"]
+        == (validity["pressure_basis"])
+    )
+    assert "single_range" not in read_ledger(repo)["revisions"][-1]["forward"][0]
+    undo(repo, "t-created-back")
+    undo(repo, "t-created")
+    assert _tree(repo) == before
+
+
+def test_a_note_on_a_migration_created_validity_keeps_the_reference(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    reference = pre_split_bytes(material, root=repo)
+    note = ["Mechanism test note."]
+    plan = plan_record_text(
+        {
+            material: {
+                identifier: {
+                    "before": {"validity_notes": None},
+                    "after": {"validity_notes": note},
+                }
+            }
+        },
+        {},
+        root=repo,
+    )
+    assert not plan.refusals, plan.refusals
+    apply_record_text(plan, "2026-11-20", repo)
+    assert _record(repo, material, identifier)["validity"]["notes"] == note
+    assert pre_split_bytes(material, root=repo) == reference
+    assert verify_catalog(repo)
+    # A bound revised after the note: the reference gains the object without
+    # the note (its stored original is none), and the undo is exact.
+    before = _tree(repo)
+    validity = _record(repo, material, identifier)["validity"]
+    request = set_request(
+        "t-created-note",
+        material,
+        [change(identifier, ["validity", "volume_ratio"], ABSENT, [0.8, 1.0])],
+    )
+    apply(repo, request)
+    assert_history(repo, [material])
+    revised = next(
+        r
+        for r in json.loads(pre_split_bytes(material, root=repo))["eos_records"]
+        if r["identifier"] == identifier
+    )
+    assert revised["validity"] == {
+        "pressure_gpa": validity["pressure_gpa"],
+        "temperature_k": validity["temperature_k"],
+        "volume_ratio": [0.8, 1.0],
+    }
+    undo(repo, "t-created-note")
+    assert _tree(repo) == before
+
+
+def test_an_isothermal_record_takes_no_temperature_bound(pristine):
+    record = _record(
+        pristine, "argon_fcc", "argon_fcc_ross_1986_errandonea_2006_bm3_refit"
+    )
+    assert "thermal" not in record
+    current = (record.get("validity") or {}).get("temperature_k", ABSENT)
+    for value in ([300.0, 300.0], [200.0, 400.0]):
+        request = set_request(
+            "t",
+            "argon_fcc",
+            [
+                change(
+                    record["identifier"], ["validity", "temperature_k"], current, value
+                )
+            ],
+        )
+        with pytest.raises(tool.Refused, match="accepts only temperature_ref"):
+            tool.plan_revision(request, pristine, derived=False)
+
+
+def test_an_added_validity_states_a_bound(pristine):
+    request = add_request(pristine)
+    request["record"]["validity"] = {"notes": ["No range."]}
+    request["record"].pop("range_evidence", None)
+    request["record"].setdefault("experimental_pressure_range_gpa", [0.0, 33.01])
+    request["record"].setdefault("experimental_temperature_range_k", [300.0, 1673.0])
+    if _is_migrated(pristine, SIDERITE):
+        request["record"].pop("experimental_pressure_range_gpa")
+        request["record"].pop("experimental_temperature_range_k")
+    with pytest.raises(tool.Refused, match="at least one bound|states its range"):
+        tool.plan_revision(request, pristine, derived=False)
 
 
 def test_removing_or_emptying_validity_is_refused(pristine):

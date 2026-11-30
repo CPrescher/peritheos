@@ -44,6 +44,7 @@ pub const AUDIT_RECORD_KEYS: &[&str] = &[
     "migration_corrections",
     "scope_history",
     "author_input_followup",
+    "range_evidence",
     "superseded_record_text",
     "statement_corrections",
 ];
@@ -87,6 +88,30 @@ fn distinct_strings(value: Option<&Value>) -> Option<Vec<&str>> {
     (!items.is_empty() && items.iter().collect::<BTreeSet<_>>().len() == items.len())
         .then_some(items)
 }
+
+/// How the endpoints of a stated pressure range were obtained: a record's
+/// `validity.pressure_basis`, the `pressure_basis` of its `range_evidence`
+/// block and the legacy top-level `pressure_range_status`.
+pub const PRESSURE_BASIS_VALUES: &[&str] = &[
+    "reported_exactly",
+    "reported_qualitatively",
+    "theoretical",
+    "reference_parameterization",
+];
+
+/// Fields of a record's `range_evidence` audit block: the span of the data
+/// behind the fit (the former experimental ranges, verbatim) and, where it
+/// describes that span rather than `validity.pressure_gpa`, its pressure basis.
+///
+/// `legacy_validity` is export bookkeeping, not science: what a v3 export
+/// needs to write the record as it was before the single-range migration
+/// (`created: true`, or a dropped non-thermal `temperature_k`, verbatim).
+const RANGE_EVIDENCE_FIELDS: &[&str] = &[
+    "data_pressure_gpa",
+    "data_temperature_k",
+    "pressure_basis",
+    "legacy_validity",
+];
 
 /// Free-text record fields whose replaced original text a record keeps in its
 /// `superseded_record_text` audit block: `label`, `notes`, `validity_notes`
@@ -1769,6 +1794,95 @@ pub(super) fn validate_check_text(
     Ok(())
 }
 
+/// Validate one pressure-basis code (see [`PRESSURE_BASIS_VALUES`]).
+pub(super) fn validate_pressure_basis(value: &Value, place: &str) -> Result<(), EosmatError> {
+    if value
+        .as_str()
+        .is_some_and(|code| PRESSURE_BASIS_VALUES.contains(&code))
+    {
+        Ok(())
+    } else {
+        Err(invalid_document(format!(
+            "{place} must be one of {}",
+            PRESSURE_BASIS_VALUES.join(", ")
+        )))
+    }
+}
+
+fn validate_range_pair(value: &Value, place: &str) -> Result<(), EosmatError> {
+    let pair = value
+        .as_array()
+        .filter(|items| items.len() == 2)
+        .and_then(|items| {
+            let low = items[0].as_f64().filter(|v| v.is_finite())?;
+            let high = items[1].as_f64().filter(|v| v.is_finite())?;
+            Some((low, high))
+        })
+        .ok_or_else(|| invalid_document(format!("{place} must be two finite numbers")))?;
+    if pair.0 > pair.1 {
+        return Err(invalid_document(format!("{place} must be ordered")));
+    }
+    Ok(())
+}
+
+/// Validate a record's `range_evidence` audit block.
+///
+/// It keeps the span of the data behind the fit (`data_pressure_gpa`,
+/// `data_temperature_k`) and, where it describes that span, the
+/// `pressure_basis`. It never changes how the record is read: the enforced
+/// range is `validity`.
+pub(super) fn validate_range_evidence(value: &Value, location: &str) -> Result<(), EosmatError> {
+    let place = format!("{location}.range_evidence");
+    let object = value
+        .as_object()
+        .ok_or_else(|| invalid_document(format!("{place} must be an object")))?;
+    let unknown: BTreeSet<&str> = object
+        .keys()
+        .map(String::as_str)
+        .filter(|key| !RANGE_EVIDENCE_FIELDS.contains(key))
+        .collect();
+    if !unknown.is_empty() {
+        return Err(invalid_document(format!(
+            "{place} has unknown fields {unknown:?}"
+        )));
+    }
+    if object.is_empty() {
+        return Err(invalid_document(format!("{place} must not be empty")));
+    }
+    for key in ["data_pressure_gpa", "data_temperature_k"] {
+        if let Some(value) = object.get(key) {
+            validate_range_pair(value, &format!("{place}.{key}"))?;
+        }
+    }
+    if let Some(value) = object.get("pressure_basis") {
+        validate_pressure_basis(value, &format!("{place}.pressure_basis"))?;
+    }
+    if let Some(value) = object.get("legacy_validity") {
+        let within = format!("{place}.legacy_validity");
+        let legacy = value
+            .as_object()
+            .filter(|legacy| legacy.len() == 1)
+            .ok_or_else(|| {
+                invalid_document(format!(
+                    "{within} must hold exactly one of created and temperature_k"
+                ))
+            })?;
+        if let Some(created) = legacy.get("created") {
+            if created != &Value::Bool(true) {
+                return Err(invalid_document(format!("{within}.created must be true")));
+            }
+        } else if let Some(bound) = legacy.get("temperature_k") {
+            validate_range_pair(bound, &format!("{within}.temperature_k"))?;
+        } else {
+            return Err(invalid_document(format!(
+                "{within} has unknown fields {:?}",
+                legacy.keys().collect::<Vec<_>>()
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Validate a record's `superseded_record_text` audit block.
 ///
 /// The block keeps the original value of every free-text field replaced by a
@@ -2214,6 +2328,9 @@ pub(super) fn validate_sidecar(sidecar: &Value, material: &str) -> Result<(), Eo
         }
         if let Some(block) = entry.get("statement_corrections") {
             validate_statement_corrections(block, &format!("audit sidecar entry {identifier:?}"))?;
+        }
+        if let Some(block) = entry.get("range_evidence") {
+            validate_range_evidence(block, &format!("audit sidecar entry {identifier:?}"))?;
         }
     }
     if let Some(block) = object.get("superseded_material_text") {

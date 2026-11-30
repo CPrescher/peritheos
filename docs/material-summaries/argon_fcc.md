@@ -1094,8 +1094,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 144110
     - **DOI:** 10.1103/PhysRevB.81.144110
 - **Reference temperature (K):** 290.0
-- **Reported pressure coverage (GPa):** \[1.23188372, 26.06236454\]
-- **Reported temperature coverage (K):** \[290, 290\]
 - **Validity:**
     - **Pressure gpa:** \[1.23188372, 26.06236454\]
     - **Temperature k:** \[290, 290\]
@@ -1184,8 +1182,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 144110
     - **DOI:** 10.1103/PhysRevB.81.144110
 - **Reference temperature (K):** 290.0
-- **Reported pressure coverage (GPa):** \[1.23188372, 26.06236454\]
-- **Reported temperature coverage (K):** \[290, 290\]
 - **Validity:**
     - **Pressure gpa:** \[1.23188372, 26.06236454\]
     - **Temperature k:** \[290, 290\]
@@ -1270,8 +1266,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **DOI:** 10.1063/5.0237497
     - **Published online:** 2024-12-19
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0, 16\]
-- **Reported temperature coverage (K):** \[0, 300\]
 - **Validity:**
     - **Pressure gpa:** \[0, 16\]
     - **Temperature k:** \[0, 300\]

@@ -153,6 +153,10 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [30.0, 112.0],
+        "data_temperature_k": [300.0, 2569.0]
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": [
@@ -273,6 +277,13 @@
             "result": "docs/data/ricolleau-2009-klb1-eos-refit.json",
             "qualification": "The exact author regression flags are unreported."
           }
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [50.0, 112.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {

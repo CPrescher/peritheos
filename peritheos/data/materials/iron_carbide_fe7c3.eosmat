@@ -24,8 +24,9 @@
         "K0": {"value": 168.0, "error": 4.0},
         "K0_prime": {"value": 6.1, "error": 0.1}
       },
-      "experimental_pressure_range_gpa": [4.0, 158.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [4.0, 158.0]
+      },
       "determination_method": "experimental",
       "notes": "Single-crystal X-ray compression fit for orthorhombic Fe7C3. The structure was also observed to 205 GPa after high-pressure, high-temperature synthesis, outside the fitted range. The published Table S4 cell values differ from the authors' fit input and should not be used for calculations, EOS fitting or pressure calibration.",
       "fit_datasets": ["iron_carbide_fe7c3_prescher_2015_author_fit_input"],

@@ -106,6 +106,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Table 1, static BM3 row; Table 2, MGD reference-isotherm row."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [49.0, 75.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {"notes": "Room-temperature BM3 fit with V0 fixed at 97.76 A^3.", "superseded_on": "2026-11-16"}
     },
     "calcium_carbonate_post_aragonite_lv_2020_bm3_2": {
@@ -232,6 +237,11 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Table 1, static BM3 row; Table 2, MGD reference-isotherm row."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [49.0, 75.0],
+        "data_temperature_k": [300.0, 2200.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Joint high-pressure/high-temperature BM3-MGD fit. V0 and the Debye temperature were fixed; n is the five-atom formula-unit count used by the thermal model.",

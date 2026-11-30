@@ -30,16 +30,13 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [26.0, 50.2],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.825913, 0.881329],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Larger-volume (high-spin) branch around and below the transition near 47 GPa; the bounds are the separable Figure 3 points, not a spin boundary.",
           "V0 is a long metastable extrapolation: dolomite-III was observed only at high pressure."
         ]
       },
-      "experimental_pressure_range_gpa": [26.0, 50.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["ca0988mg0918fe0078mn0016c2o6_mao_2011_figure3_dolomite_iii_digitized"],
@@ -88,16 +85,13 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [46.2, 84.2],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.773522, 0.838734],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Lower-volume (low-spin) branch around and above the transition near 47 GPa; the bounds are the digitized Figure 3 points, not a spin boundary.",
           "V0 is a long extrapolation outside the observed stability range and is strongly correlated with K0."
         ]
       },
-      "experimental_pressure_range_gpa": [46.2, 84.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["ca0988mg0918fe0078mn0016c2o6_mao_2011_figure3_dolomite_iii_digitized"],

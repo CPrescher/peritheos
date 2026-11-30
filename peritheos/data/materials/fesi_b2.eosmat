@@ -47,9 +47,11 @@
           [1.1770055611380172, 0.09088578309381642, 0.32064984119889434]
         ]
       },
-      "experimental_pressure_range_gpa": [42.74768265572292, 146.9148894617161],
-      "experimental_temperature_range_k": [1162.665, 3146.8],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [42.74768265572292, 146.9148894617161],
+        "temperature_k": [1162.665, 3146.8],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "Fischer (2014), official Table S2",
         "selection": "All 114 rows with exact phase=B2; no B20+B2 rows",
@@ -110,9 +112,11 @@
           [1.1807548168808855, 0.07941391487529861, 0.31667397583692597]
         ]
       },
-      "experimental_pressure_range_gpa": [42.74768265572292, 146.9148894617161],
-      "experimental_temperature_range_k": [1162.665, 3146.8],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [42.74768265572292, 146.9148894617161],
+        "temperature_k": [1162.665, 3146.8],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "Fischer (2014), official Table S2",
         "selection": "All 114 rows with exact phase=B2; no B20+B2 rows",

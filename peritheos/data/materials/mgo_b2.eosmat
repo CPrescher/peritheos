@@ -26,9 +26,10 @@
         "K0": {"value": 175.0, "error": null},
         "K0_prime": {"value": 4.2, "error": null}
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
+      "validity": {
+        "pressure_gpa": [0.0, 100.0],
+        "pressure_basis": "theoretical"
+      },
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

@@ -161,6 +161,13 @@
           "fit_selection": "All 11 CaTiO3 rows in Table 1, from 0.001 to 9.700 GPa"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.001, 9.7],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {
+          "temperature_k": [298.0, 298.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Standard third-order Birch-Murnaghan pressure-volume EOS in the Eulerian finite-strain convention. V0, K0, and K0_prime were all fitted; none was fixed. V0 is one conventional orthorhombic Pbnm cell containing four CaTiO3 formula units. The paper reports no parameter covariance and does not state a confidence convention for the printed coefficient errors. The ambient pressure row has no printed pressure uncertainty; no zero uncertainty is invented in the dataset.",
         "validity_notes": [

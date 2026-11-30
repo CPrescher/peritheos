@@ -110,9 +110,12 @@ from peritheos._eosmat_audit import (  # noqa: E402
     AUDIT_RECORD_KEYS,
     GENERIC_QUALIFICATIONS,
     GENERIC_VALIDATION_NOTES,
+    LEGACY_VALIDITY_KEY,
+    RANGE_EVIDENCE_KEY,
     bundled_audit_reference,
     check_block,
     compact_entry,
+    data_span,
     expand_entry,
     merge_audit,
 )
@@ -147,6 +150,7 @@ from scripts.split_eosmat_audits import (  # noqa: E402
     LAYOUTS,
     RECEIPT,
     REVISED_DEFAULT_FLAGS,
+    SINGLE_RANGE,
     pre_split_bytes,
     receipt_text,
     recover_pre_split,
@@ -272,6 +276,7 @@ ALLOW_LIST = (
 )
 TEXT_FIELDS = ("label", "notes", "validity.notes", "thermal.notes")
 #: Blocks a bundled record must carry (see docs/adding-materials-and-eos.md).
+#: Its range is stated in one of two forms (:data:`LEGACY_RANGE_KEYS`).
 REQUIRED_RECORD_KEYS = (
     "identifier",
     "label",
@@ -280,10 +285,16 @@ REQUIRED_RECORD_KEYS = (
     "reference",
     "determination_method",
     "record_kind",
-    "experimental_pressure_range_gpa",
-    "experimental_temperature_range_k",
     "pressure_calibration",
     "evidence",
+)
+#: The range of an added record: either the single-range form (``validity``
+#: with ``pressure_gpa``, optionally ``range_evidence`` with the data span,
+#: none of these keys) or the legacy form (both keys, as before the
+#: single-range migration). A record mixing them is refused.
+LEGACY_RANGE_KEYS = (
+    "experimental_pressure_range_gpa",
+    "experimental_temperature_range_k",
 )
 VALIDATION_STATUSES = ("primary_source_validated", "not_reproduced", "deferred")
 CALIBRATION_STATUSES = (
@@ -886,12 +897,92 @@ def _catalog_names(root: Path) -> tuple[set[str], set[str]]:
             names.update(record.get("aliases") or [])
             keys.update(record)
     keys.discard("check")
+    # Both range forms stay accepted after the single-range migration.
+    keys.update(RANGE_FIELDS)
     return names, keys
 
 
 def _require(condition: bool, detail: str) -> None:
     if not condition:
         raise Refused("record", detail)
+
+
+def _check_one_range_form(
+    request: Mapping[str, Any], binding: Mapping[str, Any]
+) -> None:
+    """A migrated material stays in the single-range form.
+
+    Once its binding holds ``single_range`` entries, an added record states
+    its range as ``validity`` (with an optional ``range_evidence``) and a
+    revision sets ``validity`` bounds: a legacy range field would mix the
+    two range forms in one bundled file.
+    """
+    if SINGLE_RANGE not in binding:
+        return
+    legacy = sorted(
+        {key for key in RANGE_FIELDS if key in (request.get("record") or {})}
+        | {
+            change.get("path")[0]
+            for change in request.get("changes") or []
+            if isinstance(change.get("path"), list)
+            and change["path"]
+            and change["path"][0] in RANGE_FIELDS
+        }
+    )
+    if legacy:
+        raise Refused(
+            "mixed_range_forms",
+            f"{request['material']} is in the single-range form; {legacy} belong "
+            "to the legacy form and would mix the two range forms in one file. "
+            "State the range as validity (an added record's data span as "
+            "range_evidence)",
+        )
+
+
+def _range_form(record: Mapping[str, Any]) -> None:
+    """An added record states its range in one form (:data:`LEGACY_RANGE_KEYS`)."""
+    legacy = [key for key in RANGE_FIELDS if key in record]
+    validity = record.get("validity")
+    if isinstance(validity, dict) and not any(
+        validity.get(bound) is not None for bound in VALIDITY_BOUNDS
+    ):
+        raise Refused(
+            "record",
+            "a bundled record's validity states at least one bound; it would "
+            "enforce nothing",
+        )
+    single = [
+        name
+        for name, present in (
+            (RANGE_EVIDENCE_KEY, RANGE_EVIDENCE_KEY in record),
+            (
+                "validity.pressure_basis",
+                isinstance(validity, dict) and "pressure_basis" in validity,
+            ),
+        )
+        if present
+    ]
+    if legacy and single:
+        raise Refused(
+            "record",
+            f"mixed range forms: {single} belong to the single-range form, "
+            f"{legacy} to the legacy form; state the range in one of them",
+        )
+    if legacy:
+        missing = [key for key in LEGACY_RANGE_KEYS if key not in record]
+        if missing:
+            raise Refused(
+                "record",
+                f"a record in the legacy range form needs {missing}; the "
+                "single-range form states validity.pressure_gpa instead",
+            )
+        return
+    if not (isinstance(validity, dict) and validity.get("pressure_gpa") is not None):
+        raise Refused(
+            "record",
+            "a bundled record states its range: validity.pressure_gpa (single-range "
+            f"form) or {list(LEGACY_RANGE_KEYS)} (legacy form)",
+        )
 
 
 def _new_record(material: str, record: dict, document: dict, root: Path) -> dict:
@@ -917,6 +1008,7 @@ def _new_record(material: str, record: dict, document: dict, root: Path) -> dict
     missing = [key for key in REQUIRED_RECORD_KEYS if key not in record]
     if missing:
         raise Refused("record", f"a bundled record needs {missing}")
+    _range_form(record)
     for name in [identifier, *(record.get("aliases") or [])]:
         if name in names:
             raise Refused("identifier_taken", f"{name} is already used in the catalog")
@@ -1067,6 +1159,12 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
         raise Refused(
             "protected_field",
             f"{joined} is not settable by a catalog revision; settable: {ALLOW_LIST}",
+        )
+    if kind == "bound" and path[1] == "temperature_k" and not _thermal(record):
+        raise Refused(
+            "protected_field",
+            f"{joined}: a record without a thermal model accepts only "
+            "temperature_ref; it takes no validity.temperature_k",
         )
     if removal and kind not in ("error", "fixed", "parameter_covariance"):
         raise Refused("value", f"{joined} cannot be removed")
@@ -1226,8 +1324,11 @@ def _check_record(
 ) -> None:
     """Values of a record after the revision (``complete``: an added record).
 
-    ``temperatures`` checks temperature_ref against Tr and the stated range;
-    a set_fields revision asks for it only when it changes one of them.
+    ``temperatures`` checks temperature_ref against Tr and the stated range
+    (in the single-range form: ``validity.temperature_k`` of a thermal
+    record); a set_fields revision asks for it only when it changes one of
+    them. An added record in the single-range form without a thermal model
+    states no ``validity.temperature_k``.
     """
     for name, item in _parameter_items(record).items():
         error = item.get("error")
@@ -1254,6 +1355,16 @@ def _check_record(
                 if validity.get(key) is not None:
                     _check_range(key, validity[key], f"{where}/validity.{key}")
     _check_covariance(record, where)
+    single = _single_range_form(record)
+    bound = record["validity"].get("temperature_k") if single else None
+    if complete and bound is not None and not _thermal(record):
+        # An added record in the single-range form: an isothermal or Hugoniot
+        # record accepts only temperature_ref (docs/eosmat-reference.md).
+        raise Refused(
+            "value",
+            f"{where}: a record without a thermal model accepts only "
+            f"temperature_ref; leave validity.temperature_k {bound} out",
+        )
     reference = record.get("temperature_ref")
     if reference is None or not temperatures:
         return
@@ -1274,6 +1385,27 @@ def _check_record(
                 f"{where}: temperature_ref {reference} K is outside the stated "
                 f"temperature range {span}",
             )
+    if isinstance(bound, list) and len(bound) == 2 and all(map(_number, bound)):
+        if not bound[0] <= reference <= bound[1]:
+            raise Refused(
+                "value",
+                f"{where}: temperature_ref {reference} K is outside "
+                f"validity.temperature_k {bound}",
+            )
+
+
+def _single_range_form(record: Mapping[str, Any]) -> bool:
+    """A record stating its range only in ``validity`` (no legacy range fields)."""
+    return isinstance(record.get("validity"), dict) and not any(
+        key in record for key in RANGE_FIELDS
+    )
+
+
+def _thermal(record: Mapping[str, Any]) -> bool:
+    """Whether temperature enters the record's pressure equation."""
+    return isinstance(record.get("thermal"), dict) or record.get("model") == (
+        "Maltby2024"
+    )
 
 
 #: Validity bounds a new validity object needs, by the experimental range
@@ -1292,9 +1424,17 @@ BARE_MEANS = {"error": None, "fixed": False}
 def _uncontained(
     record: Mapping[str, Any], bound: str, verb: str = "does not contain"
 ) -> str | None:
-    """Why ``validity.<bound>`` fails to contain the matching stated range."""
+    """Why ``validity.<bound>`` fails to contain the matching data span.
+
+    The span is the legacy experimental range, or on a record in the
+    single-range form its ``range_evidence`` copy (``record`` then holds its
+    audit entry merged in).
+    """
     stated = {b: s for s, b in NEW_VALIDITY_BOUNDS.items()}.get(bound)
-    span = record.get(stated) if stated else None
+    span = data_span(record, stated) if stated else None
+    if stated and record.get(stated) is None and span is not None:
+        name = "data_" + stated.split("_", 1)[1].replace("_range", "")
+        stated = f"{RANGE_EVIDENCE_KEY}.{name}"
     validity = record.get("validity")
     value = validity.get(bound) if isinstance(validity, dict) else None
     if not (isinstance(span, list) and len(span) == 2 and isinstance(value, list)):
@@ -1315,8 +1455,15 @@ def _check_new_validity(record: Mapping[str, Any], where: str) -> None:
     """A created validity object bounds every stated range and contains it."""
     validity = record["validity"]
     for stated, bound in NEW_VALIDITY_BOUNDS.items():
+        if bound == "temperature_k" and not _thermal(record):
+            # An isothermal or Hugoniot record accepts only temperature_ref.
+            continue
         span = record.get(stated)
         if span is None:
+            # A data span kept in range_evidence (single-range form) was not
+            # enforced; a bound set now must still contain it.
+            if bound in validity:
+                _check_contains(record, bound, where)
             continue
         if bound not in validity:
             raise Refused(
@@ -1733,9 +1880,10 @@ def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict
         _apply_to_files(document, sidecar, [operation])
         forward.append(operation)
     for identifier in created:
-        _check_new_validity(records[identifier], identifier)
+        _check_new_validity({**records[identifier], **audit(identifier)}, identifier)
     for identifier, bound in added_bounds:
-        _check_contains(records[identifier], bound, identifier)
+        # The data span may be in the sidecar (single-range form).
+        _check_contains({**records[identifier], **audit(identifier)}, bound, identifier)
     for identifier in dict.fromkeys(o["record"] for o in forward):
         paths = [o["path"] for o in forward if o["record"] == identifier]
         _check_record(
@@ -1744,6 +1892,7 @@ def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict
             complete=False,
             temperatures=any(
                 p[0] in ("temperature_ref", "experimental_temperature_range_k")
+                or p[:2] == ["validity", "temperature_k"]
                 or p[-2:] == ["Tr", "value"]
                 for p in paths
             ),
@@ -2277,6 +2426,20 @@ def _revised_binding(
     result["after_audit_sha256"] = _sha(files[1])
     order = [r["identifier"] for r in document["eos_records"]]
     for operation in forward:
+        if "single_range" in operation:
+            # A validity the single-range migration created, revised: recovery
+            # keeps it whole (catalog_revisions module docstring).
+            index = order.index(operation["record"])
+            entries = dict((i, e) for i, e in result.get(SINGLE_RANGE, []))
+            if entries.get(index) != operation["single_range"]["before"]:
+                raise Refused(
+                    "not_bindable",
+                    f"the single_range binding entry of {operation['record']} is "
+                    f"{json.dumps(entries.get(index))}, not the recorded "
+                    f"{json.dumps(operation['single_range']['before'])}",
+                )
+            entries[index] = copy.deepcopy(operation["single_range"]["after"])
+            result[SINGLE_RANGE] = [[i, entries[i]] for i in sorted(entries)]
         if operation["op"] == "set_default":
             # The binding's default flags are the reference's: restoring the
             # files gives the reference with the flags moved.
@@ -2314,6 +2477,12 @@ def _revised_binding(
             for key in ("added_check", "superseded_record_text"):
                 if key in result:
                     result[key] = [i for i in result[key] if i != index]
+            if SINGLE_RANGE in result:
+                result[SINGLE_RANGE] = [
+                    e for e in result[SINGLE_RANGE] if e[0] != index
+                ]
+                if not result[SINGLE_RANGE]:
+                    del result[SINGLE_RANGE]
             if "check_text" in result:
                 result["check_text"] = [
                     e for e in result["check_text"] if e[0] != index
@@ -2415,6 +2584,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
     binding = receipt["materials"].get(material)
     if binding is None:
         raise Refused("not_split", f"{material} has no audit-split binding")
+    _check_one_range_form(request, binding)
     merged_before = merge_audit(document, sidecar)
     record_path, audit_path = _paths(material)
     files_before = ((root / record_path).read_bytes(), (root / audit_path).read_bytes())
@@ -2440,6 +2610,8 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         touched = []
     else:
         forward = _set_fields(document, request["changes"], sidecar)
+        forward += _pressure_basis(forward, document, sidecar)
+        _created_validity(forward, binding, document, sidecar, reference_before)
         touched = _set_records(forward)
     refit_checks = (
         _check_refit_kinds(document, sidecar, forward)
@@ -2811,6 +2983,158 @@ print(json.dumps(None if record is None else record.identifier))
 def _effective_default(stage: Path, material: str, category: str) -> str | None:
     """The record ``get_material`` uses as the category's default, in the stage."""
     return json.loads(_run(stage, ["-c", _DEFAULT, material, category], "not_loadable"))
+
+
+#: Where a single-range record keeps ``pressure_basis``: in ``validity`` while
+#: ``validity.pressure_gpa`` is the data span ``range_evidence.data_pressure_gpa``,
+#: in ``range_evidence`` otherwise (scripts/migrate_single_range.py).
+BASIS_PATHS = (["validity", "pressure_basis"], [RANGE_EVIDENCE_KEY, "pressure_basis"])
+
+
+def _pressure_basis(forward: list[dict], document: dict, sidecar: dict) -> list[dict]:
+    """Operations keeping ``pressure_basis`` where it describes the range.
+
+    ``pressure_basis`` belongs in ``validity`` while the record states a
+    pressure range and no different data pressure span, and in
+    ``range_evidence`` where that span exists and differs, as the
+    single-range migration places it. A revised ``validity.pressure_gpa``
+    moves it accordingly (a ``range_evidence`` block it would leave empty is
+    removed with it). The pre-split reference holds it as ``pressure_range_status`` either
+    way, so these operations have no reference view (``"reference": null``).
+    Applied to the files; returns the operations.
+    """
+    material = str(document["identifier"])
+    records = {r["identifier"]: r for r in document["eos_records"]}
+    revised = dict.fromkeys(
+        o["record"]
+        for o in forward
+        if o["op"] == "set" and o["path"] == ["validity", "pressure_gpa"]
+    )
+    operations: list[dict] = []
+    for identifier in revised:
+        entry = expand_entry(
+            sidecar["records"].get(identifier, {}), material, identifier
+        )
+        merged = {**records[identifier], **entry}
+        evidence = merged.get(RANGE_EVIDENCE_KEY)
+        if not isinstance(evidence, dict):
+            continue
+        validity = merged.get("validity") or {}
+        span = evidence.get("data_pressure_gpa")
+        # In validity unless a different data pressure span exists.
+        inside = span is None or validity.get("pressure_gpa") == span
+        source, target = BASIS_PATHS[::-1] if inside else BASIS_PATHS
+        value = read_path(merged, source)
+        if value is ABSENT or read_path(merged, target) is not ABSENT:
+            continue
+        steps = [(source, value, None), (target, None, value)]
+        if inside and set(evidence) == {"pressure_basis"}:
+            # The block would be left empty: it goes with its last field.
+            steps[0] = ([RANGE_EVIDENCE_KEY], copy.deepcopy(evidence), None)
+        for path, before, after in steps:
+            operation = {
+                "op": "set",
+                "record": identifier,
+                "path": list(path),
+                "before_present": before is not None,
+                "before": copy.deepcopy(before),
+                "after_present": after is not None,
+                "after": copy.deepcopy(after),
+                "reference": None,
+            }
+            _apply_to_files(document, sidecar, [operation])
+            operations.append(operation)
+    return operations
+
+
+def _created_validity(
+    forward: list[dict],
+    binding: dict,
+    document: dict,
+    sidecar: dict,
+    reference: bytes,
+) -> None:
+    """Reference-view operations of a revised, migration-created ``validity``.
+
+    The pre-split reference of a record whose binding entry holds ``created``
+    has no ``validity`` (scripts/catalog_revisions.py module docstring). The
+    first ``set`` of such a ``validity`` creates the whole object in the
+    reference, as recovery through the revised binding gives it from the
+    revised files, and clears ``created``; later ones of the same record in
+    this revision are part of it (``"reference": null``). In place.
+    """
+    from scripts.split_eosmat_audits import restore
+
+    entries = {index: entry for index, entry in binding.get(SINGLE_RANGE, [])}
+    order = [r["identifier"] for r in document["eos_records"]]
+    first: dict[str, dict] = {}
+    for operation in forward:
+        if operation["op"] != "set" or operation["path"][0] != "validity":
+            continue
+        identifier = operation["record"]
+        if identifier in first:
+            operation["reference"] = None
+            continue
+        entry = entries.get(order.index(identifier))
+        if not (entry and entry.get("created")):
+            continue
+        cleared = {k: copy.deepcopy(v) for k, v in entry.items() if k != "created"}
+        operation["single_range"] = {"before": copy.deepcopy(entry), "after": cleared}
+        first[identifier] = operation
+    if not first:
+        return
+    material = str(document["identifier"])
+    for identifier in first:
+        # The export bookkeeping says the same as the binding entry: a v3/v4
+        # export then shows the revised validity whole, never the stale
+        # pre-revision range. It has no reference view.
+        entry = expand_entry(sidecar["records"][identifier], material, identifier)
+        stated = read_path(entry, [RANGE_EVIDENCE_KEY, LEGACY_VALIDITY_KEY])
+        if stated != {"created": True}:
+            raise Refused(
+                "not_bindable",
+                f"{identifier}: range_evidence.legacy_validity is "
+                f"{'absent' if stated is ABSENT else json.dumps(stated)}, not the "
+                "binding's created",
+            )
+        operation = {
+            "op": "set",
+            "record": identifier,
+            "path": [RANGE_EVIDENCE_KEY, LEGACY_VALIDITY_KEY],
+            "before_present": True,
+            "before": {"created": True},
+            "after_present": False,
+            "after": None,
+            "reference": None,
+        }
+        _apply_to_files(document, sidecar, [operation])
+        forward.append(operation)
+    trial = copy.deepcopy(binding)
+    for identifier, operation in first.items():
+        index = order.index(identifier)
+        trial[SINGLE_RANGE] = [
+            [i, operation["single_range"]["after"] if i == index else e]
+            for i, e in trial[SINGLE_RANGE]
+        ]
+    restored = {
+        r["identifier"]: r
+        for r in restore(merge_audit(document, sidecar), trial)["eos_records"]
+    }
+    current = {r["identifier"]: r for r in json.loads(reference)["eos_records"]}
+    for identifier, operation in first.items():
+        if "validity" in current[identifier] or "validity" not in restored[identifier]:
+            raise Refused(
+                "not_bindable",
+                f"{identifier}: the pre-split reference of a migration-created "
+                "validity must lack it before and hold it after the revision",
+            )
+        operation["reference"] = {
+            "path": ["validity"],
+            "before_present": False,
+            "before": None,
+            "after_present": True,
+            "after": copy.deepcopy(restored[identifier]["validity"]),
+        }
 
 
 def _reference_values(
@@ -3536,6 +3860,7 @@ if __name__ == "__main__":
 __all__ = [
     "ALLOW_LIST",
     "REQUIRED_RECORD_KEYS",
+    "LEGACY_RANGE_KEYS",
     "Plan",
     "Refused",
     "apply_plan",

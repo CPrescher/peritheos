@@ -30,12 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [26.8, 102.2],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.7660564497, 0.9056263335]
+        "volume_ratio": [0.7660564497, 0.9056263335],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [26.8, 102.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' preferred room-temperature BM2, chosen for its denser coverage and because stepwise laser annealing promotes the thermodynamically stable cation ordering. It averages states before and after each current-step anneal and describes a mixed-spin sample, not a pure low-spin branch. V0 is extrapolated because this bridgmanite is not retained at ambient pressure.",
@@ -83,12 +80,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [29.0, 102.2],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.7665018314, 0.9019469477]
+        "volume_ratio": [0.7665018314, 0.9019469477],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [29.0, 102.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Comparison fit by the authors to the 11 observations collected after each current pressure-step anneal. It is a subset of the same sample-1 data, not a separate thermodynamic or fully low-spin branch. V0 is a high-pressure bridgmanite extrapolation.",
@@ -134,12 +128,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [27.5, 103.6],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.7724757411, 0.9077366315]
+        "volume_ratio": [0.7724757411, 0.9077366315],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [27.5, 103.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Metastable comparison fit to cold-compressed sample 2, which keeps a kinetically retained cation ordering. The authors use it as the high-spin original-ordering reference; it does not define an equilibrium branch outside its measured range. V0 is a high-pressure bridgmanite extrapolation.",
@@ -185,15 +176,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [10.8, 60.0],
-        "temperature_k": [293.0, 293.0],
         "volume_ratio": [0.8306074766, 0.9571845794],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The 7.5 and 8.6 GPa measurements lie in the reported structural-transition interval and are outside this fit."
         ]
       },
-      "experimental_pressure_range_gpa": [10.8, 60.0],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Single-crystal BM2 fit to the Pnma perovskite only (Pnma is an alternative setting of this material's Pbnm, space group 62); the low-pressure R3c and the FeMg0.5Si0.5O3 P21/n candidates are not included. V0 is extrapolated because the Pnma perovskite is not retained at ambient pressure.",

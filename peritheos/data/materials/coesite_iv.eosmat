@@ -30,15 +30,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [27.0, 48.0],
-        "temperature_k": [0.0, 0.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "Metastable static AM05 branch. The source reports spontaneous relaxation to coesite-V at the smaller 352.35 Å³ cell volume.",
           "The fitted states span 39-48 GPa. Below 39 GPa the approximate range rests on digitized Figure 6 markers, which were checked, not fitted."
         ]
       },
-      "experimental_pressure_range_gpa": [27.0, 48.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "refit",
       "notes": "Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. V0 is fitted to the three calculated Table 10 states, whose pressures are printed as whole GPa and so are not exact, with K0 and K0' adopted from Supplementary Table 11.",
@@ -105,10 +102,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [29.9, 70.4],
+        "pressure_basis": "reported_exactly",
         "notes": ["Do not extrapolate to ambient pressure or use as a pressure calibrant."]
       },
-      "experimental_pressure_range_gpa": [29.9, 70.4],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published joint empirical fit to the Table 2 coesite-IV and coesite-V room-temperature observations, with the reference state at 32.7 GPa; not a pure-phase EOS. The source acknowledges significant between-run scatter.",

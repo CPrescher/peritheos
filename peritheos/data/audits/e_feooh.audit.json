@@ -185,6 +185,13 @@
           "fit_statistic": null
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [3.81, 21.01],
+        "data_temperature_k": [473.15, 673.15],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Published 300 K BM2 reference curve recovered from 49 elevated-temperature observations. The source explicitly reports the pooled fit, fixed K0-prime, G-versus-g V0 extrapolation, and absence of a resolvable epsilon thermal-expansion trend, but it does not print an epsilon temperature-correction equation or fit weights. A forensic reconstruction using the paper's alpha0 reproduces K0 to rounding; that correction is retained as fit provenance, not promoted to a general temperature-dependent epsilon-FeOOH model.",
         "validity_notes": [
@@ -396,6 +403,10 @@
           "covariance": null,
           "fit_statistic": null
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 11.07],
+        "data_temperature_k": [300.0, 700.0]
       },
       "superseded_record_text": {
         "notes": "Published high-temperature BM3 parameterization. The source reports no EosFit7c version, numerical weights, full covariance, or scalar fit statistic. The Table 1 transcription is retained at printed precision; its source page states copyright 2016 Japan Association of Mineralogical Sciences and exposes no open data license.",

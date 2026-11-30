@@ -49,6 +49,14 @@
           "method": "PBE-GGA quasi-harmonic free-energy calculation at room temperature."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 100.0],
+        "data_temperature_k": [300.0, 300.0],
+        "pressure_basis": "theoretical",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "validity_notes": [
           "This phase participates in the source's larnite plus CaSi2O5-titanite stability field between about 8 and 13 GPa at 300 K."

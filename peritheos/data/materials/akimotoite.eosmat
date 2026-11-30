@@ -32,10 +32,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-11.0, 33.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [-11.0, 33.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static 0 K LDA calculation. Published volume per MgSiO3 formula unit; stored per conventional hexagonal cell (×6).",
@@ -76,11 +74,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-11.0, 33.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [-11.0, 33.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Quasiharmonic LDA 300 K isotherm, not an experimental fit. Published volume per formula unit; stored per conventional cell (×6).",
@@ -121,11 +116,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-11.0, 33.0],
-        "temperature_k": [1000.0, 1000.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [-11.0, 33.0],
-      "experimental_temperature_range_k": [1000.0, 1000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Quasiharmonic LDA 1000 K isotherm, not an experimental fit. Published volume per formula unit; stored per conventional cell (×6).",
@@ -166,14 +158,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-11.0, 33.0],
-        "temperature_k": [2000.0, 2000.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "The authors warn that quasiharmonic accuracy generally degrades at high temperature and zero pressure; take care when extrapolating toward zero pressure."
         ]
       },
-      "experimental_pressure_range_gpa": [-11.0, 33.0],
-      "experimental_temperature_range_k": [2000.0, 2000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Theoretical 2000 K quasiharmonic LDA isotherm.",
@@ -210,9 +199,10 @@
         "K0_prime": {"value": 7.5, "error": 1.0}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 27.8],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 27.8],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Ruby-pressure fit to the same 16-row compression/decompression experiment as the ice-VII-scale record, with K0 fixed at the adopted Brillouin value; V0 stayed within 0.01% of the measured in-cell value. Ruby-line broadening above 15 GPa showed increasing nonhydrostatic stress, so the authors regard K0' = 7.5 as less realistic than the ice-VII result. The ruby calibration equation is not specified.",
@@ -247,9 +237,10 @@
         "K0_prime": {"value": 5.6, "error": 1.0}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 25.2],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 25.2],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fit to ice-VII (110) pressures measured on the same 50 micrometer X-ray spot as the sample, in the experiment also used by the ruby-scale record; K0 is fixed at the adopted Brillouin value. Above 15 GPa the medium developed nonhydrostatic stress and pressure gradients. The bracketed ice pressures in Table 1 are maximum gradient estimates, not stated one-sigma errors.",
@@ -282,8 +273,9 @@
         "K0": {"value": 205.0, "error": 1.0},
         "K0_prime": {"value": 4.9, "error": 0.2}
       },
-      "experimental_pressure_range_gpa": [0.0, 24.86],
-      "experimental_temperature_range_k": [298.0, 298.0],
+      "validity": {
+        "pressure_gpa": [0.0, 24.86]
+      },
       "determination_method": "experimental",
       "reference": {
         "authors": ["Siersch", "Kurnosov", "Criniti", "Ishii", "Boffa Ballaran", "Frost"],
@@ -320,12 +312,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 130.0],
-        "temperature_k": [298.15, 298.15],
+        "pressure_basis": "reference_parameterization",
         "notes": ["The 130 GPa bound is the study's Mg2SiO4-system calculation envelope, not the range of the akimotoite data."]
       },
-      "experimental_pressure_range_gpa": [0.0, 130.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "298 K reference isotherm of the source's larger Helmholtz model.",
@@ -366,11 +355,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 16.2],
-        "temperature_k": [298, 298]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0, 16.2],
-      "experimental_temperature_range_k": [298, 298],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Secondary Au-scale fit, not the authors' preferred NaCl result. K0 is fixed at the adopted Brillouin value, and only the 13 room-temperature observations are fitted.",
@@ -410,11 +396,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-0.05, 17.044],
-        "temperature_k": [298, 298]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [-0.05, 17.044],
-      "experimental_temperature_range_k": [298, 298],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' preferred static fit, using NaCl pressures, from an experiment separate from the T0133 Au run. All ten 298 K observations are fitted, including the printed -0.05 GPa recovered point. The authors' thermal fits, which also use external zero-pressure expansion data, are not included.",
@@ -454,11 +437,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 25.02],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0, 25.02],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "K0 is the static isothermal value, not the acoustic K0S = 219.4(7) GPa; K0' is fixed by the acoustic derivative approximation stated in the paper. Volumes are converted from the 17 printed 300 K densities with Z = 6 and M = 100.387 g/mol; rounding of the densities limits recovery of the diffraction volumes.",

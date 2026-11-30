@@ -37,8 +37,10 @@
           "n": {"value": 4.0, "error": null, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [0.0, 29.4],
-      "experimental_temperature_range_k": [296.15, 583.15],
+      "validity": {
+        "pressure_gpa": [0.0, 29.4],
+        "temperature_k": [296.15, 583.15]
+      },
       "determination_method": "experimental",
       "notes": "V0 is the measured zero-pressure volume, and theta0 and gamma0 were derived after the elastic fit with q = 1 assumed. Neither the 65 deposited P-V-T rows (23-310 °C; the abstract states 23-250 °C) nor the 47 Figure 3a marker centers reproduce the published K0 and K0'. Equation 1 is malformed as printed; Figure 3 supports the standard BM3 sign used here.",
       "reference": {

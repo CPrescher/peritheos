@@ -148,6 +148,13 @@
           "uncertainties": "Parenthetical published parameter uncertainties are retained, but the article does not state their confidence convention or covariance."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [26.8, 102.2],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Authors' preferred room-temperature BM2, chosen for denser coverage and because stepwise laser annealing promotes the thermodynamically stable cation ordering. This mixed-spin curve is the equilibrium default, but not a pure low-spin branch.",
         "validity_notes": [
@@ -295,6 +302,13 @@
           "uncertainties": "Parenthetical published parameter uncertainties retained; confidence convention and covariance unreported."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [29.0, 102.2],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Non-default fit retained because the authors explicitly report it. It tests the effect of selecting observations collected after each current pressure-step anneal; it is not a separate thermodynamic or fully low-spin branch.",
         "validity_notes": [
@@ -440,6 +454,13 @@
           "implicit_K0_prime": "Second-order Birch-Murnaghan definition fixes K0'=4.",
           "fit_selection": "All 21 rows in official latticeparameters.xlsx sample 2.",
           "uncertainties": "Parenthetical published parameter uncertainties retained; confidence convention and covariance unreported."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [27.5, 103.6],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -592,6 +613,13 @@
           "implicit_K0_prime": "Second-order Birch-Murnaghan definition fixes K0'=4.",
           "fit_selection": "Supplementary Table S3 Pnma observations at 10.8-60.0 GPa; two refinements within the 8+/-2 GPa transition interval are excluded.",
           "uncertainties": "Published parameter uncertainties are retained; confidence convention and covariance are not reported."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.8, 60.0],
+        "data_temperature_k": [293.0, 293.0],
+        "legacy_validity": {
+          "temperature_k": [293.0, 293.0]
         }
       },
       "superseded_record_text": {

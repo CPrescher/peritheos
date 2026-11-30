@@ -36,8 +36,10 @@
         },
         "debye_temperature_law": "integrated_gruneisen"
       },
-      "experimental_pressure_range_gpa": [131.0, 210.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [131.0, 210.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Thermal EOS for iron-saturated FeO (Fe0.94O starting powder mixed with Fe, treated by the authors as approximately stoichiometric), not a standalone 300 K BM3. Tabulated sample temperatures already include the source's 3% downward axial-gradient correction. The source warns against extrapolating far beyond the B8 data range.",
       "fit_datasets": ["feo_fischer_2011_table_s1_pvt", "feo_ozawa_2010_table2_pvt"],

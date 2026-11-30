@@ -28,8 +28,9 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 24.3],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 24.3]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental fit to nominally pure Mg superhydrous phase B. Fitted to the 300 K subset (17 in-situ and three ambient observations). Three of the nine heating cycles in the data lie outside the stability field.",
@@ -66,8 +67,9 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 25.1],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 25.1]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental fit to nominally pure Mg superhydrous phase B. Fitted to the 300 K subset (17 in-situ and three ambient observations); three of the nine heating cycles in the data lie outside the stability field. The stored values are those of Table 4; the 132.7(1.5) GPa and 6.2(0.6) in the text conflate the room-temperature and HTBM fits.",
@@ -116,8 +118,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 26.6],
-      "experimental_temperature_range_k": [300.0, 1373.0],
+      "validity": {
+        "pressure_gpa": [0.0, 26.6],
+        "temperature_k": [300.0, 1373.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental P-V-T fit to nominally pure Mg superhydrous phase B. Three of the nine heating cycles in the data lie outside the stability field.",
@@ -166,8 +170,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 28.1],
-      "experimental_temperature_range_k": [300.0, 1373.0],
+      "validity": {
+        "pressure_gpa": [0.0, 28.1],
+        "temperature_k": [300.0, 1373.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental P-V-T fit to nominally pure Mg superhydrous phase B. Three of the nine heating cycles in the data lie outside the stability field.",
@@ -212,8 +218,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 26.6],
-      "experimental_temperature_range_k": [300.0, 1373.0],
+      "validity": {
+        "pressure_gpa": [0.0, 26.6],
+        "temperature_k": [300.0, 1373.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental P-V-T fit to nominally pure Mg superhydrous phase B. Three of the nine heating cycles in the data lie outside the stability field. The final five-parameter model of Equation (6) omits the unresolved quadratic term.",
@@ -263,8 +271,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 26.6],
-      "experimental_temperature_range_k": [300.0, 1373.0],
+      "validity": {
+        "pressure_gpa": [0.0, 26.6],
+        "temperature_k": [300.0, 1373.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental P-V-T fit to nominally pure Mg superhydrous phase B. Three of the nine heating cycles in the data lie outside the stability field.",
@@ -314,8 +324,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 26.6],
-      "experimental_temperature_range_k": [300.0, 1373.0],
+      "validity": {
+        "pressure_gpa": [0.0, 26.6],
+        "temperature_k": [300.0, 1373.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published experimental P-V-T fit to nominally pure Mg superhydrous phase B. Three of the nine heating cycles in the data lie outside the stability field.",

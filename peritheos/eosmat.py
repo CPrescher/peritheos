@@ -1121,6 +1121,26 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
                     )
             if not isinstance(validity.get("notes", []), list):
                 raise EosmatError(f"{location}.validity.notes must be an array")
+            if "pressure_basis" in validity:
+                from peritheos._eosmat_audit import validate_pressure_basis
+
+                validate_pressure_basis(
+                    validity["pressure_basis"], f"{location}.validity.pressure_basis"
+                )
+                if record.get("pressure_range_status") is not None:
+                    raise EosmatError(
+                        f"{location} states validity.pressure_basis and the legacy "
+                        "pressure_range_status; keep one"
+                    )
+                if validity.get("pressure_gpa") is None:
+                    raise EosmatError(
+                        f"{location}.validity.pressure_basis describes "
+                        "validity.pressure_gpa, which is absent"
+                    )
+        if "range_evidence" in record:
+            from peritheos._eosmat_audit import validate_range_evidence
+
+            validate_range_evidence(record["range_evidence"], location)
 
         calibration = record.get("pressure_calibration")
         if calibration is not None:
@@ -1396,6 +1416,21 @@ def get_material_document(
         from peritheos._eosmat_audit import load_bundled_audit, merge_audit
 
         document = merge_audit(document, load_bundled_audit(identifier))
+    elif format_version in (3, 4) and document.get("format_version") != format_version:
+        # The record file alone, in a historical layout: its range is written
+        # in the legacy fields from the sidecar's range_evidence block only,
+        # as with the audit merged (nothing else of the sidecar is read).
+        from peritheos._eosmat_audit import (
+            RANGE_EVIDENCE_KEY,
+            bundled_range_evidence,
+            restore_legacy_ranges,
+        )
+
+        for record in document.get("eos_records", []):
+            evidence = bundled_range_evidence(identifier, record.get("identifier"))
+            if evidence is not None:
+                record[RANGE_EVIDENCE_KEY] = evidence
+                restore_legacy_ranges(record)
     if "data_availability" in document:
         from peritheos._optional_data import dataset_declarations
 
@@ -1577,6 +1612,7 @@ def convert_eosmat(
     view that retains explicit unit annotations and needs a current reader.
     Same-version v5 conversion preserves all source numbers exactly.
     """
+    from peritheos._eosmat_audit import restore_legacy_ranges
     from peritheos._eosmat_metadata import expand_metadata, share_metadata
     from peritheos._eosmat_uncertainty import convert_units
     from peritheos._eosmat_v4 import to_v3, to_v4
@@ -1592,6 +1628,13 @@ def convert_eosmat(
     if current not in (3, 4, 5):
         raise EosmatError("Read legacy v2 with Material.from_eosmat before exporting")
     result = copy.deepcopy(dict(document))
+    if version in (3, 4) and current != version:
+        # Older readers know a record's range as the legacy fields; restored
+        # in the native layout, before the historical one is built. A
+        # conversion to the file's own version leaves the range fields alone.
+        for record in result.get("eos_records", []):
+            if isinstance(record, dict):
+                restore_legacy_ranges(record)
     external_audit = {
         record.get("identifier")
         for record in result.get("eos_records", [])

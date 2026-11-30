@@ -95,6 +95,7 @@
           }
         ]
       },
+      "range_evidence": {"pressure_basis": "reported_qualitatively"},
       "superseded_record_text": {
         "label": "Sakai et al. (2025), NaCl-B2 generalized Rydberg-Stacey scale",
         "notes": "Table 2 source parameterization. The source fixes most ambient V0 and K0 values from cited primary measurements, fits K0_prime to the internally consistent compression network, and fixes K_infinity_prime=5/3 except for Cu. Table S9 is derived output and is used only as an exact curve checkpoint. Parameter covariance and the confidence convention for printed ± values are not reported.",
@@ -197,6 +198,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation (1)-(5), pages 6047-6048; Table I, B2 compression data; page 6048, second-order finite-strain fit."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [25.0, 70.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Heinz and Jeanloz report V0(B2)/V0(B1) = 0.929 +/- 0.071 and K0 = 36.2 +/- 4.2 GPa from a second-order finite-strain fit, which fixes K0' at 4. The V0 uncertainty is propagated using the ambient B1 volume. The uncitable Sata/Shen fit was removed.",
@@ -348,6 +353,10 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation (4), page 8; Table I and footnotes, page 4; Table II, pages 9-12; Section III.E, pages 8 and 12-14; Experimental methods, page 2; Supplemental Table S1, official Excel workbook; Fratanduono et al. (2020), Table I and Supplemental Eq. (2)."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [33.0, 140.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Table II Cu-referenced fit using DAC-2 data; V0 fixed. Reported uncertainties: K0 +/- 0.11 GPa and K0' +/- 0.02. The B2 phase data are above 33 GPa. Not recommended for scientific predictions or pressure calibration. Retained only for explicit diagnostic inspection. The published fixed-V0 NaCl-B2 Vinet curve gives 0.622381 GPa pressure RMS and mean residual -0.547610 GPa on 125 DAC-2 Table S1 observations above 35 GPa; all 125 residuals are negative. A direct unweighted refit gives K0=25.447259 GPa, K0_prime=5.582768 and RMS 0.293229 GPa, versus published 24.92 GPa and 5.63. The source-fit discrepancy is unresolved; including the above-33-GPa transition rows does not restore agreement.",
         "superseded_on": "2026-11-16"
@@ -414,6 +423,12 @@
           "V0": "Section 2, journal p. 115: new P5 NaCl-B2 calibration: fixed/adopted",
           "K0": "Section 2, journal p. 115: new P5 NaCl-B2 calibration: published fit",
           "K0_prime": "Section 2, journal p. 115: new P5 NaCl-B2 calibration: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -537,6 +552,13 @@
           "V0": "Section III.B, pp.084912-3–4: g–G quadratic zero-pressure extrapolation, 37.73(4.05) A^3, then fixed for both Table II fits. Printed absolute uncertainty retained; not a directly measured ambient B2 volume.",
           "K0": "Table II, named Pt-calibration row, bm3 column; fitted with V0 fixed.",
           "K0_prime": "Table II, named Pt-calibration row, bm3 column; fitted with V0 fixed."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [53.7, 304.4],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -664,6 +686,13 @@
           "K0_prime": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [53.7, 304.4],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2011), NaCl-B2 Vinet, Matsui et al. (2009) Pt scale",
         "notes": "Table II source-owned experimental fit to this study plus Sata et al. (2002), excluding Sata rows 8 and 11. Z=1 conventional CsCl cell. V0 uncertainty includes extrapolation and the B1 reference-volume error; confidence level and covariance are unspecified. V0 is fixed in the final fit despite its quoted upstream uncertainty. Not the 2014 Yokoo-Pt recalibration. Pt stress |t|=2.4 GPa at 304 GPa assumes alpha=1 and is a lower-bound estimate, not proof of hydrostaticity or an uncertainty to add to every pressure. See dedicated audit for the printed g–G sign ambiguity and refit sensitivity.",
@@ -789,6 +818,13 @@
           "K0_prime": "Table II, named Pt-calibration row, bm3 column; fitted with V0 fixed."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [54, 301.8],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "notes": "Table II source-owned experimental fit to this study plus Sata et al. (2002), excluding Sata rows 8 and 11. Z=1 conventional CsCl cell. V0 uncertainty includes extrapolation and the B1 reference-volume error; confidence level and covariance are unspecified. V0 is fixed in the final fit despite its quoted upstream uncertainty. Not the 2014 Yokoo-Pt recalibration. Pt stress |t|=2.4 GPa at 304 GPa assumes alpha=1 and is a lower-bound estimate, not proof of hydrostaticity or an uncertainty to add to every pressure. See dedicated audit for the printed g–G sign ambiguity and refit sensitivity.",
         "validity_notes": [
@@ -911,6 +947,13 @@
           "V0": "Section III.B, pp.084912-3–4: g–G quadratic zero-pressure extrapolation, 37.73(3.88) A^3, then fixed for both Table II fits. Printed absolute uncertainty retained; not a directly measured ambient B2 volume.",
           "K0": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed.",
           "K0_prime": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [54, 301.8],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -1038,6 +1081,13 @@
           "K0_prime": "Table II, named Pt-calibration row, bm3 column; fitted with V0 fixed."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [54.7, 313.8],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2011), NaCl-B2 BM3, Dorogokupets and Oganov (2007) Pt scale",
         "notes": "Table II source-owned experimental fit to this study plus Sata et al. (2002), excluding Sata rows 8 and 11. Z=1 conventional CsCl cell. V0 uncertainty includes extrapolation and the B1 reference-volume error; confidence level and covariance are unspecified. V0 is fixed in the final fit despite its quoted upstream uncertainty. Not the 2014 Yokoo-Pt recalibration. Pt stress |t|=2.4 GPa at 304 GPa assumes alpha=1 and is a lower-bound estimate, not proof of hydrostaticity or an uncertainty to add to every pressure. See dedicated audit for the printed g–G sign ambiguity and refit sensitivity.",
@@ -1161,6 +1211,13 @@
           "V0": "Section III.B, pp.084912-3–4: g–G quadratic zero-pressure extrapolation, 37.76(4.21) A^3, then fixed for both Table II fits. Printed absolute uncertainty retained; not a directly measured ambient B2 volume.",
           "K0": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed.",
           "K0_prime": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [54.7, 313.8],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -1287,6 +1344,13 @@
           "K0_prime": "Table II, named Pt-calibration row, bm3 column; fitted with V0 fixed."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [54.5, 333.1],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2011), NaCl-B2 BM3, Holmes et al. (1989) Pt scale",
         "notes": "Table II source-owned experimental fit to this study plus Sata et al. (2002), excluding Sata rows 8 and 11. Z=1 conventional CsCl cell. V0 uncertainty includes extrapolation and the B1 reference-volume error; confidence level and covariance are unspecified. V0 is fixed in the final fit despite its quoted upstream uncertainty. Not the 2014 Yokoo-Pt recalibration. Pt stress |t|=2.4 GPa at 304 GPa assumes alpha=1 and is a lower-bound estimate, not proof of hydrostaticity or an uncertainty to add to every pressure. See dedicated audit for the printed g–G sign ambiguity and refit sensitivity.",
@@ -1409,6 +1473,13 @@
           "V0": "Section III.B, pp.084912-3–4: g–G quadratic zero-pressure extrapolation, 38.01(5.26) A^3, then fixed for both Table II fits. Printed absolute uncertainty retained; not a directly measured ambient B2 volume.",
           "K0": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed.",
           "K0_prime": "Table II, named Pt-calibration row, vinet column; fitted with V0 fixed."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [54.5, 333.1],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -1541,6 +1612,11 @@
             "n": "Two atoms per NaCl formula unit; V0=41.35 A^3 is a one-formula-unit B2 cell."
           }
         }
+      },
+      "range_evidence": {
+        "data_temperature_k": [300.0, 1000.0],
+        "pressure_basis": "reported_qualitatively",
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Published coefficients retained. One NaCl formula unit and two atoms per B2 cell. Source reports room-temperature data up to 107 GPa and a 1000 K decompression series from 98 to 34 GPa; vector points extend slightly beyond rounded prose endpoints. The 2000 K curve is calculated extrapolation, not measured data. Parenthetical parameter error widths have unspecified confidence and no covariance. Diagnostic fits do not replace this record. The direct variable-exponent theta law follows the printed equation, although drawn curves cannot uniquely distinguish it from the integrated law. No default changed.",
@@ -1782,6 +1858,10 @@
           },
           "first_stage_refined_parameters": ["K0", "K0_prime"]
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [31.46241121667742, 107.53915690434465],
+        "data_temperature_k": [300.0, 1000.0]
       },
       "superseded_record_text": {
         "label": "Peritheos refit: Fei (2007) NaCl-B2 digitized cold + 1000 K data",

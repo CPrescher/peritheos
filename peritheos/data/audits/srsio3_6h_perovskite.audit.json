@@ -47,6 +47,11 @@
           "equation": "Same printed Birch-Murnaghan convention used for calculated P-V results.",
           "parameters": "Static-GGA 6H fit: V0=311.23(10) A3, K0=183.8(6) GPa, K0'=4 fixed."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 40.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

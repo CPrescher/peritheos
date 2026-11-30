@@ -32,15 +32,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 40.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "High-spin cubic B1 branch only, below the source's 40 GPa spin-transition onset.",
           "Not a spin-crossover EOS; do not extrapolate through the 40-80 GPa mixed-spin interval."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 40.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg080fe020o_speziale_2007_table1_pv"],
@@ -86,13 +83,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 35],
-        "temperature_k": [300, 300],
         "notes": [
           "The bounds are the paper's approximate fitting domain for the high-spin branch, not a sharp spin-state boundary.",
           "Do not use one branch across the spin crossover; outside its spin regime it is an extrapolated reference curve."
         ]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg080fe020o_fei_2007_table_s1_pv"],
@@ -134,13 +129,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [40, 95],
-        "temperature_k": [300, 300],
         "notes": [
           "The bounds are the paper's approximate fitting domain for the low-spin branch, not a sharp spin-state boundary.",
           "Do not use one branch across the spin crossover; outside its spin regime it is an extrapolated reference curve."
         ]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg080fe020o_fei_2007_table_s1_pv"],
@@ -187,14 +180,11 @@
       },
       "validity": {
         "pressure_gpa": [40.95, 95.48],
-        "temperature_k": [300, 300],
         "notes": [
           "V0 is an extrapolated zero-pressure parameter; extrapolation outside 40.95-95.48 GPa is not recommended.",
           "Extrapolated below 40.95 GPa, the curve reaches a V0 larger than both high-spin V0 values of this composition."
         ]
       },
-      "experimental_pressure_range_gpa": [40.95, 95.48],
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos refit of Fei's Table S1 over the full approximate 40-95 GPa low-spin interval, not Fei's published coefficients. Points near the transition may retain mixed-spin character, and smaller residuals are not proof of a more accurate low-spin EOS than the published fit. V0 and K0 are strongly correlated, and formal errors exclude calibration systematics and row-selection uncertainty.",

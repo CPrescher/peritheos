@@ -139,6 +139,13 @@
           "weighting": "Equal pressure weights; no reported source standard deviations."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [27.0, 48.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
+        }
+      },
       "superseded_record_text": {
         "label": "Peritheos coesite-IV BM3 refit of Bykova et al. (2018) calculated states",
         "notes": "Replays the stored Peritheos one-parameter refit, not a published V0 or the authors' E-P-V regression. K0=168.52 GPa and K0-prime=3.34 are adopted from Supplementary Table 11 and held fixed. Three calculated Table 10 pressures are printed as whole GPa; they are not exact states. The V0 formal standard error is conditional residual-scatter covariance, not a source uncertainty or a rounding/systematic error budget. The unweighted residual sum per degree of freedom is not a statistical reduced chi-square. Figure 6 supplies separate graphical checks, including five points beyond the three apparent table counterparts; none is fitted. See the dedicated coesite-IV audit for reading bounds and limitations.",
@@ -232,6 +239,9 @@
             }
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [29.9, 70.4]
       },
       "superseded_record_text": {
         "notes": "Published joint coesite-IV/V room-temperature empirical fit, not a pure-phase EOS. The explicit 32.7 GPa reference-pressure BM2 reproduces Figure 1's red vector curve within its stroke/calibration bounds. All 16 Table 2 observations are retained: pressure RMS 4.04659 GPa; maximum 11.85457 GPa at the 44.5 GPa coesite-V datum. The source acknowledges significant between-run scatter. Original objective, weights, row mask, fixed/free reference-volume choice and covariance are unspecified. The independent equal-weight diagnostic does not recover the source coefficients and is not adopted. Source-equation validation is not author-fit parity or physical validation. See the dedicated experimental audit.",

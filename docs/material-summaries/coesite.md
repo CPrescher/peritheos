@@ -153,9 +153,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 4789
     - **DOI:** 10.1038/s41467-018-07265-z
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 36.9\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 36.9\]
     - **Temperature k:** \[300.0, 300.0\]

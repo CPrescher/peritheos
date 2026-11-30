@@ -188,6 +188,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 152.919271497],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "label": "Occelli data on the H2005 scale (Datchi et al. 2007)",
         "notes": "Reanalysis of Occelli et al. diamond data; V0=5.6733 A^3/atom multiplied by 8 atoms per conventional cell. Occelli report run 2 to 139 GPa on MXB1986, corresponding to 152.92 GPa on H2005. The center of the final plotted marker digitizes to 140.80/154.98 GPa and is retained as figure evidence rather than substituted for the source-reported experimental limit. Replaces the dummy record and removes the unsupported K0=800 record.",
@@ -298,6 +302,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Section II, H05 pressure calibration; Table I, diamond aC rows; Table III, 298 K diamond Vinet fit."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 80.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Independent single-crystal XRD fit in neon to 80 GPa; K0 was fixed to the isothermal ultrasonic value. Published atomic V0=5.6693 A^3 is multiplied by eight atoms in the conventional diamond cell.",
@@ -458,6 +466,7 @@
           }
         ]
       },
+      "range_evidence": {"pressure_basis": "reference_parameterization"},
       "superseded_record_text": {
         "label": "Sokolova et al. (2013), Holzapfel thermal model (2016 workbook)",
         "notes": "This record uses the self-consistent Sokolova et al. (2013) pressure-scale fit: Table 1 supplies reference volume/composition inputs and Table 4 supplies the final Holzapfel and thermal coefficients. The fit jointly considers shock-wave, ultrasonic, X-ray diffraction, dilatometric, and thermochemical measurements; it is not derived from one experimental dataset. Sokolova et al. (2016) republishes the parameters and supplies the executable Excel/VBA implementation, reference-temperature convention, and corrected equations, rather than a new fit dataset. The publications do not provide individual parameter errors, parameter covariance, or a complete machine-readable list of fit points and weights. A source-constrained reconstruction nevertheless combines 392 room-temperature comparison observations for all eleven markers in one shared Equation (20) objective against the pointwise mean of the precursor Table 2 Holzapfel and Table 3 Vinet isotherms, with Table 4 retained as a post-calibration closure test. This tests the coupled cross-calibration and is not an independent refit of the eleven EOS coefficient sets. The *_sokolova_2013 identifier names the scientific fit year; the 2016 workbook remains explicit in source_lineage as the implementation and correction source.",

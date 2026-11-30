@@ -33,8 +33,10 @@
           "Tr": {"value": 300.0, "error": null, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [1.26, 2.81],
-      "experimental_temperature_range_k": [298.7, 340.7],
+      "validity": {
+        "pressure_gpa": [1.26, 2.81],
+        "temperature_k": [298.7, 340.7]
+      },
       "determination_method": "experimental",
       "notes": "P-V-T fit for pure H2O ice VI. Published molar V0 = 14.17(2) cm³/mol; stored per unit cell (Z = 10). dK/dT was fixed to zero because no temperature dependence was detectable.",
       "reference": {

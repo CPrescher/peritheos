@@ -44,14 +44,12 @@
       "validity": {
         "pressure_gpa": [1.19, 26.47],
         "temperature_k": [300.0, 1800.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Only the B2 solid branch. B1 transition and melting curves are not encoded; confirm phase before using as a marker.",
           "Bounds describe marginal coverage; high-temperature data reach about 21 GPa, not 26 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [1.19, 26.47],
-      "experimental_temperature_range_k": [300.0, 1800.0],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "source": "Supplement S1-S4; main text Experimental Runs and Conclusion",
         "dac": {

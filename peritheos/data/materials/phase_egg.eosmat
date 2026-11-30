@@ -28,9 +28,10 @@
         "K0_prime": {"value": 8.6, "error": 1.2}
       },
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [1.09, 23.33],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [1.09, 23.33],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Room-temperature BM3 in the Eulerian finite-strain convention, fitted with the EosFit7c program. V0 is a zero-pressure extrapolation because the only ambient observation was intentionally omitted.",
@@ -75,15 +76,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-6.4, 15.0],
-        "temperature_k": [0.0, 0.0],
         "volume_ratio": [0.9324009, 1.0465725],
         "notes": [
           "The authors define LP below the proton transfer at about 15 GPa; LP calculations above it, to 43.7 GPa, are a metastable continuation."
         ]
       },
-      "experimental_pressure_range_gpa": [-6.4, 43.7],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static 0 K first-principles BM3 for the low-pressure (LP) proton configuration, not an experimental room-temperature EOS. The high-pressure (HP) configuration is a separate record. The source reports no E0 value.",
@@ -123,14 +120,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [15.0, 44.0],
-        "temperature_k": [0.0, 0.0],
         "notes": [
           "The authors identify HP above the proton transfer at about 15 GPa; HP calculations at lower pressure are a metastable extrapolation."
         ]
       },
-      "experimental_pressure_range_gpa": [-11.3, 44.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static 0 K first-principles BM3 for the proton-transferred high-pressure (HP) configuration, fitted by the authors to unpublished total energies versus volume.",

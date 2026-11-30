@@ -91,7 +91,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
@@ -179,7 +178,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
@@ -264,7 +262,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
@@ -349,7 +346,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
@@ -434,7 +430,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
@@ -519,7 +514,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 310-322
     - **DOI:** 10.1111/j.1365-246X.2012.05511.x
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]

@@ -72,6 +72,7 @@ remain valid and must agree with the map. With neither,
 | Audit trail | May live in a per-material [audit sidecar](eosmat-reference.md#audit-sidecar). |
 | Default selection | Material `default_records` map. |
 | Reading order | `check` follows the label; the [field table](eosmat-reference.md#eos-record-fields) gives the order. |
+| Stated range | One `validity` object per record, with `pressure_basis` inside it and at least one bound ([details](eosmat-reference.md#the-stated-range)). The legacy `experimental_*` ranges and `pressure_range_status` are still read; a curated record keeps its data span in the sidecar's `range_evidence`. |
 
 <a id="audit-sidecars"></a>
 <a id="complete-example-record-file-and-audit-entry"></a>
@@ -117,7 +118,10 @@ python -m peritheos convert current.eosmat legacy-v3.eosmat --format-version 3
 Destinations are never overwritten. Conversion changes only uncertainty units
 and layout, never a coefficient, observation or qualification. v3/v4 exports
 (also `convert_eosmat(document, version=3)` or `Material.to_eosmat(format_version=4)`)
-use historical model units for errors, write `default` on every record and
+use historical model units for errors, write `default` on every record,
+write `validity.pressure_basis` as `pressure_range_status` and the audit
+`range_evidence` back as the `experimental_*` ranges (so a bundled record
+exports as it did before the single-range migration), and
 carry merged evidence inline without `check`; a record whose sidecar was not
 merged keeps its `check`. Readers older than v5 must reject v5.
 `get_material_document(id)` returns a v3-shaped view unless given

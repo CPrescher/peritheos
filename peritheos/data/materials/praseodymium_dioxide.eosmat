@@ -25,7 +25,9 @@
         "K0": {"value": 187.0, "error": 8.0},
         "K0_prime": {"value": 4.8, "error": 0.5}
       },
-      "experimental_pressure_range_gpa": [0.0, 35.0],
+      "validity": {
+        "pressure_gpa": [0.0, 35.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature powder XRD fit of the cubic fluorite phase. K0 and K0' are fitted with V0 fixed from the measured a0 = 5.394(2) Å; V0 = a0³, with its error propagated as 3 a0² sigma_a.",
       "reference": {

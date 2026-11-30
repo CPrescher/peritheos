@@ -68,6 +68,7 @@ EVIDENCE_RESERVED = frozenset(
         "equation_options",
         "evidence",
         "check",
+        "range_evidence",
     }
 )
 

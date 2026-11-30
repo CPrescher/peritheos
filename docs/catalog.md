@@ -269,12 +269,13 @@ partial_coverage = search_eos_records(
 )
 ```
 
-For an isothermal record without a separately repeated temperature interval,
-the searchable calibration temperature is its declared reference isotherm. A
-missing pressure range, or a missing temperature range on a thermal record,
-does not match a range query: unknown coverage is never treated as unbounded
-coverage. Search ranges describe calibration/data coverage, never hard
-evaluation limits.
+Search uses the range `check_validity=True` enforces, `EOSRecord.validity`
+([The stated range](eosmat-reference.md#the-stated-range)), so a record is
+found exactly where a checked evaluation accepts it. An isothermal or Hugoniot
+record accepts only its reference temperature, which is therefore its
+searchable temperature. A quantity without a stated bound does not match a
+range query: unknown coverage is never treated as unbounded coverage. Search
+ranges describe calibration/data coverage, never hard evaluation limits.
 
 ## Raw documents and compatibility names
 

@@ -39,19 +39,31 @@ def test_native_practical_information_precedes_long_citations_and_evidence(tmp_p
         "temperature_ref",
         "parameters",
     ]
-    for key in (
-        "parameter_error_confidence",
-        "experimental_pressure_range_gpa",
-        "experimental_temperature_range_k",
-        "notes",
-    ):
+    # The stated range (validity, or the legacy experimental ranges of a file
+    # not yet in the single-range form) precedes the citation.
+    stated = [
+        key
+        for key in (
+            "parameter_error_confidence",
+            "validity",
+            "experimental_pressure_range_gpa",
+            "experimental_temperature_range_k",
+            "notes",
+        )
+        if key in keys
+    ]
+    assert "notes" in stated
+    assert "validity" in stated or "experimental_pressure_range_gpa" in stated
+    for key in stated:
         assert keys.index(key) < keys.index("reference") < keys.index("evidence")
     # Extensions keep their place after the named fields, ahead of the audit.
     assert keys.index("reference") < keys.index("source_specific_limit")
     assert keys.index("source_specific_limit") < keys.index("evidence")
-    # A replaced-text block, when the record has one, is the very last key.
-    if "superseded_record_text" in keys:
-        assert keys.pop() == "superseded_record_text"
+    # The data span and a replaced-text block, when the record has them, close
+    # the record in that order.
+    for block in ("superseded_record_text", "range_evidence"):
+        if block in keys:
+            assert keys.pop() == block
     assert keys[-1] == "evidence"
     extension = result["eos_records"][0]["extension"]
     assert list(extension["thermal"]) == ["parameters", "model"]
@@ -104,13 +116,15 @@ def test_every_native_thermal_component_has_model_parameters_then_laws():
         assert canonical(document) == before, path.name
         assert format_eosmat(result) == rendered, path.name
         for original, record in zip(document["eos_records"], result["eos_records"]):
-            # Audit blocks close the record: evidence, then replaced original
-            # text, then statement corrections, each when present.
+            # Audit blocks close the record: evidence, then the data span
+            # (range_evidence), replaced original text and statement
+            # corrections, each when present.
             last = next(
                 key
                 for key in (
                     "statement_corrections",
                     "superseded_record_text",
+                    "range_evidence",
                     "evidence",
                 )
                 if key in record or key == "evidence"

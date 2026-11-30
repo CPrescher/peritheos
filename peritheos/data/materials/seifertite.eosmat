@@ -36,8 +36,10 @@
           "n": {"value": 3.0, "error": null, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [55.0, 147.0],
-      "experimental_temperature_range_k": [300.0, 3500.0],
+      "validity": {
+        "pressure_gpa": [55.0, 147.0],
+        "temperature_k": [300.0, 3500.0]
+      },
       "determination_method": "experimental",
       "notes": "Laser-heated diamond-anvil-cell thermal EOS; the BM2 reference isotherm implies K0' = 4.",
       "reference": {
@@ -71,12 +73,9 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 220.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "theoretical",
         "notes": ["The low-pressure part is a metastable extrapolation of alpha-PbO2-type SiO2."]
       },
-      "experimental_pressure_range_gpa": [0.0, 220.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "QMC calculation with quasiharmonic phonons.",

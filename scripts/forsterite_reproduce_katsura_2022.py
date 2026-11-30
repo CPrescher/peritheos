@@ -18,6 +18,7 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from peritheos import get_eos_record
+from peritheos._eosmat_audit import data_span
 from peritheos.eos.rt import BM3
 from peritheos.eos.thermal import MieGruneisenDebye
 from peritheos.units import cell_volume_to_molar_volume
@@ -526,11 +527,11 @@ def update_global_ledgers(report: dict) -> None:
             "primary_source": validation["primary_source_check"]["access_url"],
             "source_notes": record.get("notes"),
             "primary_data_finding": validation["primary_data_check"]["finding"],
-            "experimental_pressure_range_gpa": record.get(
-                "experimental_pressure_range_gpa"
+            "experimental_pressure_range_gpa": data_span(
+                record, "experimental_pressure_range_gpa"
             ),
-            "experimental_temperature_range_k": record.get(
-                "experimental_temperature_range_k"
+            "experimental_temperature_range_k": data_span(
+                record, "experimental_temperature_range_k"
             ),
         }
         entry = {

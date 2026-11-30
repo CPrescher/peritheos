@@ -37,10 +37,9 @@ fn original_sata_static_source_preserves_coefficients_and_existing_default() {
         raw["validity"]["pressure_gpa"],
         serde_json::json!([27.2, 186.6])
     );
-    assert_eq!(
-        raw["validity"]["temperature_k"],
-        serde_json::json!([300, 300])
-    );
+    // An isothermal record accepts only temperature_ref; its stated range
+    // has no temperature bound (single-range form).
+    assert!(raw["validity"].get("temperature_k").is_none());
     assert_eq!(raw["published_reference_fit"]["Pr_error_gpa"], 1.6);
     assert_eq!(
         raw["evidence"]["scientific_validation"]["data_agreement_status"],

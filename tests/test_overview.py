@@ -504,7 +504,8 @@ fit is not fully reproduced.
       K0  = 189.3 +/- 3       GPa
       K0' = 5.473 +/- 0.063   dimensionless
   Ranges (P in GPa, T in K):
-    Experimental data range (enforced by check_validity=True): P 0-182"""
+    Validity range (enforced by check_validity=True): P 0-182
+    Experimental data range: P 0-182"""
 
 SHEN_WARNING = """\
 mgo_shen_2026_vinet_3
@@ -534,13 +535,13 @@ replacement room-temperature EOS.
   7 EOS records (* default, ! warning; P in GPa and T in K are the range \
 enforced by check_validity=True, - none stated):
      identifier                      model  P (GPa)  T (K)  check       reference
-     palladium_baty_2024_bm3_dft_2   BM3    -        -      untested    Baty et al. 2024
-     palladium_guigue_2020_vinet_1   Vinet  5-65     -      untested    Guigue et al. 2020
-     palladium_fedotenko_2020_bm3_1  BM3    0-31.2   -      reproduced  Fedotenko et al. 2020
-  !  palladium_fedotenko_2020_bm2_2  BM2    0-31.2   -      reproduced  Fedotenko et al. 2020
-  !  palladium_frost_2023_vinet_1    Vinet  0-182    -      close       Frost et al. 2023
-  !  palladium_frost_2023_bm3_2      BM3    0-182    -      close       Frost et al. 2023
-  !  palladium_baty_2024_bm3_1       BM3    0-80     -      disagrees   Baty et al. 2024
+     palladium_baty_2024_bm3_dft_2   BM3    -        0      untested    Baty et al. 2024
+     palladium_guigue_2020_vinet_1   Vinet  5-65     300    untested    Guigue et al. 2020
+     palladium_fedotenko_2020_bm3_1  BM3    0-31.2   300    reproduced  Fedotenko et al. 2020
+  !  palladium_fedotenko_2020_bm2_2  BM2    0-31.2   300    reproduced  Fedotenko et al. 2020
+  !  palladium_frost_2023_vinet_1    Vinet  0-182    300    close       Frost et al. 2023
+  !  palladium_frost_2023_bm3_2      BM3    0-182    300    close       Frost et al. 2023
+  !  palladium_baty_2024_bm3_1       BM3    0-80     300    disagrees   Baty et al. 2024
   Warnings:
     ! Not recommended for quantitative use. Never chosen automatically; select \
 it explicitly.

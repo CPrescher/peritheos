@@ -31,12 +31,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 7.79],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The authors caution that extrapolating the 0-8 GPa perovskite and post-perovskite BM3 fits beyond 15-20 GPa makes the perovskite the more compressible phase."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 7.79],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Limited to the Cmcm CaIrO3 post-perovskite polymorph; do not use it for the Pbnm perovskite. V0 is the four-formula-unit conventional-cell volume. The printed errors are standard deviations.",
@@ -92,14 +91,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.3, 29.0],
-        "temperature_k": [298.15, 298.15],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The high-pressure NaCl-series observations were laser annealed and show diffraction features of dissociation products, as the source cautions."
         ]
       },
-      "experimental_pressure_range_gpa": [0.3, 29.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["cairo3_martin_2007_table1a_compression"],

@@ -170,9 +170,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 115901
     - **DOI:** 10.1063/5.0248905
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.54, 26.05\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 1800.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.54, 26.05\]
     - **Temperature k:** \[300.0, 1800.0\]

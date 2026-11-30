@@ -93,6 +93,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0, 324],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Table 2 source parameterization. The source fixes most ambient V0 and K0 values from cited primary measurements, fits K0_prime to the internally consistent compression network, and fixes K_infinity_prime=5/3 except for Cu. Table S9 is derived output and is used only as an exact curve checkpoint. Parameter covariance and the confidence convention for printed ± values are not reported.",
         "superseded_on": "2026-11-16"
@@ -213,6 +217,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Table 1, journal page 21738; Table 3 and EOS discussion, journal pages 21739-21740."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [19.2, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "(hcp phase -- 19.2 GPa modified to P=0) (JCPDS 34-529 ) EOS from Mao et al 90",
@@ -350,6 +358,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation (4), page 8; Table I and footnotes, page 4; Table II, pages 9-12; Section III.E, pages 8 and 12-14; Experimental methods, page 2; Supplemental Table S1, official Excel workbook; Fratanduono et al. (2020), Table I and Supplemental Eq. (2)."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [16.0, 140.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Table II Cu-referenced fit combining DAC-1 and DAC-2; V0 fixed. Reported uncertainties: K0 +/- 0.6 GPa and K0' +/- 0.03. The hcp phase data are above 16 GPa.",
@@ -524,6 +536,12 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [17.0, 204.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
         "validity_notes": ["Published fit/data envelope, not a phase-stability or extrapolation guarantee."],
@@ -697,6 +715,12 @@
             "doi": "10.3390/min9110684"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [17.0, 204.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
@@ -952,6 +976,9 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 1374.0]
+      },
       "superseded_record_text": {
         "notes": "Published mixed-input thermal EOS Fit #1; Supplementary Table S6 reports RMSE=4.504302 GPa. It fits 1,078 static experimental, 132 dynamic P-V, and 103 ab-initio rows. Dynamic temperatures are calculated/model-assigned rather than measured. This is the authors' preferred relaxed-V0 solution.",
         "validity_notes": [
@@ -1197,6 +1224,9 @@
             "objective_inference": "An independently computed unweighted Jacobian covariance matches Table S5 within 0.6%; no row weights are stated by the source."
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 1374.0]
       },
       "superseded_record_text": {
         "notes": "Published mixed-input thermal EOS Fit #2; Supplementary Table S6 reports RMSE=4.504408 GPa. It fits 1,078 static experimental, 132 dynamic P-V, and 103 ab-initio rows. Dynamic temperatures are calculated/model-assigned rather than measured. Fit #1 is the authors' preferred relaxed-V0 solution.",
@@ -1444,6 +1474,9 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 1374.0]
+      },
       "superseded_record_text": {
         "notes": "Published mixed-input thermal EOS Fit #5; Supplementary Table S6 reports RMSE=5.084659 GPa. It fits 1,078 static experimental, 132 dynamic P-V, and 103 ab-initio rows. Dynamic temperatures are calculated/model-assigned rather than measured. Fit #1 is the authors' preferred relaxed-V0 solution.",
         "validity_notes": [
@@ -1562,6 +1595,11 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [17.0, 197.0],
+        "data_temperature_k": [298.0, 300.0],
+        "pressure_basis": "reported_exactly"
+      },
       "superseded_record_text": {
         "notes": "Source-specific implementation of Equations (1)-(2): a 300 K Vinet reference isotherm plus reference-subtracted single-Debye, intrinsic-anharmonic, and electronic thermal pressures. The published atomic V0 and uncertainty are doubled for the two-atom conventional hcp cell used by this material document.",
         "validity_notes": [
@@ -1651,6 +1689,13 @@
           "K0_prime": "Section 3.1, p. 6840"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [18.72, 204.6],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "notes": "Published combined fit; S1 contains only this study’s 74 rows. Prior literature data were intercalibrated; Mao (1990) was excluded from the global fit. Weights, covariance, and confidence of parameter errors are not specified. Existing catalog defaults are preserved.",
         "validity_notes": [
@@ -1737,6 +1782,13 @@
           "V0": "Section 3.1, p. 6840: rho0=8.3602 g/cm^3; V0=2*M/(NA*rho0), M=55.845 g/mol. The structural reference cell is independent of this extrapolated EOS volume. Density error 0.0241 g/cm^3 propagated linearly: sigma_V0=V0*sigma_rho/rho.",
           "K0": "Section 3.1, p. 6840, equation (1) and following paragraph",
           "K0_prime": "Section 3.1, p. 6840"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [18.72, 204.6],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -1833,6 +1885,10 @@
           "thermal.A": "Equation (2), p. 6841: gamma_e=2 fixed; beta0=0.07 J/kg/K^2 fitted; A=gamma_e*beta0*rho0_SI/(2*1e9)=5.78865e-7 GPa/K^2.",
           "thermal.m": "p. 6841: k=1.34 fitted; m=k-1=0.34 after dividing specific energy by specific volume."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [53.96, 99.69],
+        "data_temperature_k": [1208, 1795]
       },
       "superseded_record_text": {
         "notes": "Published combined fit; S1 contains only this study’s 74 rows. Prior literature data were intercalibrated; Mao (1990) was excluded from the global fit. Weights, covariance, and confidence of parameter errors are not specified. Existing catalog defaults are preserved. Thermal pressure adds MGD with integrated gamma(V) plus A*(V/V0)^m*(T^2-300^2). No thermal fit errors are reported. Independent gamma_e=2 and k=1.34 define an empirical pressure surface, not a thermodynamically consistent caloric potential. Do not infer caloric observables. Table S2 is only the static subset of the thermal fit.",
@@ -1939,6 +1995,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2094,6 +2157,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p1_vinet",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -2198,6 +2268,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2306,6 +2383,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p1_v0_mao_vinet",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -2410,6 +2494,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2518,6 +2609,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 279.2],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p1_v0_dewaele_vinet",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -2591,6 +2689,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2669,6 +2774,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2752,6 +2864,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p3_bm3",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -2831,6 +2950,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -2940,6 +3066,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 299.0],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -3095,6 +3228,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 299.0],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p4_vinet",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -3246,6 +3386,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -3404,6 +3551,13 @@
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Sakai et al. (2014), p5_vinet",
         "notes": "Table 3 source fit. V0 from a preliminary g-G plot is held during the K0/K0_prime fit; alternate Mao/Dewaele V0 choices are explicitly fixed. Printed ± confidence and covariance are not specified. Low-pressure NaCl-B1 rows use Brown (1999); other scale variants retain distinct NaCl-B2 reductions.",
@@ -3511,6 +3665,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -3664,6 +3825,13 @@
           "V0": "Tables 1–4; Sections 2 and 3.3–3.4: fixed/adopted",
           "K0": "Tables 1–4; Sections 2 and 3.3–3.4: published fit",
           "K0_prime": "Tables 1–4; Sections 2 and 3.3–3.4: published fit"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [24.2, 304.7],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -3843,6 +4011,10 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [19.8, 82.9],
+        "data_temperature_k": [300, 1900]
+      },
       "superseded_record_text": {
         "label": "Yamazaki et al. (2012), bm3_thermal",
         "notes": "Full Debye, anharmonic and electronic pressure, reference-subtracted at 300 K. The power-law gamma is represented exactly by gamma_inf=0, beta=q. Table 1 errors are standard deviations; thermal correction constants adopted from Alfè et al. (2001).",
@@ -4020,6 +4192,10 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [19.8, 82.9],
+        "data_temperature_k": [300, 1900]
+      },
       "superseded_record_text": {
         "label": "Yamazaki et al. (2012), vinet_thermal",
         "notes": "Full Debye, anharmonic and electronic pressure, reference-subtracted at 300 K. The power-law gamma is represented exactly by gamma_inf=0, beta=q. Table 1 errors are standard deviations; thermal correction constants adopted from Alfè et al. (2001).",
@@ -4099,6 +4275,10 @@
             "beta3": "Primary thermal equation and parameter table; fixed/adopted"
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [18, 305],
+        "data_temperature_k": [300, 1700]
       },
       "superseded_record_text": {
         "label": "Dubrovinsky et al. (2000), bm3_thermal",
@@ -4250,6 +4430,13 @@
           "K0_prime": "Table I, BM row; atomic volume 11.234(12) doubled to conventional cell: published fit"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [17, 197],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Dewaele et al. (2006), bm3",
         "notes": "Distinct Table I Birch–Murnaghan alternative to the existing Vinet thermal record. K0=165 GPa fixed. Source table errors are at 95% confidence. Atomic-volume error is doubled, not copied from later secondary tables.",
@@ -4355,6 +4542,13 @@
           "c0": "Table III linear fit to all 37 Tables I–II points: published fit",
           "s": "Table III linear fit to all 37 Tables I–II points: published fit",
           "P0": "Table III linear fit to all 37 Tables I–II points: fixed/adopted"
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [39.6, 191.8],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -4513,6 +4707,11 @@
           "uncertainties": "Parenthesized reported errors, unspecified confidence; missing Vinet V0 error is null. Fixed thermal V0 retains independent reference-volume error. No author covariance."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 117.8322],
+        "data_temperature_k": [298, 300],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Published coefficients are preserved, but the supplied primary observations are not reproduced under the standard equation mapping. This is an unresolved source/reduction discrepancy, not proof of an error in the authors’ experiments. Do not use for pressure calibration or core-condition prediction until resolved. See docs/literature-reproductions/miozzi-2020-iron.md.",
         "superseded_on": "2026-11-16"
@@ -4664,6 +4863,11 @@
           "volume_basis": "Equation (3) and dataset headings specify the conventional hcp unit cell with two Fe atoms. Thermal energy is per mole of Fe atoms (n=1); molar cm^3/mol = V_cell*N_A/(2e24).",
           "uncertainties": "Parenthesized reported errors, unspecified confidence; missing Vinet V0 error is null. Fixed thermal V0 retains independent reference-volume error. No author covariance."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 117.8322],
+        "data_temperature_k": [298, 300],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Published coefficients are preserved, but the supplied primary observations are not reproduced under the standard equation mapping. This is an unresolved source/reduction discrepancy, not proof of an error in the authors’ experiments. Do not use for pressure calibration or core-condition prediction until resolved. See docs/literature-reproductions/miozzi-2020-iron.md.",
@@ -4858,6 +5062,11 @@
             "scope": "Author-reported software settings; not printed n in the article or a recovered original session. Article prose says V0 fixed; final free V0 follows the personal communication."
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 127.9736],
+        "data_temperature_k": [298, 3399],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Miozzi et al. (2020), published BM3–MGD — author-reported n=2",
@@ -5088,6 +5297,10 @@
             "derived_csv_sha256": "5f0e7513c7eb6158748d7c9d9d8c96a0fb25621ba67ff5d22c7da665d5584a5a"
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 129.3071497589813],
+        "data_temperature_k": [298.0, 3399.0]
       },
       "superseded_record_text": {
         "label": "Peritheos refit of Miozzi (2020) hcp-Fe — Tange (2009) MgO pressures, equal weights",
@@ -5323,6 +5536,11 @@
             "derived_csv_sha256": "4059a98c14548f07f9d648f8ba941d8911adf27e12792cfac5fac1e99a63c51a"
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [10.7, 126.47120445384469],
+        "data_temperature_k": [298.0, 3399.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Peritheos refit of Miozzi (2020) hcp-Fe — Speziale (2001) variable-q MgO, n=1",

@@ -80,7 +80,6 @@ Automatic selection for equilibrium calculations.
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[13.0, 131.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[13.0, 131.0\]
@@ -162,7 +161,6 @@ Published pressure-scale alternative of [lead\_hcp\_dewaele\_2019\_mao\_vinet](#
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[13.0, 131.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[13.0, 131.0\]
@@ -244,9 +242,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 125-127
     - **DOI:** 10.1016/S0038-1098(02)00112-6
 - **Reference temperature (K):** 296.0
-- **Reported pressure coverage (GPa):** \[12.0, 40.0\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[296.0, 296.0\]
 - **Validity:**
     - **Pressure gpa:** \[12.0, 40.0\]
     - **Temperature k:** \[296.0, 296.0\]

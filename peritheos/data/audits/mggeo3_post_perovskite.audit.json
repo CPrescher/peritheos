@@ -138,6 +138,12 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [47.3, 196.3],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Preferred source-selected 300 K experimental fit. V0 is the four-formula-unit conventional Cmcm-cell volume. K0' was fixed, while V0 and K0 were fitted with an external elasticity-systematics constraint.",
         "validity_notes": [
@@ -255,6 +261,12 @@
           "K0_prime": "Paragraph 17: fixed at 4; represented implicitly by BM2.",
           "fit_selection": "The same 22 Table S1 rows at or above 47.3 GPa as the selected fit.",
           "fit_role": "Sensitivity analysis demonstrating V0-K0-K0' trade-off, not the source-selected curve."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [47.3, 196.3],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -378,6 +390,13 @@
             "doi": "10.2138/am.2005.1702"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [6.25, 78.55],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
       },
       "superseded_record_text": {
         "label": "Hirose et al. (2005), MgGeO3 post-perovskite BM3 (K0-prime fixed)",
@@ -507,6 +526,13 @@
             "doi": "10.2138/am.2005.1702"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [6.25, 78.55],
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
       },
       "superseded_record_text": {
         "notes": "Source-reported free BM3 alternative to all nine Table 3 decompression observations. It is retained as an explicit same-data sensitivity fit and is non-default. The source publishes no covariance or fitting objective. Parenthetical errors are copied as ± values without an inferred confidence level.",

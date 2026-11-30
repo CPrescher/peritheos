@@ -233,7 +233,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 094112
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 93.6\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 93.6\]
@@ -521,9 +520,7 @@ Automatic selection for equilibrium calculations.
     - **Volume:** 104
     - **Locator:** 9182-9186
     - **DOI:** 10.1073/pnas.0609013104
-- **Reported pressure coverage (GPa):** \[0.0, 117.9\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298.0, 2330.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 117.9\]
     - **Temperature k:** \[298.0, 2330.0\]
@@ -826,7 +823,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 1063-1068
     - **DOI:** 10.1126/science.abh0364
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 1000.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 1000.0\]
     - **Temperature k:** \[298.0, 298.0\]
@@ -911,7 +907,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 131.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 131.0\]
@@ -1001,7 +996,6 @@ Published pressure-scale alternative of [gold\_dewaele\_2019\_mao\_vinet](#recor
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 131.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 131.0\]
@@ -1089,7 +1083,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Physical Review B
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 90.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 90.0\]
@@ -1169,7 +1162,6 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Journal of Geophysical Research
     - **DOI:** 10.1029/2012JB009292
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 259.0\]
 - **Coverage provenance:** reference\_parameterization
 - **Validity:**
     - **Pressure gpa:** \[0.0, 259.0\]
@@ -1274,7 +1266,6 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Journal of Geophysical Research
     - **DOI:** 10.1029/2012JB009292
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 259.0\]
 - **Coverage provenance:** reference\_parameterization
 - **Validity:**
     - **Pressure gpa:** \[0.0, 259.0\]
@@ -1386,9 +1377,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 3450-3464
     - **DOI:** 10.1002/2016JB013811
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 300.0\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 300.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -1487,9 +1476,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** version 1
     - **DOI:** 10.22541/essoar.176236186.65259830/v1
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 197.039\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[293.0, 1324.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 197.039\]
     - **Temperature k:** \[293.0, 1324.0\]
@@ -1828,7 +1815,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[10.65, 140.58\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 140.58\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -2367,9 +2353,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 149-154
     - **DOI:** 10.1016/j.pepi.2008.03.002
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[8.628704299040267, 140.54513210399975\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[300.0, 2330.0\]
 - **Validity:**
     - **Pressure gpa:** \[8.628704299040267, 140.54513210399975\]
     - **Temperature k:** \[300.0, 2330.0\]

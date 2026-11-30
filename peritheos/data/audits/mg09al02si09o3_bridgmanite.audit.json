@@ -144,6 +144,13 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 8.71],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Preferred source result. K0_prime was fixed rather than fitted. The source calls this a third-order Birch-Murnaghan fit; preserving BM3 plus an explicit fixed parameter avoids changing the published model label.",
         "validity_notes": [
@@ -305,6 +312,13 @@
             "doi": "10.1007/BF00308114"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 8.71],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Valid source-reported but nonpreferred unconstrained fit. The derivative is not treated as a robust physical determination because the source says its less than 4% compression range cannot determine K0_prime accurately.",

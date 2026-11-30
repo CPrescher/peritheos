@@ -6,7 +6,8 @@ selection, the range the reader enforces). Nothing is inferred: a missing
 value stays ``None``. ``EOSRecord.summary()`` and ``Material.summary()`` are
 rendered from these dictionaries, so the text and the data cannot diverge.
 
-Building an overview never reads an audit sidecar unless ``include_audit=True``.
+Building an overview reads an audit sidecar only for a bundled record's data
+range (its ``range_evidence`` block) unless ``include_audit=True``.
 All display wording is defined in the fixed tables below, in one place.
 """
 
@@ -715,7 +716,9 @@ def _stored_range(value: Any) -> list | None:
     return None if value is None else [_plain(item) for item in value]
 
 
-def _ranges(record: EOSRecord, metadata: Mapping[str, Any]) -> dict[str, Any]:
+def _ranges(
+    record: EOSRecord, metadata: Mapping[str, Any], *, include_audit: bool = True
+) -> dict[str, Any]:
     validity = metadata.get("validity")
     stored_validity = None
     if isinstance(validity, Mapping):
@@ -728,12 +731,34 @@ def _ranges(record: EOSRecord, metadata: Mapping[str, Any]) -> dict[str, Any]:
         "experimental_pressure_range_gpa",
         "experimental_temperature_range_k",
     )
+    # The data span: legacy record fields, or the audit range_evidence block
+    # of a record that states only its validity range. A bundled record's
+    # block is read from its sidecar whatever ``include_audit`` says, so the
+    # data range shows as it did before the single-range migration.
+    from peritheos.materials import _range_evidence
+
+    evidence = (
+        record.audit.get("range_evidence")
+        if include_audit
+        else _range_evidence(record, metadata)
+    )
+    if not isinstance(evidence, Mapping):
+        evidence = {}
+    data_pressure = metadata.get(
+        experimental_keys[0], evidence.get("data_pressure_gpa")
+    )
+    data_temperature = metadata.get(
+        experimental_keys[1], evidence.get("data_temperature_k")
+    )
+    status = metadata.get("pressure_range_status", evidence.get("pressure_basis"))
+    if status is None and isinstance(validity, Mapping):
+        status = validity.get("pressure_basis")
     experimental = None
-    if any(metadata.get(key) is not None for key in experimental_keys):
+    if data_pressure is not None or data_temperature is not None:
         experimental = {
-            "pressure_gpa": _stored_range(metadata.get(experimental_keys[0])),
-            "temperature_k": _stored_range(metadata.get(experimental_keys[1])),
-            "status": metadata.get("pressure_range_status"),
+            "pressure_gpa": _stored_range(data_pressure),
+            "temperature_k": _stored_range(data_temperature),
+            "status": status,
         }
     enforced = record.validity
     effective = {
@@ -756,10 +781,24 @@ def _ranges(record: EOSRecord, metadata: Mapping[str, Any]) -> dict[str, Any]:
         effective["particle_velocity_km_s"] = [
             float(bound) for bound in domain.particle_velocity_km_s
         ]
+    # An isothermal or Hugoniot record accepts only its reference
+    # temperature, where its stated range admits it (as catalog search reads
+    # it); None for a thermal record or where the range excludes it.
+    accepted = None
+    if not record.is_thermal:
+        from peritheos.materials import _closed_interval
+
+        reference = float(record.reference_temperature)
+        if bool(_closed_interval(np.asarray(reference), enforced.temperature_k)):
+            accepted = reference
     return {
         "validity": stored_validity,
         "experimental": experimental,
-        "effective": {"source": source, **effective},
+        "effective": {
+            "source": source,
+            **effective,
+            "accepted_temperature_k": accepted,
+        },
     }
 
 
@@ -922,7 +961,7 @@ def record_overview(
             else [str(name) for name in record.covariance_parameters or ()]
         ),
         "correlation": _correlation(record),
-        "ranges": _ranges(record, metadata),
+        "ranges": _ranges(record, metadata, include_audit=include_audit),
         "pressure_scale": _pressure_scale(record) if include_audit else None,
         "notes": [str(note) for note in record.notes],
         "thermal_notes": None if thermal_notes is None else _plain(thermal_notes),
@@ -1346,7 +1385,14 @@ def material_summary(overview: Mapping[str, Any]) -> str:
                 record["identifier"],
                 model,
                 format_range(effective["pressure_gpa"]) or "-",
-                format_range(effective["temperature_k"]) or "-",
+                # An isothermal or Hugoniot record: its reference temperature,
+                # the only one it accepts.
+                (
+                    format_range([effective["accepted_temperature_k"]] * 2)
+                    if effective.get("accepted_temperature_k") is not None
+                    else format_range(effective["temperature_k"])
+                )
+                or "-",
                 record["check"]["reproduction"],
             )
         )

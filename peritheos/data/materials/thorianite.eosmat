@@ -34,9 +34,11 @@
           "alpha_KT": {"value": 0.0035, "error": 0.0003}
         }
       },
-      "experimental_pressure_range_gpa": [0, 28],
-      "experimental_temperature_range_k": [300, 2135],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 28],
+        "temperature_k": [300, 2135],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fitted to the 300 K data below 15 GPa plus all high-temperature data; the anomalous room-temperature points at higher pressure are excluded. V0 is fixed at its measured value; published errors have unspecified confidence. Phase coexistence and kinetic inhibition occur in the experiments.",

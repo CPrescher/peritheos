@@ -328,9 +328,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** B09204
     - **DOI:** 10.1029/2009JB006975
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[27.2, 186.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[27.2, 186.6\]
     - **Temperature k:** \[300, 300\]
@@ -576,9 +574,7 @@ Automatic selection for hugoniot calculations.
     - **Locator:** 11018-11024
     - **DOI:** 10.1029/2019GL084545
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[85.6, 245.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[85.6, 245.0\]
     - **Temperature k:** \[300, 300\]

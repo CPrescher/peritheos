@@ -23,7 +23,9 @@
         "K0": {"value": 156.0, "error": 6.0},
         "K0_prime": {"value": 4.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [43.2, 120.1],
+      "validity": {
+        "pressure_gpa": [43.2, 120.1]
+      },
       "determination_method": "experimental",
       "reference": {
         "authors": ["Ono", "Kikegawa"],

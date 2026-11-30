@@ -30,14 +30,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-10.12671283, 224.53920714],
-        "temperature_k": [0, 0],
         "volume_ratio": [0.65, 1.05],
+        "pressure_basis": "theoretical",
         "notes": [
           "Pressure bounds are this BM3 at 65% and 105% of V0, the approximate source energy-grid limits; the paper puts the high-pressure end just above 200 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [-10.12671283, 224.53920714],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

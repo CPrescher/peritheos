@@ -85,6 +85,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Vinet formulation; Table I, beta row; Table II, alpha and omega rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 11.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "The authors constrained V0 to 23.315 A^3/atom and K0' to 1; the conventional two-atom volume is stored here.",
         "superseded_on": "2026-11-16"

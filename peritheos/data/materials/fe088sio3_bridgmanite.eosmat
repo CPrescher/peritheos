@@ -29,14 +29,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [14.0, 132.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Synthesized at about 45-110 GPa; Figure 3 shows compression and decompression data from about 14 to 132 GPa. V0 is a fitted extrapolation."
         ]
       },
-      "experimental_pressure_range_gpa": [14.0, 132.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["fe088sio3_bridgmanite_ismailova_2016_table_s2_selected_crystallography"],

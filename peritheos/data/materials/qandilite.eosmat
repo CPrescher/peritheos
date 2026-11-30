@@ -28,9 +28,10 @@
       },
       "parameter_error_confidence": 0.6826894921370859,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0001, 14.9],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0001, 14.9],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "Table 1 and abstract",
         "notes": "Ambient anchor plus 17 DAC states; no decomposition, splitting or new peaks observed. Zero-pressure reference is defined by the EOS."
@@ -72,9 +73,10 @@
       },
       "parameter_error_confidence": 0.6826894921370859,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0001, 14.9],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0001, 14.9],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "Table 1 and abstract",
         "notes": "Ambient anchor plus 17 DAC states; no decomposition, splitting or new peaks observed. Zero-pressure reference is defined by the EOS."

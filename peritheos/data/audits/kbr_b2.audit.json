@@ -117,6 +117,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Vinet formulation; Table II, KCl/KBr B1 and B2 rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [2.3, 165.0],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Table III experimental B2 fit in helium. V0 is a fictive zero-pressure value fixed from the lowest-pressure 2-6 GPa measurements; no coefficient standard errors are tabulated.",
         "superseded_on": "2026-11-16"

@@ -24,7 +24,9 @@
         "K0": {"value": 190.1, "error": 0.05},
         "K0_prime": {"value": 5.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [39.0, 160.0],
+      "validity": {
+        "pressure_gpa": [39.0, 160.0]
+      },
       "determination_method": "experimental",
       "notes": "Published V0 = 11.171 ± 0.040 cm³/mol; V0 and its error are stored per Z = 1 cubic cell.",
       "reference": {

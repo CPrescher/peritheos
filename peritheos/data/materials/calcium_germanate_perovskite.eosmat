@@ -31,15 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 8.553],
-        "temperature_k": [298.0, 298.0],
         "volume_ratio": [0.961678531, 0.999970943],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "No phase transition was detected to 8.553 GPa. The source discusses a possible transformation only above the measured interval."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 8.553],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "BM3 fit with all three parameters free. V0 is one conventional orthorhombic Pbnm cell of four CaGeO3 formula units.",

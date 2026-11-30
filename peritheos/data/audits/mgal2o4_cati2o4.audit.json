@@ -118,6 +118,9 @@
           "uncertainties": "The source says bulk-modulus uncertainty is calculated from the difference between ruby- and Pt-derived post-heating pressures; no covariance or confidence convention is published."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 64.3]
+      },
       "superseded_record_text": {
         "notes": "This record describes the CaTi2O4-type product established by runs 3 and 4. It is distinct from the lower-pressure CaFe2O4-type run-2 phase. It remains a production published record because the equation, coefficients, construction states, and provenance are complete, but it must not be presented as a multi-point fit.",
         "validity_notes": [
@@ -258,6 +261,13 @@
           "cell_basis": "Table 2 conventional orthorhombic cell, consistent with the existing Funamori Z=4 Cmcm material; Figure 5 separately uses formula-unit volume.",
           "uncertainties": "Printed parenthetical errors retained; confidence level, covariance, and fit weights are not given.",
           "fit_selection": "All 14 Table 3 rows are retained, including both recovered ambient cells. No row-resolved pressure errors or Pt volumes are printed. Parentheses are described only as errors, with no confidence convention. Printed (0) errors are preserved as rounding to zero, not exact observations. Weighting and any exclusion of recovered cells from the original regression are unspecified. The independent diagnostic uses unweighted pressure residuals, with an explicitly labeled high-pressure-only sensitivity fit."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 91.2],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {

@@ -26,8 +26,10 @@
         "K0": {"value": 17.9, "error": 1.0},
         "K0_prime": {"value": 5.23, "error": 0.29}
       },
-      "experimental_pressure_range_gpa": [1.11, 32.3],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [1.11, 32.3],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "BM3 fit to all 24 RbCl-B2 observations of Table 1. V0 is converted from the authors' fixed hypothetical zero-pressure density of this non-quenchable phase, rho0 = 3.3068(10) Mg/m³, using M(RbCl) = 120.9208 g/mol, with the error propagated.",
       "reference": {
@@ -76,14 +78,12 @@
       "validity": {
         "pressure_gpa": [0.54, 26.05],
         "temperature_k": [300.0, 1800.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "B2 solid only; the B1 transition and melting curves are not encoded, so confirm the phase before using it as a marker.",
           "High-temperature data reach only about 21 GPa; higher pressures are 300 K DAC data. The 0 GPa B2 reference is hypothetical."
         ]
       },
-      "experimental_pressure_range_gpa": [0.54, 26.05],
-      "experimental_temperature_range_k": [300.0, 1800.0],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "source": "Supplement S1-S4; main text Experimental Runs and Conclusion",
         "dac": {

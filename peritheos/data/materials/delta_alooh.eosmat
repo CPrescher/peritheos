@@ -29,9 +29,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 22.51],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 22.51],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["delta_alooh_vanpeteghem_2002_table1_pv"],
@@ -68,9 +69,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 22.51],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 22.51],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["delta_alooh_vanpeteghem_2002_table1_pv"],

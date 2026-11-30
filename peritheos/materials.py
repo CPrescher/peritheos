@@ -607,8 +607,8 @@ class EOSRecord:
         ranges, notes and the report link. Keys have a stable order; see the
         API reference for the list and ``overview_version``.
 
-        By default no audit sidecar is read and ``pressure_scale`` is
-        ``None``. ``include_audit=True`` adds the pressure scale from the
+        By default the audit sidecar is read only for a bundled record's data
+        range (``range_evidence``) and ``pressure_scale`` is ``None``. ``include_audit=True`` adds the pressure scale from the
         audit trail, loading a bundled record's sidecar on first use.
         """
         from peritheos._overview import record_overview
@@ -621,7 +621,8 @@ class EOSRecord:
         Rendered from :meth:`overview`: the model, coefficients with errors,
         fixed flags and units, the check headline with what it compared and
         why, any warning, the ranges, the reference with DOI and the source
-        check. It reads only the record itself, never the audit trail.
+        check. It reads the record itself and, for a bundled record, only the
+        data range from its audit sidecar.
         """
         from peritheos._overview import record_summary
 
@@ -2065,6 +2066,35 @@ def _merge_eosmat_component(
     return result
 
 
+def _range_evidence(
+    record: EOSRecord, metadata: Mapping[str, Any] | None = None
+) -> Mapping[str, Any] | None:
+    """The record's ``range_evidence`` audit block (the data span), if any.
+
+    Inline in the record's metadata, or for a bundled record in the single-
+    range form (no legacy range field) read from its sidecar alone
+    (:func:`peritheos._eosmat_audit.bundled_range_evidence`), never the
+    rest of the audit trail.
+    """
+    from peritheos._eosmat_audit import (
+        RANGE_EVIDENCE_KEY,
+        RANGE_EVIDENCE_LEGACY,
+        bundled_range_evidence,
+    )
+
+    if metadata is None:
+        metadata = record.eosmat_metadata
+    evidence = metadata.get(RANGE_EVIDENCE_KEY)
+    source = record.__dict__.get("_audit_source")
+    if (
+        evidence is None
+        and source is not None
+        and not any(key in metadata for key in RANGE_EVIDENCE_LEGACY.values())
+    ):
+        evidence = bundled_range_evidence(source._material, record.identifier)
+    return evidence if isinstance(evidence, Mapping) else None
+
+
 def _record_to_eosmat(
     record: EOSRecord,
     *,
@@ -2282,18 +2312,79 @@ def _record_to_eosmat(
         validity["notes"] = list(record.validity.notes)
     else:
         validity.pop("notes", None)
+    # v5 states one range, ``validity``; historical exports also repeat it as
+    # the experimental range their readers fall back to. Stored legacy fields
+    # of a loaded record are kept as they are either way.
+    legacy_ranges = format_version in (3, 4)
+    evidence = _range_evidence(record) if legacy_ranges else None
+    if legacy_ranges:
+        # The data span of a record in the single-range form, kept in its
+        # audit block, is what these readers know as the experimental ranges,
+        # and the pressure basis their pressure_range_status.
+        from peritheos._eosmat_audit import RANGE_EVIDENCE_LEGACY, place_legacy_fields
+
+        stated = set(result)
+        for name, legacy in RANGE_EVIDENCE_LEGACY.items():
+            if evidence is not None and name in evidence:
+                result.setdefault(legacy, _plain_data(evidence[name]))
+        if "pressure_basis" in validity:
+            result.setdefault("pressure_range_status", validity.pop("pressure_basis"))
+        result.pop("range_evidence", None)
+        place_legacy_fields(result, set(result) - stated)
     if np.all(np.isfinite(record.validity.pressure_gpa)):
         pressure_range = list(record.validity.pressure_gpa)
-        result.setdefault("experimental_pressure_range_gpa", pressure_range)
+        if legacy_ranges:
+            result.setdefault("experimental_pressure_range_gpa", pressure_range)
         validity["pressure_gpa"] = pressure_range
     if np.all(np.isfinite(record.validity.temperature_k)):
         temperature_range = list(record.validity.temperature_k)
-        result.setdefault("experimental_temperature_range_k", temperature_range)
+        if legacy_ranges:
+            result.setdefault("experimental_temperature_range_k", temperature_range)
         validity["temperature_k"] = temperature_range
     if record.validity.volume_ratio is not None:
         validity["volume_ratio"] = list(record.validity.volume_ratio)
     if validity:
+        if "notes" in validity:
+            # Notes stay the last key of the object.
+            validity["notes"] = validity.pop("notes")
         result["validity"] = validity
+    bookkeeping = (evidence or {}).get("legacy_validity") or {}
+    if (
+        bookkeeping.get("created")
+        and "validity" not in result
+        and (evidence or {}).get("data_temperature_k") is not None
+    ):
+        # Created from a temperature span alone, then dropped as the only
+        # temperature a non-thermal record accepts: written as it was.
+        result["validity"] = {}
+    if bookkeeping.get("created") and "validity" in result:
+        # A record without a stored validity got it here from its enforced
+        # range (its experimental ranges, the data span), after every stored
+        # field: historical exports keep that place and that temperature.
+        span = (evidence or {}).get("data_temperature_k")
+        created = result.pop("validity")
+        if span is not None and "temperature_k" not in created:
+            created = {
+                **{k: v for k, v in created.items() if k == "pressure_gpa"},
+                "temperature_k": [float(value) for value in span],
+                **{k: v for k, v in created.items() if k != "pressure_gpa"},
+            }
+        result["validity"] = created
+    if "temperature_k" in bookkeeping and isinstance(result.get("validity"), dict):
+        # A temperature bound the single-range migration dropped from a
+        # non-thermal record: historical exports keep stating it, as the
+        # enforced range they were written from did (as floats, like every
+        # bound written here).
+        from peritheos._eosmat_audit import restore_legacy_ranges
+
+        dropped = [float(value) for value in bookkeeping["temperature_k"]]
+        trial = {
+            "validity": result["validity"],
+            "range_evidence": {"legacy_validity": {"temperature_k": dropped}},
+        }
+        restore_legacy_ranges(trial)
+        result["validity"] = trial["validity"]
+        result.setdefault("experimental_temperature_range_k", list(dropped))
     if thermal_eos is not None:
         thermal = _merge_eosmat_component(
             result.get("thermal"), _eosmat_component(thermal_eos)

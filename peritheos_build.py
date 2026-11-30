@@ -67,6 +67,7 @@ AUDIT_RECORD_KEYS = (
     "migration_corrections",
     "scope_history",
     "author_input_followup",
+    "range_evidence",
     "superseded_record_text",
     "statement_corrections",
 )

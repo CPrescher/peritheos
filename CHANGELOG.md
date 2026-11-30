@@ -7,6 +7,68 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### EOSMAT v5
 
+- State one range per record: `validity`. It takes the pressure basis
+  (`pressure_basis`, the codes of the former top-level
+  `pressure_range_status`). Readers still accept the legacy
+  `experimental_pressure_range_gpa`, `experimental_temperature_range_k` and
+  `pressure_range_status` in every version with their old meaning, so
+  existing files load and enforce exactly as before. A `validity` object
+  without a bound still loads, saves and passes the schema (it enforces
+  nothing); every bundled record states at least one bound, and the catalog
+  revision tool requires one. New v5 exports of programmatic records no
+  longer repeat `validity` as experimental ranges. The audit block
+  `range_evidence` keeps the span of the data behind a fit
+  (`data_pressure_gpa`, `data_temperature_k`); `summary()` and `overview()`
+  show it as the experimental data range, reading only this block from a
+  bundled record's sidecar. A v3 or v4 export from another version (the
+  default `get_material_document(id)`, `convert_eosmat`,
+  `Material.to_eosmat(3/4)`, the Rust v3 export) writes the range back in the
+  legacy fields, from `validity.pressure_basis` and `range_evidence`
+  (including its export bookkeeping `legacy_validity`), so the historical
+  exports of every bundled record, with the sidecar merged or the record file
+  alone (`include_audit=False`, which reads only the `range_evidence`
+  blocks), are byte-identical before and after the single-range migration. A
+  conversion to a file's own version leaves its range fields as they are (a
+  v3-to-v3 conversion still rewrites errors in historical units, as before).
+- `EOSRecord.summary()` of a record in the single-range form shows its
+  stated `validity` range on the validity line and the data span on a
+  separate "Experimental data range" line; where the migration made
+  `validity` from the experimental ranges, that range is now the validity
+  line, no longer an enforced data range. The validity line of an
+  isothermal or Hugoniot record no longer prints its temperature, which is
+  always `temperature_ref`. In `Material.summary()` the T column of an
+  isothermal or Hugoniot record shows its reference temperature, the only
+  one it accepts (`overview()` gives it as
+  `ranges.effective.accepted_temperature_k`): records that stated no
+  temperature bound now show it instead of "-", and the isothermal records
+  listed above for catalog search show it instead of their wider stated
+  interval.
+- Catalog search uses the range `check_validity=True` enforces
+  (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
+  ranges, so search and checked evaluation never disagree; an isothermal or
+  Hugoniot record is found at its reference temperature only. This changes
+  the search results of bundled records whose stated temperature interval
+  differed from what is enforced: `argon_fcc_ross_1986_errandonea_2006_bm3_refit`,
+  `ca_perovskite_wang_1996_preferred_bm3`, `cementite_li_2002_bm3`,
+  `fe_bearing_al_phase_d_criniti_2023_bm3_1`,
+  `fe_bearing_al_phase_d_criniti_2023_vinet_2`, `iron_miozzi_2020_bm3`,
+  `iron_miozzi_2020_vinet`, `lead_fcc_fortes_2019_bm4_1` and
+  `sro_liu_1973_bm3_1` were found across a temperature interval and are now
+  found at their reference temperature only; the thermal
+  `kcl_b2_ma_2024_bm3_mgd`, whose `validity` states no temperature bound, was
+  found at 300 K and no longer matches a temperature query.
+- Add the repository tools `scripts/migrate_single_range.py`, which moves
+  bundled records to the single range without changing enforcement (bound in
+  the audit-split receipt as `single_range`), and
+  `scripts/check_single_range.py`, which compares every record's enforced
+  range, the v3/v4 exports and the summary of every record in two catalogs
+  (`--bundled --before-rev REV` reads the before catalog with that commit's
+  library). `scripts/apply_catalog_revision.py` adds records in the
+  single-range form (or, before a material is migrated, the legacy form; never
+  mixed), refuses a `validity.temperature_k` on a record without a thermal
+  model, and revises the bounds of a `validity` the migration created, exactly
+  undoably.
+
 - Standardize file errors to their parameter units and covariance entries to
   the product of their parameter units. V5 uses the existing readable native
   layout without uncertainty unit-switch fields. New authoring defaults to v5;

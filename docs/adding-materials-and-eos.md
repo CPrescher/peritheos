@@ -367,7 +367,9 @@ exact fields, and an existing reviewed material with the same model family.
 
 The **record** holds what a reader needs to use the EOS: identifier and label,
 citation, coefficients with errors and fixed flags, units, `temperature_ref`,
-experimental ranges, linked datasets, and a `check`
+one stated range (`validity`, with `pressure_basis` and a note where a bound
+differs from the data; see [The stated range](eosmat-reference.md#the-stated-range)),
+linked datasets, and a `check`
 block. `check.reproduction`, `compared`, `why` and `source_check` follow
 mechanically from the audit's outcome code, scope, coefficient table and
 source-validation status ([fields](eosmat-reference.md#the-check-block); words in
@@ -386,7 +388,8 @@ maintainer's decision is applied as a `set_default` catalog revision (below).
 The **audit sidecar** `peritheos/data/audits/<id>.audit.json` holds the trail:
 detailed outcome code, scope, basis, conditions, fixed parameters, refit
 coefficients and statistics, pressure calibration, source-check locations,
-verified fields and unresolved issues. Standalone user files may keep evidence inline and need
+verified fields and unresolved issues, and in `range_evidence` the span of
+the data behind the fit. Standalone user files may keep evidence inline and need
 neither a sidecar nor a `check` block.
 
 A **new** bundled material may be written as one complete inline-evidence v5
@@ -415,6 +418,16 @@ no longer be verified. Use the repository tool for the kind of change:
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
 | Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record | `python scripts/apply_catalog_revision.py` |
 | Re-derive existing records' refit-ledger rows, assessments and `check` after their reproduction code changed | `python scripts/apply_catalog_revision.py` with `"kind": "reassess"` |
+| Move records that still state the legacy `experimental_*` ranges and `pressure_range_status` to the single `validity` range, with the data span in `range_evidence` (enforcement unchanged) | `python scripts/migrate_single_range.py` (`--check` first; it refuses a record it cannot move losslessly) |
+
+`migrate_single_range.py` changes layout, not enforcement. It works in a
+staging copy, binds each migrated record in the audit-split receipt (a
+`single_range` entry, from which the pre-split file is still recovered byte
+for byte), keeps the scientific snapshot unchanged and compares every
+record's enforced range before and after with
+`python scripts/check_single_range.py --before ROOT --after ROOT`, which fails
+on any difference. A range that should change is a catalog revision of its
+own, applied first. `--output-root DIR` migrates a copy instead of the tree.
 
 `apply_catalog_revision.py` takes one request file per revision and records it
 in the ledger `docs/data/catalog-revisions.json`: who decided it and why, the
@@ -506,13 +519,19 @@ or re-added field takes its usual place in the object (`value`, `error`,
 `fixed`), which keeps every removal exactly undoable.
 
 A `validity` object, when present, is the only enforced range (the
-experimental ranges are then not enforced). A revision may add a missing bound
+experimental ranges of a record that still states them are then not
+enforced). A revision may add a missing bound
 to an existing object (`"expected_absent": true`), for example to enforce a
 stated pressure range on a record whose object holds only notes. It may also
 create the object on a record that has none: the same request must then set
-`pressure_gpa` if the record states `experimental_pressure_range_gpa` and
-`temperature_k` if it states `experimental_temperature_range_k`;
-`volume_ratio` is optional. An added bound, in a new or an existing object,
+`pressure_gpa` if the record states `experimental_pressure_range_gpa` and,
+on a thermal record, `temperature_k` if it states
+`experimental_temperature_range_k`; `volume_ratio` is optional. A record
+without a thermal model accepts only its `temperature_ref`, so a revision
+never sets its `validity.temperature_k` (refused). An added record's
+`validity` states at least one bound. Once a material is migrated to the
+single-range form, a legacy range field in a request is refused
+(`mixed_range_forms`): state the range as `validity`. An added bound, in a new or an existing object,
 must contain the matching experimental range where the record states one
 (refused as `validity_narrower` otherwise), so adding a bound never silently
 leaves data outside the enforced range. This is how a record gets an enforced
@@ -522,6 +541,23 @@ the fit. Changing an existing bound is how a wrong bound is corrected, so it
 is not refused; the dry run says when the changed bound no longer contains the
 experimental range. A bound cannot be removed by a request, and an existing
 object cannot be removed or emptied; undo removes what the revision added.
+
+After the single-range migration (`scripts/migrate_single_range.py`) a
+record's `validity` may have been made from its former experimental ranges;
+its audit-split binding entry says so (`created`). Its bounds are changed or
+added like any other. The revision also gives the record's pre-split
+reference a `validity` object, the one the revised files state, and clears
+`created`, so the reference keeps stating the enforced range; undo removes the
+object again and restores `created`. A `validity.notes` text on such a record
+is written with `scripts/apply_record_text.py` as on any record.
+`pressure_basis` stays where the migration puts it: in `validity` while the
+record states a pressure range and no different data pressure span
+(`range_evidence.data_pressure_gpa` in the sidecar), in `range_evidence`
+where that span exists and differs. A changed `validity.pressure_gpa` that no
+longer equals the data span moves `validity.pressure_basis` to
+`range_evidence.pressure_basis`, where it describes the data span, and a
+bound set back to the data span moves it back. The revision records the
+move, and undo reverses it.
 
 `volume_basis.molar_mass_g_mol` is a convenience value stating the amount of
 material behind each volume, not a published coefficient: it is not
@@ -568,8 +604,14 @@ An added record uses `"kind": "add_record"` and `"record"` instead of
 without `check`, with these blocks (unknown keys are refused):
 
 - `identifier` (unused anywhere in the catalog), `label`, `model`,
-  `parameters`, `reference`, `determination_method`, `record_kind`,
-  `experimental_pressure_range_gpa` and `experimental_temperature_range_k`;
+  `parameters`, `reference`, `determination_method` and `record_kind`;
+- its range in one of two forms, not mixed: the single-range form, a
+  `validity` object with `pressure_gpa` (and `temperature_k` on a thermal
+  record, containing `temperature_ref`; an isothermal or Hugoniot record
+  states none), optionally `pressure_basis`, and optionally the data span as
+  `range_evidence` (written to the audit sidecar); or the legacy form,
+  `experimental_pressure_range_gpa` and `experimental_temperature_range_k`
+  (optionally with `pressure_range_status` and a `validity` object);
 - `pressure_calibration` with `status` (`resolved`, `partially_resolved`,
   `not_applicable` or `unresolved`), `methods`, `recalculation.status` and
   `audit_date`;

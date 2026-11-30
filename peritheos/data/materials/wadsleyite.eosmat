@@ -44,8 +44,10 @@
           "n": {"value": 7, "error": null, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [11.0, 20.0],
-      "experimental_temperature_range_k": [300.0, 2100.0],
+      "validity": {
+        "pressure_gpa": [11.0, 20.0],
+        "temperature_k": [300.0, 2100.0]
+      },
       "determination_method": "experimental",
       "notes": "BM3 reference isotherm + Mie-Grüneisen-Debye thermal pressure. V0 and K0 are the authors' measured values, fixed in the fit; their stored errors are the published measurement uncertainties.",
       "reference": {

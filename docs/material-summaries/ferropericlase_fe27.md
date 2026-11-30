@@ -82,9 +82,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 2037; ECV 4-1-ECV 4-14
     - **DOI:** 10.1029/2001JB000490
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0001, 9.292\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298.0, 298.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 9.292\]
     - **Temperature k:** \[298.0, 298.0\]

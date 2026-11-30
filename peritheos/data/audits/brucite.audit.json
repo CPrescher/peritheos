@@ -207,6 +207,14 @@
           "diagnostic_refits_are_records": false
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [-0.06, 22.56],
+        "data_temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "notes": "Layered brucite lattice-average empirical volume EOS, including H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui describes a higher-order H change; Sun (2025) XRD supports the layered average lattice beyond this range. Ambient atomic sites are a reference only. Published coefficients unchanged. Original workflow and calibration re-reduction remain unavailable.",
         "validity_notes": [
@@ -394,6 +402,13 @@
           "diagnostic_refits_are_records": false
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [5.95, 16.52],
+        "data_temperature_k": [473, 473],
+        "legacy_validity": {
+          "temperature_k": [473, 473]
+        }
+      },
       "superseded_record_text": {
         "notes": "Layered brucite lattice-average empirical volume EOS, including H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui describes a higher-order H change; Sun (2025) XRD supports the layered average lattice beyond this range. Ambient atomic sites are a reference only. Published coefficients unchanged. Original workflow and calibration re-reduction remain unavailable.",
         "validity_notes": [
@@ -579,6 +594,13 @@
             }
           },
           "diagnostic_refits_are_records": false
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [5.62, 16.09],
+        "data_temperature_k": [673, 673],
+        "legacy_validity": {
+          "temperature_k": [673, 673]
         }
       },
       "superseded_record_text": {

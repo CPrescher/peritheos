@@ -30,15 +30,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 41.0],
-        "temperature_k": [293.0, 293.0],
         "volume_ratio": [0.8580298013, 0.9995860927],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Measurements are described as room temperature; 293 K is the temperature stated in the official 1.7 GPa CIF block. No row-wise temperatures are published."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 41.0],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Eulerian BM3 fit at room temperature with V0, K0 and K0' all fitted (EosFit7c program).",

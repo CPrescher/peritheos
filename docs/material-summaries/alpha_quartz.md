@@ -153,9 +153,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 9519-9524
     - **DOI:** 10.1073/pnas.0912130107
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 40.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 40.0\]
     - **Temperature k:** \[300.0, 300.0\]

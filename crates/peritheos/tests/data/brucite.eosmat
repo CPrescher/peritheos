@@ -30,12 +30,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0, 22.56],
-        "temperature_k": [300, 300]
+        "pressure_gpa": [0, 22.56]
       },
-      "experimental_pressure_range_gpa": [-0.06, 22.56],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Empirical lattice-average volume EOS of layered brucite, including the H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui et al. describe a higher-order H change, and Sun (2025) XRD supports the layered average lattice beyond this range.",
@@ -80,11 +76,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [5.95, 16.52],
-        "temperature_k": [473, 473]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [5.95, 16.52],
-      "experimental_temperature_range_k": [473, 473],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Empirical lattice-average volume EOS of layered brucite, including the H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui et al. describe a higher-order H change, and Sun (2025) XRD supports the layered average lattice beyond this range.",
@@ -129,11 +122,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [5.62, 16.09],
-        "temperature_k": [673, 673]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [5.62, 16.09],
-      "experimental_temperature_range_k": [673, 673],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Empirical lattice-average volume EOS of layered brucite, including the H rearrangement; not a hydrogen-order-resolved thermodynamic fit or a phase-boundary model. Fukui et al. describe a higher-order H change, and Sun (2025) XRD supports the layered average lattice beyond this range.",

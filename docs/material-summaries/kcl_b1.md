@@ -160,7 +160,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/kcl
     - **Locator:** 805-812
     - **DOI:** 10.2138/am-2002-0701
 - **Reference temperature (K):** 296.15
-- **Reported pressure coverage (GPa):** \[0, 1.733\]
 - **Reported temperature coverage (K):** \[303.15, 873.15\]
 - **Validity:**
     - **Pressure gpa:** \[0, 1.733\]

@@ -31,15 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 55.542],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.792358, 1.0],
         "notes": [
           "The crystal stays metrically cubic through 55.5 GPa, but its spin state was measured only at room pressure and is unresolved under compression.",
           "Helium is the more hydrostatic baseline, although the article cites gradual nonhydrostaticity in helium above about 23 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [1.823, 55.542],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fit to the helium-medium cubic-cell data with an ambient V0 prior of 78.94 ± 0.1 Å³; V0 is not fixed, and K0 and K0' are free. The errors are the source's 1-sigma standard errors.",
@@ -87,15 +84,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 19.244],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.9074588, 1.0],
         "notes": [
           "Neon crystallizes near 4.8 GPa; the authors state that the cell volume is affected below the onset of resolvable hexagonal distortion near 20 GPa.",
           "Do not extrapolate this stress-sensitive fit into the high-pressure distorted branch."
         ]
       },
-      "experimental_pressure_range_gpa": [1.314, 19.244],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Stress-sensitive low-pressure fit to the cubic-indexable neon observations; not an equilibrium recommendation. V0 and K0' are constrained by priors, not fixed, and the errors are 1-sigma fit uncertainties. The authors attribute the stiffer curve relative to helium to neon crystallization and nonhydrostaticity.",

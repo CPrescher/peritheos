@@ -32,13 +32,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 50.0],
-        "temperature_k": [0.0, 0.0],
         "volume_ratio": [0.8485974231, 1.0],
+        "pressure_basis": "theoretical",
         "notes": ["Bounded to the NAL calculation interval of Figures 2c and 5."]
       },
-      "experimental_pressure_range_gpa": [0.0, 50.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static LDA calculation; no thermal correction is included.",

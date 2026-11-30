@@ -43,8 +43,10 @@
         },
         "thermal_pressure_reference": "absolute_zero"
       },
-      "experimental_pressure_range_gpa": [1.3463738, 64.599632],
-      "experimental_temperature_range_k": [10.0, 296.0],
+      "validity": {
+        "pressure_gpa": [1.3463738, 64.599632],
+        "temperature_k": [10.0, 296.0]
+      },
       "determination_method": "hybrid",
       "notes": "0 K Vinet cold curve plus absolute Debye thermal pressure that excludes zero-point pressure; Tr = 296 K anchors thermal-pressure increments only. Fitted to quasi-hydrostatic runs 2-3 plus pure argon below 5 GPa; pure-Ar compression to 114 GPa is a separate comparison. Low-temperature validation is below about 20 GPa, not the full P-T range.",
       "fit_datasets": ["argon_fcc_dewaele_2021_supplement"],
@@ -77,8 +79,9 @@
         "K0_prime": {"value": 8.02, "error": 0.95}
       },
       "parameter_error_confidence": 0.6826894921370859,
-      "experimental_pressure_range_gpa": [4.44, 136.7],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [4.44, 136.7]
+      },
       "determination_method": "experimental",
       "notes": "Experimental 300 K Vinet fit; the paper's separate AIMD thermal extension is not included. V0 is an extrapolated fit parameter, not a measured ambient solid volume. Errors are one standard deviation.",
       "fit_datasets": ["argon_fcc_ono_2020_table1"],
@@ -123,8 +126,10 @@
           "b3": 7.85
         }
       },
-      "experimental_pressure_range_gpa": [0.0, 6.3],
-      "experimental_temperature_range_k": [0.0, 760.0],
+      "validity": {
+        "pressure_gpa": [0.0, 6.3],
+        "temperature_k": [0.0, 760.0]
+      },
       "determination_method": "experimental",
       "notes": "Helmholtz model: a 0 K cold curve that includes zero-point energy plus a Debye-anharmonic thermal term that excludes it. temperature_ref = 70 K is the evaluation temperature, not the cold-curve reference (0 K). Use only for the solid below melting; the 0-760 K, 0-6.3 GPa envelope is that of the paper's global fit, which draws on earlier studies; its own new neutron data cover 7.96-50.02 K only.",
       "fit_datasets": ["argon_fcc_xiao_2025_table5"],
@@ -156,8 +161,9 @@
         "K0": {"value": 6.5, "error": 0.5},
         "K0_prime": {"value": 5.1, "error": 0.3}
       },
-      "experimental_pressure_range_gpa": [34.9, 114.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [34.9, 114.0]
+      },
       "determination_method": "experimental",
       "notes": "BM3 fit to fcc reflections only, including those measured in fcc+hcp coexistence from 49.6 to 114 GPa; not a combined-phase fit. The authors state that hcp atomic volumes are equal within accuracy but give no hcp EOS or hcp volume table. Laser annealing above 2000 K was sample preparation, not the EOS temperature; uncertainty confidence and covariance are unspecified.",
       "fit_datasets": ["argon_fcc_errandonea_2006_figure5"],
@@ -192,7 +198,9 @@
         "c2": 1.5,
         "c3": 0.68
       },
-      "experimental_pressure_range_gpa": [1.31, 33.58],
+      "validity": {
+        "pressure_gpa": [1.31, 33.58]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published cubic density polynomial fitted to the earlier X-ray densities of Hazen et al. (1980), Zou et al. (1982) and Xu et al. (1984); not an independent Brillouin EOS. The source takes B_T = rho dP/drho and approximates B_S by B_T except near melting.",
@@ -257,8 +265,10 @@
         "thermal_pressure_reference": "absolute_zero",
         "zero_point_pressure": "included"
       },
-      "experimental_pressure_range_gpa": [1.28, 8.17],
-      "experimental_temperature_range_k": [292.0, 294.0],
+      "validity": {
+        "pressure_gpa": [1.28, 8.17],
+        "temperature_k": [292.0, 294.0]
+      },
       "determination_method": "experimental",
       "notes": "Second-order Murnaghan (quadratic K(P), not BM2) static term with offset P0, plus zero-point and absolute Debye thermal terms. V0 and K0 are adopted low-temperature constraints, not room-temperature zero-pressure values of the solid. With the stored theta0 and gamma0, the printed P0 does not exactly cancel the paper's Equation (2) at V0; uncertainty confidence level and covariance are unspecified.",
       "fit_datasets": ["argon_fcc_finger_1981_table1"],
@@ -293,8 +303,9 @@
         "C7": -0.15291811035962288,
         "C9": 0.0
       },
-      "experimental_pressure_range_gpa": [0.075, 2.0],
-      "experimental_temperature_range_k": [4.2, 4.2],
+      "validity": {
+        "pressure_gpa": [0.075, 2.0]
+      },
       "determination_method": "experimental",
       "notes": "Single isotherm of an inverse-volume series; do not interpolate in temperature or extrapolate above 2 GPa. The pressure range covers thesis observations within 1.1 K of the nominal temperature (Table 1 prints 4 K for 4.2 K); the fcc phase is assigned, not observed by diffraction. Volumes are normalized to Peterson et al. (1966), with overall accuracy about 0.001 of the T = 0, P = 0 volume.",
       "comparison_datasets": ["argon_anderson_1972_appendix_a"],
@@ -330,8 +341,9 @@
         "C7": -0.12732281941299328,
         "C9": 0.0
       },
-      "experimental_pressure_range_gpa": [0.05, 2.0],
-      "experimental_temperature_range_k": [20.0, 20.0],
+      "validity": {
+        "pressure_gpa": [0.05, 2.0]
+      },
       "determination_method": "experimental",
       "notes": "Single isotherm of an inverse-volume series; do not interpolate in temperature or extrapolate above 2 GPa. The pressure range covers thesis observations within 1.1 K of the nominal temperature; the fcc phase is assigned, not observed by diffraction. Volumes are normalized to Peterson et al. (1966), with overall accuracy about 0.001 of the T = 0, P = 0 volume.",
       "comparison_datasets": ["argon_anderson_1972_appendix_a"],
@@ -367,8 +379,9 @@
         "C7": -0.05852649297832283,
         "C9": 0.0
       },
-      "experimental_pressure_range_gpa": [0.025, 2.0],
-      "experimental_temperature_range_k": [40.0, 40.0],
+      "validity": {
+        "pressure_gpa": [0.025, 2.0]
+      },
       "determination_method": "experimental",
       "notes": "Single isotherm of an inverse-volume series; do not interpolate in temperature or extrapolate above 2 GPa. The pressure range covers thesis observations within 1.1 K of the nominal temperature; the fcc phase is assigned, not observed by diffraction. Volumes are normalized to Peterson et al. (1966), with overall accuracy about 0.001 of the T = 0, P = 0 volume.",
       "comparison_datasets": ["argon_anderson_1972_appendix_a"],
@@ -404,8 +417,9 @@
         "C7": 0.0377079564028061,
         "C9": 0.0
       },
-      "experimental_pressure_range_gpa": [0.025, 2.0],
-      "experimental_temperature_range_k": [60.0, 60.0],
+      "validity": {
+        "pressure_gpa": [0.025, 2.0]
+      },
       "determination_method": "experimental",
       "notes": "Single isotherm of an inverse-volume series; do not interpolate in temperature or extrapolate above 2 GPa. The pressure range covers thesis observations within 1.1 K of the nominal temperature; the fcc phase is assigned, not observed by diffraction. Volumes are normalized to Peterson et al. (1966), with overall accuracy about 0.001 of the T = 0, P = 0 volume.",
       "comparison_datasets": ["argon_anderson_1972_appendix_a"],
@@ -441,8 +455,9 @@
         "C7": 0.5191184111762208,
         "C9": -0.10676346111660394
       },
-      "experimental_pressure_range_gpa": [0.025, 2.0],
-      "experimental_temperature_range_k": [77.0, 77.0],
+      "validity": {
+        "pressure_gpa": [0.025, 2.0]
+      },
       "determination_method": "experimental",
       "notes": "Single isotherm of an inverse-volume series; do not interpolate in temperature or extrapolate above 2 GPa. The pressure range covers thesis observations within 1.1 K of the nominal temperature; the fcc phase is assigned, not observed by diffraction. Volumes are normalized to Peterson et al. (1966), with overall accuracy about 0.001 of the T = 0, P = 0 volume.",
       "comparison_datasets": ["argon_anderson_1972_appendix_a"],
@@ -480,11 +495,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [1.23188372, 26.06236454],
-        "temperature_k": [290, 290]
+        "pressure_gpa": [1.23188372, 26.06236454]
       },
-      "experimental_pressure_range_gpa": [1.23188372, 26.06236454],
-      "experimental_temperature_range_k": [290, 290],
       "determination_method": "experimental",
       "record_kind": "diagnostic",
       "notes": "Diagnostic standard-BM3 reconstruction from Chen's rounded constants at 2 GPa, not a verified author equation. It misfits the digitized density observations. The cause is unresolved; no error in the author's pressure calibration or adiabatic correction has been established.",
@@ -528,14 +540,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [1.23188372, 26.06236454],
-        "temperature_k": [290, 290],
         "notes": [
           "Digitized room-temperature data; 290 K is taken from Table I.",
           "V0, K0 and K0' are extrapolations to zero pressure; do not extrapolate the curve beyond the fitted range."
         ]
       },
-      "experimental_pressure_range_gpa": [1.23188372, 26.06236454],
-      "experimental_temperature_range_k": [290, 290],
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos BM3 refit of Brillouin densities digitized from Chen (2010), with nominal error-in-variables weighting; Chen's published EOS is not reproduced. Near-coincident digitized points are not statistically independent. No covariance is given because the uncertainty of the digitized points is not known well enough to scale it.",
@@ -574,8 +583,6 @@
         "temperature_k": [0, 300],
         "notes": ["Volume inversion searches 8–26 cm³/mol only."]
       },
-      "experimental_pressure_range_gpa": [0, 16],
-      "experimental_temperature_range_k": [0, 300],
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "The article does not specify the lattice cutoff; this record assumes squared cutoff 64 with geometric fcc shells. The source gives no DAC-confinement or fluid-reference free-energy offsets.",
@@ -627,8 +634,9 @@
           [2.5035838002972293, -0.7188641992885674, 0.08144938949571494]
         ]
       },
-      "experimental_pressure_range_gpa": [1.6, 114.1347],
-      "experimental_temperature_range_k": [298.0, 300.0],
+      "validity": {
+        "pressure_gpa": [1.6, 114.1347]
+      },
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Provisional Peritheos BM3 refit of Ross (1986) Table I data at 298 K and fcc points from Errandonea (2006) Figure 5 at 300 K, including fcc reflections in fcc/hcp coexistence; not a reproduction of either paper. The Ross point at 24.7 GPa is excluded as a suspected source error. The result is strongly sensitive to the fit objective; its errors are residual-scaled for equal pressure weights.",

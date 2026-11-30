@@ -289,3 +289,47 @@ def test_cached_proofs_follow_an_apply_and_its_undo(tmp_path, monkeypatch):
     assert _cold(lambda: verify_ledger(root)) != []
     (root / LEDGER).write_bytes(ledger_before)
     assert _proofs(root, material) == start
+
+
+def test_cached_proofs_follow_a_single_range_bound_revision(tmp_path, monkeypatch):
+    """A bound of a migration-created validity: the binding's single_range
+    entry, the sidecar's range_evidence and the revision's reference-side
+    operations all change, and every warm proof equals a cold one."""
+    from scripts.migrate_single_range import migrate
+
+    material = "thorianite"
+    identifier = "thorianite_chidester_2018_bm3_linear_thermal"
+    root = tmp_path / "repo"
+    tool.copy_repository(ROOT, root)
+    monkeypatch.setattr(catalog_revisions, "ROOT", root)
+    binding = json.loads((root / RECEIPT).read_bytes())["materials"][material]
+    if "single_range" not in binding:
+        migrate(root, materials=[material], generators=False)
+    record = next(
+        r
+        for r in json.loads(
+            (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
+        )["eos_records"]
+        if r["identifier"] == identifier
+    )
+    low, high = record["validity"]["pressure_gpa"]
+    request = {
+        **{k: v for k, v in _confidence_request(root).items() if k != "changes"},
+        "id": "t-cache-range",
+        "material": material,
+        "changes": [
+            {
+                "record": identifier,
+                "path": ["validity", "pressure_gpa"],
+                "expected": [low, high],
+                "value": [low, high + 2],
+            }
+        ],
+    }
+    start = _proofs(root, material)
+    tool.apply_plan(tool.plan_revision(request, root, derived=False), root)
+    applied = _proofs(root, material)
+    assert applied == _cold(lambda: _proofs(root, material))
+    assert applied[0] != start[0] and applied[1] == start[1] and applied[2] == []
+    tool.apply_plan(tool.plan_undo(request["id"], root, derived=False), root)
+    assert _proofs(root, material) == start == _cold(lambda: _proofs(root, material))

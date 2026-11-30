@@ -192,9 +192,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 125-127
     - **DOI:** 10.1016/S0038-1098(02)00112-6
 - **Reference temperature (K):** 296.0
-- **Reported pressure coverage (GPa):** \[0.0, 13.1\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[296.0, 296.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 13.1\]
     - **Temperature k:** \[296.0, 296.0\]

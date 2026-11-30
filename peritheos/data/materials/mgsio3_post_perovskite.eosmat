@@ -40,8 +40,10 @@
         "thermal_pressure_reference": "reference_isentrope",
         "debye_temperature_law": "integrated_gruneisen"
       },
-      "experimental_pressure_range_gpa": [111.0, 245.0],
-      "experimental_temperature_range_k": [300.0, 2535.0],
+      "validity": {
+        "pressure_gpa": [111.0, 245.0],
+        "temperature_k": [300.0, 2535.0]
+      },
       "determination_method": "experimental",
       "notes": "Joint errors-in-variables inversion of 48 static P-V-T observations of Guignot et al. and six post-perovskite shock P-density states. K0 and K0' are adiabatic (K0S, K0S') of a 300 K reference isentrope, so thermal pressure subtracts the energy at T_S(V) = Tr*theta(V)/theta0. Published Cvm = 1.035(50) J g^-1 K^-1 is stored as molar Cvmax using 100.3875 g/mol.",
       "fit_datasets": ["mgsio3_post_perovskite_guignot_2007_table1_pvt", "mgsio3_post_perovskite_mosenfelder_2009_table2_shock"],
@@ -73,7 +75,9 @@
         "K0": {"value": 292.0, "error": 22.0},
         "K0_prime": {"value": 3.74, "error": 0.13}
       },
-      "experimental_pressure_range_gpa": [100.0, 265.0],
+      "validity": {
+        "pressure_gpa": [100.0, 265.0]
+      },
       "determination_method": "experimental",
       "notes": "BM3 (fit 1 in the paper) to laser-heated DAC data from this study and Guignot et al. Only the 300 K curve is stored, because Peritheos does not implement the Al'tshuler gamma(V) function of the published thermal fit. The authors prefer their Keane fit for multi-megabar extrapolation; the BM3 parameters are strongly correlated and should be used within the experimental range, not extrapolated.",
       "reference": {
@@ -108,12 +112,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [116.1, 144.4],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The source reports the phase stable over 116-144 GPa and metastable, and hard to measure, below 110 GPa."]
       },
-      "experimental_pressure_range_gpa": [116.1, 144.4],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Pure MgSiO3 with the CaIrO3-type structure, not CaIrO3 composition or bridgmanite; the conventional Cmcm cell holds four formula units. Pressures are on the Anderson et al. gold scale.",
@@ -159,11 +160,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [111.5, 137.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [111.5, 137.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The same six observations as the Anderson-scale record, with pressures on the Jamieson et al. gold scale; not a separate sample. The conventional Cmcm cell has Z = 4.",
@@ -210,14 +208,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [121.4, 151.1],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The paper title's 144 GPa upper bound uses the Anderson scale; the same highest-pressure observation is 151.1 GPa on the Dewaele scale."
         ]
       },
-      "experimental_pressure_range_gpa": [121.4, 151.1],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The same six observations as the Anderson-scale record, with pressures on the Dewaele et al. gold scale; not a separate sample. The conventional Cmcm cell has Z = 4.",
@@ -265,11 +260,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-8.98923166, 218.08849812],
-        "temperature_k": [0, 0],
-        "volume_ratio": [0.65, 1.05]
+        "volume_ratio": [0.65, 1.05],
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [-8.98923166, 218.08849812],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -306,11 +299,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 160.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 160.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "300 K isotherm from anharmonic phonon-quasiparticle (PHQ) LDA calculations.",
@@ -347,11 +337,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 160.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 160.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "300 K isotherm from anharmonic phonon-quasiparticle (PHQ) PBE calculations.",
@@ -386,7 +373,6 @@
         "K0": {"value": 223.73, "error": null},
         "K0_prime": {"value": 4.152, "error": null}
       },
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -420,7 +406,6 @@
         "K0": {"value": 224.2, "error": null},
         "K0_prime": {"value": 4.406, "error": null}
       },
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -454,7 +439,6 @@
         "K0": {"value": 226.7, "error": null},
         "K0_prime": {"value": 4.684, "error": null}
       },
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -492,11 +476,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static LDA calculation. The article's separate quasi-harmonic Debye results, which extend to 2000 K, are not represented by this record.",
@@ -536,12 +517,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 130.0],
-        "temperature_k": [298.15, 298.15],
+        "pressure_basis": "reference_parameterization",
         "notes": ["The 0 GPa state is an extrapolated thermodynamic reference, not a stable ambient phase."]
       },
-      "experimental_pressure_range_gpa": [0.0, 130.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Reference isotherm of the source's larger Helmholtz free-energy model.",
@@ -594,11 +572,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [114.5, 129.7],
-        "temperature_k": [300, 2330]
+        "temperature_k": [300, 2330],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [114.5, 129.7],
-      "experimental_temperature_range_k": [300, 2330],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "V0 is adopted from Tsuchiya et al. (2004), not measured at ambient conditions. K0 was first fitted to three 300 K points, then held fixed in the thermal fit to all 21 observations on the original Speziale MgO pressure scale.",

@@ -25,8 +25,9 @@
         "K0": {"value": 163.7, "error": 1.7},
         "K0_prime": {"value": 6.4, "error": 0.4}
       },
-      "experimental_pressure_range_gpa": [0.0, 8.0],
-      "experimental_temperature_range_k": [298.0, 298.0],
+      "validity": {
+        "pressure_gpa": [0.0, 8.0]
+      },
       "determination_method": "experimental",
       "reference": {
         "authors": ["Milani", "Nestola", "Alvaro", "Pasqual", "Mazzucchelli", "Domeneghetti", "Geiger"],
@@ -76,8 +77,10 @@
           [0.00075834, -0.00011528, 0.279, 0.00013458]
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 33.4],
-      "experimental_temperature_range_k": [100.0, 1700.0],
+      "validity": {
+        "pressure_gpa": [0.0, 33.4],
+        "temperature_k": [100.0, 1700.0]
+      },
       "range_provenance": {
         "source_location": "Supplementary Table S2, nonzero-used rows",
         "notes": "Union of volume and elastic-modulus constraints, including room-pressure low-T expansion and high-P room-T compression. Independent experimental series; not a rectangular phase-stability field. Rejected high-T PVT rows do not extend coverage."

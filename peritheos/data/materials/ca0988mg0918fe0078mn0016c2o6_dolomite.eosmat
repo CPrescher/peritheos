@@ -31,13 +31,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 17.0],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.876329, 1.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": ["Bounded at the observed room-temperature transition to Fe-dolomite-II near 17 GPa."]
       },
-      "experimental_pressure_range_gpa": [0.0, 17.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["ca0988mg0918fe0078mn0016c2o6_mao_2011_figure3_fe_dolomite_digitized"],

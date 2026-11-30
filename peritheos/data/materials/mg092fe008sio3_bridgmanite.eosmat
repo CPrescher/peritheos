@@ -30,15 +30,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [47.75, 140.64],
-        "temperature_k": [298.15, 298.15],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "298.15 K is only the conventional numeric anchor for the reference state.",
           "The 47.75 GPa point is below the source's >57.13 GPa perovskite assignment; it cautions data below 80 GPa may retain a small low-pressure-phase contribution."
         ]
       },
-      "experimental_pressure_range_gpa": [47.75, 140.64],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The source's shock-reduced reference isentrope; not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm. K0 and K0' are isentropic (K0S, K0S'); it is typed isothermal only because the format has no isentropic type.",

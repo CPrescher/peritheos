@@ -25,7 +25,9 @@
         "K0": {"value": 130.0, "error": 20.0},
         "K0_prime": {"value": 3.5, "error": 0.5}
       },
-      "experimental_pressure_range_gpa": [52.7, 135.0],
+      "validity": {
+        "pressure_gpa": [52.7, 135.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit for B2 CaO. Published V0 = 14.8 ± 0.2 cm³/mol; stored per one-formula-unit cell.",
       "reference": {

@@ -175,6 +175,9 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 7.79]
+      },
       "superseded_record_text": {
         "notes": "This record is limited to the Cmcm CaIrO3 post-perovskite polymorph and must not be used for the Pbnm perovskite. V0 is the four-formula-unit conventional-cell volume. The source describes V0, K0, and K' together as refined parameters and marks none fixed, so fixed_parameters is empty. The printed standard deviations are retained without conversion to a confidence interval, and numerical covariance is absent rather than assumed zero.",
         "validity_notes": [
@@ -292,6 +295,13 @@
           "parameters": "Table 1b: V0=226.632(45) A3 and K0=180.2(28) GPa.",
           "uncertainties": "Parenthesized values are estimated standard uncertainties propagated from the GSAS refinements and fits; the stored confidence 0.6827 is the conventional normal-distribution coverage of one standard deviation.",
           "volume_basis": "Table 1 reports the Cmcm conventional unit-cell volume; Z=4."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.3, 29.0],
+        "data_temperature_k": [298.15, 298.15],
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
         }
       },
       "superseded_record_text": {

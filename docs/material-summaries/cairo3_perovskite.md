@@ -87,7 +87,6 @@ Automatic selection for equilibrium calculations.
     - **Kind:** assumed\_room\_temperature
     - **Reported condition:** room temperature
     - **Note:** 298 K is a nominal room-temperature convention, not a measured or numerically reported source temperature. This isothermal EOS has no thermal correction.
-- **Reported pressure coverage (GPa):** \[0.0001, 7.79\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 7.79\]

@@ -26,8 +26,9 @@
         "K0_prime": {"value": 4.62, "error": 0.6}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.0, 109.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 109.0]
+      },
       "determination_method": "experimental",
       "notes": "Table 1 fit on the Mao ruby scale. Published V0 = 16.371(30) Å³ per formula unit; stored per conventional B1 cell (×4).",
       "reference": {

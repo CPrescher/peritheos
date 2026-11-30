@@ -30,10 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 64.3],
+        "pressure_basis": "reported_exactly",
         "notes": ["The range spans only the two observations that define the EOS, not a continuous stability field."]
       },
-      "experimental_pressure_range_gpa": [0.0, 64.3],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "CaTi2O4-type product established by runs 3 and 4, distinct from the lower-pressure CaFe2O4-type run-2 phase. A one-point construction, not a multi-point fit: the only compressed volume is the in-situ run-4 observation after laser heating, and V0 was measured after recovery.",
@@ -80,15 +79,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 91.2],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The compressed Table 3 data span 42.7-91.2 GPa. The 0 GPa bound comes from two recovered ambient cells.",
           "The approximately 45-117 GPa high-temperature phase-stability observations are not part of this 300 K EOS."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 91.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mgal2o4_cati2o4_ono_2006_table3"],

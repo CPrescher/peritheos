@@ -358,9 +358,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 1-6
     - **DOI:** 10.1016/j.pepi.2010.03.008
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[0, 34.3\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[0, 34.3\]
     - **Temperature k:** \[300, 300\]

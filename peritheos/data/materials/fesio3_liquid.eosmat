@@ -31,11 +31,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 296.11],
-        "temperature_k": [2500.0, 2500.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 296.11],
-      "experimental_temperature_range_k": [2500.0, 2500.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Only the 2500 K BM4 reference isotherm of the source EOS. The full model adds a thermal term built from a Gaussian heat-capacity function and a volume-dependent Grüneisen parameter, which EOSMAT cannot yet represent. The fit uses the 40 liquid states; the six nonliquid states of Table 1 are excluded.",

@@ -31,12 +31,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 8.923],
-        "temperature_k": [298.0, 298.0],
-        "volume_ratio": [0.95142, 1.0]
+        "volume_ratio": [0.95142, 1.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0001, 8.923],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "V0 is one conventional Fm-3m rocksalt cell of four oxygen-normalized formula units, and all three parameters are fitted. The printed errors are standard deviations.",

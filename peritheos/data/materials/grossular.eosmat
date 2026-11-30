@@ -46,8 +46,10 @@
           [0.0001981, -4.0539e-05, 0.055808, 2.598e-05]
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 16.9],
-      "experimental_temperature_range_k": [20.0, 1650.0],
+      "validity": {
+        "pressure_gpa": [0.0, 16.9],
+        "temperature_k": [20.0, 1650.0]
+      },
       "range_provenance": {
         "source_location": "Supplementary Table S1, nonzero-used rows",
         "notes": "Union of volume and elastic-modulus constraints, including room-pressure low-T expansion and high-P room-T compression. Independent experimental series; not a rectangular phase-stability field. Rejected high-T PVT rows do not extend coverage."

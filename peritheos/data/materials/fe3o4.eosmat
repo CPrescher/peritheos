@@ -26,8 +26,10 @@
         "K0": {"value": 183.0, "error": 10.0},
         "K0_prime": {"value": 4.0, "error": 0.4, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 32.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 32.0],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "BM3 at 23 ± 3 °C with K0' = 4 assumed; V0 and its error come from the paper's a0 = 8.394(3) Å, not from the structural lattice in this file. The 10 GPa K0 error sums fit, NaCl pressure-scale and assumed-K0' contributions; it is not a covariance-derived one-sigma error. A high-pressure phase coexists above about 25 GPa, although the spinel reflections persist to 32 GPa.",
       "reference": {

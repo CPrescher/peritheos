@@ -89,7 +89,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 20220331
     - **DOI:** 10.1098/rsta.2022.0331
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 50.0\]
 - **Reported temperature coverage (K):** \[300.0, 2500.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 50.0\]
@@ -203,7 +202,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/b4c
     - **Locator:** 20220331
     - **DOI:** 10.1098/rsta.2022.0331
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 50.0\]
 - **Reported temperature coverage (K):** \[300.0, 2500.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 50.0\]

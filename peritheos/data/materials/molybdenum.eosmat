@@ -27,8 +27,10 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 395],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 395],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Table 2 parameterization. The source fixes V0 and K0 (for most of its nine materials, at values from cited primary measurements) and K∞' at 5/3, and fits K0' to its internally consistent compression network.",
       "fit_datasets": ["molybdenum_sakai_2025_table_s5_measured_pairs"],
@@ -74,7 +76,9 @@
         "K0": {"value": 260.6, "error": 0.5},
         "K0_prime": {"value": 4.06, "error": 0.02}
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
+      "validity": {
+        "pressure_gpa": [0.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit to the combined DAC-1 and DAC-2 data, with pressures from the simultaneously measured Cu volumes.",
       "reference": {
@@ -129,7 +133,6 @@
           "n": {"value": 1.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations.",
       "reference": {
@@ -166,10 +169,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 124.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 124.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray data in helium or neon, with pressures on the Mao-1986 ruby scale. The Dorogokupets-2007 record is an alternative reduction of the same data, not an independent experiment.",
@@ -206,10 +207,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 124.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 124.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray data in helium or neon, with pressures on the Dorogokupets-2007 ruby scale. The Mao-1986 record is an alternative reduction of the same data, not an independent experiment.",
@@ -248,14 +247,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 207.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The range is that of the published Table 2 pressure-standard parameterization, not the observation envelope.",
           "The available Mo data rows span 43.1-214.6 GPa (printed derived pressures)."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 207.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Pressure-standard fit to co-compression data, with pressures from the Tange et al. (2009) MgO Vinet EOS (their Fit 3) as fixed 300 K anchor. This K0-fixed solution and the K0-free record are correlated alternatives from the same data, not independent experiments.",
@@ -293,14 +290,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 207.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The range is that of the published Table 2 pressure-standard parameterization, not the observation envelope.",
           "The available Mo data rows span 43.1-214.6 GPa (printed derived pressures)."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 207.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Pressure-standard fit to co-compression data, with pressures from the Tange et al. (2009) MgO Vinet EOS (their Fit 3) as fixed 300 K anchor. This K0-free solution and the K0-fixed record are correlated alternatives from the same data, not independent experiments.",
@@ -335,8 +330,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 97.9],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 97.9],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit, distinct from the later 2019 all-free-parameter recalibration. V0 is fixed from a separate fit to the 0-5 GPa data; run-2 Ag/Mo rows above 100 GPa (revised pressure) are excluded, as stated in Section III. The new 2008 ruby scale is an output of the paper's later cross-calibration, not the pressure scale of this fit.",
@@ -373,8 +370,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 97.9],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 97.9],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit with V0 fixed from a separate fit to the 0-5 GPa data and K0 adopted from ultrasound; it is distinct from the later 2019 all-free-parameter recalibration. Run-2 Ag/Mo rows above 100 GPa (revised pressure) are excluded, as stated in Section III. The new 2008 ruby scale is an output of the paper's later cross-calibration, not the pressure scale of this fit.",

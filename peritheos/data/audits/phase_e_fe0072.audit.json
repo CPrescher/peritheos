@@ -158,6 +158,10 @@
           "fit_objective": "Author thesis (2000), Section 2.11, Eq. 2.31, p. 45: pressure-residual weighted least squares, chi_w_squared divided by n-m; pressure and propagated volume esds combined. Exact numerical implementation unresolved."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 6.671],
+        "pressure_basis": "reported_exactly"
+      },
       "superseded_record_text": {
         "notes": "Only the physical volume BM3 is executable. Axial BM3-on-edge-cubes fits are supporting data, not volume EOS records. Published parameters remain unchanged. Independent refits are diagnostic outputs in the material-specific reproduction report, not replacement published coefficients. Room temperature is represented nominally as 298 K.",
         "validity_notes": [

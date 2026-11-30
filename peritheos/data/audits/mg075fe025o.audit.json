@@ -145,6 +145,10 @@
           "weighting": "Least-squares fitting is stated for gamma0 and q, but the source does not publish weights, covariance, or the numerical fitting program."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 47.0],
+        "data_temperature_k": [300.0, 1100.0]
+      },
       "superseded_record_text": {
         "notes": "The thermal term is the source's explicitly reference-subtracted increment from 300 K, not absolute Debye pressure. Parameter errors are the printed parenthetical values; the confidence convention and covariance are not reported.",
         "validity_notes": [
@@ -283,6 +287,14 @@
           "K0": "Corrected article, Results paragraph 7: KT0=162(+/-1) GPa for the high-spin state.",
           "K0_prime": "Corrected article, Results paragraph 7: fixed K0'=4.",
           "fit_selection": "Corrected Figure 1 room-temperature observations below the source's 50 GPa crossover onset; 15 digitized points at 0.0-48.4 GPa."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 48.4],
+        "data_temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -436,6 +448,13 @@
           "fit_selection": "Corrected Figure 1 room-temperature observations above the source's 75 GPa crossover completion; 18 digitized points at 76.1-129.6 GPa."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [76.1, 129.6],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Stored as BM3 because the corrected source explicitly calls the fit third-order Birch-Murnaghan. With fixed K0_prime=4 it is algebraically identical to the BM2 special case.",
         "validity_notes": [
@@ -493,6 +512,11 @@
           "V0": "Table I: 133.8 bohr^3/formula unit; converted to conventional Z=4 cell.",
           "K0": "Table I HS: 151 GPa.",
           "K0_prime": "Fixed 4.1."
+        }
+      },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [1160, 1160]
         }
       },
       "superseded_record_text": {
@@ -592,6 +616,11 @@
           "original_dataset": "Mao et al. (2011), DOI 10.1029/2011GL049915."
         }
       },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Solomatova et al. (2016), Mao-data high-spin BM3 reference branch",
         "notes": null,
@@ -688,6 +717,11 @@
           "K0": "Table 7: 174 GPa.",
           "K0_prime": "Fixed to 4.",
           "original_dataset": "Mao et al. (2011), DOI 10.1029/2011GL049915."
+        }
+      },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {

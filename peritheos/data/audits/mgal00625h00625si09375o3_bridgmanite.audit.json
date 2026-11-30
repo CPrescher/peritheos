@@ -75,6 +75,12 @@
           "method": "Static VASP GGA calculations; fixed-volume cell-shape, atomic-position, and electronic-wavefunction optimization; 1000 eV cutoff."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [-10.12671283, 224.53920714],
+        "legacy_validity": {
+          "temperature_k": [0, 0]
+        }
+      },
       "superseded_record_text": {
         "notes": "No direct coefficient refit is possible because numerical E(V) rows are not published; the source-stated high-compression endpoint provides the independent equation-convention check.",
         "validity_notes": [

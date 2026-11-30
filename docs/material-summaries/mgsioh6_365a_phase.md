@@ -86,9 +86,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 41.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 41.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -195,9 +193,7 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mgs
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 41.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 41.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -293,7 +289,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[-8.0, 115.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-8.0, 115.0\]

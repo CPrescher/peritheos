@@ -31,11 +31,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 206.0],
-        "temperature_k": [298.15, 298.15]
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0, 206.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The source's zero-pressure reference isentrope for its candidate high-pressure melt EOS, not a direct P-rho fit or a complete thermal Hugoniot. K0 and K0' are isentropic (K0S, K0S'); it is typed isothermal only because the format has no isentropic type, and is not a 298.15 K liquid isotherm. V0 is from the source's rho0; its Grüneisen, heat-capacity and transition-energy terms are not included.",

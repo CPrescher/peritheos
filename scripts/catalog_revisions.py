@@ -50,6 +50,23 @@ index joins ``added_check``. Text revisions (``scripts/apply_record_text.py``,
 binding. :func:`check_head` makes every recovery of a pre-split file fail when
 the binding and the ledger disagree.
 
+A record whose ``validity`` the single-range migration created
+(``scripts/migrate_single_range.py``: its binding entry holds ``created``) has
+no ``validity`` in the pre-split reference: the migration made it from the
+legacy ranges and recovery removes it again. A ``set`` of such a ``validity``
+(a bound changed or added) therefore carries its reference-view operation as
+``reference``: the whole ``validity`` object, absent before, created as the
+binding restores it from the revised files (legacy ``experimental_*`` ranges
+and ``pressure_range_status`` keep their values, so the reference states the
+same enforced range as the record file). Further ``set`` operations of the
+same ``validity`` in that revision carry ``"reference": null`` (already part
+of the created object), as do the moves of ``pressure_basis`` between
+``validity`` and the sidecar's ``range_evidence`` that keep it where it
+describes the range (the reference holds it as ``pressure_range_status``
+either way). ``single_range`` holds the binding entry before and
+after: ``created`` is cleared, so recovery keeps the revised object whole. The
+reverse operations remove the object and restore ``created``.
+
 The ledger catches accidental and unexplained changes; a deliberate, fully
 consistent rewrite by someone with commit access is visible only in the git
 history.
@@ -363,7 +380,13 @@ def read_path(record: dict, path: list[str]) -> Any:
 
 #: Key order of a ``validity`` object. A bound added to an existing object is
 #: inserted at its place in this order (before ``notes``), not appended.
-VALIDITY_ORDER = ("pressure_gpa", "temperature_k", "volume_ratio", "notes")
+VALIDITY_ORDER = (
+    "pressure_gpa",
+    "temperature_k",
+    "volume_ratio",
+    "pressure_basis",
+    "notes",
+)
 #: Key order of a parameter object (``parameters.<name>`` and
 #: ``thermal.parameters.<name>``). Every bundled parameter object stores its
 #: keys in this order (tests/test_catalog_revisions.py asserts it), so a field
@@ -425,9 +448,11 @@ def _view_record(record: Mapping[str, Any], view: str) -> dict:
     if view == "reference":
         # The pre-split reference holds no check blocks (``added_check``).
         return {k: copy.deepcopy(v) for k, v in record.items() if k != "check"}
-    from scripts.scientific_source_snapshot import RECORD_FIELDS
+    from scripts.scientific_source_snapshot import _record_fields
 
-    return {key: copy.deepcopy(record.get(key)) for key in RECORD_FIELDS}
+    # The complete record holds its audit entry inline (range_evidence: the
+    # data span the snapshot reads as the experimental ranges).
+    return _record_fields(copy.deepcopy(dict(record)), record)
 
 
 def record_flags(record: Mapping[str, Any]) -> dict:
@@ -519,6 +544,13 @@ def apply_operations(
                 )
             del records[index]
         elif kind == "set":
+            if view == "reference" and "reference" in operation:
+                # A validity the single-range migration created (module
+                # docstring): the reference's own operation, or none.
+                if operation["reference"] is None:
+                    continue
+                operation = {**operation, **operation["reference"]}
+                operation.pop("reference_after", None)
             path = list(operation["path"])
             if view == "snapshot" and path[0] not in RECORD_FIELDS:
                 continue
@@ -589,6 +621,24 @@ def reverse_operations(forward: list[dict]) -> list[dict]:
                 inverse["reference_after"] = copy.deepcopy(
                     operation["reference_before"]
                 )
+            if "reference" in operation:
+                own = operation["reference"]
+                inverse["reference"] = (
+                    None
+                    if own is None
+                    else {
+                        "path": list(own["path"]),
+                        "before_present": own["after_present"],
+                        "before": copy.deepcopy(own["after"]),
+                        "after_present": own["before_present"],
+                        "after": copy.deepcopy(own["before"]),
+                    }
+                )
+            if "single_range" in operation:
+                inverse["single_range"] = {
+                    "before": copy.deepcopy(operation["single_range"]["after"]),
+                    "after": copy.deepcopy(operation["single_range"]["before"]),
+                }
             result.append(inverse)
         else:
             raise ValueError(f"No inverse for operation {operation['op']!r}")

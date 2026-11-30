@@ -83,9 +83,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 4789
     - **DOI:** 10.1038/s41467-018-07265-z
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[27.0, 48.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0.0, 0.0\]
 - **Validity:**
     - **Pressure gpa:** \[27.0, 48.0\]
     - **Temperature k:** \[0.0, 0.0\]
@@ -180,7 +178,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Kind:** assumed\_room\_temperature
     - **Reported condition:** room temperature
     - **Note:** 298 K is a nominal convention, not a measured temperature or thermal model.
-- **Reported pressure coverage (GPa):** \[29.9, 70.4\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[29.9, 70.4\]

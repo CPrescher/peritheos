@@ -30,9 +30,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [9.0, 37.8],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [9.0, 37.8],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["srsio3_cubic_xiao_2013_table1_pv"],
@@ -69,9 +70,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 40.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
+      "validity": {
+        "pressure_gpa": [0.0, 40.0],
+        "pressure_basis": "theoretical"
+      },
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

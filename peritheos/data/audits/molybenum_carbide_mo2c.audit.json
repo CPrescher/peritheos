@@ -137,6 +137,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 46.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "label": "EOS from Haines et al. 2001",
         "notes": "Room-temperature BM3 fit to relative-volume X-ray diffraction data through 46 GPa: K0=307+/-5 GPa and K0'=6.2+/-0.3. Because the source fits and plots V/V0 and does not report V0 as a fitted coefficient, the refit fixes V0 at the value calculated from this sample's measured ambient hexagonal subcell a=3.0128(4) A and c=4.7357(9) A, converted to the equivalent four-formula-unit orthorhombic conventional-cell volume; its error is propagated from the reported lattice-parameter errors. The dedicated literature reproduction documents the remaining high-pressure sensitivity.",
@@ -269,6 +273,10 @@
             "maximum_function_evaluations": 5000
           }
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 45.499],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Haines et al. (2001) Figure 2 direct BM3 refit",

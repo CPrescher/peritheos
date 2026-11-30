@@ -95,6 +95,12 @@
           "method": "Quantum ESPRESSO PAW-PBE GGA+U, U=6.0 eV, 20-atom cell, 4x4x4 k mesh, 80 Ry cutoff; high-spin antiferromagnetic state."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [-10.0, 150.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Retain as a directly published Vinet parameterization, without implying Cmmm stability across the whole mathematical interval. Keep not_refittable: no numerical E(V) grid was deposited, and the approximate raster-marker diagnostic must not be treated as primary observations.",
         "validity_notes": [

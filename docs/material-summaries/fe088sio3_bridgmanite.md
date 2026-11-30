@@ -80,9 +80,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** e1600427
     - **DOI:** 10.1126/sciadv.1600427
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[14.0, 132.0\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[14.0, 132.0\]
     - **Temperature k:** \[300.0, 300.0\]
