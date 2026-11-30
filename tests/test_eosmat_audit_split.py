@@ -57,6 +57,8 @@ from scripts.split_eosmat_audits import (
     verify_catalog,
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
+from scripts.text_revisions import ledger_text as text_ledger_text
+from scripts.text_revisions import read_ledger as read_text_ledger
 from tests.catalog_state import added_records
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -775,8 +777,17 @@ def _split_catalog_copy(tmp_path, materials):
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
     # The text ledger binding the current wording of the reworded fields.
-    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
+    shutil.copy2(ROOT / TEXT_LEDGER, tmp_path / TEXT_LEDGER)
     return target
+
+
+def _forget_text_ledger(root, materials):
+    """Drop the text-ledger entries of materials the copy treats as new."""
+    ledger = read_text_ledger(root)
+    ledger["revisions"] = [
+        e for e in ledger["revisions"] if e["material"] not in set(materials)
+    ]
+    (root / TEXT_LEDGER).write_text(text_ledger_text(ledger), encoding="utf-8")
 
 
 def _forget_binding(receipt_path, material):
@@ -802,6 +813,9 @@ def test_added_inline_file_is_split_deterministically_and_recovers(tmp_path):
         split_added_materials(root=tmp_path, check_snapshot=False)
     assert "superseded" not in json.loads(receipt_path.read_bytes())
     _forget_binding(receipt_path, "pyrope")
+    # Both are written from their pre-split text, without any rewording, as
+    # new materials: the text ledger names none of their fields.
+    _forget_text_ledger(tmp_path, ["grossular", "pyrope"])
     assert split_added_materials(root=tmp_path, check_snapshot=False) == [
         "grossular",
         "pyrope",

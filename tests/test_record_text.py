@@ -354,7 +354,7 @@ def test_apply_round_trip_on_two_materials(tmp_path):
     document["eos_records"][1]["notes"] = "Edited by hand."
     path.write_text(format_eosmat(document))
     checked, failures = tool.verify(root=root, read=read)
-    assert checked == 2 and failures and "unrecorded change of notes" in failures[0]
+    assert checked == 2 and any("unrecorded change of notes" in f for f in failures)
 
 
 def test_second_rewrite_keeps_the_first_original_and_a_revert_drops_it(tmp_path):

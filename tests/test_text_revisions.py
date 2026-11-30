@@ -136,7 +136,7 @@ def test_the_bundled_ledger_binds_the_current_wording():
     ledger = read_ledger()
     assert ledger_failures(ledger) == []
     tools = {entry["tool"] for entry in ledger["revisions"]}
-    assert tools <= {BACKFILL_TOOL, RECORD_TOOL, CHECK_TOOL}
+    assert tools <= set(ledger_module.TOOLS)
 
 
 def test_the_backfill_runs_once_and_is_reproducible(repo):
@@ -144,9 +144,9 @@ def test_the_backfill_runs_once_and_is_reproducible(repo):
         backfill(repo)
     bundled = read_ledger(repo)
     (repo / LEDGER).unlink()
-    # Without the ledger nothing binds the reworded fields.
+    # Without the ledger nothing binds the reworded fields; one failure says so.
     failures = verify(repo)
-    assert failures and all("has no entry in" in f for f in failures)
+    assert len(failures) == 1 and "is missing" in failures[0]
     files = {n: (repo / n).read_bytes() for m in ["akimotoite"] for n in _paths(m)}
     first = backfill(repo, "2026-11-30")
     assert backfill(repo, "2026-11-30") == first
@@ -362,7 +362,7 @@ def test_a_hand_written_ledger_entry_passes_but_never_hides_an_edited_entry(repo
     assert failures and "append-only" in failures[0]
     # A removed ledger binds nothing.
     (repo / LEDGER).unlink()
-    assert any(f.startswith(named) for f in verify(repo))
+    assert any("is missing" in f for f in verify(repo))
     assert base_failures(repo, lambda relative: base)
     assert base_failures(repo, lambda relative: None) == []
 
@@ -484,7 +484,117 @@ def test_a_tool_refuses_to_build_on_a_hand_edit(repo):
             }
         }
     }
+    # The dry run (planning) already refuses the material, naming the field.
     plan = record_tool.plan_changes(batches, {}, root=repo)
+    assert [(r.record, r.reason) for r in plan.refusals] == [
+        (identifier, "text_binding")
+    ]
+    assert named in plan.refusals[0].detail and not plan.changes
+    # A plan built without planning is refused on apply, nothing written.
+    plan.changes = {material: {identifier: {"notes": "Reworded."}}}
     with pytest.raises(ValueError, match="material notes"):
         record_tool.apply_plan(plan, "2026-12-01", repo)
     assert {n: (repo / n).read_bytes() for n in files} == files
+
+
+def test_the_command_line_refuses_cleanly(monkeypatch, capsys):
+    def refuse(plan, date, root=None):
+        raise ValueError("al: material notes is not the value bound in the ledger")
+
+    monkeypatch.setattr(record_tool, "apply_plan", refuse)
+    assert record_tool.main([]) == 1
+    output = capsys.readouterr().out
+    assert "FAILED al: material notes" in output and "nothing was written" in output
+
+
+def test_a_hand_revert_to_the_stored_original_fails(repo):
+    """The ledger's latest entry still names the reworded text."""
+    material = _first(
+        lambda m, d, s, b: (
+            m
+            if set(s.get(MATERIAL_AUDIT_KEY, {})) == {"notes", "superseded_on"}
+            else None
+        )
+    )
+    document, sidecar = _load(repo, material)
+    document["notes"] = sidecar.pop(MATERIAL_AUDIT_KEY)["notes"]
+    _save(repo, material, document, sidecar)
+    receipt = _receipt(repo)
+    receipt["materials"][material].pop(MATERIAL_AUDIT_KEY, None)
+    (repo / RECEIPT_PATH).write_text(receipt_text(receipt), encoding="utf-8")
+    _rebind_receipt(repo, material)
+    failures = verify(repo)
+    assert len(failures) == 1
+    assert failures[0].startswith(f"{material}: material notes has no stored original")
+
+
+def test_an_empty_value_is_not_an_absent_one(repo):
+    """A bound absent validity note does not admit an empty list."""
+    material, identifier = _first(
+        lambda m, d, s, b: next(
+            (
+                (m, r["identifier"])
+                for r in d["eos_records"]
+                if "validity_notes"
+                in (
+                    s["records"].get(r["identifier"], {}).get("superseded_record_text")
+                    or {}
+                )
+                and isinstance(r.get("validity"), dict)
+                and "notes" not in r["validity"]
+            ),
+            None,
+        )
+    )
+    document, sidecar = _load(repo, material)
+    record = next(r for r in document["eos_records"] if r["identifier"] == identifier)
+    record["validity"]["notes"] = []
+    _save(repo, material, document, sidecar)
+    _rebind_receipt(repo, material)
+    failures = verify(repo)
+    assert len(failures) == 1
+    assert failures[0].startswith(f"{material}/{identifier}: validity_notes ")
+
+
+def test_an_entry_names_a_known_tool_and_a_date(repo):
+    ledger = read_ledger(repo)
+    material = ledger["revisions"][0]["material"]
+    for key, value, message in (
+        ("tool", "by hand", "is not one of"),
+        ("date", "30.11.2026", "is not YYYY-MM-DD"),
+        ("date", "2026-13-40", "is not a date"),
+    ):
+        edited = copy.deepcopy(ledger)
+        entry = edited["revisions"][0]
+        entry[key] = value
+        entry["content_sha256"] = ledger_module.content_sha256(entry)
+        # Rechain the material's next entry, as a careful editor would.
+        for later in edited["revisions"][1:]:
+            if later["material"] == material:
+                later["previous_sha256"] = ledger_module.fingerprint(entry)
+                later["content_sha256"] = ledger_module.content_sha256(later)
+                break
+        failures = ledger_failures(edited)
+        assert len(failures) == 1 and message in failures[0], failures
+    with pytest.raises(ValueError, match="not a tool"):
+        ledger_module.new_entry(ledger, material, "2026-12-01", "by hand", {}, {})
+
+
+def test_the_base_comparison_says_what_it_compared(repo):
+    base = (repo / LEDGER).read_bytes()
+    assert ledger_module.base_comparison(repo, lambda relative: base) == (
+        [],
+        f"its {len(read_ledger(repo)['revisions'])} entries compared",
+    )
+    assert ledger_module.base_comparison(repo, lambda relative: None) == (
+        [],
+        "the base revision has no ledger; nothing compared",
+    )
+
+    def unreadable(relative):
+        raise ValueError("--base x: cannot read")
+
+    failures, note = ledger_module.base_comparison(repo, unreadable)
+    assert failures == ["--base x: cannot read"] and "could not be read" in note
+    with pytest.raises(ValueError, match="unknown revision"):
+        ledger_module.git_reader("no-such-revision-of-this-repository", ROOT)

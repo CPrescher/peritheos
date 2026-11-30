@@ -15,9 +15,11 @@ repository formatter, and the audit-split receipt binds the revised files
 file byte for byte). Each run appends one entry per material to the text
 ledger ``docs/data/text-revisions.json`` (``scripts/text_revisions.py``)
 holding the digest of every changed field's new wording: the stored
-originals say nothing about the current wording, the ledger binds it. A run
-is refused (``ValueError``, nothing written) when a material it changes
-already holds wording the ledger does not bind. The registered refit ledger
+originals say nothing about the current wording, the ledger binds it.
+Returning a field to its stored original removes the original and appends an
+entry too. A material that already holds wording the ledger does not bind is
+refused (``text_binding``, below; ``apply_plan`` raises ``ValueError`` and
+writes nothing). The registered refit ledger
 (``docs/data/primary-eos-refits.json``) copies each record's label and notes;
 those two copies are updated and ``docs/primary-eos-refits.md`` is re-rendered
 from the saved ledger, without recomputing anything.
@@ -71,7 +73,10 @@ overridable). Labels come only from ``--labels`` (CSV columns
 ``mechanical`` are applied.
 
 A record is refused, and reported, when its material's files are not in
-canonical layout (``not_canonical``; the dry run reports this too), when a
+canonical layout (``not_canonical``; the dry run reports this too), when the
+material holds text the text ledger does not bind (``text_binding``, not
+overridable; restore the bound wording and the ledger from version control
+first), when a
 ``before`` text or the CSV's current label differs from the file, when a
 validity note would create or remove the
 record's ``validity`` object (``validity_scope``: a ``validity`` object replaces
@@ -968,6 +973,14 @@ def plan_changes(
                     Refusal(material, record, "not_canonical", str(error))
                 )
             continue
+        # A rewrite builds on the wording the text ledger binds, never on a
+        # hand edit (apply_plan refuses it too). The other checks still run,
+        # so every reason is reported; nothing of the material is planned.
+        unbound = text_revisions.verify(root, [material])
+        for record in sorted(requested) if unbound else []:
+            plan.refusals.append(
+                Refusal(material, record, "text_binding", "; ".join(unbound))
+            )
         records = {r["identifier"]: r for r in document["eos_records"]}
         order = [r["identifier"] for r in document["eos_records"]]
         bound = set(bindings.get(material, {}).get("superseded_record_text", []))
@@ -1118,7 +1131,7 @@ def plan_changes(
         for identifier, change in proposals.items():
             if "label" in change and list(final.values()).count(change["label"]) > 1:
                 plan.allowed.append(f"{material}/{identifier}:label_unique")
-        if proposals:
+        if proposals and not unbound:
             plan.changes[material] = {
                 i: proposals[i]
                 for i in (MATERIAL_KEY, DATASETS_KEY, *order)
@@ -1694,7 +1707,11 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             lines.append(_describe(material, identifier, new, records[identifier]))
     if not arguments.check:
-        apply_plan(plan, arguments.date)
+        try:
+            apply_plan(plan, arguments.date)
+        except ValueError as error:
+            print(f"FAILED {error}; nothing was written.")
+            return 1
     for line in lines:
         print(f"{tag} {line}")
     for allowed in plan.allowed:

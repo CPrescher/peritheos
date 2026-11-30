@@ -337,7 +337,8 @@ def test_material_input_is_checked_against_the_file(tmp_path):
         format_audit(sidecar)
     )
     refusals, _ = _refusals(root, _change(root, "akimotoite", "Ilmenite-type."))
-    assert refusals == {(KEY, "predates_split")}
+    # Its wording is not the one the text ledger binds either.
+    assert refusals == {(KEY, "predates_split"), (KEY, "text_binding")}
 
 
 def test_a_material_without_records_is_refused(tmp_path):

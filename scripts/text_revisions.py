@@ -10,9 +10,12 @@ them.
 
 ``docs/data/text-revisions.json`` binds the current wording instead. The
 rewording tools append one entry per material and run
-(``scripts/apply_record_text.py``, ``scripts/apply_check_text.py``); each
-entry names the tool and the date and, for every field the run changed, the
-sha256 of its new value (canonical JSON, absent text as ``null``)::
+(``scripts/apply_record_text.py``, ``scripts/apply_check_text.py``), and so
+does ``scripts/apply_catalog_revision.py`` when a revision or its undo
+changes a field the ledger binds (a derived ``assessment_qualifications``);
+each entry names the tool and the date and, for every field the run changed,
+the sha256 of its new value (canonical JSON of the value as stored; an absent
+field is ``null``, which differs from an empty ``""`` or ``[]``)::
 
     {"material": "<material>", "date": "YYYY-MM-DD",
      "tool": "scripts/apply_record_text.py",
@@ -30,13 +33,18 @@ sha256 of its new value (canonical JSON, absent text as ``null``)::
 ``previous_sha256`` the digest of the material's previous entry, so the
 entries of a material form a chain.
 
-:func:`verify` checks, for every field that holds a stored original, that its
-current value is the latest wording the ledger binds for it (the stored
-original itself when the ledger has no entry for the field). A field without
-a stored original must equal its pre-split text, which the recovery checks
-already enforce. A hand edit of current text therefore fails with the
-material, record or dataset and the field named, whatever hashes are
-recomputed in the receipt, the rights review or the dataset bindings.
+:func:`verify` checks every field that holds a stored original or that the
+ledger names: its current value must be the latest value the ledger binds for
+it (the stored original itself when the ledger has never named the field). A
+field neither holds must equal its pre-split text, which the recovery checks
+already enforce. A tool that returns a field to its stored original removes
+the original and appends an entry binding that value, so a revert by hand
+(original removed, the ledger's latest entry still naming the reworded text)
+fails too. A hand edit of current text therefore fails with the material,
+record or dataset and the field named, whatever hashes are recomputed in the
+receipt, the rights review or the dataset bindings. A field of a record that
+is no longer in the file (a catalog revision's undo removed it) is not
+checked.
 
 What this does not achieve: the ledger holds no secret. Someone who edits a
 text and appends a matching entry (digest and chain recomputed) passes
@@ -49,10 +57,31 @@ reviewable entry naming the tool. ``--backfill`` bound the wording of the
 catalog as it stood when the ledger was introduced, once; it refuses to run
 over an existing ledger.
 
+What plain ``--verify`` cannot see and only ``--base`` catches:
+
+- dropping a material's last entries while putting back the wording an
+  earlier entry binds (a consistent, older-looking state);
+- reordering entries of different materials (each material's chain is
+  intact);
+- an earlier entry rewritten with its digests and every later chain link
+  recomputed.
+
+Two branches that both append entries for the same material conflict: after
+a rebase the second branch's ``previous_sha256`` no longer names the other
+branch's entry and ``--verify`` reports the broken chain. Do not edit the
+ledger; drop the branch's ledger and text changes and run the tool again on
+the rebased tree.
+
+If ``--verify`` reports a field, restore the bound wording and the ledger
+from version control (``git checkout <base> -- <files>``), then make the
+change through the tool. ``--refresh-scope`` rewrites only the ledger's
+``scope`` statement after this module changes it; no entry changes.
+
 Usage::
 
     python scripts/text_revisions.py --verify [--base REV]
     python scripts/text_revisions.py --backfill [--date YYYY-MM-DD]
+    python scripts/text_revisions.py --refresh-scope
 
 This is not an installed-package tool.
 """
@@ -63,6 +92,7 @@ import argparse
 import copy
 import datetime
 import json
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
@@ -95,13 +125,15 @@ SCOPE = (
     "The current wording of curated text reworded after the audit split, one "
     "entry per material and tool run, in the order applied. Each entry names "
     "the tool and the date and holds, for every field the run changed, the "
-    "sha256 of the field's new value (canonical JSON; null: absent). "
-    "content_sha256 digests the other keys and previous_sha256 chains the "
-    "entries of one material. A field holding a stored original "
-    "(superseded_record_text, superseded_material_text or a check_text "
-    "binding) must have the latest value bound here, or its original when "
-    "no entry names it. Append-only; written by scripts/apply_record_text.py "
-    "and scripts/apply_check_text.py (scripts/text_revisions.py --backfill "
+    "sha256 of the field's new value (canonical JSON of the stored value; "
+    "null: absent, which differs from an empty text or list). content_sha256 "
+    "digests the other keys and previous_sha256 chains the entries of one "
+    "material. A field holding a stored original (superseded_record_text, "
+    "superseded_material_text or a check_text binding) or named here must "
+    "hold the latest value bound here, or its original when no entry names "
+    "it. Append-only; written by scripts/apply_record_text.py, "
+    "scripts/apply_check_text.py and, for derived values of bound fields, "
+    "scripts/apply_catalog_revision.py (scripts/text_revisions.py --backfill "
     "bound the wording when the ledger was introduced)."
 )
 ENTRY_KEYS = (
@@ -118,17 +150,16 @@ TARGETS = ("record", "material", "dataset", "check")
 Key = tuple[str, Any, str]
 RECORD_TOOL = "scripts/apply_record_text.py"
 CHECK_TOOL = "scripts/apply_check_text.py"
+REVISION_TOOL = "scripts/apply_catalog_revision.py"
 BACKFILL_TOOL = "scripts/text_revisions.py --backfill"
-
-
-def _normal(value: Any) -> Any:
-    """Absent text (``None``, ``""`` or ``[]``) is bound as ``null``."""
-    return None if value is None or value == "" or value == [] else value
+#: The only tools that write entries.
+TOOLS = (RECORD_TOOL, CHECK_TOOL, REVISION_TOOL, BACKFILL_TOOL)
+_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
 
 
 def text_sha256(value: Any) -> str:
-    """The digest bound for one field value."""
-    return fingerprint(_normal(value))
+    """The digest bound for one field value, as stored (``None``: absent)."""
+    return fingerprint(value)
 
 
 def empty_ledger() -> dict:
@@ -196,7 +227,7 @@ def current_texts(document: Mapping[str, Any], sidecar: Mapping[str, Any]) -> di
             texts["check", identifier, name] = (
                 None if entry is None else check_text(copy.deepcopy(entry), name)
             )
-    return {key: _normal(value) for key, value in texts.items()}
+    return texts
 
 
 def stored_originals(
@@ -225,7 +256,7 @@ def stored_originals(
         if 0 <= index < len(order):
             for name, value in fields.items():
                 originals["check", order[index], name] = value
-    return {key: _normal(value) for key, value in originals.items()}
+    return originals
 
 
 def describe(material: str, key: Key) -> str:
@@ -265,19 +296,22 @@ def new_entry(
     tool: str,
     before: Mapping[Key, Any],
     after: Mapping[Key, Any],
+    only: Iterable[Key] | None = None,
 ) -> dict | None:
     """The entry binding every field whose value differs between two states.
 
     ``before`` and ``after`` are :func:`current_texts` of the material before
-    and after a run; ``None`` when nothing changed.
+    and after a run; ``only`` limits the entry to those fields. ``None`` when
+    nothing changed.
     """
-    changed = [
-        key
-        for key in after
-        if key in before and _normal(before[key]) != _normal(after[key])
-    ]
+    if tool not in TOOLS:
+        raise ValueError(f"{tool!r} is not a tool that writes {LEDGER}")
+    changed = [key for key in after if key in before and before[key] != after[key]]
     added = [key for key in after if key not in before and after[key] is not None]
     keys = changed + added
+    if only is not None:
+        allowed = set(only)
+        keys = [key for key in keys if key in allowed]
     if not keys:
         return None
     rank = {target: index for index, target in enumerate(TARGETS)}
@@ -302,9 +336,46 @@ def new_entry(
     return entry
 
 
+def revision_entry(
+    ledger: Mapping[str, Any],
+    material: str,
+    date: str,
+    before: tuple[Mapping[str, Any], Mapping[str, Any]],
+    after: tuple[Mapping[str, Any], Mapping[str, Any]],
+    binding: Mapping[str, Any] | None,
+) -> dict | None:
+    """The catalog revision tool's entry for bound fields it changed.
+
+    ``before`` and ``after`` are the record file and sidecar around a
+    revision or its undo. Only fields holding a stored original (before or
+    after) or named in the ledger are bound: a derived value of a bound check
+    field (``assessment_qualifications``) or the text of a record re-added
+    under an identifier the ledger names. Other text a revision adds is
+    checked by recovery, as for any field without an original.
+    """
+    keys = (
+        set(stored_originals(*before, binding))
+        | set(stored_originals(*after, binding))
+        | set(bound_digests(material_entries(ledger, material)))
+    )
+    return new_entry(
+        ledger,
+        material,
+        date,
+        REVISION_TOOL,
+        current_texts(*before),
+        current_texts(*after),
+        keys,
+    )
+
+
 def appended(ledger: Mapping[str, Any], entries: Iterable[dict | None]) -> dict:
-    """A copy of ``ledger`` with ``entries`` (``None`` skipped) appended."""
+    """A copy of ``ledger`` with ``entries`` (``None`` skipped) appended.
+
+    The copy carries the current ``scope`` statement.
+    """
     result = copy.deepcopy(dict(ledger))
+    result["scope"] = SCOPE
     for entry in entries:
         if entry is not None:
             result["revisions"].append(entry)
@@ -335,34 +406,61 @@ def material_failures(
     binding: Mapping[str, Any] | None,
     entries: Iterable[Mapping[str, Any]],
 ) -> list[str]:
-    """Fields whose current wording is not the one the ledger binds."""
+    """Fields whose current wording is not the one the ledger binds.
+
+    Checked: every field holding a stored original and every field of the
+    current files the ledger names.
+    """
     failures = []
     bound = bound_digests(entries)
     current = current_texts(document, sidecar)
-    for key, original in stored_originals(document, sidecar, binding).items():
-        expected = bound.get(key, text_sha256(original))
-        if text_sha256(current.get(key)) != expected:
-            how = (
-                "is not the wording bound in"
-                if key in bound
-                else "differs from its stored original and has no entry in"
-            )
-            failures.append(
-                f"{describe(material, key)} {how} {LEDGER}; reword it with "
-                f"{CHECK_TOOL if key[0] == 'check' else RECORD_TOOL}"
-            )
+    originals = stored_originals(document, sidecar, binding)
+    keys = sorted(
+        set(originals) | (set(bound) & set(current)),
+        key=lambda k: (k[0], str(k[1] or ""), k[2]),
+    )
+    for key in keys:
+        expected = bound[key] if key in bound else text_sha256(originals[key])
+        if text_sha256(current.get(key)) == expected:
+            continue
+        if key not in bound:
+            how = "differs from its stored original and has no entry in"
+        elif key in originals:
+            how = "is not the value bound in"
+        else:
+            how = "has no stored original but is not the value bound in"
+        tool = CHECK_TOOL if key[0] == "check" else RECORD_TOOL
+        failures.append(
+            f"{describe(material, key)} {how} {LEDGER}; restore the bound "
+            "wording (record file, sidecar and receipt) and the ledger from "
+            f"version control, then change it with {tool}"
+        )
     return failures
 
 
 def ledger_failures(ledger: Mapping[str, Any]) -> list[str]:
     """Entry layout, content digests and the per-material chains."""
     failures = []
+    if ledger.get("scope") != SCOPE:
+        failures.append(
+            f"{LEDGER}: scope is not the current statement; run "
+            "python scripts/text_revisions.py --refresh-scope"
+        )
     previous: dict[str, dict] = {}
     for number, entry in enumerate(ledger["revisions"]):
         name = f"{LEDGER} entry {number} ({entry.get('material')})"
         if tuple(entry) != ENTRY_KEYS:
             failures.append(f"{name}: keys differ from {ENTRY_KEYS}")
             continue
+        if entry["tool"] not in TOOLS:
+            failures.append(f"{name}: tool {entry['tool']!r} is not one of {TOOLS}")
+        if not (isinstance(entry["date"], str) and _DATE.match(entry["date"])):
+            failures.append(f"{name}: date {entry['date']!r} is not YYYY-MM-DD")
+        else:
+            try:
+                datetime.date.fromisoformat(entry["date"])
+            except ValueError:
+                failures.append(f"{name}: date {entry['date']!r} is not a date")
         fields = entry["fields"]
         if not isinstance(fields, list) or not fields:
             failures.append(f"{name}: fields must be a non-empty list")
@@ -396,6 +494,7 @@ def verify(root: Path = ROOT, materials: Iterable[str] | None = None) -> list[st
         return [str(error)]
     failures = ledger_failures(ledger)
     bindings = _bindings(root)
+    missing = not (root / LEDGER).exists()
     by_material: dict[str, list[dict]] = {}
     for entry in ledger["revisions"]:
         by_material.setdefault(entry.get("material"), []).append(entry)
@@ -407,6 +506,13 @@ def verify(root: Path = ROOT, materials: Iterable[str] | None = None) -> list[st
         names = sorted(materials)
     for material in names:
         document, sidecar = _files(root, material)
+        if missing:
+            if stored_originals(document, sidecar, bindings.get(material)):
+                return [
+                    f"{LEDGER} is missing, so nothing binds the current wording "
+                    "of reworded text; restore it from version control"
+                ]
+            continue
         failures.extend(
             material_failures(
                 material,
@@ -422,36 +528,75 @@ def verify(root: Path = ROOT, materials: Iterable[str] | None = None) -> list[st
 def base_failures(root: Path, read: Callable[[str], bytes | None]) -> list[str]:
     """The ledger at a base revision must be an unchanged prefix of this one.
 
-    ``read`` returns the ledger file at the base revision (``None``: absent
-    there, so nothing is required).
+    ``read`` returns the ledger file at the base revision, ``None`` when the
+    revision has no ledger (nothing is compared), and raises ``ValueError``
+    when the revision cannot be read (a failure).
     """
-    data = read(LEDGER)
+    return base_comparison(root, read)[0]
+
+
+def base_comparison(
+    root: Path, read: Callable[[str], bytes | None]
+) -> tuple[list[str], str]:
+    """:func:`base_failures` and what was compared, for the summary line."""
+    try:
+        data = read(LEDGER)
+    except ValueError as error:
+        return [str(error)], "the base revision could not be read"
     if data is None:
-        return []
+        return [], "the base revision has no ledger; nothing compared"
     try:
         base = parse_ledger(data)["revisions"]
         current = read_ledger(root)["revisions"]
     except ValueError as error:
-        return [str(error)]
+        return [str(error)], "the base ledger could not be read"
+    compared = f"its {len(base)} entries compared"
     if current[: len(base)] == base:
-        return []
+        return [], compared
     for number, entry in enumerate(base):
         if number >= len(current) or current[number] != entry:
             return [
                 f"{LEDGER} entry {number} ({entry.get('material')}) of the base "
                 "revision was changed or removed; the ledger is append-only"
-            ]
-    return [f"{LEDGER} differs from its base revision"]
+            ], compared
+    return [f"{LEDGER} differs from its base revision"], compared
 
 
-def _git_file(revision: str, relative: str, root: Path) -> bytes | None:
-    result = subprocess.run(
-        ["git", "show", f"{revision}:{relative}"],
-        cwd=root,
-        capture_output=True,
-        check=False,
+def _git(root: Path, *arguments: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *arguments], cwd=root, capture_output=True, check=False
     )
-    return result.stdout if result.returncode == 0 else None
+
+
+def git_reader(revision: str, root: Path = ROOT) -> Callable[[str], bytes | None]:
+    """A ``read`` for :func:`base_comparison` from a git revision.
+
+    Raises ``ValueError`` for an unknown revision; the reader raises it for an
+    unreadable file and returns ``None`` only when the revision exists and
+    has no such file.
+    """
+    commit = f"{revision}^{{commit}}"
+    if _git(root, "rev-parse", "--verify", "--quiet", commit).returncode:
+        raise ValueError(f"--base {revision}: unknown revision (fetch it first)")
+
+    def read(relative: str) -> bytes | None:
+        listed = _git(root, "ls-tree", "--name-only", revision, "--", relative)
+        if listed.returncode:
+            raise ValueError(
+                f"--base {revision}: cannot list {relative}: "
+                + listed.stderr.decode("utf-8", "replace").strip()
+            )
+        if not listed.stdout.strip():
+            return None
+        shown = _git(root, "show", f"{revision}:{relative}")
+        if shown.returncode:
+            raise ValueError(
+                f"--base {revision}: cannot read {relative}: "
+                + shown.stderr.decode("utf-8", "replace").strip()
+            )
+        return shown.stdout
+
+    return read
 
 
 # Backfill --------------------------------------------------------------------
@@ -486,6 +631,7 @@ def main(argv: list[str] | None = None) -> int:
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--verify", action="store_true")
     action.add_argument("--backfill", action="store_true")
+    action.add_argument("--refresh-scope", action="store_true")
     parser.add_argument(
         "--base",
         metavar="REV",
@@ -493,7 +639,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--date", default=datetime.date.today().isoformat())
     arguments = parser.parse_args(argv)
-    if arguments.backfill:
+    if arguments.base and not arguments.verify:
+        parser.error("--base goes with --verify")
+    note = ""
+    if arguments.refresh_scope:
+        if not (ROOT / LEDGER).exists():
+            print(f"FAILED {LEDGER} is missing; nothing was written.")
+            return 1
+        ledger = read_ledger(ROOT)
+        if ledger["scope"] != SCOPE:
+            ledger["scope"] = SCOPE
+            (ROOT / LEDGER).write_text(ledger_text(ledger), encoding="utf-8")
+            print(f"Rewrote the scope of {LEDGER}; no entry changed.")
+        failures = verify(ROOT)
+    elif arguments.backfill:
         try:
             ledger = backfill(ROOT, arguments.date)
         except ValueError as error:
@@ -509,26 +668,23 @@ def main(argv: list[str] | None = None) -> int:
     else:
         failures = verify(ROOT)
         if arguments.base:
-            known = subprocess.run(
-                ["git", "rev-parse", "--verify", f"{arguments.base}^{{commit}}"],
-                cwd=ROOT,
-                capture_output=True,
-                check=False,
-            )
-            if known.returncode != 0:
-                failures.append(f"--base {arguments.base}: no such revision")
+            try:
+                read = git_reader(arguments.base, ROOT)
+            except ValueError as error:
+                failures.append(str(error))
+                note = f"; base {arguments.base} not compared"
             else:
-                failures += base_failures(
-                    ROOT, lambda relative: _git_file(arguments.base, relative, ROOT)
-                )
+                more, compared = base_comparison(ROOT, read)
+                failures += more
+                note = f"; base {arguments.base}: {compared}"
     for failure in failures:
         print(f"FAILED {failure}")
     entries = len(read_ledger(ROOT)["revisions"])
     print(
         f"Verified the current curated wording against {entries} entries of "
-        f"{LEDGER}"
-        + (f" (append-only since {arguments.base})" if arguments.base else "")
-        + f": {'ok' if not failures else f'{len(failures)} failures'}."
+        f"{LEDGER}{note}: "
+        + ("ok" if not failures else f"{len(failures)} failures")
+        + "."
     )
     return 1 if failures else 0
 
