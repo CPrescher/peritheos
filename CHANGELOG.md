@@ -415,10 +415,13 @@ All notable changes to Peritheos are documented here. The project follows
   recomputed. The repository ledger `docs/data/text-revisions.json` now holds
   the digest of each field's current wording, appended per run by
   `scripts/apply_record_text.py` and `scripts/apply_check_text.py` (which
-  refuse to build on a hand edit). `scripts/split_eosmat_audits.py --verify`,
+  refuse to build on a hand edit, in the dry run too) and, for a re-derived
+  bound check field, `scripts/apply_catalog_revision.py` on apply and undo. `scripts/split_eosmat_audits.py --verify`,
   `scripts/apply_record_text.py --verify`, `scripts/apply_check_text.py
   --verify` and the new `scripts/text_revisions.py --verify [--base REV]`
-  name the material, record or dataset and the field of any other wording.
+  name the material, record or dataset and the field of any other wording,
+  including a hand revert to the stored original and an empty value where
+  the bound field is absent.
   The ledger holds no secret; it is append-only, and `--base` checks that the
   ledger at a base revision is unchanged, so every text change shows up as a
   reviewable entry. Its first entries were bound by a one-time tool run
