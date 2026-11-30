@@ -75,6 +75,17 @@ When the wording of a generated ``check`` field changes in the library,
 block from its unchanged evidence; only ``check.why`` may change. Recovery
 removes ``check``, so only ``after_record_sha256`` is rebound
 (:func:`generated_check_receipt`).
+
+Two in-process caches keep repeated catalog-wide checks from redoing work on
+unchanged files. :func:`pre_split_bytes` reads each binding from the receipt
+bytes last parsed, compared with the file on every call, and gets a new copy
+each time. A successful :func:`recover_pre_split` is kept under the material
+and the binding's full text: the binding pins the record file and sidecar by
+hash (checked before the lookup) and holds every key recovery reads
+(statement corrections and text originals included), so equal keys give equal
+bytes. A recovery is stored only after all its checks pass. The receipt
+cache holds three receipts and the recovery cache 512 recoveries (least
+recently used dropped first), about 20 MB together at the current catalog size.
 """
 
 from __future__ import annotations
@@ -599,7 +610,7 @@ def pre_split_bytes(material: str, *, root: Path | None = None) -> bytes:
     receipt_path = root / RECEIPT.relative_to(ROOT)
     if not receipt_path.exists():
         return data
-    binding = json.loads(receipt_path.read_bytes())["materials"].get(material)
+    binding = _receipt_binding(receipt_path, material)
     if binding is None:
         return data
     from scripts.catalog_revisions import check_head
@@ -608,6 +619,51 @@ def pre_split_bytes(material: str, *, root: Path | None = None) -> bytes:
     check_head(material, binding, root)
     audit = (root / f"peritheos/data/audits/{material}.audit.json").read_bytes()
     return recover_pre_split(material, data, audit, binding)
+
+
+#: Each material's binding as JSON text, with the exact receipt bytes it was
+#: read from, by receipt path; a catalog-wide check reads one binding per
+#: material. The file is read and compared byte for byte on every call. Three
+#: receipts (about 0.7 MB each) cover the repository, a revision's staging
+#: copy and a test's copy.
+_BINDINGS: dict[Path, tuple[bytes, dict[str, str]]] = {}
+_BINDINGS_SIZE = 3
+#: Successful recoveries (about 36 kB each) by (material, binding text): a
+#: catalog-wide check recovers every material, and a process (a test run, a
+#: revision's checks) repeats such checks on mostly unchanged files. Twice the
+#: catalog, least recently used dropped first.
+_RECOVERED: dict[tuple[str, str], bytes] = {}
+_RECOVERED_SIZE = 512
+
+
+def _remember(cache: dict, key: Any, value: Any, size: int) -> None:
+    """Store ``value`` as the most recent entry, dropping the least recent."""
+    cache.pop(key, None)
+    while len(cache) >= size:
+        del cache[next(iter(cache))]
+    cache[key] = value
+
+
+def _recall(cache: dict, key: Any) -> Any:
+    """The entry for ``key`` (``None`` when absent), now the most recent."""
+    value = cache.pop(key, None)
+    if value is not None:
+        cache[key] = value
+    return value
+
+
+def _receipt_binding(receipt_path: Path, material: str) -> dict | None:
+    """A new copy of ``material``'s binding in the receipt, or ``None``."""
+    data = receipt_path.read_bytes()
+    cached = _recall(_BINDINGS, receipt_path)
+    if cached is not None and cached[0] == data:
+        texts = cached[1]
+    else:
+        materials = json.loads(data)["materials"]
+        texts = {name: json.dumps(binding) for name, binding in materials.items()}
+        _remember(_BINDINGS, receipt_path, (data, texts), _BINDINGS_SIZE)
+    text = texts.get(material)
+    return None if text is None else json.loads(text)
 
 
 def recover_pre_split(
@@ -619,6 +675,12 @@ def recover_pre_split(
         raise ValueError(f"EOSMAT audit split record file changed: {relative}")
     if _sha(audit_bytes) != binding["after_audit_sha256"]:
         raise ValueError(f"EOSMAT audit split sidecar changed: {material}")
+    # The binding pins both files by hash (checked above), so it and the
+    # material fix the result; a recovery that succeeded is not repeated.
+    key = (material, json.dumps(binding))
+    original = _recall(_RECOVERED, key)
+    if original is not None:
+        return original
     merged = merge_audit(json.loads(record_bytes), json.loads(audit_bytes))
     original = _render(restore(merged, binding), binding)
     # After a catalog revision the files restore to the revised reference;
@@ -626,6 +688,8 @@ def recover_pre_split(
     expected = binding.get("catalog_revision_sha256", binding["before_sha256"])
     if _sha(original) != expected:
         raise ValueError(f"EOSMAT audit split predecessor changed: {relative}")
+    # Kept only once every check of the recovery has passed.
+    _remember(_RECOVERED, key, original, _RECOVERED_SIZE)
     return original
 
 

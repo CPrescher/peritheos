@@ -258,8 +258,18 @@ def undo(root, identifier, derived=False):
     return plan
 
 
+_AT_REVISION: dict[str, bytes] = {}
+
+
 def _read_at_revision(relative):
-    return _git_file(DEFAULT_REVISION, relative, ROOT)
+    # A file at a fixed commit never changes; one git call per file per run.
+    # A failed read (None) is not kept, so a transient git failure is retried.
+    if relative not in _AT_REVISION:
+        data = _git_file(DEFAULT_REVISION, relative, ROOT)
+        if data is None:
+            return None
+        _AT_REVISION[relative] = data
+    return _AT_REVISION[relative]
 
 
 # A shallow checkout (the routine CI job) does not hold the commit the record
@@ -517,6 +527,23 @@ RANGE_WORDS = {
 }
 # Whether a candidate request plans, by (material file digest, changes).
 _PLANS: dict[tuple[str, str], bool] = {}
+# Where parallel workers share those answers (set once per session).
+_SHARED_PLANS: list[Path] = []
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _shared_plans(request, tmp_path_factory):
+    base = tmp_path_factory.getbasetemp()
+    # Only a real xdist worker shares its parent: the run's base temporary
+    # directory, made fresh for each run (a worker's own is popen-<id> in it).
+    # Anywhere else (no workers, or a nested run that merely inherited
+    # PYTEST_XDIST_WORKER) the answers stay in this session's own directory.
+    worker = getattr(request.config, "workerinput", {}).get("workerid")
+    real = worker is not None and base.name == f"popen-{worker}"
+    shared = base.parent if real else base
+    directory = shared / "candidate-plans"
+    directory.mkdir(exist_ok=True)
+    _SHARED_PLANS[:] = [directory]
 
 
 def _number_only(value) -> bool:
@@ -539,18 +566,30 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
     """Whether a request plans; a record the refit ledger pins is refused.
 
     Remembered per material file content, because planning stages a copy of
-    the repository and every copy in a run starts from the same files.
+    the repository and every copy in a run starts from the same files; with
+    parallel workers the answer is shared through a file.
     """
     content = (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
     key = (_sha(content), json.dumps(changes, sort_keys=True))
-    if key not in _PLANS:
-        try:
-            tool.plan_revision(
-                set_request("t-find", material, changes), root, derived=False
-            )
-            _PLANS[key] = True
-        except tool.Refused:
-            _PLANS[key] = False
+    if key in _PLANS:
+        return _PLANS[key]
+    shared = None
+    if _SHARED_PLANS:
+        shared = _SHARED_PLANS[0] / f"{_sha(json.dumps(key).encode())}.json"
+        if shared.exists():
+            _PLANS[key] = json.loads(shared.read_bytes())
+            return _PLANS[key]
+    try:
+        tool.plan_revision(
+            set_request("t-find", material, changes), root, derived=False
+        )
+        _PLANS[key] = True
+    except tool.Refused:
+        _PLANS[key] = False
+    if shared is not None:
+        partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")
+        partial.write_bytes(json.dumps(_PLANS[key]).encode())
+        os.replace(partial, shared)
     return _PLANS[key]
 
 

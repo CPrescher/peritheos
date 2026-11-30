@@ -60,6 +60,18 @@ pre-split file the older receipts expect. :func:`prior_revision_snapshot` does
 the same for the scientific snapshot. With no revisions both return their input
 unchanged (``None`` for the snapshot), so every existing check behaves as
 before. Not an installed-package tool.
+
+Two in-process caches keep repeated catalog-wide checks from re-parsing and
+re-walking unchanged inputs. :func:`material_revisions` keeps each material's
+revisions with the exact ledger bytes they came from and compares them with the
+file on every call, so a changed ledger is always parsed again; each call
+returns new objects. A successful walk of :func:`prior_revision_bytes` is kept
+under the layout, the starting reference hash and every revision's content
+digest, all checked before the lookup; the walk reads nothing else, so equal
+keys give equal bytes. A walk is stored only after all its checks pass,
+including the binding's ``before_sha256``. The ledger cache holds three
+ledgers and the walk cache 128 walks (least recently used dropped first),
+about 30 MB together at the current catalog size.
 """
 
 from __future__ import annotations
@@ -134,8 +146,12 @@ def read_ledger(root: Path | None = None) -> dict:
     path = (ROOT if root is None else root) / LEDGER
     if not path.exists():
         return empty_ledger()
+    return _parse_ledger(path.read_bytes())
+
+
+def _parse_ledger(data: bytes) -> dict:
     try:
-        ledger = json.loads(path.read_bytes())
+        ledger = json.loads(data)
     except ValueError as error:
         raise ValueError(f"{LEDGER} is not valid JSON: {error}") from None
     if (
@@ -148,9 +164,57 @@ def read_ledger(root: Path | None = None) -> dict:
     return ledger
 
 
+#: Each material's revisions as JSON text, with the exact ledger bytes they
+#: were read from, by ledger path. A catalog-wide check asks for one
+#: material's revisions hundreds of times (every binding, every pre-split
+#: recovery); parsing the whole ledger for each made its cost grow with
+#: materials times revisions. The file is read and compared byte for byte on
+#: every call, so a lookup never sees stale revisions, and every call returns
+#: new objects. Three ledgers (about 6 MB each at 89 revisions) cover the
+#: repository, a revision's staging copy and a test's copy.
+_BY_MATERIAL: dict[Path, tuple[bytes, dict[str, str]]] = {}
+_BY_MATERIAL_SIZE = 3
+#: Successful walks back to the original pre-split file (about 75 kB each),
+#: by layout, starting reference hash and the revisions' content digests;
+#: twice the revised materials, least recently used dropped first.
+_WALKED: dict[tuple, bytes] = {}
+_WALKED_SIZE = 128
+
+
+def _remember(cache: dict, key: Any, value: Any, size: int) -> None:
+    """Store ``value`` as the most recent entry, dropping the least recent."""
+    cache.pop(key, None)
+    while len(cache) >= size:
+        del cache[next(iter(cache))]
+    cache[key] = value
+
+
+def _recall(cache: dict, key: Any) -> Any:
+    """The entry for ``key`` (``None`` when absent), now the most recent."""
+    value = cache.pop(key, None)
+    if value is not None:
+        cache[key] = value
+    return value
+
+
 def material_revisions(material: str, root: Path | None = None) -> list[dict]:
     """A material's revisions, oldest first."""
-    return [r for r in read_ledger(root)["revisions"] if r.get("material") == material]
+    path = (ROOT if root is None else root) / LEDGER
+    if not path.exists():
+        return []
+    data = path.read_bytes()
+    cached = _recall(_BY_MATERIAL, path)
+    if cached is not None and cached[0] == data:
+        texts = cached[1]
+    else:
+        grouped: dict[str, list[dict]] = {}
+        for revision in _parse_ledger(data)["revisions"]:
+            if isinstance(revision.get("material"), str):
+                grouped.setdefault(revision["material"], []).append(revision)
+        texts = {name: json.dumps(items) for name, items in grouped.items()}
+        _remember(_BY_MATERIAL, path, (data, texts), _BY_MATERIAL_SIZE)
+    text = texts.get(material)
+    return [] if text is None else json.loads(text)
 
 
 #: Every field of a revision, in order. ``content_sha256`` is the digest of
@@ -564,7 +628,6 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
             raise ValueError(
                 f"Catalog revision {revision.get('id')} differs from its content digest"
             )
-    from peritheos._eosmat_format import format_eosmat
     from scripts.split_eosmat_audits import LAYOUTS
 
     binding = _binding(material, root)
@@ -573,6 +636,32 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
     check_head(material, binding, root)
     if _sha(data) != head:
         raise ValueError(f"Catalog revision reference changed: {material}")
+    # The walk depends only on the reference, the layout and the revisions,
+    # each pinned by its content digest (checked above); a walk that
+    # succeeded is not repeated.
+    key = (
+        binding.get("layout"),
+        head,
+        tuple(r["content_sha256"] for r in revisions),
+    )
+    walked = _recall(_WALKED, key)
+    fresh = walked is None
+    if walked is None:
+        walked = _walk_back(data, material, revisions, layout)
+    if _sha(walked) != binding["before_sha256"]:
+        raise ValueError(
+            f"Catalog revisions do not reach the pre-split file: {material}"
+        )
+    if fresh:
+        # Kept only once every check of the walk has passed.
+        _remember(_WALKED, key, walked, _WALKED_SIZE)
+    return walked
+
+
+def _walk_back(data: bytes, material: str, revisions: list[dict], layout) -> bytes:
+    """Apply each revision's reverse operations, newest first, checking hashes."""
+    from peritheos._eosmat_format import format_eosmat
+
     for revision in reversed(revisions):
         if _sha(data) != revision["reference_sha256"]["after"]:
             raise ValueError(
@@ -585,10 +674,6 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
             raise ValueError(
                 f"Catalog revision {revision['id']} predecessor changed: {material}"
             )
-    if _sha(data) != binding["before_sha256"]:
-        raise ValueError(
-            f"Catalog revisions do not reach the pre-split file: {material}"
-        )
     return data
 
 
