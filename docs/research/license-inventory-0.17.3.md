@@ -41,9 +41,15 @@ Tateno workbook/Chidester ZIP exclusions under `Unreleased`. It is a
 source-tree overlay, not an archive inventory of 0.17.4 or later builds. Published 0.17.4 archives have not been rewritten.
 Later declarations are not represented as notices already included in 0.17.3.
 
-## Current distribution boundary
+## Distribution boundary after 0.17.3 (November 2026 notes)
 
-The unreleased Python split exports a main runtime archive without observation
+This section collects the dated notes of the reviews that followed 0.17.3. The
+counts in each note are as of that review and are not updated; the
+[current package inventory](license-inventory.md) and the generated
+[component index](../data/license-inventory/catalog-components.csv) give the
+current state.
+
+At the time of these notes, the unreleased Python split exports a main runtime archive without observation
 values or detailed research archives, plus a separate optional dataset archive.
 The `local` inventory below remains an inventory of research checkout resources,
 not a promise that those files are included by either build. The optional
@@ -55,8 +61,8 @@ to adjacent source files. The runtime export retains structure/EOS parameters,
 dataset descriptions and checksums, scientific qualifications and evidence links.
 Structure/parameter compilation questions are tracked separately below.
 
-The later [EOS/structure review](eos-structure-compilation-rights.md) completes
-the current component inventory: 678 EOS and 183 structural components receive
+The later [EOS/structure review](eos-structure-compilation-rights.md) completed
+the component inventory of that time: 678 EOS and 183 structural components receive
 scoped numerical-content assessments, five structures retain their named COD
 source scopes, and 36 materials contain no structural values. Seven
 Holland/THERMOCALC extracts remain unresolved and present in runtime exports.

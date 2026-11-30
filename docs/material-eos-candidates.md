@@ -24,11 +24,10 @@ and records which materials have static, thermal, and Hugoniot coverage. Its
 between the live material files and the scientific ledgers. It includes local
 work and must not be read as the contents of a published release.
 
-The current local catalog contains 235 stored material documents / 687 records,
-232 executable materials / 684 records, and thermal EOS coverage for 66 materials
-(brucite has no accepted thermal EOS). Stored
-assessments are 666 primary-source validated, eighteen qualified `not_reproduced`,
-and three deferred. Both scientific ledgers cover all 687 record identities.
+The coverage overview gives the current numbers of stored and executable
+materials and records, thermal EOS coverage (brucite has no accepted thermal
+EOS) and stored assessments, and whether both scientific ledgers cover every
+record identity.
 Forsterite, diopside, the rubidium halides, phase E, and the scoped brucite
 addition are integrated. Fe-ringwoodite has an integrated derived static reconstruction; its thermal candidate remains staged.
 Brucite does not yet provide an accepted broad high-pressure thermal or
@@ -60,7 +59,7 @@ sources, compositions, and pressure standards remain distinguishable.
 
 | Work item | Current disposition | Next action / reopening condition |
 |---|---|---|
-| Coverage and backlog maintenance | Both ledgers cover all 687 stored record identities; pre-existing Wang/Sata recalculation drift is separately recorded in the garnet audit evidence | Run `python -m scripts.generate_catalog_coverage` after additions; use `--check` to detect drift. Preserve source-specific findings when investigating ledger drift. |
+| Coverage and backlog maintenance | Both ledgers cover every stored record identity (checked by the coverage overview); pre-existing Wang/Sata recalculation drift is separately recorded in the garnet audit evidence | Run `python -m scripts.generate_catalog_coverage` after additions; use `--check` to detect drift. Preserve source-specific findings when investigating ledger drift. |
 | Catalog integration checks | Catalog-count and Fei Au range expectations reconciled; Rust floating-point JSON round-trip fixed | Keep coverage and ledger checks synchronized with accepted additions. Staged second-batch candidates do not change bundled totals. |
 | Calibration dependencies | See the generated coverage overview for current `reference_eos_not_bundled` and `reference_model_not_supported` totals | Check for stale metadata/links first, then audit genuinely missing standards (including Tsuchiya Au and historical NaCl/Pt formulations). These status counts do not establish that every cited scale is absent. |
 | Sakai (2025) nine-material network | All nine published RT records accepted; Au conditional central-value parity integrated in the common ledger | [Eight conditional measured-subset stages are now replayable](literature-reproductions/sakai-2025-network.md); full Table S8 regression/workflow and uncertainty parity remain open. Keep calculated Table S9 outputs separate. [Audit](literature-reproductions/sakai-2025-nine-materials.md). |

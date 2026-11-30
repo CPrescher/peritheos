@@ -13,11 +13,12 @@ numerical datasets. It is optional and depends on the same core version.
 
 The `local` rows of the [catalog components](../data/license-inventory/catalog-components.csv)
 list the materials, EOS records and material dataset declarations of the
-unreleased source catalog. The optional source build selects 465 of those
-declarations, plus the two existing supporting-study entries, using
-406 CSV resources and 14 inline tables. The 14 added garnet tables have
-separate numerical-content assessments; the original five holds remain.
-These source-build counts do not alter the released 0.18.0 inventory below.
+unreleased source catalog. The optional source build selects the declarations
+listed in `packages/peritheos-datasets/datasets.json`, plus the two existing
+supporting-study entries; their values are CSV resources or inline tables. The
+added garnet tables have separate numerical-content assessments; the original
+five holds remain. The source build does not alter the released 0.18.0
+inventory below.
 
 ## What is actually shipped?
 
