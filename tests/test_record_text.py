@@ -466,6 +466,14 @@ def test_a_validity_note_may_not_create_or_remove_the_validity_object(tmp_path):
     # check_validity enforces, so text alone must not add or remove one.
     root = _catalog_copy(tmp_path, ["akimotoite"])
     bare = "akimotoite_siersch_2021_bm3_1"
+    # Since the single-range migration every bundled record states a
+    # validity range; the copy's record loses it, as a legacy-form record.
+    path = root / "peritheos/data/materials/akimotoite.eosmat"
+    document = json.loads(path.read_bytes())
+    record = next(r for r in document["eos_records"] if r["identifier"] == bare)
+    assert "notes" not in record.get("validity", {})
+    record.pop("validity", None)
+    path.write_text(format_eosmat(document))
     assert "validity" not in _record(root, "akimotoite", bare)
     batches = _change(root, "akimotoite", bare, validity_notes=["Range note."])
     refusals, plan = _refusals(root, batches)
