@@ -55,9 +55,10 @@ Usage::
     python scripts/revise_pattern_inputs.py REQUEST.json --amend [--check]
     python scripts/revise_pattern_inputs.py --verify
 
-``--amend`` regenerates the latest revision (not yet merged) from the request
-instead of stacking a second entry: the request's ``before`` texts are those
-before that revision.
+``--amend`` regenerates the latest revision from the request instead of
+stacking a second entry (the request's ``before`` texts are those before that
+revision); it is refused when the receipt at ``origin/main`` already holds
+that revision or cannot be read.
 
 This is not an installed-package tool.
 """
@@ -68,8 +69,9 @@ import argparse
 import copy
 import hashlib
 import json
+import subprocess
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -276,19 +278,61 @@ def plan(
     return files, [], allowed_overrides
 
 
-def unapplied_latest(root: Path = ROOT) -> dict[str, bytes]:
+#: The published branch; a revision it holds is never amended.
+PUBLISHED_REF = "origin/main"
+
+
+def _git_show(root: Path, revision: str, relative: str) -> bytes | None:
+    result = subprocess.run(
+        ["git", "show", f"{revision}:{relative}"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
+    return result.stdout if result.returncode == 0 else None
+
+
+def unapplied_latest(
+    root: Path = ROOT,
+    read_published: Callable[[str], bytes | None] | None = None,
+) -> dict[str, bytes]:
     """The manifest, receipt and CIF review as before the latest revision.
 
     For ``--amend``: a revision not yet merged is regenerated as one entry
     instead of stacking a second one. The latest ``inputs_revisions`` entry
     is undone (its replaced texts restored and its hash checked) together
     with the trailing CIF-review corrections of the same date and reason.
+    The receipt at :data:`PUBLISHED_REF` (``read_published``, default ``git
+    show``) must not hold that entry; an unreadable receipt cannot prove the
+    entry unpublished and is refused too. There is no override.
     """
     receipt = _load(root, RECEIPT)
     revisions = receipt.get(REVISIONS_KEY, [])
     if not revisions:
         raise ValueError(f"{RECEIPT} has no inputs revision to amend")
     last = revisions[-1]
+    if read_published is None:
+
+        def read_published(relative: str) -> bytes | None:
+            return _git_show(root, PUBLISHED_REF, relative)
+
+    published = read_published(RECEIPT)
+    try:
+        held = json.loads(published).get(REVISIONS_KEY, []) if published else None
+    except ValueError:
+        held = None
+    if held is None:
+        raise ValueError(
+            f"cannot read {RECEIPT} at {PUBLISHED_REF}, so the latest revision "
+            "cannot be shown to be unpublished; add a new revision instead"
+        )
+    if any(r.get("inputs_sha256") == last["inputs_sha256"] for r in held) or any(
+        r == last for r in held
+    ):
+        raise ValueError(
+            f"the latest inputs revision ({last['date']}) is published at "
+            f"{PUBLISHED_REF}; add a new revision instead of amending it"
+        )
     manifest = _load(root, INPUTS)
     if _sha((root / INPUTS).read_bytes()) != last["inputs_sha256"]:
         raise ValueError(f"{INPUTS} is not the manifest of the latest revision")
@@ -435,7 +479,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--amend",
         action="store_true",
-        help="replace the latest (unmerged) revision instead of adding one",
+        help="replace the latest revision if origin/main does not hold it",
     )
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--allow", action="append", default=[], metavar="NAME:GUARD")
@@ -456,7 +500,11 @@ def main(argv: list[str] | None = None) -> int:
         if not name or guard not in GUARDS:
             parser.error(f"--allow {item!r}: expected NAME:GUARD, GUARD in {GUARDS}")
     request = json.loads(arguments.request.read_text(encoding="utf-8"))
-    base = unapplied_latest() if arguments.amend else None
+    try:
+        base = unapplied_latest() if arguments.amend else None
+    except ValueError as error:
+        print(f"REFUSED {error}")
+        return 1
     files, refusals, overrides = plan(request, allow=set(arguments.allow), base=base)
     for line in overrides:
         print(f"ALLOWED {line}")

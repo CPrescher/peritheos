@@ -123,8 +123,10 @@ def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
     catalog revision made false; the sidecar keeps them verbatim. In every
     named field the sheet shows ``[Corrected <date>; see Corrections below.]``
     instead, and the audit block holding the field (one sheet section, such
-    as the source review) lists each correction once under ``corrections``
-    with a pointer to where the original wording is kept.
+    as the source review) lists each correction once, with a pointer to where
+    the original wording is kept: under ``corrections`` in an object block, as
+    an added item of a list block. A field directly in ``evidence`` or the
+    record uses the object holding it.
     """
     result = copy.deepcopy(dict(document))
     for record in result.get("eos_records", []):
@@ -153,12 +155,16 @@ def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
                 node[key] = node[key].replace(
                     correction["superseded_statement"], marker
                 )
-                if isinstance(section, dict) and all(
-                    section is not s for s in sections
-                ):
+                if section is None:
+                    section = node
+                if all(section is not s for s in sections):
                     sections.append(section)
+            # The marker and its entry always appear together.
             for section in sections:
-                section.setdefault(CORRECTIONS_KEY, []).append(note)
+                if isinstance(section, list):
+                    section.append(f"Correction {note}")
+                else:
+                    section.setdefault(CORRECTIONS_KEY, []).append(note)
     return result
 
 

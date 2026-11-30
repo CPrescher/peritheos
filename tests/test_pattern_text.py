@@ -346,7 +346,7 @@ def test_manifest_revision_reissues_every_pin_and_walks_back(manifest_copy):
     assert any("inputs_sha256" in f for f in inputs_tool.verify(root, records=False))
 
 
-def test_amend_regenerates_the_latest_revision_as_one_entry(manifest_copy):
+def test_amend_regenerates_the_latest_revision_as_one_entry(manifest_copy, monkeypatch):
     root, material, cif = manifest_copy
     before = {
         relative: (root / relative).read_bytes()
@@ -360,11 +360,31 @@ def test_amend_regenerates_the_latest_revision_as_one_entry(manifest_copy):
     request = _manifest_request(root, material, cif, " Fictional sentence.")
     files, _, _ = inputs_tool.plan(request, root=root)
     inputs_tool.apply(files, root)
+
+    # The published receipt (stubbed: the one before this revision) does not
+    # hold the revision, so it may be amended.
+    def unpublished(relative):
+        return before[relative]
+
     # Undoing the latest revision gives the files as they were before it.
-    assert inputs_tool.unapplied_latest(root) == before
+    assert inputs_tool.unapplied_latest(root, unpublished) == before
+    # Published, or not provably unpublished: refused, with no override.
+    published = (root / inputs_tool.RECEIPT).read_bytes()
+    for reader, message in (
+        (lambda relative: published, "is published"),
+        (lambda relative: None, "cannot read"),
+        (lambda relative: b"not json", "cannot read"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            inputs_tool.unapplied_latest(root, reader)
+    # The default reader asks the repository for the published ref; a ref it
+    # cannot resolve cannot prove the revision unpublished.
+    monkeypatch.setattr(inputs_tool, "PUBLISHED_REF", "no-such-ref-for-a-test")
+    with pytest.raises(ValueError, match="cannot read"):
+        inputs_tool.unapplied_latest(root)
     request["reason"] = "Corrected fictional reason."
     files, refusals, _ = inputs_tool.plan(
-        request, root=root, base=inputs_tool.unapplied_latest(root)
+        request, root=root, base=inputs_tool.unapplied_latest(root, unpublished)
     )
     assert refusals == []
     inputs_tool.apply(files, root)

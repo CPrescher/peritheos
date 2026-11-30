@@ -369,3 +369,41 @@ def test_material_sheet_shows_each_correction_once_per_section():
     ]
     # The document itself keeps the statement verbatim.
     assert validation["primary_source_check"]["finding"] == "Fictional statement."
+
+
+def test_marker_and_entry_appear_together_in_any_block_shape():
+    # A list-valued top-level block, a field directly in evidence and an
+    # object block, built at run time.
+    document = standalone()
+    record = document["eos_records"][0]
+    statement = "Fictional statement."
+    record["scope_history"] = ["Kept.", f"Before. {statement}"]
+    record["evidence"]["fictional_note"] = statement
+    record["evidence"]["scientific_validation"]["note"] = statement
+    record[KEY] = [
+        entry(
+            fields=[
+                "scope_history.1",
+                "evidence.fictional_note",
+                "evidence.scientific_validation.note",
+            ]
+        )
+    ]
+    shown = corrected(document)["eos_records"][0]
+    marker = "[Corrected 2026-11-29; see Corrections below.]"
+    note = (
+        "2026-11-29: Fictional correction. The original wording is kept in the "
+        "audit sidecar under statement_corrections."
+    )
+    assert shown["scope_history"] == [
+        "Kept.",
+        f"Before. {marker}",
+        f"Correction {note}",
+    ]
+    assert shown["evidence"]["fictional_note"] == marker
+    assert shown["evidence"]["corrections"] == [note]
+    assert shown["evidence"]["scientific_validation"]["note"] == marker
+    assert shown["evidence"]["scientific_validation"]["corrections"] == [note]
+    # Every marker has its entry in the block that holds it.
+    text = json.dumps(shown)
+    assert text.count(marker) == 3 and text.count(note) == 3
