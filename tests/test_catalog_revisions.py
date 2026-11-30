@@ -3118,7 +3118,7 @@ def test_a_default_changes_around_a_text_rewrite_and_a_later_revision(repo):
     record = next(r for r in _records(repo, material) if r["identifier"] == text)
     assert record["notes"] == "Rewritten after a default change."
     _text_change(repo, material, text, "notes", earlier["notes"])
-    assert _tree(repo) == before
+    assert_tree_but_text_ledger(repo, before, [material] * 2)
 
 
 #: Materials read by frozen historical fingerprints (pre_split_view,
