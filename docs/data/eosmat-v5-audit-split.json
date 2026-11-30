@@ -7848,7 +7848,7 @@
       "catalog_revision_sha256": "7938de6babf4b00120d3a95b2f13f21c45ff39ea8ae881672da33058355d860a",
       "catalog_revision_content_sha256": "c390f6ff5d37d605227b8b5c83e66d6f211fce3f62c62d70f544f6318e592773",
       "after_record_sha256": "a72c9dbffba45524fecfeadf2f816d16ddd28ead13a6b311c42ffe4ced26e0c2",
-      "after_audit_sha256": "aaf4a73a313ac0fdbe89409b2148852a85e3d93f6ad8e04272e40f0b9d8923d9",
+      "after_audit_sha256": "9a4fbd89bd25b0e2e21410f554aa830579a670feada0aadf9d3b47bc197a35c2",
       "layout": "v4",
       "added_check": [
         0,
@@ -8471,6 +8471,9 @@
             "record_note": null
           }
         ]
+      ],
+      "statement_corrections": [
+        22
       ]
     },
     "graphite": {
@@ -17914,7 +17917,7 @@
       "catalog_revision_sha256": "6fdf977cf4a745ebb03e96c175532ec3beacf6ee0874f1f296aba6e524df5321",
       "catalog_revision_content_sha256": "ff9134705b54915a223084ad6d925e6e80a0795290c7095cb776efdefe8560f9",
       "after_record_sha256": "510209410c4b9085568dbcb5baf4c6f7c527177a6c2d11da58b474464083265e",
-      "after_audit_sha256": "5c48157742ceadabbc9cbc82f819fc2c0a4f69380d1f6d714ea88f063e641d2c",
+      "after_audit_sha256": "76d18c3b58c28970c08cb87abc3fc9efd5c64c863901d20d0aaaeb180956f2a1",
       "layout": "v4",
       "added_check": [
         0,
@@ -18221,6 +18224,9 @@
             "record_note": null
           }
         ]
+      ],
+      "statement_corrections": [
+        13
       ]
     },
     "namg2al5sio12_cf": {
@@ -23991,5 +23997,6 @@
   "check_text_revision": "Curated check texts written after the split (scientific_validation.primary_source_check.record_note and scientific_validation.warning_reason, copied into check.source_note and check.warning_reason) and coded usage recommendations (scientific_validation.usage_recommendation, the source of check.warning, with the recommendation_reason and assessment qualifications derived from it, field assessment_qualifications) are bound as check_text entries [index, {field: original}], original null meaning absent; recovery restores them before removing the check blocks. finding is never changed. after_record_sha256 and after_audit_sha256 bind the revised files; before_sha256 values are unchanged.",
   "catalog_revision": "A binding's catalog_revision_sha256 is the sha256 of the pre-split reference after the material's latest revision in docs/data/catalog-revisions.json; restoring the current files with the binding gives that reference, and reversing the material's revisions recovers before_sha256, which is unchanged.",
   "material_text_revision": "A material's top-level notes, and a dataset's description and notes, revised after the split keep the replaced original verbatim in the sidecar's top-level superseded_material_text block (dataset text under datasets, by dataset identifier); its binding then holds superseded_material_text: true, and recovery restores the text and removes the block first. A material's source.pattern_qualification revised after the split keeps its original under source in the same block.",
-  "generated_check_refresh": "Generated check fields refreshed after a change of their wording (scripts/apply_check_text.py --refresh-why): each record's check block is rederived from its unchanged evidence and only check.why may change. Recovery removes every check block, so only after_record_sha256 is rebound; sidecars and before_sha256 values are unchanged."
+  "generated_check_refresh": "Generated check fields refreshed after a change of their wording (scripts/apply_check_text.py --refresh-why): each record's check block is rederived from its unchanged evidence and only check.why may change. Recovery removes every check block, so only after_record_sha256 is rebound; sidecars and before_sha256 values are unchanged.",
+  "statement_correction_revision": "A statement in a record's audit trail made false by a later catalog revision is never edited; scripts/apply_statement_corrections.py adds a dated entry to the record's statement_corrections sidecar block that quotes it, names its fields, gives the correction and the revision. A binding's statement_corrections lists those record indices; recovery removes the block. after_audit_sha256 binds the revised sidecar; before_sha256 values are unchanged."
 }
