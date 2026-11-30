@@ -690,7 +690,7 @@ def _refit_ledger(stage: Path) -> dict:
     path = stage / REFITS
     data = path.read_bytes()
     ledger = json.loads(data)
-    if _json_bytes(ledger) != data or render_markdown(ledger) != (
+    if _json_bytes(ledger) != data or render_markdown(ledger, root=stage) != (
         stage / REFITS_PAGE
     ).read_text(encoding="utf-8"):
         raise Refused(
@@ -711,7 +711,9 @@ def _write_refit_ledger(stage: Path, ledger: dict) -> None:
 
     ledger["summary"] = _refit_summary(ledger["records"])
     (stage / REFITS).write_bytes(_json_bytes(ledger))
-    (stage / REFITS_PAGE).write_bytes(render_markdown(ledger).encode("utf-8"))
+    (stage / REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=stage).encode("utf-8")
+    )
 
 
 def _insert_row(rows: list[dict], row: dict, material: str) -> None:

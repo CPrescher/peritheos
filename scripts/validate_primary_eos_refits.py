@@ -6401,17 +6401,21 @@ def _investigation_findings(item: dict[str, Any]) -> list[str]:
 
 
 def render_markdown(
-    ledger: dict[str, Any], corrections: dict[str, list[dict]] | None = None
+    ledger: dict[str, Any],
+    corrections: dict[str, list[dict]] | None = None,
+    *,
+    root: Path | None = None,
 ) -> str:
-    """The refit ledger page; ``corrections`` (default: the bundled sidecars)
-    are statement corrections by record identifier."""
+    """The refit ledger page; ``corrections`` (default: those in the audit
+    sidecars under ``root``, the repository by default) are statement
+    corrections by record identifier."""
     from scripts.apply_statement_corrections import (
         corrected_text,
         corrections_by_record,
     )
 
     if corrections is None:
-        corrections = corrections_by_record()
+        corrections = corrections_by_record(ROOT if root is None else root)
     summary = ledger["summary"]
     lines = [
         "# Primary EOS refit validation",

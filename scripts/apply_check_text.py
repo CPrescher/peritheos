@@ -776,7 +776,7 @@ def build_changes(
 
         ledger_texts = {
             root / LEDGER: json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
-            root / LEDGER_MARKDOWN: render_markdown(ledger),
+            root / LEDGER_MARKDOWN: render_markdown(ledger, root=root),
         }
     return files, new_receipt, ledger_texts, warnings
 

@@ -2037,7 +2037,9 @@ def test_a_stale_refit_row_is_refused_with_its_difference(repo):
     entry = next(e for e in row["parameters"] if isinstance(e.get("refit"), float))
     entry["refit"] *= 1.001
     (repo / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (repo / tool.REFITS_PAGE).write_text(render_markdown(ledger), encoding="utf-8")
+    (repo / tool.REFITS_PAGE).write_text(
+        render_markdown(ledger, root=repo), encoding="utf-8"
+    )
     with pytest.raises(tool.Refused, match="refit_ledger_stale") as refusal:
         tool.plan_revision(request, repo, derived=False)
     assert "calculated value differs" in str(refusal.value)
@@ -2065,7 +2067,9 @@ def _stale_row(root: Path) -> tuple[str, str, float]:
     original = entry["refit"]
     entry["refit"] *= 1.001
     (root / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (root / tool.REFITS_PAGE).write_text(render_markdown(ledger), encoding="utf-8")
+    (root / tool.REFITS_PAGE).write_text(
+        render_markdown(ledger, root=root), encoding="utf-8"
+    )
     return request["material"], identifier, original
 
 

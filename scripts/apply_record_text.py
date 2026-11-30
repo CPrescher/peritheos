@@ -1364,7 +1364,7 @@ def ledger_files(
 
     return {
         path: json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
-        root / LEDGER_MARKDOWN: render_markdown(ledger),
+        root / LEDGER_MARKDOWN: render_markdown(ledger, root=root),
     }
 
 

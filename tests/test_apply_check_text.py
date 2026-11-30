@@ -591,7 +591,7 @@ def _ledger_consistent(root):
             assessment = record["evidence"]["reproduction"]["assessment"]
             assert assessment == assessment_for_record(record, rows[identifier])
     assert (root / LEDGER_MARKDOWN).read_text(encoding="utf-8") == render_markdown(
-        ledger
+        ledger, root=root
     )
 
 
