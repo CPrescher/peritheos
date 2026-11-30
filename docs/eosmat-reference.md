@@ -229,8 +229,13 @@ A record may not give both `pressure_range_status` and
 export from another version writes `validity.pressure_basis` as
 `pressure_range_status`, the name older readers know, and a `range_evidence`
 block back as `experimental_pressure_range_gpa`,
-`experimental_temperature_range_k` and `pressure_range_status`; converting a
-file to its own version changes nothing.
+`experimental_temperature_range_k` and `pressure_range_status`. Converting a
+file to its own version leaves its range fields as they are; a v4 or v5 file
+comes back unchanged, while a v3 file converted to v3 still has its errors
+rewritten in historical model-volume units unless
+`legacy_uncertainty_units=False`, as before. `get_material_document(id,
+format_version=3 or 4, include_audit=False)` reads only the `range_evidence`
+blocks of the sidecar to write the same legacy fields.
 
 ## Parameters
 

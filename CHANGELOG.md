@@ -25,8 +25,19 @@ All notable changes to Peritheos are documented here. The project follows
   `Material.to_eosmat(3/4)`, the Rust v3 export) writes the range back in the
   legacy fields, from `validity.pressure_basis` and `range_evidence`
   (including its export bookkeeping `legacy_validity`), so the historical
-  exports of every bundled record are byte-identical before and after the
-  single-range migration. A same-version conversion is the identity.
+  exports of every bundled record, with the sidecar merged or the record file
+  alone (`include_audit=False`, which reads only the `range_evidence`
+  blocks), are byte-identical before and after the single-range migration. A
+  conversion to a file's own version leaves its range fields as they are (a
+  v3-to-v3 conversion still rewrites errors in historical units, as before).
+- `EOSRecord.summary()` of a record in the single-range form shows its
+  stated `validity` range on the validity line and the data span on a
+  separate "Experimental data range" line; where the migration made
+  `validity` from the experimental ranges, that range is now the validity
+  line, no longer an enforced data range. The validity line of an
+  isothermal or Hugoniot record no longer prints its temperature, which is
+  always `temperature_ref`. `Material.summary()` shows "-" for that
+  temperature in its range column.
 - Catalog search uses the range `check_validity=True` enforces
   (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
   ranges, so search and checked evaluation never disagree; an isothermal or

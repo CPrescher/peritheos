@@ -17,8 +17,10 @@ an *after* catalog and writes one row per record:
   ``±inf``), at ``temperature_ref`` for a non-thermal record and on the same
   kind of temperature grid for a thermal one, compared exactly;
 * whether the record's entry of the v3 and of the v4 export of its material
-  document, of the material's ``Material.to_eosmat(format_version=3)``, and
-  the text of ``EOSRecord.summary()`` are equal on both sides.
+  document (merged with its sidecar, and of the record file alone:
+  ``include_audit=False``), of the material's
+  ``Material.to_eosmat(format_version=3)``, and the text of
+  ``EOSRecord.summary()`` are equal on both sides.
 
 A row is ``equal`` when the enforced range, the admission of
 ``temperature_ref``, the search range and the probe vector agree. The check
@@ -78,7 +80,14 @@ ROOT = Path(__file__).resolve().parents[1]
 #: Relative offset of the probes beside each finite bound.
 PROBE_OFFSET = 1.0e-6
 #: Columns comparing what a user reads besides the enforced range.
-OUTPUT_COLUMNS = ("v3_export", "v4_export", "object_v3_export", "summary")
+OUTPUT_COLUMNS = (
+    "v3_export",
+    "v4_export",
+    "file_v3_export",
+    "file_v4_export",
+    "object_v3_export",
+    "summary",
+)
 COLUMNS = (
     "material",
     "record",
@@ -179,6 +188,7 @@ def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
         document = json.loads(
             (root / f"peritheos/data/materials/{material}.eosmat").read_bytes()
         )
+        record_file = _record_file_view(root, material, document)
         sidecar = root / f"peritheos/data/audits/{material}.audit.json"
         if sidecar.exists():
             document = merge_audit(document, json.loads(sidecar.read_bytes()))
@@ -192,6 +202,14 @@ def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
             "v4_export": _entries(
                 convert_eosmat(document, version=4, legacy_uncertainty_units=False)
             ),
+            **{
+                f"file_v{version}_export": _entries(
+                    convert_eosmat(
+                        record_file, version=version, legacy_uncertainty_units=False
+                    )
+                )
+                for version in (3, 4)
+            },
         }
         loaded = Material.from_eosmat(
             document,
@@ -206,6 +224,27 @@ def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
             outputs["summary"] = record.summary()
             rows[(material, record.identifier)] = _row(material, record, outputs)
     return rows
+
+
+def _record_file_view(root: Path, material: str, document: dict) -> dict:
+    """The record file as ``get_material_document(include_audit=False)`` exports
+    it: in a historical layout its range comes from the sidecar's
+    ``range_evidence`` blocks alone."""
+    import copy
+
+    from peritheos._eosmat_audit import RANGE_EVIDENCE_KEY, restore_legacy_ranges
+
+    result = copy.deepcopy(document)
+    sidecar = root / f"peritheos/data/audits/{material}.audit.json"
+    entries = (
+        json.loads(sidecar.read_bytes()).get("records", {}) if sidecar.exists() else {}
+    )
+    for record in result.get("eos_records", []):
+        evidence = entries.get(record.get("identifier"), {}).get(RANGE_EVIDENCE_KEY)
+        if evidence is not None:
+            record[RANGE_EVIDENCE_KEY] = copy.deepcopy(evidence)
+            restore_legacy_ranges(record)
+    return result
 
 
 def emit_rows() -> list[dict[str, Any]]:
@@ -226,6 +265,12 @@ def emit_rows() -> list[dict[str, Any]]:
         exports = {
             "v3_export": _entries(get_material_document(material)),
             "v4_export": _entries(get_material_document(material, format_version=4)),
+            "file_v3_export": _entries(
+                get_material_document(material, include_audit=False)
+            ),
+            "file_v4_export": _entries(
+                get_material_document(material, format_version=4, include_audit=False)
+            ),
         }
         try:
             objects = _entries(get_material(material).to_eosmat(format_version=3))

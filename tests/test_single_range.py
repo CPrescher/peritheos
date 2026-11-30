@@ -574,6 +574,8 @@ def test_check_fails_on_a_changed_range_unless_a_decision_lists_it(tmp_path):
         "example_oxide/example_oxide_bm3: enforced range differs",
         "example_oxide/example_oxide_bm3: v3_export differs",
         "example_oxide/example_oxide_bm3: v4_export differs",
+        "example_oxide/example_oxide_bm3: file_v3_export differs",
+        "example_oxide/example_oxide_bm3: file_v4_export differs",
         "example_oxide/example_oxide_bm3: object_v3_export differs",
         "example_oxide/example_oxide_bm3: summary differs",
     ]
