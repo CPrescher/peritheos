@@ -16,6 +16,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 import tarfile
 import urllib.request
 import zipfile
@@ -42,6 +43,25 @@ RIGHTS_KEYS = {
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def reviewed_digest(name, content, pinned):
+    """Digest of a material file in the form the rights review pinned.
+
+    The EOS/structure rights review pins the pre-split material files. As in
+    ``scripts/review_eos_structure_rights.py``, a checkout record file that
+    differs from its pin is compared through the exact pre-split bytes that
+    its audit-split receipt recovers; any other change still differs.
+    """
+    actual = digest(content)
+    path = ROOT / name
+    if actual == pinned or not path.is_file() or path.read_bytes() != content:
+        return actual
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.split_eosmat_audits import pre_split_bytes
+
+    return digest(pre_split_bytes(Path(name).stem, root=ROOT))
 
 
 def dependency_lock_fingerprint(content):
@@ -422,7 +442,8 @@ def components(payloads, scopes, current, component_review=None):
         )
         index, entry = reviewed[key]
         name = row["evidence"].split("#", 1)[0]
-        if digest(payloads[name]) != component_review["material_sha256"][name]:
+        pinned = component_review["material_sha256"][name]
+        if reviewed_digest(name, payloads[name], pinned) != pinned:
             raise ValueError(f"EOS/structure review source changed: {name}")
         assessment = entry["assessment"]
         rationale = component_review["rationales"][assessment]

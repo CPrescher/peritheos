@@ -213,17 +213,41 @@ def test_committed_inventory_covers_release_members_and_inline_components():
         encoding="utf-8", newline=""
     ) as stream:
         components = list(csv.DictReader(stream))
-    for state in ("release", "local"):
-        assert sum(r["state"] == state and r["kind"] == "eos" for r in components) == (
-            685 if state == "release" else 687
-        )
-        assert sum(
-            r["state"] == state and r["kind"] == "structure_and_diffraction"
-            for r in components
-        ) == (234 if state == "release" else 235)
-        assert sum(
-            r["state"] == state and r["kind"] == "dataset" for r in components
-        ) == (449 if state == "release" else 470)
+    # The local rows follow the checkout's catalog, so a stale inventory fails.
+    documents = [
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted((ROOT / "peritheos/data/materials").glob("*.eosmat"))
+    ]
+    local = {
+        "eos": sum(len(d.get("eos_records", [])) for d in documents),
+        "structure_and_diffraction": len(documents),
+        "dataset": sum(len(d.get("datasets", [])) for d in documents),
+    }
+    release = {"eos": 685, "structure_and_diffraction": 234, "dataset": 449}
+    for state, expected in (("release", release), ("local", local)):
+        for kind, count in expected.items():
+            assert (
+                sum(r["state"] == state and r["kind"] == kind for r in components)
+                == count
+            ), (state, kind)
     assert summary["published_wheels_checked"] == 35
     assert not summary["all_wheel_data_bytes_identical"]
     assert summary["all_wheel_data_identical_after_crlf_normalization"]
+
+
+def test_rights_review_pin_follows_split_record_files_only():
+    from scripts.inventory_distribution_licenses import reviewed_digest
+
+    review = json.loads(
+        (ROOT / "peritheos/data/eos-structure-rights-review.json").read_bytes()
+    )
+    name = "peritheos/data/materials/akimotoite.eosmat"
+    pinned = review["material_sha256"][name]
+    content = (ROOT / name).read_bytes()
+    # The record file is split from its sidecar, so it differs from the pin,
+    # and its receipt recovers exactly the reviewed pre-split bytes.
+    assert digest(content) != pinned
+    assert reviewed_digest(name, content, pinned) == pinned
+    # Any other content is compared as it is.
+    changed = content + b"\n"
+    assert reviewed_digest(name, changed, pinned) == digest(changed) != pinned
