@@ -166,7 +166,10 @@ fitted to data up to 30 GPa:
 A thermal record adds its temperature span, for example
 `"temperature_k": [300, 2000]`. An isothermal or Hugoniot record has no
 temperature range to state: it accepts only its `temperature_ref`, and any
-other temperature is an error with or without a range. `volume_ratio` bounds
+other temperature is an error with or without a range. Such a record that
+states no pressure or volume bound but needs `validity` for its notes keeps
+`"temperature_k": [Tref, Tref]` as the bound, which changes nothing it
+accepts. `volume_ratio` bounds
 V/V0 where the source states compressions rather than pressures. The object
 must give at least one of the three bounds: writing a v5 file refuses a
 `validity` that holds only notes. A quantity without a bound is unbounded

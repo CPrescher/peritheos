@@ -13,6 +13,10 @@ the only range in the record file, without changing what is enforced:
   temperature bound is removed when it admits that temperature
   (``dropped``). A bound that excludes it is refused (it would change
   enforcement; correct it first with ``scripts/apply_catalog_revision.py``).
+  Where dropping it would leave ``validity`` with notes and no bound, the
+  bound is kept (``nonthermal_temperature_kept_for_notes``): it admits only
+  what the record accepts anyway, so enforcement is unchanged and the notes
+  stay where they are.
 * ``experimental_pressure_range_gpa`` and ``experimental_temperature_range_k``
   move verbatim to the record's sidecar block ``range_evidence``
   (``data_pressure_gpa``, ``data_temperature_k``): the span of the data is
@@ -132,6 +136,12 @@ def _ordered(values: dict) -> dict:
     }
 
 
+def _holds_notes(validity: dict) -> bool:
+    """Whether the temperature bound is the only bound of a validity with notes."""
+    others = [b for b in BOUNDS if b != "temperature_k" and validity.get(b) is not None]
+    return not others and "notes" in validity
+
+
 def migrate_record(record: dict, *, thermal: bool, reference: float) -> RecordPlan:
     """The single-range form of one record file entry (``record`` unchanged).
 
@@ -152,7 +162,10 @@ def migrate_record(record: dict, *, thermal: bool, reference: float) -> RecordPl
     ):
         raise Refused("empty_validity", f"{identifier}: validity states no bound")
     if not legacy and not (
-        not thermal and isinstance(validity, dict) and "temperature_k" in validity
+        not thermal
+        and isinstance(validity, dict)
+        and "temperature_k" in validity
+        and not _holds_notes(validity)
     ):
         return RecordPlan(result, None, {}, ["unchanged"])
     if RANGE_EVIDENCE_KEY in record:
@@ -187,10 +200,15 @@ def migrate_record(record: dict, *, thermal: bool, reference: float) -> RecordPl
                 f"{identifier}: temperature bound {list(bound)} K excludes "
                 f"temperature_ref {reference:g} K; correct it with a catalog revision",
             )
-        dropped = values.pop("temperature_k")
-        if not entry.get("created"):
-            entry["dropped"] = {"temperature_k": dropped}
-        categories.append("nonthermal_temperature_dropped")
+        if _holds_notes(values):
+            # Dropping the bound would leave notes without a bound; the bound
+            # admits temperature_ref, so keeping it enforces the same.
+            categories.append("nonthermal_temperature_kept_for_notes")
+        else:
+            dropped = values.pop("temperature_k")
+            if not entry.get("created"):
+                entry["dropped"] = {"temperature_k": dropped}
+            categories.append("nonthermal_temperature_dropped")
     evidence: dict[str, Any] = {}
     if pressure is not None:
         evidence["data_pressure_gpa"] = copy.deepcopy(pressure)

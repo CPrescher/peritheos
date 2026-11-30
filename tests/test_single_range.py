@@ -385,11 +385,6 @@ def test_status_moves_into_validity_only_when_it_describes_validity():
             "temperature_excludes_reference",
         ),
         (
-            isothermal(validity={"temperature_k": [300, 300], "notes": ["Why."]}),
-            False,
-            "notes_without_bound",
-        ),
-        (
             isothermal(
                 experimental_pressure_range_gpa=[0, 9],
                 range_evidence={"data_pressure_gpa": [0, 9]},
@@ -405,6 +400,71 @@ def test_records_that_cannot_be_migrated_losslessly_are_refused(
     with pytest.raises(Refused) as error:
         migrate_record(record, thermal=is_thermal, reference=300.0)
     assert error.value.code == code
+
+
+def test_a_temperature_bound_holding_notes_is_kept(tmp_path):
+    original = isothermal(
+        validity={"temperature_k": [300, 300], "notes": ["No pressure range."]},
+        pressure_range_status="reference_parameterization",
+    )
+    plan = migrate_record(original, thermal=False, reference=300.0)
+    assert "nonthermal_temperature_kept_for_notes" in plan.categories
+    assert "nonthermal_temperature_dropped" not in plan.categories
+    assert plan.record["validity"] == original["validity"]
+    assert plan.evidence == {"pressure_basis": "reference_parameterization"}
+    assert plan.entry == {}
+    # Lossless, idempotent, and the kept form loads, writes and enforces the same.
+    restored = {**copy.deepcopy(plan.record), "range_evidence": plan.evidence}
+    restore_single_range(restored, plan.entry)
+    assert restored == original
+    again = migrate_record(plan.record, thermal=False, reference=300.0)
+    assert again.categories == ["unchanged"] and again.record == plan.record
+    migrated = document(plan.record)
+    validate_eosmat_document(
+        {**migrated, "eos_records": [{**plan.record, "range_evidence": plan.evidence}]}
+    )
+    before, after = loaded(original)[0], loaded(plan.record)[0]
+    for temperature in (300.0, 310.0):
+        assert after.validity.contains(10.0, temperature, 1.0) == (
+            before.validity.contains(10.0, temperature, 1.0)
+        )
+    path = tmp_path / "kept.eosmat"
+    save_eosmat(path, migrated)
+    assert load_eosmat(path) == migrated
+    reloaded = Material.from_eosmat(load_eosmat(path), require_primary_validation=False)
+    assert reloaded.eos_records[0].validity == after.validity
+
+
+def test_bundled_copper_migrates_with_its_kept_temperature_bound(tmp_path):
+    material, identifier = "copper", "copper_fratanduono_2020_vinet3_298k"
+    receipt = json.loads(RECEIPT.read_bytes())
+    for relative in (
+        f"peritheos/data/materials/{material}.eosmat",
+        f"peritheos/data/audits/{material}.audit.json",
+    ):
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, tmp_path / relative)
+    plan = plan_material(tmp_path, material, receipt["materials"][material])
+    assert not plan.refused and plan.files is not None
+    assert plan.categories["nonthermal_temperature_kept_for_notes"] == 1
+    record = next(
+        r
+        for r in json.loads(plan.files[0])["eos_records"]
+        if r["identifier"] == identifier
+    )
+    assert record["validity"]["temperature_k"] == [298.0, 298.0]
+    assert json.loads(plan.files[1])["records"][identifier]["range_evidence"] == {
+        "pressure_basis": "reference_parameterization"
+    }
+    (tmp_path / f"peritheos/data/materials/{material}.eosmat").write_bytes(
+        plan.files[0]
+    )
+    (tmp_path / f"peritheos/data/audits/{material}.audit.json").write_bytes(
+        plan.files[1]
+    )
+    rows, failures = table(load_rows(ROOT, [material]), load_rows(tmp_path, [material]))
+    assert not failures
+    assert all(row["equal"] == "True" for row in rows)
 
 
 def test_migrated_bundled_material_recovers_its_pre_split_file(tmp_path):
