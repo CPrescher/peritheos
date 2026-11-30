@@ -14,6 +14,7 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 
 from peritheos import Material, get_material_document
+from peritheos._eosmat_audit import data_span
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs/data/takemura-2008-gold-reproduction.json"
@@ -175,7 +176,9 @@ def ledger_outcome(record):
         "observations": report["observations"],
         "selection": "all 86 observed rows; no exclusions",
         "observed_pressure_range_gpa": branch["observed_pressure_range_gpa"],
-        "experimental_pressure_range_gpa": record["experimental_pressure_range_gpa"],
+        "experimental_pressure_range_gpa": data_span(
+            record, "experimental_pressure_range_gpa"
+        ),
         "observed_volume_range": report["observed_cell_volume_range_angstrom3"],
         "observed_temperature_range_k": None,
         "columns": {

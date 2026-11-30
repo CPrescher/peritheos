@@ -147,6 +147,7 @@ from scripts.split_eosmat_audits import (  # noqa: E402
     LAYOUTS,
     RECEIPT,
     REVISED_DEFAULT_FLAGS,
+    SINGLE_RANGE,
     pre_split_bytes,
     receipt_text,
     recover_pre_split,
@@ -2314,6 +2315,12 @@ def _revised_binding(
             for key in ("added_check", "superseded_record_text"):
                 if key in result:
                     result[key] = [i for i in result[key] if i != index]
+            if SINGLE_RANGE in result:
+                result[SINGLE_RANGE] = [
+                    e for e in result[SINGLE_RANGE] if e[0] != index
+                ]
+                if not result[SINGLE_RANGE]:
+                    del result[SINGLE_RANGE]
             if "check_text" in result:
                 result["check_text"] = [
                     e for e in result["check_text"] if e[0] != index

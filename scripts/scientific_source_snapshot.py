@@ -38,6 +38,15 @@ RECORD_FIELDS = (
 def _record_fields(record: dict, entry: dict) -> dict:
     """Snapshot fields of one record; ``thermal.notes`` at its stored original."""
     fields = {key: record.get(key) for key in RECORD_FIELDS}
+    # A record in the single-range form keeps its data span in the audit
+    # block range_evidence; it is the same value the legacy fields held.
+    evidence = entry.get("range_evidence", {})
+    for name, legacy in (
+        ("data_pressure_gpa", "experimental_pressure_range_gpa"),
+        ("data_temperature_k", "experimental_temperature_range_k"),
+    ):
+        if fields[legacy] is None and name in evidence:
+            fields[legacy] = copy.deepcopy(evidence[name])
     original = entry.get("superseded_record_text", {})
     if "thermal_notes" in original and isinstance(fields["thermal"], dict):
         thermal = copy.deepcopy(fields["thermal"])

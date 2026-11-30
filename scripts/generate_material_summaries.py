@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import quote
 
 from peritheos import list_materials
-from peritheos._eosmat_audit import check_block
+from peritheos._eosmat_audit import RANGE_EVIDENCE_LEGACY, check_block
 from peritheos._overview import error_convention_text
 from peritheos.eosmat import convert_eosmat, load_eosmat
 
@@ -423,6 +423,17 @@ def render_material(
         )
     for record in records:
         rid = record["identifier"]
+        # A record in the single-range form keeps its data span in the audit
+        # block range_evidence; show it as the legacy fields were shown.
+        evidence = record.get("range_evidence") or {}
+        record = {
+            **record,
+            **{
+                legacy: evidence[name]
+                for name, legacy in RANGE_EVIDENCE_LEGACY.items()
+                if name in evidence and legacy not in record
+            },
+        }
         lines.extend(
             [
                 f'<a id="record-{rid}"></a>',

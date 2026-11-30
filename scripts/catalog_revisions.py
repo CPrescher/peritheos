@@ -363,7 +363,13 @@ def read_path(record: dict, path: list[str]) -> Any:
 
 #: Key order of a ``validity`` object. A bound added to an existing object is
 #: inserted at its place in this order (before ``notes``), not appended.
-VALIDITY_ORDER = ("pressure_gpa", "temperature_k", "volume_ratio", "notes")
+VALIDITY_ORDER = (
+    "pressure_gpa",
+    "temperature_k",
+    "volume_ratio",
+    "pressure_basis",
+    "notes",
+)
 #: Key order of a parameter object (``parameters.<name>`` and
 #: ``thermal.parameters.<name>``). Every bundled parameter object stores its
 #: keys in this order (tests/test_catalog_revisions.py asserts it), so a field

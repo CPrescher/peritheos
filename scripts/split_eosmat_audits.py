@@ -108,6 +108,8 @@ from peritheos._eosmat_audit import (  # noqa: E402
     GENERIC_QUALIFICATIONS,
     GENERIC_VALIDATION_NOTES,
     MATERIAL_AUDIT_KEY,
+    RANGE_EVIDENCE_KEY,
+    RANGE_EVIDENCE_LEGACY,
     SUPERSEDED_DATASET_TEXT_FIELDS,
     SUPERSEDED_SOURCE_TEXT_FIELDS,
     SUPERSEDED_TEXT_FIELDS,
@@ -153,6 +155,54 @@ _DEFAULT_FLAGS = ("default", "default_for")
 #: reference while ``set_default`` catalog revisions make them differ from the
 #: split-time ``default_flags`` (``scripts/catalog_revisions.py``).
 REVISED_DEFAULT_FLAGS = "revised_default_flags"
+#: Binding key of the single-range migration (scripts/migrate_single_range.py):
+#: ``[index, entry]`` per migrated record, ``entry`` holding ``created: true``
+#: when ``validity`` was made from the legacy ranges and ``dropped`` with the
+#: validity bounds it removed (the temperature of a non-thermal record).
+SINGLE_RANGE = "single_range"
+#: Order of the keys of a ``validity`` object (scripts/catalog_revisions.py).
+_VALIDITY_ORDER = ("pressure_gpa", "temperature_k", "volume_ratio", "notes")
+
+
+def restore_single_range(record: dict, entry: Mapping[str, Any]) -> None:
+    """Undo the single-range migration of one complete inline record.
+
+    The record's ``range_evidence`` block gives back the legacy
+    ``experimental_pressure_range_gpa``, ``experimental_temperature_range_k``
+    and ``pressure_range_status``; ``validity.pressure_basis`` returns to
+    ``pressure_range_status``. A bound the migration created from a legacy
+    range is removed while it still equals that range; a dropped bound is put
+    back. The ``validity`` keys return to their canonical order.
+    """
+    evidence = record.pop(RANGE_EVIDENCE_KEY, None) or {}
+    validity = record.get("validity")
+    values = dict(validity) if isinstance(validity, Mapping) else None
+    basis = values.pop("pressure_basis", None) if values is not None else None
+    if basis is None:
+        basis = evidence.get("pressure_basis")
+    if entry.get("created") and values is not None:
+        for bound, name in (
+            ("pressure_gpa", "data_pressure_gpa"),
+            ("temperature_k", "data_temperature_k"),
+        ):
+            if bound in values and values[bound] == evidence.get(name):
+                del values[bound]
+        if not values:
+            values = None
+    for bound, value in entry.get("dropped", {}).items():
+        values = {} if values is None else values
+        values[bound] = copy.deepcopy(value)
+    if values is None:
+        record.pop("validity", None)
+    else:
+        record["validity"] = {
+            **{key: values[key] for key in _VALIDITY_ORDER if key in values},
+            **{key: values[key] for key in values if key not in _VALIDITY_ORDER},
+        }
+    for name, legacy in RANGE_EVIDENCE_LEGACY.items():
+        value = basis if name == "pressure_basis" else evidence.get(name)
+        if value is not None:
+            record[legacy] = copy.deepcopy(value)
 
 
 def _render(document: dict, binding: dict) -> bytes:
@@ -471,6 +521,9 @@ def restore_check_text(
 def restore(document: dict, binding: dict) -> dict:
     """Undo the split changes listed in one material's receipt binding.
 
+    ``single_range`` entries (``[index, entry]``) undo the single-range
+    migration first (:func:`restore_single_range`).
+
     ``superseded_material_text`` (``true``) marks a material whose top-level
     notes were revised after the split, and ``superseded_record_text`` names
     records whose free text was; their stored originals are restored and the
@@ -494,6 +547,9 @@ def restore(document: dict, binding: dict) -> dict:
     """
     result = copy.deepcopy(document)
     records = result["eos_records"]
+    # The single-range migration is the latest layer; undo it first.
+    for index, entry in binding.get(SINGLE_RANGE, []):
+        restore_single_range(records[index], entry)
     if binding.get(MATERIAL_AUDIT_KEY):
         restore_material_text(result)
     for index in binding.get("superseded_record_text", []):
@@ -731,6 +787,10 @@ def pre_split_view(
             return None
         return record.get("evidence", record)
 
+    for index, entry in binding.get(SINGLE_RANGE, []):
+        record = records.get(order[index])
+        if record is not None:
+            restore_single_range(record, entry)
     if binding.get(MATERIAL_AUDIT_KEY) and MATERIAL_AUDIT_KEY in result:
         restore_material_text(result)
     for index in binding.get("superseded_record_text", []):
@@ -1193,6 +1253,52 @@ def statement_corrections_receipt(
         files,
         _set_statement_corrections,
         ("statement_correction_revision", STATEMENT_CORRECTION_REVISION),
+    )
+
+
+SINGLE_RANGE_REVISION = (
+    "The single-range migration (scripts/migrate_single_range.py) states one "
+    "range per record: validity. The legacy experimental_pressure_range_gpa and "
+    "experimental_temperature_range_k move verbatim to the record's sidecar "
+    "range_evidence block (data_pressure_gpa, data_temperature_k), "
+    "pressure_range_status to validity.pressure_basis where it describes "
+    "validity.pressure_gpa and to range_evidence.pressure_basis otherwise. A "
+    "binding's single_range lists [index, entry] per migrated record: created "
+    "(validity made from the legacy ranges) and dropped (validity bounds "
+    "removed: the temperature of a non-thermal record, which accepts only "
+    "temperature_ref). Recovery undoes it first. after_record_sha256 and "
+    "after_audit_sha256 bind the migrated files; before_sha256 values are "
+    "unchanged."
+)
+
+
+def _set_single_range(binding: dict, entries: list) -> None:
+    if entries:
+        binding[SINGLE_RANGE] = sorted(
+            [[index, dict(entry)] for index, entry in entries],
+            key=lambda item: item[0],
+        )
+    else:
+        binding.pop(SINGLE_RANGE, None)
+
+
+def single_range_receipt(
+    receipt: dict,
+    revised: Mapping[str, list],
+    files: Mapping[str, tuple[bytes, bytes]],
+) -> dict | None:
+    """``receipt`` binding single-range migrated files, verified in memory.
+
+    ``revised`` maps a material to its complete list of ``[index, entry]``
+    pairs; ``files`` to its migrated record and sidecar bytes. Every pre-split
+    file (or revised pre-split reference) must still be recovered exactly.
+    """
+    return _revised_receipt(
+        receipt,
+        revised,
+        files,
+        _set_single_range,
+        ("single_range_revision", SINGLE_RANGE_REVISION),
     )
 
 
