@@ -168,6 +168,11 @@ jobs:
       - name: Check Python typing
         run: uv run --frozen mypy
 
+      # Scripts and tests run on Python 3.9 in the full matrix only; find any
+      # 3.10+ standard-library API (e.g. zip(strict=...)) in them here.
+      - name: Check scripts and tests for Python 3.10+ APIs
+        run: uv run --frozen python scripts/check_minimum_python_api.py
+
   docs:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full)
     name: Build documentation

@@ -21,13 +21,18 @@ Run the same checks used by continuous integration:
 uv run ruff check .
 uv run ruff format --check .
 uv run --python 3.9 mypy
+uv run --python 3.9 python scripts/check_minimum_python_api.py
 uv run pytest -q -W error --cov --cov-report=term-missing
 uv run --group docs mkdocs build --strict
 ```
 
 Routine GitHub Actions runs four jobs: the core Python 3.13 compatibility
 suite, stable Rust tests/formatting/Clippy, Python lint/format checks, and
-the minimum-Python typing check.
+the minimum-Python typing check. That job also runs
+`scripts/check_minimum_python_api.py` (repository only), which reports
+standard-library calls in `scripts`, `tests` and `benchmarks` that Python 3.9
+lacks, such as `zip(..., strict=True)`: the package supports 3.9, but those
+files otherwise run on 3.9 only in the full matrix.
 The complete suite, Python/Rust coverage, documentation, dependency policy,
 packaging and broader compatibility matrix run weekly or on manual request.
 Before a release,
