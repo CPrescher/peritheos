@@ -1915,6 +1915,231 @@ def test_an_added_record_is_validated_like_a_change(pristine):
             tool.plan_revision(request, pristine, derived=False)
 
 
+def single_range_add_request(root: Path, revision: str = "t-add-single") -> dict:
+    """:func:`add_request` with its range in the single-range form."""
+    request = add_request(root, revision)
+    record = request["record"]
+    pressure = record.pop("experimental_pressure_range_gpa")
+    temperature = record.pop("experimental_temperature_range_k")
+    record["validity"] = {
+        "pressure_gpa": pressure,
+        "temperature_k": temperature,
+        "pressure_basis": "reported_exactly",
+    }
+    record["range_evidence"] = {"data_pressure_gpa": pressure}
+    return request
+
+
+def test_add_record_takes_the_single_range_form_and_undoes_exactly(repo):
+    before = _tree(repo)
+    request = single_range_add_request(repo)
+    identifier = request["record"]["identifier"]
+    apply(repo, request)
+    assert_history(repo, [SIDERITE])
+    record = _record(repo, SIDERITE, identifier)
+    assert record["validity"] == request["record"]["validity"]
+    assert not set(RANGE_FIELDS.values()) & set(record)
+    assert "range_evidence" not in record
+    sidecar = json.loads(
+        (repo / f"peritheos/data/audits/{SIDERITE}.audit.json").read_bytes()
+    )
+    assert sidecar["records"][identifier]["range_evidence"] == {
+        "data_pressure_gpa": [0.0, 33.01]
+    }
+    undo(repo, request["id"])
+    assert _tree(repo) == before
+
+
+@pytest.mark.parametrize(
+    ("edit", "reason"),
+    [
+        # Mixed forms.
+        (
+            lambda r: r.update(experimental_pressure_range_gpa=[0.0, 33.01]),
+            "mixed range forms",
+        ),
+        (
+            lambda r: (
+                r.pop("range_evidence"),
+                r["validity"].pop("pressure_basis"),
+                r.update(pressure_range_status="reported_exactly"),
+            ),
+            "legacy range form needs",
+        ),
+        # No range stated.
+        (lambda r: r["validity"].pop("pressure_gpa"), "states its range"),
+        (lambda r: r.pop("validity"), "states its range"),
+        # Temperature rules of the single-range form.
+        (lambda r: r["validity"].update(temperature_k=[400.0, 1673.0]), "outside"),
+        (
+            lambda r: (
+                r.pop("thermal"),
+                r["validity"].update(temperature_k=[300.0, 300.0]),
+            ),
+            "accepts only temperature_ref",
+        ),
+    ],
+)
+def test_a_single_range_record_is_refused_where_its_range_is_unclear(
+    pristine, edit, reason
+):
+    request = single_range_add_request(pristine)
+    edit(request["record"])
+    with pytest.raises(tool.Refused, match=reason):
+        tool.plan_revision(request, pristine, derived=False)
+
+
+#: A thermal record whose validity the single-range migration creates from
+#: its legacy ranges, with pressure_range_status moving into validity.
+CREATED = ("thorianite", "thorianite_chidester_2018_bm3_linear_thermal")
+
+
+def _migrated(root: Path, material: str) -> None:
+    """Run the single-range migration on one material of a repository copy."""
+    from scripts.migrate_single_range import migrate
+
+    report = migrate(root, materials=[material], generators=False)
+    assert report["migrated_materials"] == [material]
+
+
+def _single_range_entry(root: Path, material: str, identifier: str) -> dict:
+    binding = json.loads((root / RECEIPT_PATH).read_bytes())["materials"][material]
+    index = [r["identifier"] for r in _records(root, material)].index(identifier)
+    return dict(binding["single_range"])[index]
+
+
+def test_a_bound_of_a_migration_created_validity_is_revised_and_undone(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    validity = _record(repo, material, identifier)["validity"]
+    assert _single_range_entry(repo, material, identifier) == {"created": True}
+    reference = json.loads(pre_split_bytes(material, root=repo))
+    original = next(
+        r for r in reference["eos_records"] if r["identifier"] == identifier
+    )
+    assert "validity" not in original
+    before = _tree(repo)
+    pressure = [validity["pressure_gpa"][0], validity["pressure_gpa"][1] + 2]
+    request = set_request(
+        "t-created",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "pressure_gpa"],
+                validity["pressure_gpa"],
+                pressure,
+            ),
+            change(identifier, ["validity", "volume_ratio"], ABSENT, [0.8, 1.0]),
+        ],
+    )
+    apply(repo, request)
+    assert_history(repo, [material])
+    # Recovery keeps the revised object whole.
+    assert _single_range_entry(repo, material, identifier) == {}
+    revised = next(
+        r
+        for r in json.loads(pre_split_bytes(material, root=repo))["eos_records"]
+        if r["identifier"] == identifier
+    )
+    # The reference states the record file's enforced range; its legacy
+    # fields keep their values.
+    assert revised["validity"] == {
+        "pressure_gpa": pressure,
+        "temperature_k": validity["temperature_k"],
+        "volume_ratio": [0.8, 1.0],
+    }
+    assert {k: v for k, v in revised.items() if k != "validity"} == original
+    # pressure_basis now describes the data span, not the revised bound.
+    assert "pressure_basis" not in _record(repo, material, identifier)["validity"]
+    sidecar = json.loads(
+        (repo / f"peritheos/data/audits/{material}.audit.json").read_bytes()
+    )
+    evidence = sidecar["records"][identifier]["range_evidence"]
+    assert evidence["pressure_basis"] == validity["pressure_basis"]
+    assert evidence["data_pressure_gpa"] == validity["pressure_gpa"]
+    forward = read_ledger(repo)["revisions"][-1]["forward"]
+    assert forward[0]["single_range"] == {"before": {"created": True}, "after": {}}
+    assert forward[0]["reference"]["path"] == ["validity"]
+    assert [o["path"] for o in forward[1:]] == [
+        ["validity", "volume_ratio"],
+        ["validity", "pressure_basis"],
+        ["range_evidence", "pressure_basis"],
+    ]
+    assert all(o["reference"] is None for o in forward[1:])
+    # The bound set back to the data span takes pressure_basis back; the
+    # object, no longer created, stays in the reference.
+    back = set_request(
+        "t-created-back",
+        material,
+        [
+            change(
+                identifier,
+                ["validity", "pressure_gpa"],
+                pressure,
+                validity["pressure_gpa"],
+            )
+        ],
+    )
+    apply(repo, back)
+    assert_history(repo, [material])
+    assert (
+        _record(repo, material, identifier)["validity"]["pressure_basis"]
+        == (validity["pressure_basis"])
+    )
+    assert "single_range" not in read_ledger(repo)["revisions"][-1]["forward"][0]
+    undo(repo, "t-created-back")
+    undo(repo, "t-created")
+    assert _tree(repo) == before
+
+
+def test_a_note_on_a_migration_created_validity_keeps_the_reference(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    reference = pre_split_bytes(material, root=repo)
+    note = ["Mechanism test note."]
+    plan = plan_record_text(
+        {
+            material: {
+                identifier: {
+                    "before": {"validity_notes": None},
+                    "after": {"validity_notes": note},
+                }
+            }
+        },
+        {},
+        root=repo,
+    )
+    assert not plan.refusals, plan.refusals
+    apply_record_text(plan, "2026-11-20", repo)
+    assert _record(repo, material, identifier)["validity"]["notes"] == note
+    assert pre_split_bytes(material, root=repo) == reference
+    assert verify_catalog(repo)
+    # A bound revised after the note: the reference gains the object without
+    # the note (its stored original is none), and the undo is exact.
+    before = _tree(repo)
+    validity = _record(repo, material, identifier)["validity"]
+    request = set_request(
+        "t-created-note",
+        material,
+        [change(identifier, ["validity", "volume_ratio"], ABSENT, [0.8, 1.0])],
+    )
+    apply(repo, request)
+    assert_history(repo, [material])
+    revised = next(
+        r
+        for r in json.loads(pre_split_bytes(material, root=repo))["eos_records"]
+        if r["identifier"] == identifier
+    )
+    assert revised["validity"] == {
+        "pressure_gpa": validity["pressure_gpa"],
+        "temperature_k": validity["temperature_k"],
+        "volume_ratio": [0.8, 1.0],
+    }
+    undo(repo, "t-created-note")
+    assert _tree(repo) == before
+
+
 def test_removing_or_emptying_validity_is_refused(pristine):
     for material in sorted(
         p.stem for p in (pristine / "peritheos/data/materials").glob("*.eosmat")

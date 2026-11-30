@@ -537,6 +537,21 @@ is not refused; the dry run says when the changed bound no longer contains the
 experimental range. A bound cannot be removed by a request, and an existing
 object cannot be removed or emptied; undo removes what the revision added.
 
+After the single-range migration (`scripts/migrate_single_range.py`) a
+record's `validity` may have been made from its former experimental ranges;
+its audit-split binding entry says so (`created`). Its bounds are changed or
+added like any other. The revision also gives the record's pre-split
+reference a `validity` object, the one the revised files state, and clears
+`created`, so the reference keeps stating the enforced range; undo removes the
+object again and restores `created`. A `validity.notes` text on such a record
+is written with `scripts/apply_record_text.py` as on any record.
+`pressure_basis` stays where the migration puts it: a changed
+`validity.pressure_gpa` that no longer equals the data span
+(`range_evidence.data_pressure_gpa` in the sidecar) moves
+`validity.pressure_basis` to `range_evidence.pressure_basis`, where it
+describes the data span, and a bound set back to the data span moves it back.
+The revision records the move, and undo reverses it.
+
 `volume_basis.molar_mass_g_mol` is a convenience value stating the amount of
 material behind each volume, not a published coefficient: it is not
 interpreted except on Hugoniot records, where V0, `rho0` and M must agree
@@ -582,8 +597,14 @@ An added record uses `"kind": "add_record"` and `"record"` instead of
 without `check`, with these blocks (unknown keys are refused):
 
 - `identifier` (unused anywhere in the catalog), `label`, `model`,
-  `parameters`, `reference`, `determination_method`, `record_kind`,
-  `experimental_pressure_range_gpa` and `experimental_temperature_range_k`;
+  `parameters`, `reference`, `determination_method` and `record_kind`;
+- its range in one of two forms, not mixed: the single-range form, a
+  `validity` object with `pressure_gpa` (and `temperature_k` on a thermal
+  record, containing `temperature_ref`; an isothermal or Hugoniot record
+  states none), optionally `pressure_basis`, and optionally the data span as
+  `range_evidence` (written to the audit sidecar); or the legacy form,
+  `experimental_pressure_range_gpa` and `experimental_temperature_range_k`
+  (optionally with `pressure_range_status` and a `validity` object);
 - `pressure_calibration` with `status` (`resolved`, `partially_resolved`,
   `not_applicable` or `unresolved`), `methods`, `recalculation.status` and
   `audit_date`;

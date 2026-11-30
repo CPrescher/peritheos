@@ -39,7 +39,9 @@ All notable changes to Peritheos are documented here. The project follows
   bundled records to the single range without changing enforcement (bound in
   the audit-split receipt as `single_range`), and
   `scripts/check_single_range.py`, which compares every record's enforced
-  range in two catalogs.
+  range in two catalogs. `scripts/apply_catalog_revision.py` adds records in
+  the single-range form (or the legacy form, not mixed) and revises the
+  bounds of a `validity` the migration created, exactly undoably.
 
 - Standardize file errors to their parameter units and covariance entries to
   the product of their parameter units. V5 uses the existing readable native
