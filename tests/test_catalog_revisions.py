@@ -9,7 +9,6 @@ records written here are mechanism fixtures, not curated scientific claims.
 from __future__ import annotations
 
 import copy
-import functools
 import hashlib
 import json
 import os
@@ -259,10 +258,18 @@ def undo(root, identifier, derived=False):
     return plan
 
 
-@functools.lru_cache(maxsize=None)
+_AT_REVISION: dict[str, bytes] = {}
+
+
 def _read_at_revision(relative):
     # A file at a fixed commit never changes; one git call per file per run.
-    return _git_file(DEFAULT_REVISION, relative, ROOT)
+    # A failed read (None) is not kept, so a transient git failure is retried.
+    if relative not in _AT_REVISION:
+        data = _git_file(DEFAULT_REVISION, relative, ROOT)
+        if data is None:
+            return None
+        _AT_REVISION[relative] = data
+    return _AT_REVISION[relative]
 
 
 # A shallow checkout (the routine CI job) does not hold the commit the record
@@ -525,9 +532,14 @@ _SHARED_PLANS: list[Path] = []
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _shared_plans(tmp_path_factory):
+def _shared_plans(request, tmp_path_factory):
     base = tmp_path_factory.getbasetemp()
-    shared = base.parent if os.environ.get("PYTEST_XDIST_WORKER") else base
+    # Only a real xdist worker shares its parent: the run's base temporary
+    # directory, made fresh for each run. Anywhere else (no workers, or a
+    # nested run that merely inherited PYTEST_XDIST_WORKER) the answers stay
+    # in this session's own temporary directory.
+    worker = getattr(request.config, "workerinput", {}).get("workerid")
+    shared = base.parent if worker is not None and base.name == worker else base
     directory = shared / "candidate-plans"
     directory.mkdir(exist_ok=True)
     _SHARED_PLANS[:] = [directory]
