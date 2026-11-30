@@ -353,7 +353,6 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[30, 330\]
     - **Temperature k:** \[300, 300\]
@@ -445,9 +444,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[53.7, 304.4\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[53.7, 304.4\]
     - **Temperature k:** \[300, 300\]
@@ -541,9 +538,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[53.7, 304.4\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[53.7, 304.4\]
     - **Temperature k:** \[300, 300\]
@@ -639,9 +634,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54, 301.8\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54, 301.8\]
     - **Temperature k:** \[300, 300\]
@@ -737,9 +730,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54, 301.8\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54, 301.8\]
     - **Temperature k:** \[300, 300\]
@@ -835,9 +826,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54.7, 313.8\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54.7, 313.8\]
     - **Temperature k:** \[300, 300\]
@@ -933,9 +922,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54.7, 313.8\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54.7, 313.8\]
     - **Temperature k:** \[300, 300\]
@@ -1031,9 +1018,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_bm3]
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54.5, 333.1\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54.5, 333.1\]
     - **Temperature k:** \[300, 300\]
@@ -1128,9 +1113,7 @@ Published pressure-scale alternative of [nacl\_b2\_sakai\_2011\_matsui\_pt\_vine
     - **Locator:** 084912
     - **DOI:** 10.1063/1.3573393
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[54.5, 333.1\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[54.5, 333.1\]
     - **Temperature k:** \[300, 300\]
@@ -1348,9 +1331,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 9182-9186
     - **DOI:** 10.1073/pnas.0609013104
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[31.46241121667742, 107.53915690434465\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[300.0, 1000.0\]
 - **Validity:**
     - **Pressure gpa:** \[31.46241121667742, 107.53915690434465\]
     - **Temperature k:** \[300.0, 1000.0\]

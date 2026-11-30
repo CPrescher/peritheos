@@ -434,6 +434,15 @@ def render_material(
                 if name in evidence and legacy not in record
             },
         }
+        # The range is shown once: a data span equal to the stated range is
+        # left out, so "Reported ... coverage" appears only where it differs.
+        validity = record.get("validity") or {}
+        for legacy, bound in (
+            ("experimental_pressure_range_gpa", "pressure_gpa"),
+            ("experimental_temperature_range_k", "temperature_k"),
+        ):
+            if legacy in record and record[legacy] == validity.get(bound):
+                record = {k: v for k, v in record.items() if k != legacy}
         lines.extend(
             [
                 f'<a id="record-{rid}"></a>',

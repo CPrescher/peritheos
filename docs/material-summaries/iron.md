@@ -402,7 +402,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[17.0, 204.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[17.0, 204.0\]
@@ -486,7 +485,6 @@ Published pressure-scale alternative of [iron\_dewaele\_2019\_mao\_vinet](#recor
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[17.0, 204.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[17.0, 204.0\]
@@ -575,7 +573,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 221
     - **DOI:** 10.3390/cryst15030221
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[10.7, 1374.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[10.7, 1374.0\]
@@ -705,7 +702,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 221
     - **DOI:** 10.3390/cryst15030221
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[10.7, 1374.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[10.7, 1374.0\]
@@ -835,7 +831,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 221
     - **DOI:** 10.3390/cryst15030221
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[10.7, 1374.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[10.7, 1374.0\]
@@ -1093,9 +1088,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 6837–6843
     - **DOI:** 10.1002/2016GL069456
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[18.72, 204.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[18.72, 204.6\]
     - **Temperature k:** \[300, 300\]
@@ -1194,9 +1187,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 6837–6843
     - **DOI:** 10.1002/2016GL069456
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[18.72, 204.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[18.72, 204.6\]
     - **Temperature k:** \[300, 300\]
@@ -1302,9 +1293,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 6837–6843
     - **DOI:** 10.1002/2016GL069456
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[53.96, 99.69\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[1208, 1795\]
 - **Validity:**
     - **Pressure gpa:** \[53.96, 99.69\]
     - **Temperature k:** \[1208, 1795\]
@@ -1408,9 +1397,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1499,9 +1486,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1590,9 +1575,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1681,9 +1664,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1772,9 +1753,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1863,9 +1842,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 279.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 279.2\]
     - **Temperature k:** \[300, 300\]
@@ -1956,9 +1933,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_bm3](#record-iro
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2050,9 +2025,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_vinet](#record-i
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2144,9 +2117,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_bm3](#record-iro
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2238,9 +2209,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_vinet](#record-i
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2332,9 +2301,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_bm3](#record-iro
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 299.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 299.0\]
     - **Temperature k:** \[300, 300\]
@@ -2425,9 +2392,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_vinet](#record-i
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 299.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 299.0\]
     - **Temperature k:** \[300, 300\]
@@ -2518,9 +2483,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_bm3](#record-iro
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2612,9 +2575,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_vinet](#record-i
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_qualitatively
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2706,9 +2667,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_bm3](#record-iro
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2799,9 +2758,7 @@ Published pressure-scale alternative of [iron\_sakai\_2014\_p1\_vinet](#record-i
     - **Source:** Physics of the Earth and Planetary Interiors 228, 114–126
     - **DOI:** 10.1016/j.pepi.2013.12.010
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[24.2, 304.7\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[24.2, 304.7\]
     - **Temperature k:** \[300, 300\]
@@ -2900,9 +2857,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Geophysical Research Letters 39, L20308
     - **DOI:** 10.1029/2012GL053540
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[19.8, 82.9\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 1900\]
 - **Validity:**
     - **Pressure gpa:** \[19.8, 82.9\]
     - **Temperature k:** \[300, 1900\]
@@ -3020,9 +2975,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Source:** Geophysical Research Letters 39, L20308
     - **DOI:** 10.1029/2012GL053540
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[19.8, 82.9\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 1900\]
 - **Validity:**
     - **Pressure gpa:** \[19.8, 82.9\]
     - **Temperature k:** \[300, 1900\]
@@ -3136,9 +3089,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Source:** Physical Review Letters 84, 1720–1723
     - **DOI:** 10.1103/PhysRevLett.84.1720
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[18, 305\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 1700\]
 - **Validity:**
     - **Pressure gpa:** \[18, 305\]
     - **Temperature k:** \[300, 1700\]
@@ -3243,9 +3194,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Physical Review Letters 97, 215504
     - **DOI:** 10.1103/PhysRevLett.97.215504
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[17, 197\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[17, 197\]
     - **Temperature k:** \[300, 300\]
@@ -3338,9 +3287,7 @@ Automatic selection for hugoniot calculations.
     - **Source:** Journal of Applied Physics 88, 5496–5498
     - **DOI:** 10.1063/1.1319320
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[39.6, 191.8\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[39.6, 191.8\]
     - **Temperature k:** \[300, 300\]
@@ -3807,9 +3754,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 100
     - **DOI:** 10.3390/min10020100
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[10.7, 129.3071497589813\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[298.0, 3399.0\]
 - **Validity:**
     - **Pressure gpa:** \[10.7, 129.3071497589813\]
     - **Temperature k:** \[298.0, 3399.0\]

@@ -83,9 +83,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** L15608
     - **DOI:** 10.1029/2004GL020213
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.37, 39.97\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.37, 39.97\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -214,9 +212,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** L15608
     - **DOI:** 10.1029/2004GL020213
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.37, 39.97\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.37, 39.97\]
     - **Temperature k:** \[300.0, 300.0\]

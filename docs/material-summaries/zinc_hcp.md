@@ -84,7 +84,6 @@ Automatic selection for equilibrium calculations.
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 157.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 157.0\]
@@ -174,7 +173,6 @@ Published pressure-scale alternative of [zinc\_hcp\_dewaele\_2019\_mao\_vinet](#
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 157.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 157.0\]

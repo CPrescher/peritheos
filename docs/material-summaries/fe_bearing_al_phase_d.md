@@ -86,7 +86,6 @@ Automatic selection for equilibrium calculations.
 - **Reference temperature (K):** 293.0
 - **Reported pressure coverage (GPa):** \[0.35, 37.92\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[291.0, 295.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 38.0\]
     - **Temperature k:** \[291.0, 295.0\]
@@ -193,7 +192,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/fe_
 - **Reference temperature (K):** 293.0
 - **Reported pressure coverage (GPa):** \[0.35, 37.92\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[291.0, 295.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 38.0\]
     - **Temperature k:** \[291.0, 295.0\]

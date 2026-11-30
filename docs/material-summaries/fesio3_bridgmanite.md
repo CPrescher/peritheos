@@ -82,7 +82,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 140102(R)
     - **DOI:** 10.1103/PhysRevB.90.140102
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[-10.0, 150.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-10.0, 150.0\]
@@ -205,9 +204,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 1901-1920
     - **DOI:** 10.1093/petrology/egt035
 - **Reference temperature (K):** 298.15
-- **Reported pressure coverage (GPa):** \[0.0001, 30.0\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[298.15, 298.15\]
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 30.0\]
     - **Temperature k:** \[298.15, 298.15\]

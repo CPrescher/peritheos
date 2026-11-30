@@ -81,7 +81,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** L14303
     - **DOI:** 10.1029/2005GL023192
 - **Reference temperature (K):** 0
-- **Reported pressure coverage (GPa):** \[-8.55476541, 205.91219499\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-8.55476541, 205.91219499\]

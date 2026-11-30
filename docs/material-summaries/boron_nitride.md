@@ -169,8 +169,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/bor
     - **Locator:** 214104
     - **DOI:** 10.1103/PhysRevB.75.214104
 - **Reference temperature (K):** 295.0
-- **Reported pressure coverage (GPa):** \[0.0, 162.5\]
-- **Reported temperature coverage (K):** \[295.0, 948.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 162.5\]
     - **Temperature k:** \[295.0, 948.0\]

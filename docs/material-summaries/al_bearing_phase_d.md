@@ -82,9 +82,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** e2020GL088877
     - **DOI:** 10.1029/2020GL088877
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 20.53\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 20.53\]
     - **Temperature k:** \[300.0, 300.0\]

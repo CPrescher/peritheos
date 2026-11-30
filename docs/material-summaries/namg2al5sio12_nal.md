@@ -82,9 +82,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 305-314
     - **DOI:** 10.2138/am.2012.3915
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 50.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0.0, 0.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 50.0\]
     - **Temperature k:** \[0.0, 0.0\]

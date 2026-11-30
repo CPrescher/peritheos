@@ -272,7 +272,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 144.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 144.0\]
@@ -361,7 +360,6 @@ Published pressure-scale alternative of [rhenium\_dewaele\_2019\_mao\_vinet](#re
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 144.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 144.0\]
@@ -451,7 +449,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Details:** Issue 2; published online 7 March 2018
     - **DOI:** 10.1080/08957959.2018.1448082
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[130.0, 310.0\]
 - **Coverage provenance:** reported\_qualitatively
 - **Validity:**
     - **Pressure gpa:** \[130.0, 310.0\]

@@ -252,8 +252,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** e2023JB028026
     - **DOI:** 10.1029/2023JB028026
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 119.5\]
-- **Reported temperature coverage (K):** \[300.0, 2200.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 119.5\]
     - **Temperature k:** \[300.0, 2200.0\]

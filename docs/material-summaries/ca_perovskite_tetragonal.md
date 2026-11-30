@@ -91,7 +91,6 @@ Automatic selection for equilibrium calculations.
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[21.5, 199.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[30.0, 150.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -181,7 +180,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[0.0, 100.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[13.0, 100.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -265,7 +263,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
 - **Reference temperature (K):** 300.0
 - **Reported pressure coverage (GPa):** \[0.0, 100.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[13.0, 100.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -347,9 +344,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** L06306
     - **DOI:** 10.1029/2004GL022144
 - **Reference temperature (K):** 0
-- **Reported pressure coverage (GPa):** \[0, 160\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0, 0\]
 - **Validity:**
     - **Pressure gpa:** \[0, 160\]
     - **Temperature k:** \[0, 0\]
@@ -439,9 +434,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** L06306
     - **DOI:** 10.1029/2004GL022144
 - **Reference temperature (K):** 0
-- **Reported pressure coverage (GPa):** \[0, 160\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0, 0\]
 - **Validity:**
     - **Pressure gpa:** \[0, 160\]
     - **Temperature k:** \[0, 0\]
@@ -533,9 +526,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 462-468
     - **DOI:** 10.2138/am-2018-6087
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[28.824, 62.477\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[28.824, 62.477\]
     - **Temperature k:** \[300.0, 300.0\]

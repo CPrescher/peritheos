@@ -177,7 +177,6 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 094112
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 153.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 153.0\]
@@ -448,7 +447,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 155.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 155.0\]
@@ -538,7 +536,6 @@ Published pressure-scale alternative of [tungsten\_dewaele\_2019\_mao\_vinet](#r
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 155.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 155.0\]
@@ -628,7 +625,6 @@ Published pressure-scale alternative of [tungsten\_dewaele\_2004\_vinet\_2](#rec
     - **Source:** Physical Review B
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 144.3\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 144.3\]

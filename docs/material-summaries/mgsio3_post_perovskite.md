@@ -278,9 +278,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 475-478
     - **DOI:** 10.2138/am.2006.2118
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[116.1, 144.4\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[116.1, 144.4\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -398,9 +396,7 @@ Published pressure-scale alternative of [mgsio3\_post\_perovskite\_ono\_2006\_an
     - **Locator:** 475-478
     - **DOI:** 10.2138/am.2006.2118
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[111.5, 137.0\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[111.5, 137.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -514,9 +510,7 @@ Published pressure-scale alternative of [mgsio3\_post\_perovskite\_ono\_2006\_an
     - **Locator:** 475-478
     - **DOI:** 10.2138/am.2006.2118
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[121.4, 151.1\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[121.4, 151.1\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -635,7 +629,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** L14303
     - **DOI:** 10.1029/2005GL023192
 - **Reference temperature (K):** 0
-- **Reported pressure coverage (GPa):** \[-8.98923166, 218.08849812\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-8.98923166, 218.08849812\]
@@ -726,9 +719,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 054103
     - **DOI:** 10.1103/PhysRevB.106.054103
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 160.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 160.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -809,9 +800,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 054103
     - **DOI:** 10.1103/PhysRevB.106.054103
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 160.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 160.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -1117,9 +1106,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 315-324
     - **DOI:** 10.1142/S0217984910022391
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[0.0, 150.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0.0, 0.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 150.0\]
     - **Temperature k:** \[0.0, 0.0\]
@@ -1202,9 +1189,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Locator:** 172-189
     - **DOI:** 10.1016/j.rgg.2015.01.011
 - **Reference temperature (K):** 298.15
-- **Reported pressure coverage (GPa):** \[0.0, 130.0\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[298.15, 298.15\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 130.0\]
     - **Temperature k:** \[298.15, 298.15\]
@@ -1296,9 +1281,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 515-524
     - **DOI:** 10.1016/j.epsl.2007.10.036
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[114.5, 129.7\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 2330\]
 - **Validity:**
     - **Pressure gpa:** \[114.5, 129.7\]
     - **Temperature k:** \[300, 2330\]

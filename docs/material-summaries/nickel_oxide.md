@@ -207,7 +207,6 @@ Automatic selection for hugoniot calculations.
     - **DOI:** 10.1016/S0022-3697(98)00296-0
 - **Reported pressure coverage (GPa):** \[17.7, 147.6\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298.15, 298.15\]
 - **Validity:**
     - **Pressure gpa:** \[17.1, 147.7\]
     - **Temperature k:** \[298.15, 298.15\]

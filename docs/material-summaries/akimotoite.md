@@ -100,7 +100,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2267
     - **DOI:** 10.1029/2001JB000702
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[-11.0, 33.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-11.0, 33.0\]
@@ -188,9 +187,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2267
     - **DOI:** 10.1029/2001JB000702
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[-11.0, 33.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[300.0, 300.0\]
 - **Validity:**
     - **Pressure gpa:** \[-11.0, 33.0\]
     - **Temperature k:** \[300.0, 300.0\]
@@ -276,9 +273,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2267
     - **DOI:** 10.1029/2001JB000702
 - **Reference temperature (K):** 1000.0
-- **Reported pressure coverage (GPa):** \[-11.0, 33.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[1000.0, 1000.0\]
 - **Validity:**
     - **Pressure gpa:** \[-11.0, 33.0\]
     - **Temperature k:** \[1000.0, 1000.0\]
@@ -364,9 +359,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2267
     - **DOI:** 10.1029/2001JB000702
 - **Reference temperature (K):** 2000.0
-- **Reported pressure coverage (GPa):** \[-11.0, 33.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[2000.0, 2000.0\]
 - **Validity:**
     - **Pressure gpa:** \[-11.0, 33.0\]
     - **Temperature k:** \[2000.0, 2000.0\]
@@ -710,9 +703,7 @@ Reproduction: **disagrees** · [Reconstruction report](../reconstruction-reports
     - **Locator:** 172-189
     - **DOI:** 10.1016/j.rgg.2015.01.011
 - **Reference temperature (K):** 298.15
-- **Reported pressure coverage (GPa):** \[0.0, 130.0\]
 - **Coverage provenance:** reference\_parameterization
-- **Reported temperature coverage (K):** \[298.15, 298.15\]
 - **Validity:**
     - **Pressure gpa:** \[0.0, 130.0\]
     - **Temperature k:** \[298.15, 298.15\]
@@ -800,9 +791,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 57-80
     - **DOI:** 10.1016/j.pepi.2003.08.007
 - **Reference temperature (K):** 298
-- **Reported pressure coverage (GPa):** \[0, 16.2\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298, 298\]
 - **Validity:**
     - **Pressure gpa:** \[0, 16.2\]
     - **Temperature k:** \[298, 298\]
@@ -894,9 +883,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 57-80
     - **DOI:** 10.1016/j.pepi.2003.08.007
 - **Reference temperature (K):** 298
-- **Reported pressure coverage (GPa):** \[-0.05, 17.044\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298, 298\]
 - **Validity:**
     - **Pressure gpa:** \[-0.05, 17.044\]
     - **Temperature k:** \[298, 298\]
@@ -987,9 +974,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 97-105
     - **DOI:** 10.1016/j.pepi.2013.06.005
 - **Reference temperature (K):** 300
-- **Reported pressure coverage (GPa):** \[0, 25.02\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[300, 300\]
 - **Validity:**
     - **Pressure gpa:** \[0, 25.02\]
     - **Temperature k:** \[300, 300\]

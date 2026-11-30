@@ -86,7 +86,6 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Volume:** 103
     - **Locator:** 20813-20818
     - **DOI:** 10.1029/98JB01575
-- **Reported pressure coverage (GPa):** \[0.0, 33.4\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 33.4\]
@@ -197,7 +196,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 645-654
     - **DOI:** 10.1007/s00269-002-0275-1
 - **Reference temperature (K):** 300.15
-- **Reported pressure coverage (GPa):** \[0.0, 34.7\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 34.7\]
@@ -311,9 +309,7 @@ Automatic selection for equilibrium calculations.
     - **Locator:** 78-85
     - **DOI:** 10.1016/j.pepi.2008.07.046
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0001, 41.5\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298.0, 2400.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 41.5\]
     - **Temperature k:** \[298.0, 2400.0\]
@@ -461,9 +457,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 78-85
     - **DOI:** 10.1016/j.pepi.2008.07.046
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0001, 41.5\]
 - **Coverage provenance:** reported\_exactly
-- **Reported temperature coverage (K):** \[298.0, 2400.0\]
 - **Validity:**
     - **Pressure gpa:** \[0.0001, 41.5\]
     - **Temperature k:** \[298.0, 2400.0\]

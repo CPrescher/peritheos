@@ -172,7 +172,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Locator:** 094112
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 153.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 153.0\]
@@ -361,7 +360,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 155.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 155.0\]
@@ -451,7 +449,6 @@ Published pressure-scale alternative of [copper\_dewaele\_2019\_mao\_vinet](#rec
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 155.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 155.0\]
@@ -541,7 +538,6 @@ Published pressure-scale alternative of [copper\_dewaele\_2004\_vinet\_1](#recor
     - **Source:** Physical Review B
     - **DOI:** 10.1103/PhysRevB.70.094112
 - **Reference temperature (K):** 298.0
-- **Reported pressure coverage (GPa):** \[0.0, 144.3\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 144.3\]

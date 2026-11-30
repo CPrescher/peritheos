@@ -188,7 +188,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 - **Reference temperature (K):** 0.0
 - **Reported pressure coverage (GPa):** \[-6.4, 43.7\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0.0, 0.0\]
 - **Validity:**
     - **Pressure gpa:** \[-6.4, 15.0\]
     - **Temperature k:** \[0.0, 0.0\]
@@ -286,7 +285,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/pha
 - **Reference temperature (K):** 0.0
 - **Reported pressure coverage (GPa):** \[-11.3, 44.0\]
 - **Coverage provenance:** theoretical
-- **Reported temperature coverage (K):** \[0.0, 0.0\]
 - **Validity:**
     - **Pressure gpa:** \[15.0, 44.0\]
     - **Temperature k:** \[0.0, 0.0\]

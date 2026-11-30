@@ -262,7 +262,6 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 157.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 157.0\]
@@ -352,7 +351,6 @@ Published pressure-scale alternative of [nickel\_dewaele\_2019\_mao\_vinet](#rec
     - **Source:** Minerals
     - **DOI:** 10.3390/min9110684
 - **Reference temperature (K):** 300.0
-- **Reported pressure coverage (GPa):** \[0.0, 157.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
     - **Pressure gpa:** \[0.0, 157.0\]
@@ -445,7 +443,6 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/nic
     - **Locator:** 556-564
     - **DOI:** 10.1016/j.epsl.2009.07.022
 - **Reference temperature (K):** 295.0
-- **Reported pressure coverage (GPa):** \[2.336174779961698, 65.9\]
 - **Reported temperature coverage (K):** \[298.0, 2457.07\]
 - **Validity:**
     - **Pressure gpa:** \[2.336174779961698, 65.9\]
