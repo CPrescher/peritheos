@@ -533,6 +533,19 @@ def test_a_row_that_does_not_take_the_stored_values_is_refused(pristine):
 # mass, after which it no longer serves as an example of the bare case.
 
 ABSENT = catalog_revisions.ABSENT
+#: Tests of revisions that set the legacy experimental ranges, or create a
+#: validity on a record that still states them: there is no such bundled
+#: record once the catalog is in the single-range form, where a legacy field
+#: is refused (test_a_migrated_material_keeps_one_range_form).
+LEGACY_FORM = pytest.mark.skipif(
+    any(
+        "single_range" in binding
+        for binding in json.loads((ROOT / RECEIPT_PATH).read_bytes())[
+            "materials"
+        ].values()
+    ),
+    reason="the bundled catalog is in the single-range form",
+)
 RANGE_FIELDS = {
     "pressure_gpa": "experimental_pressure_range_gpa",
     "temperature_k": "experimental_temperature_range_k",
@@ -751,6 +764,7 @@ def molar_mass_request(root: Path, revision: str = "t-molar") -> dict:
     return set_request(revision, material, _molar_mass_changes(record))
 
 
+@LEGACY_FORM
 def test_bare_parameters_validity_and_molar_mass_undo_exactly(repo):
     before = _tree(repo)
     material, identifier, path, value = bare_parameter(repo)
@@ -853,6 +867,7 @@ def test_a_bare_parameter_keeps_its_published_value(pristine, field, make, reaso
         tool.plan_revision(removal, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
     request = validity_request(pristine)
     only_pressure = copy.deepcopy(request)
@@ -889,6 +904,7 @@ def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
         tool.plan_revision(removal, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_a_new_validity_object_shows_the_widened_range(pristine, tmp_path, capsys):
     path = tmp_path / "request.json"
     path.write_text(json.dumps(validity_request(pristine)))
@@ -1092,6 +1108,7 @@ def test_a_no_op_on_a_bare_number_is_refused(pristine, changes):
         tool.plan_revision(request, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_an_added_bound_must_contain_the_stated_range(pristine):
     request = bound_request(pristine)
     material, identifier, _ = lacking_bound(pristine)
@@ -1118,6 +1135,7 @@ def test_an_added_bound_must_contain_the_stated_range(pristine):
     assert any("V/V0 [0.6, 1.0]" in line for line in plan.shown)
 
 
+@LEGACY_FORM
 def test_a_changed_bound_that_leaves_data_outside_is_shown(pristine):
     material, identifier = "akimotoite", "akimotoite_zhou_2014_300k_bm3"
     record = _record(pristine, material, identifier)
@@ -1144,6 +1162,7 @@ def test_a_changed_bound_that_leaves_data_outside_is_shown(pristine):
     )
 
 
+@LEGACY_FORM
 def test_a_created_validity_object_takes_a_volume_ratio(pristine):
     material, identifier = without_validity(pristine)
     request = validity_request(pristine)
@@ -1897,12 +1916,33 @@ def test_fixing_a_covariance_parameter_is_refused(pristine):
 @pytest.mark.parametrize(
     ("path", "value", "reason"),
     [
-        (["experimental_pressure_range_gpa"], [0, 3000], "outside"),
-        (["experimental_pressure_range_gpa"], [0, float("inf")], "finite numbers"),
-        (["experimental_temperature_range_k"], [0, 300], "outside"),
-        (["pressure_range_status"], "approximately", "is not one of"),
+        pytest.param(
+            ["experimental_pressure_range_gpa"], [0, 3000], "outside", marks=LEGACY_FORM
+        ),
+        pytest.param(
+            ["experimental_pressure_range_gpa"],
+            [0, float("inf")],
+            "finite numbers",
+            marks=LEGACY_FORM,
+        ),
+        pytest.param(
+            ["experimental_temperature_range_k"], [0, 300], "outside", marks=LEGACY_FORM
+        ),
+        pytest.param(
+            ["pressure_range_status"],
+            "approximately",
+            "is not one of",
+            marks=LEGACY_FORM,
+        ),
         (["parameters", "K0", "error"], float("nan"), "value"),
-        (["temperature_ref"], 310.0, "outside the stated temperature range"),
+        # An isothermal record in the single-range form states no temperature
+        # range for temperature_ref to leave.
+        pytest.param(
+            ["temperature_ref"],
+            310.0,
+            "outside the stated temperature range",
+            marks=LEGACY_FORM,
+        ),
     ],
 )
 def test_ranges_and_values_are_validated(pristine, path, value, reason):
@@ -1918,6 +1958,7 @@ def test_ranges_and_values_are_validated(pristine, path, value, reason):
         tool.plan_revision(request, pristine, derived=False)
 
 
+@LEGACY_FORM
 def test_an_added_record_is_validated_like_a_change(pristine):
     for edit, reason in (
         (lambda r: r.update(temperature_ref=298.0), "differs from thermal Tr"),
@@ -1972,7 +2013,7 @@ def test_add_record_takes_the_single_range_form_and_undoes_exactly(repo):
         # Mixed forms.
         (
             lambda r: r.update(experimental_pressure_range_gpa=[0.0, 33.01]),
-            "mixed range forms",
+            "mixed range forms|mixed_range_forms",
         ),
         (
             lambda r: (
@@ -1980,7 +2021,7 @@ def test_add_record_takes_the_single_range_form_and_undoes_exactly(repo):
                 r["validity"].pop("pressure_basis"),
                 r.update(pressure_range_status="reported_exactly"),
             ),
-            "legacy range form needs",
+            "legacy range form needs|mixed_range_forms",
         ),
         # No range stated.
         (lambda r: r["validity"].pop("pressure_gpa"), "states its range"),
