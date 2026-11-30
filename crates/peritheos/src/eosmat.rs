@@ -1743,41 +1743,61 @@ pub fn validate_eosmat_document(document: &Value) -> Result<(), EosmatError> {
 /// Returns an error when the document is invalid or cannot be serialized.
 pub fn serialize_eosmat(document: &Value) -> Result<String, EosmatError> {
     validate_eosmat_document(document)?;
-    require_validity_bounds(document)?;
     let mut serialized = serde_json::to_string_pretty(document)?;
     serialized.push('\n');
     Ok(serialized)
 }
 
-/// Refuse to write a v5 `validity` object that states no bound.
-///
-/// Such an object enforces nothing and hides any legacy experimental range.
-/// Readers still accept it in every version, with that meaning, so existing
-/// files keep loading; serialization and saving refuse it.
-///
-/// # Errors
-/// Returns an error naming the first such record of a v5 document.
-fn require_validity_bounds(document: &Value) -> Result<(), EosmatError> {
-    if document["format_version"].as_u64() != Some(5) {
-        return Ok(());
-    }
-    for record in document["eos_records"].as_array().into_iter().flatten() {
-        let unbounded = record
-            .get("validity")
-            .and_then(Value::as_object)
-            .is_some_and(|validity| {
-                ["pressure_gpa", "temperature_k", "volume_ratio"]
-                    .iter()
-                    .all(|key| validity.get(*key).is_none_or(Value::is_null))
-            });
-        if unbounded {
-            return Err(invalid_document(format!(
-                "eos_records[{}].validity states no bound; give pressure_gpa, temperature_k or volume_ratio, or remove the object",
-                record.get("identifier").unwrap_or(&Value::Null)
-            )));
+/// Put back what the single-range migration changed in a record's `validity`
+/// (its `range_evidence.legacy_validity` export bookkeeping): a created object
+/// loses the bounds that still equal the data span, and is removed when
+/// nothing else is left; a dropped temperature bound returns.
+fn restore_legacy_validity(
+    record: &mut serde_json::Map<String, Value>,
+    evidence: &serde_json::Map<String, Value>,
+) {
+    let Some(Value::Object(bookkeeping)) = evidence.get("legacy_validity") else {
+        return;
+    };
+    let Some(Value::Object(validity)) = record.get_mut("validity") else {
+        return;
+    };
+    if bookkeeping.get("created") == Some(&Value::Bool(true)) {
+        for (bound, span) in [
+            ("pressure_gpa", "data_pressure_gpa"),
+            ("temperature_k", "data_temperature_k"),
+        ] {
+            if validity.contains_key(bound) && validity.get(bound) == evidence.get(span) {
+                validity.remove(bound);
+            }
+        }
+        if validity.is_empty() {
+            record.remove("validity");
+            return;
         }
     }
-    Ok(())
+    if let Some(bound) = bookkeeping.get("temperature_k") {
+        validity.remove("temperature_k");
+        let mut ordered = serde_json::Map::new();
+        for key in [
+            "pressure_gpa",
+            "temperature_k",
+            "volume_ratio",
+            "pressure_basis",
+            "notes",
+        ] {
+            let value = if key == "temperature_k" {
+                Some(bound.clone())
+            } else {
+                validity.remove(key)
+            };
+            if let Some(value) = value {
+                ordered.insert(key.to_string(), value);
+            }
+        }
+        ordered.append(validity);
+        *validity = ordered;
+    }
 }
 
 /// Export a complete native v4 document for historical v3 consumers.
@@ -1822,6 +1842,22 @@ pub fn export_eosmat_v3(document: &Value) -> Result<Value, EosmatError> {
                 .and_then(|validity| validity.remove("pressure_basis"));
             if let Some(basis) = basis {
                 record.insert("pressure_range_status".into(), basis);
+            }
+            // The data span of a record in the single-range form goes back
+            // to the legacy fields it was moved from, verbatim.
+            if let Some(Value::Object(evidence)) = record.remove("range_evidence") {
+                for (field, legacy) in [
+                    ("data_pressure_gpa", "experimental_pressure_range_gpa"),
+                    ("data_temperature_k", "experimental_temperature_range_k"),
+                    ("pressure_basis", "pressure_range_status"),
+                ] {
+                    if let Some(value) = evidence.get(field) {
+                        record
+                            .entry(legacy.to_string())
+                            .or_insert_with(|| value.clone());
+                    }
+                }
+                restore_legacy_validity(record, &evidence);
             }
         }
     }

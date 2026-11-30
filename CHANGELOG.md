@@ -9,18 +9,24 @@ All notable changes to Peritheos are documented here. The project follows
 
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
-  `pressure_range_status`) and must give at least one bound when a v5 file is
-  written; `save_eosmat`, v5 conversion and Rust serialization refuse a
-  `validity` object that holds only notes. Readers still accept the legacy
+  `pressure_range_status`). Readers still accept the legacy
   `experimental_pressure_range_gpa`, `experimental_temperature_range_k` and
-  `pressure_range_status`, and an unbounded `validity` object, in every
-  version and with their old meaning, so existing files load and enforce
-  exactly as before. v3/v4 exports write `pressure_basis` as
-  `pressure_range_status`. New v5 exports of programmatic records no longer
-  repeat `validity` as experimental ranges. The audit block `range_evidence`
-  keeps the span of the data behind a fit (`data_pressure_gpa`,
-  `data_temperature_k`) and is shown as the data range in the record
-  overview.
+  `pressure_range_status` in every version with their old meaning, so
+  existing files load and enforce exactly as before. A `validity` object
+  without a bound still loads, saves and passes the schema (it enforces
+  nothing); every bundled record states at least one bound, and the catalog
+  revision tool requires one. New v5 exports of programmatic records no
+  longer repeat `validity` as experimental ranges. The audit block
+  `range_evidence` keeps the span of the data behind a fit
+  (`data_pressure_gpa`, `data_temperature_k`); `summary()` and `overview()`
+  show it as the experimental data range, reading only this block from a
+  bundled record's sidecar. A v3 or v4 export from another version (the
+  default `get_material_document(id)`, `convert_eosmat`,
+  `Material.to_eosmat(3/4)`, the Rust v3 export) writes the range back in the
+  legacy fields, from `validity.pressure_basis` and `range_evidence`
+  (including its export bookkeeping `legacy_validity`), so the historical
+  exports of every bundled record are byte-identical before and after the
+  single-range migration. A same-version conversion is the identity.
 - Catalog search uses the range `check_validity=True` enforces
   (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
   ranges, so search and checked evaluation never disagree; an isothermal or
@@ -39,9 +45,13 @@ All notable changes to Peritheos are documented here. The project follows
   bundled records to the single range without changing enforcement (bound in
   the audit-split receipt as `single_range`), and
   `scripts/check_single_range.py`, which compares every record's enforced
-  range in two catalogs. `scripts/apply_catalog_revision.py` adds records in
-  the single-range form (or the legacy form, not mixed) and revises the
-  bounds of a `validity` the migration created, exactly undoably.
+  range, the v3/v4 exports and the summary of every record in two catalogs
+  (`--bundled --before-rev REV` reads the before catalog with that commit's
+  library). `scripts/apply_catalog_revision.py` adds records in the
+  single-range form (or, before a material is migrated, the legacy form; never
+  mixed), refuses a `validity.temperature_k` on a record without a thermal
+  model, and revises the bounds of a `validity` the migration created, exactly
+  undoably.
 
 - Standardize file errors to their parameter units and covariance entries to
   the product of their parameter units. V5 uses the existing readable native

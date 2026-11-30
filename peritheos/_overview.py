@@ -6,7 +6,8 @@ selection, the range the reader enforces). Nothing is inferred: a missing
 value stays ``None``. ``EOSRecord.summary()`` and ``Material.summary()`` are
 rendered from these dictionaries, so the text and the data cannot diverge.
 
-Building an overview never reads an audit sidecar unless ``include_audit=True``.
+Building an overview reads an audit sidecar only for a bundled record's data
+range (its ``range_evidence`` block) unless ``include_audit=True``.
 All display wording is defined in the fixed tables below, in one place.
 """
 
@@ -731,11 +732,15 @@ def _ranges(
         "experimental_temperature_range_k",
     )
     # The data span: legacy record fields, or the audit range_evidence block
-    # of a record that states only its validity range.
+    # of a record that states only its validity range. A bundled record's
+    # block is read from its sidecar whatever ``include_audit`` says, so the
+    # data range shows as it did before the single-range migration.
+    from peritheos.materials import _range_evidence
+
     evidence = (
         record.audit.get("range_evidence")
         if include_audit
-        else metadata.get("range_evidence")
+        else _range_evidence(record, metadata)
     )
     if not isinstance(evidence, Mapping):
         evidence = {}

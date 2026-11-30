@@ -1023,24 +1023,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "The one stated range of a record, enforced by check_validity=True. A v5 object states at least one bound. temperature_k is written for thermal records; an isothermal or Hugoniot record accepts only temperature_ref. pressure_basis says how the pressure_gpa endpoints were obtained.",
-      "anyOf": [
-        {
-          "required": [
-            "pressure_gpa"
-          ]
-        },
-        {
-          "required": [
-            "temperature_k"
-          ]
-        },
-        {
-          "required": [
-            "volume_ratio"
-          ]
-        }
-      ],
+      "description": "The one stated range of a record, enforced by check_validity=True. An object without a bound enforces nothing; a curated record states at least one. temperature_k is written for thermal records; an isothermal or Hugoniot record accepts only temperature_ref. pressure_basis says how the pressure_gpa endpoints were obtained.",
       "dependentRequired": {
         "pressure_basis": [
           "pressure_gpa"
@@ -3357,6 +3340,21 @@
             "reference_parameterization"
           ],
           "description": "How the pressure endpoints were obtained: printed in the source, stated without exact endpoints, calculated states, or the span of a reference or database parameterization."
+        },
+        "legacy_validity": {
+          "type": "object",
+          "description": "Export bookkeeping, not science: what a v3 or v4 export needs to write the record exactly as before the single-range migration. created: the record had no validity object (the migration made it from the data span); temperature_k: a non-thermal record's temperature bound the migration dropped, verbatim. Reading and enforcement ignore it.",
+          "properties": {
+            "created": {
+              "const": true
+            },
+            "temperature_k": {
+              "$ref": "#/$defs/range"
+            }
+          },
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false
         }
       },
       "minProperties": 1,

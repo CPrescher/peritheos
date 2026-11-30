@@ -18,7 +18,7 @@ metadata to create an EOS for your own calculations.
 | Which source or alternative am I looking at? | The record's `label`, `identifier` and `reference` |
 | Which equation and coefficients? | `model`, `temperature_ref`, `parameters`; optional `thermal` |
 | What do the errors mean? | Each parameter's `error`/`fixed`, then confidence convention and covariance if available |
-| Where may I use it? | `validity`; measured coverage is separate |
+| Where may I use it? | `validity`, with at least one bound (an object without one enforces nothing); measured coverage is separate |
 | Was it checked? (curated records) | `check`: the reproduction headline and what it compared, any warning and the source check |
 | Which record is the default? | The material's `default_records` (or a record's `default` flag) |
 

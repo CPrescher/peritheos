@@ -102,8 +102,16 @@ pub const PRESSURE_BASIS_VALUES: &[&str] = &[
 /// Fields of a record's `range_evidence` audit block: the span of the data
 /// behind the fit (the former experimental ranges, verbatim) and, where it
 /// describes that span rather than `validity.pressure_gpa`, its pressure basis.
-const RANGE_EVIDENCE_FIELDS: &[&str] =
-    &["data_pressure_gpa", "data_temperature_k", "pressure_basis"];
+///
+/// `legacy_validity` is export bookkeeping, not science: what a v3 export
+/// needs to write the record as it was before the single-range migration
+/// (`created: true`, or a dropped non-thermal `temperature_k`, verbatim).
+const RANGE_EVIDENCE_FIELDS: &[&str] = &[
+    "data_pressure_gpa",
+    "data_temperature_k",
+    "pressure_basis",
+    "legacy_validity",
+];
 
 /// Free-text record fields whose replaced original text a record keeps in its
 /// `superseded_record_text` audit block: `label`, `notes`, `validity_notes`
@@ -1848,6 +1856,29 @@ pub(super) fn validate_range_evidence(value: &Value, location: &str) -> Result<(
     }
     if let Some(value) = object.get("pressure_basis") {
         validate_pressure_basis(value, &format!("{place}.pressure_basis"))?;
+    }
+    if let Some(value) = object.get("legacy_validity") {
+        let within = format!("{place}.legacy_validity");
+        let legacy = value
+            .as_object()
+            .filter(|legacy| legacy.len() == 1)
+            .ok_or_else(|| {
+                invalid_document(format!(
+                    "{within} must hold exactly one of created and temperature_k"
+                ))
+            })?;
+        if let Some(created) = legacy.get("created") {
+            if created != &Value::Bool(true) {
+                return Err(invalid_document(format!("{within}.created must be true")));
+            }
+        } else if let Some(bound) = legacy.get("temperature_k") {
+            validate_range_pair(bound, &format!("{within}.temperature_k"))?;
+        } else {
+            return Err(invalid_document(format!(
+                "{within} has unknown fields {:?}",
+                legacy.keys().collect::<Vec<_>>()
+            )));
+        }
     }
     Ok(())
 }

@@ -113,10 +113,11 @@ reader and `to_snapshot_dict()` remain compatibility-only APIs.
 dictionaries with everything an application, notebook or command-line tool
 needs to present a record, so consumers need not re-implement mappings or parse
 summary text. Values are stored record fields or facts derived in code; nothing
-is inferred, and a missing value is `None`. By default no audit sidecar is read
-and `pressure_scale` is `None`; `include_audit=True` adds it, loading a bundled
-material's sidecar on first use. `material_overviews()` yields the overview of
-every bundled material without reading any sidecar, and
+is inferred, and a missing value is `None`. By default a bundled record's
+audit sidecar is read only for its data range (the `range_evidence` block) and
+`pressure_scale` is `None`; `include_audit=True` adds it, loading the whole
+sidecar on first use. `material_overviews()` yields the overview of every
+bundled material, and
 `write_material_overviews(path)` writes them as one JSON index
 (`{"overview_version", "peritheos_version", "materials"}`).
 

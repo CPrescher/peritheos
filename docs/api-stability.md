@@ -58,6 +58,14 @@ creation defaults to v5; load/save retains the input version. Explicit v3 export
 supports consumers pinned to the previous reader. These are supported versions of the
 same material format, with one authoritative editable file per material.
 
+A record's stated range is `validity` in v5. Explicit v3 and v4 exports
+write it in the fields those readers know (`experimental_*` ranges and
+`pressure_range_status`), restored from the record's audit
+`range_evidence`, so the historical export of a bundled record does not
+change when its file moves to the single-range form. A `validity` object
+without any bound is accepted by every reader and writer (it enforces
+nothing); bundled records and catalog revisions always state a bound.
+
 The canonical `.eosmat` format version 3 was already published before v4.
 Readers must preserve unknown optional fields, and additive optional fields do
 not require a format-version increment. Removing a field, changing its unit or

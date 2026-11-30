@@ -169,11 +169,11 @@ temperature range to state: it accepts only its `temperature_ref`, and any
 other temperature is an error with or without a range. Such a record that
 states no pressure or volume bound but needs `validity` for its notes keeps
 `"temperature_k": [Tref, Tref]` as the bound, which changes nothing it
-accepts. `volume_ratio` bounds
-V/V0 where the source states compressions rather than pressures. The object
-must give at least one of the three bounds: writing a v5 file refuses a
-`validity` that holds only notes. A quantity without a bound is unbounded
-(temperature: any positive value).
+accepts. `volume_ratio` bounds V/V0 where the source states compressions
+rather than pressures. A quantity without a bound is unbounded (temperature:
+any positive value). A `validity` object without any bound enforces nothing:
+files may contain one and still load and save, but state at least one bound
+in a record you write; every bundled record does.
 
 `pressure_basis` says how the pressure endpoints were obtained:
 `reported_exactly` (printed in the source), `reported_qualitatively` (the
@@ -189,12 +189,13 @@ checked evaluation accepts it. A quantity with no bound never matches a range
 query; the temperature of an isothermal or Hugoniot record is its
 `temperature_ref`.
 
-A stated range is the envelope of the published fit or of its observations
-and does not license extrapolation. Bundled records follow these conventions,
-stated here once and not repeated in records:
+The stated range is where the record is meant to be used. Usually it is the
+span of the observations behind the fit, adjusted by the conventions below,
+which are stated here once and not repeated in records. It does not license
+extrapolation beyond it.
 
-- A measured or fixed ambient V0 puts 0 GPa inside the range, so the lower
-  pressure bound may be 0 GPa above which the lowest compressed datum lies.
+- A measured or fixed ambient V0 counts as a datum at 0 GPa, so the pressure
+  range starts at 0 GPa even where the lowest compressed datum lies higher.
 - A thermal range may start at `temperature_ref` when that lies below the
   lowest observation, so the record can be evaluated at its reference state.
   A thermal range may also exclude `temperature_ref` when the fit used only
@@ -202,12 +203,13 @@ stated here once and not repeated in records:
   other work; evaluation at `temperature_ref` with `check_validity=True` then
   fails.
 - Where the source names an application or stability interval narrower than
-  its calculated or observed span, or a recommended domain wider than the
-  data (a pressure scale extended by modelled or shock states), the record
-  may state that interval; `validity.notes` names it as such.
+  its span, or a recommended domain wider than the data (a pressure scale
+  extended by modelled or shock states), the record states that interval
+  and `validity.notes` says so.
 
-Where the stated range differs from the span of the data, a bundled record
-keeps that span in its audit sidecar ([`range_evidence`](#audit-sidecar)).
+A bundled record keeps the span of the data behind the fit in its audit
+sidecar ([`range_evidence`](#audit-sidecar)), also where it equals the stated
+range.
 
 ### Legacy range fields
 
@@ -224,9 +226,11 @@ in every version with their original meaning:
 
 A record may not give both `pressure_range_status` and
 `validity.pressure_basis`. Saving keeps the fields as they are. A v3 or v4
-export writes `validity.pressure_basis` as `pressure_range_status`, the name
-older readers know. Readers of every version also still accept a `validity`
-object without a bound (it enforces nothing).
+export from another version writes `validity.pressure_basis` as
+`pressure_range_status`, the name older readers know, and a `range_evidence`
+block back as `experimental_pressure_range_gpa`,
+`experimental_temperature_range_k` and `pressure_range_status`; converting a
+file to its own version changes nothing.
 
 ## Parameters
 
@@ -463,7 +467,21 @@ only its `validity` range: `data_pressure_gpa` and `data_temperature_k`
 `experimental_temperature_range_k`, verbatim), and `pressure_basis` where it
 describes this data span rather than `validity.pressure_gpa`. Bundled records
 keep it also where it equals the stated range. It never changes how the
-record is read; the record overview shows it as the data range.
+record is read. `EOSRecord.summary()` and `EOSRecord.overview()` show it as
+the experimental data range, reading only this block from a bundled
+record's sidecar; v3 and v4 exports write it back as the
+`experimental_*` ranges and `pressure_range_status`.
+
+`range_evidence.legacy_validity` is export bookkeeping, not science: what a
+v3 or v4 export needs to write a record exactly as it was before the
+single-range migration and cannot derive from the record. It holds either
+`"created": true` (the record had no `validity`; the migration made it from
+the data span, so the export leaves out the bounds that still equal it) or
+`"temperature_k"`, the temperature bound the migration dropped from a
+non-thermal record, verbatim (the export puts it back). Records the
+migration did not change in these respects, and records written later, have
+none. Reading and enforcement ignore it; a catalog revision that changes a
+created `validity` removes `created`, so the export shows the revised range.
 
 `superseded_material_text` does the same for the material's top-level `notes`,
 for `source.pattern_qualification` (the qualification of a calculated

@@ -199,15 +199,7 @@ def test_record_summary_shows_coefficients_reference_and_finding():
     assert (
         "    Validity range (enforced by check_validity=True): P 0-203, T 300-3663"
     ) in lines
-    # The data span behind the fit: a legacy record field, or after the
-    # single-range migration the audit block range_evidence, which the
-    # summary shows only with the audit trail.
-    from peritheos._overview import record_summary
-
-    audited = record_summary(record.overview(include_audit=True)).splitlines()
-    assert "    Experimental data range: P 0-52" in [line.rstrip() for line in audited]
-    if "experimental_pressure_range_gpa" in record.eosmat_metadata:
-        assert "    Experimental data range: P 0-52" in lines
+    assert "    Experimental data range: P 0-52" in lines
     assert "doi:10.1029/2000JB900318" in text
     assert (
         "  Source check: verified (2026-10-09). Reference isotherm from the "

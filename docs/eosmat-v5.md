@@ -119,7 +119,9 @@ Destinations are never overwritten. Conversion changes only uncertainty units
 and layout, never a coefficient, observation or qualification. v3/v4 exports
 (also `convert_eosmat(document, version=3)` or `Material.to_eosmat(format_version=4)`)
 use historical model units for errors, write `default` on every record,
-write `validity.pressure_basis` as `pressure_range_status` and
+write `validity.pressure_basis` as `pressure_range_status` and the audit
+`range_evidence` back as the `experimental_*` ranges (so a bundled record
+exports as it did before the single-range migration), and
 carry merged evidence inline without `check`; a record whose sidecar was not
 merged keeps its `check`. Readers older than v5 must reject v5.
 `get_material_document(id)` returns a v3-shaped view unless given

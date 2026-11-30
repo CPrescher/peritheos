@@ -97,7 +97,27 @@ PRESSURE_BASIS_VALUES = (
 #: and ``experimental_temperature_range_k``, verbatim) and ``pressure_basis``
 #: when it describes that data span rather than ``validity.pressure_gpa``.
 RANGE_EVIDENCE_KEY = "range_evidence"
-RANGE_EVIDENCE_FIELDS = ("data_pressure_gpa", "data_temperature_k", "pressure_basis")
+RANGE_EVIDENCE_FIELDS = (
+    "data_pressure_gpa",
+    "data_temperature_k",
+    "pressure_basis",
+    "legacy_validity",
+)
+#: Sub-key of ``range_evidence``: export bookkeeping, not science. What a v3
+#: or v4 export needs to write a record exactly as it was before the
+#: single-range migration and cannot derive from the record or ``data_*``:
+#: ``created`` (``true``: the record had no ``validity``; the migration made
+#: it from the data span) or ``temperature_k`` (a non-thermal record's
+#: temperature bound the migration dropped, verbatim).
+LEGACY_VALIDITY_KEY = "legacy_validity"
+#: Order of the keys of a ``validity`` object.
+_VALIDITY_KEY_ORDER = (
+    "pressure_gpa",
+    "temperature_k",
+    "volume_ratio",
+    "pressure_basis",
+    "notes",
+)
 #: Legacy record field each ``range_evidence`` field keeps.
 RANGE_EVIDENCE_LEGACY = {
     "data_pressure_gpa": "experimental_pressure_range_gpa",
@@ -121,6 +141,77 @@ def data_span(record: Mapping[str, Any], legacy: str) -> Any:
         return None
     names = {value: key for key, value in RANGE_EVIDENCE_LEGACY.items()}
     return evidence.get(names[legacy])
+
+
+def place_legacy_fields(record: dict[str, Any], added: set[str]) -> None:
+    """Move ``added`` legacy range fields to their place in the record, in place.
+
+    Each goes right before the first key the record holds that follows it in
+    the native record order, else right after the last one that precedes it,
+    as in a file that stated it, so an export of a record in the single-range
+    form has the key order of its export before.
+    """
+    from peritheos._eosmat_format import _V5_RECORD_KEYS
+
+    for key in [k for k in _V5_RECORD_KEYS if k in added]:
+        rank = _V5_RECORD_KEYS.index(key)
+        keys = [k for k in record if k != key]
+        following = [i for i, k in enumerate(keys) if k in _V5_RECORD_KEYS[rank + 1 :]]
+        preceding = [i for i, k in enumerate(keys) if k in _V5_RECORD_KEYS[:rank]]
+        position = (
+            following[0] if following else preceding[-1] + 1 if preceding else len(keys)
+        )
+        keys.insert(position, key)
+        items = {k: record[k] for k in keys}
+        record.clear()
+        record.update(items)
+
+
+def restore_legacy_ranges(record: dict[str, Any]) -> None:
+    """Write one record's range in the fields v3/v4 readers know, in place.
+
+    ``validity.pressure_basis`` becomes ``pressure_range_status``, and a
+    ``range_evidence`` block gives back ``experimental_pressure_range_gpa``,
+    ``experimental_temperature_range_k`` and ``pressure_range_status``
+    verbatim, so a historical export of a record in the single-range form
+    equals the export of the record before the single-range migration. A
+    field the record already states is kept. ``range_evidence.legacy_validity``
+    puts back what the migration changed in ``validity``: a created object
+    loses the bounds that still equal the data span (and is removed when
+    nothing else is left), a dropped temperature bound returns.
+    """
+    stated = set(record)
+    validity = record.get("validity")
+    if isinstance(validity, dict) and "pressure_basis" in validity:
+        basis = validity.pop("pressure_basis")
+        record.setdefault("pressure_range_status", basis)
+    evidence = record.pop(RANGE_EVIDENCE_KEY, None)
+    if isinstance(evidence, Mapping):
+        for name, legacy in RANGE_EVIDENCE_LEGACY.items():
+            if name in evidence:
+                record.setdefault(legacy, copy.deepcopy(evidence[name]))
+    place_legacy_fields(record, set(record) - stated)
+    if not isinstance(evidence, Mapping):
+        return
+    bookkeeping = evidence.get(LEGACY_VALIDITY_KEY)
+    if not isinstance(bookkeeping, Mapping) or not isinstance(validity, dict):
+        return
+    if bookkeeping.get("created"):
+        # Made from the data span: its bounds that still equal it go.
+        for bound, name in (
+            ("pressure_gpa", "data_pressure_gpa"),
+            ("temperature_k", "data_temperature_k"),
+        ):
+            if bound in validity and validity[bound] == evidence.get(name):
+                del validity[bound]
+        if not validity:
+            del record["validity"]
+    if "temperature_k" in bookkeeping:
+        validity["temperature_k"] = copy.deepcopy(bookkeeping["temperature_k"])
+        ordered = {k: validity[k] for k in _VALIDITY_KEY_ORDER if k in validity}
+        ordered.update({k: v for k, v in validity.items() if k not in ordered})
+        validity.clear()
+        validity.update(ordered)
 
 
 #: Free-text record fields whose replaced original text a record keeps in its
@@ -1182,6 +1273,20 @@ def validate_range_evidence(value: Any, location: str) -> None:
             _validate_range_pair(value[key], f"{where}.{key}")
     if "pressure_basis" in value:
         validate_pressure_basis(value["pressure_basis"], f"{where}.pressure_basis")
+    if LEGACY_VALIDITY_KEY in value:
+        legacy = value[LEGACY_VALIDITY_KEY]
+        place = f"{where}.{LEGACY_VALIDITY_KEY}"
+        if not isinstance(legacy, Mapping) or len(legacy) != 1:
+            raise EosmatError(
+                f"{place} must hold exactly one of created and temperature_k"
+            )
+        if "created" in legacy:
+            if legacy["created"] is not True:
+                raise EosmatError(f"{place}.created must be true")
+        elif "temperature_k" in legacy:
+            _validate_range_pair(legacy["temperature_k"], f"{place}.temperature_k")
+        else:
+            raise EosmatError(f"{place} has unknown fields {sorted(legacy)}")
 
 
 def validate_superseded_material_text(value: Any, location: str = "material") -> None:
@@ -1684,6 +1789,36 @@ def _bundled_audit_text(material: str) -> str:
         ) from error
 
 
+_RANGE_EVIDENCE_CACHE: dict[str, tuple[str, dict[str, Any]]] = {}
+
+
+def bundled_range_evidence(material: str, record: str) -> Mapping[str, Any] | None:
+    """One bundled record's ``range_evidence`` block, without the audit trail.
+
+    The summary and overview of a bundled record show its data range from
+    this block alone; nothing else of the sidecar is read or validated
+    beyond it. ``None`` when the record has none or the sidecar is missing
+    (the line is then left out, as for a record file loaded alone).
+    """
+    try:
+        text = _bundled_audit_text(material)
+    except EosmatError:
+        return None
+    cached = _RANGE_EVIDENCE_CACHE.get(material)
+    if cached is None or cached[0] is not text:
+        blocks = {
+            identifier: entry[RANGE_EVIDENCE_KEY]
+            for identifier, entry in json.loads(text).get("records", {}).items()
+            if isinstance(entry, Mapping) and RANGE_EVIDENCE_KEY in entry
+        }
+        for identifier, block in blocks.items():
+            validate_range_evidence(block, f"audit sidecar entry {identifier!r}")
+        cached = (text, blocks)
+        _RANGE_EVIDENCE_CACHE[material] = cached
+    block = cached[1].get(record)
+    return copy.deepcopy(block) if block is not None else None
+
+
 def load_bundled_audit(material: str) -> dict[str, Any]:
     """Load one bundled sidecar; raise ``EosmatError`` if it is missing."""
     sidecar = json.loads(_bundled_audit_text(material))
@@ -1766,6 +1901,8 @@ __all__ = [
     "validate_statement_corrections",
     "validate_check_text",
     "validate_pressure_basis",
+    "place_legacy_fields",
+    "restore_legacy_ranges",
     "validate_range_evidence",
     "validate_superseded_material_text",
     "validate_superseded_record_text",
