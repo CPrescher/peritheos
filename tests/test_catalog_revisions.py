@@ -9,6 +9,7 @@ records written here are mechanism fixtures, not curated scientific claims.
 from __future__ import annotations
 
 import copy
+import functools
 import hashlib
 import json
 import os
@@ -258,7 +259,9 @@ def undo(root, identifier, derived=False):
     return plan
 
 
+@functools.lru_cache(maxsize=None)
 def _read_at_revision(relative):
+    # A file at a fixed commit never changes; one git call per file per run.
     return _git_file(DEFAULT_REVISION, relative, ROOT)
 
 
