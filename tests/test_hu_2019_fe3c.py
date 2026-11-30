@@ -244,10 +244,10 @@ def test_native_and_compatibility_roundtrip_preserve_porosity_rows_and_scope(
         expected = copy.deepcopy(expected)
         for record in expected:
             restore_legacy_ranges(record)
-        for before_record, after_record in zip(
-            Material.from_eosmat(d).eos_records,
-            Material.from_eosmat(restored).eos_records,
-        ):
+        before_records = Material.from_eosmat(d).eos_records
+        after_records = Material.from_eosmat(restored).eos_records
+        assert len(after_records) == len(before_records) == len(d["eos_records"])
+        for before_record, after_record in zip(before_records, after_records):
             ranges, back = (
                 before_record.overview()["ranges"],
                 after_record.overview()["ranges"],
