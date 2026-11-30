@@ -104,11 +104,16 @@ def test_every_native_thermal_component_has_model_parameters_then_laws():
         assert canonical(document) == before, path.name
         assert format_eosmat(result) == rendered, path.name
         for original, record in zip(document["eos_records"], result["eos_records"]):
-            # Audit blocks close the record; replaced original text comes last.
-            last = (
-                "superseded_record_text"
-                if "superseded_record_text" in record
-                else "evidence"
+            # Audit blocks close the record: evidence, then replaced original
+            # text, then statement corrections, each when present.
+            last = next(
+                key
+                for key in (
+                    "statement_corrections",
+                    "superseded_record_text",
+                    "evidence",
+                )
+                if key in record or key == "evidence"
             )
             assert list(record)[-1] == last, path.name
             if "thermal" not in record:
