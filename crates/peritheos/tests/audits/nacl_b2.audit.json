@@ -1808,7 +1808,7 @@
           "corrected_on": "2026-11-30",
           "superseded_statement": "Not stored as catalog parameter errors or joint covariance.",
           "fields": ["evidence.fit_provenance.covariance_scaling"],
-          "correction": "The final-stage conditional standard error of q is now stored as its catalog error at one standard deviation. The 300 K stage errors of K0 and K0' and a joint covariance are still not stored.",
+          "correction": "The final-stage conditional standard error of q is now stored as its catalog error at one standard deviation. K0 and K0' have no catalog error (their 300 K stage errors stay in the fit statistics), and no joint covariance is stored.",
           "revision": "2026-11-28-nacl-b2-fei-2007-staged-refit-q-error",
           "contradicted_by": ["thermal.parameters.q.error"]
         }
