@@ -24,7 +24,17 @@ All notable changes to Peritheos are documented here. The project follows
 - Catalog search uses the range `check_validity=True` enforces
   (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
   ranges, so search and checked evaluation never disagree; an isothermal or
-  Hugoniot record is found at its reference temperature only.
+  Hugoniot record is found at its reference temperature only. This changes
+  the search results of bundled records whose stated temperature interval
+  differed from what is enforced: `argon_fcc_ross_1986_errandonea_2006_bm3_refit`,
+  `ca_perovskite_wang_1996_preferred_bm3`, `cementite_li_2002_bm3`,
+  `fe_bearing_al_phase_d_criniti_2023_bm3_1`,
+  `fe_bearing_al_phase_d_criniti_2023_vinet_2`, `iron_miozzi_2020_bm3`,
+  `iron_miozzi_2020_vinet`, `lead_fcc_fortes_2019_bm4_1` and
+  `sro_liu_1973_bm3_1` were found across a temperature interval and are now
+  found at their reference temperature only; the thermal
+  `kcl_b2_ma_2024_bm3_mgd`, whose `validity` states no temperature bound, was
+  found at 300 K and no longer matches a temperature query.
 - Add the repository tools `scripts/migrate_single_range.py`, which moves
   bundled records to the single range without changing enforcement (bound in
   the audit-split receipt as `single_range`), and
