@@ -524,9 +524,14 @@ enforced). A revision may add a missing bound
 to an existing object (`"expected_absent": true`), for example to enforce a
 stated pressure range on a record whose object holds only notes. It may also
 create the object on a record that has none: the same request must then set
-`pressure_gpa` if the record states `experimental_pressure_range_gpa` and
-`temperature_k` if it states `experimental_temperature_range_k`;
-`volume_ratio` is optional. An added bound, in a new or an existing object,
+`pressure_gpa` if the record states `experimental_pressure_range_gpa` and,
+on a thermal record, `temperature_k` if it states
+`experimental_temperature_range_k`; `volume_ratio` is optional. A record
+without a thermal model accepts only its `temperature_ref`, so a revision
+never sets its `validity.temperature_k` (refused). An added record's
+`validity` states at least one bound. Once a material is migrated to the
+single-range form, a legacy range field in a request is refused
+(`mixed_range_forms`): state the range as `validity`. An added bound, in a new or an existing object,
 must contain the matching experimental range where the record states one
 (refused as `validity_narrower` otherwise), so adding a bound never silently
 leaves data outside the enforced range. This is how a record gets an enforced
@@ -545,12 +550,14 @@ reference a `validity` object, the one the revised files state, and clears
 `created`, so the reference keeps stating the enforced range; undo removes the
 object again and restores `created`. A `validity.notes` text on such a record
 is written with `scripts/apply_record_text.py` as on any record.
-`pressure_basis` stays where the migration puts it: a changed
-`validity.pressure_gpa` that no longer equals the data span
-(`range_evidence.data_pressure_gpa` in the sidecar) moves
-`validity.pressure_basis` to `range_evidence.pressure_basis`, where it
-describes the data span, and a bound set back to the data span moves it back.
-The revision records the move, and undo reverses it.
+`pressure_basis` stays where the migration puts it: in `validity` while the
+record states a pressure range and no different data pressure span
+(`range_evidence.data_pressure_gpa` in the sidecar), in `range_evidence`
+where that span exists and differs. A changed `validity.pressure_gpa` that no
+longer equals the data span moves `validity.pressure_basis` to
+`range_evidence.pressure_basis`, where it describes the data span, and a
+bound set back to the data span moves it back. The revision records the
+move, and undo reverses it.
 
 `volume_basis.molar_mass_g_mol` is a convenience value stating the amount of
 material behind each volume, not a published coefficient: it is not
