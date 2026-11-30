@@ -235,19 +235,74 @@ def test_committed_inventory_covers_release_members_and_inline_components():
     assert summary["all_wheel_data_identical_after_crlf_normalization"]
 
 
-def test_rights_review_pin_follows_split_record_files_only():
-    from scripts.inventory_distribution_licenses import reviewed_digest
+def _split_material_tree(root, material):
+    """A minimal tree with one split material, its sidecar and the receipt."""
+    for relative in (
+        f"peritheos/data/materials/{material}.eosmat",
+        f"peritheos/data/audits/{material}.audit.json",
+        "docs/data/eosmat-v5-audit-split.json",
+        "docs/data/catalog-revisions.json",
+    ):
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / relative).read_bytes())
+    return root / f"peritheos/data/materials/{material}.eosmat"
+
+
+def _rebind_record_file(root, material):
+    from scripts.split_eosmat_audits import receipt_text
+
+    receipt_path = root / "docs/data/eosmat-v5-audit-split.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    record = root / f"peritheos/data/materials/{material}.eosmat"
+    receipt["materials"][material]["after_record_sha256"] = digest(record.read_bytes())
+    receipt_path.write_text(receipt_text(receipt), encoding="utf-8")
+
+
+def test_rights_review_pin_follows_split_record_files_only(tmp_path):
+    from scripts.inventory_distribution_licenses import reviewed_bytes
 
     review = json.loads(
         (ROOT / "peritheos/data/eos-structure-rights-review.json").read_bytes()
     )
-    name = "peritheos/data/materials/akimotoite.eosmat"
+    material = "akimotoite"
+    name = f"peritheos/data/materials/{material}.eosmat"
     pinned = review["material_sha256"][name]
-    content = (ROOT / name).read_bytes()
+    record = _split_material_tree(tmp_path, material)
+    content = record.read_bytes()
     # The record file is split from its sidecar, so it differs from the pin,
     # and its receipt recovers exactly the reviewed pre-split bytes.
     assert digest(content) != pinned
-    assert reviewed_digest(name, content, pinned) == pinned
-    # Any other content is compared as it is.
-    changed = content + b"\n"
-    assert reviewed_digest(name, changed, pinned) == digest(changed) != pinned
+    assert digest(reviewed_bytes(name, content, pinned, tmp_path)) == pinned
+    # Content that is not the file on disk is returned as it is.
+    other = content + b"\n"
+    assert reviewed_bytes(name, other, pinned, tmp_path) == other
+    # A coefficient changed in the record file with nothing rebound: recovery
+    # refuses the file.
+    changed = content.replace(b'"K0": {"value": ', b'"K0": {"value": 1', 1)
+    assert changed != content
+    record.write_bytes(changed)
+    with pytest.raises(ValueError, match="record file changed"):
+        reviewed_bytes(name, changed, pinned, tmp_path)
+    # With the receipt's record hash rebound, recovery reaches a different
+    # pre-split file and refuses it.
+    _rebind_record_file(tmp_path, material)
+    with pytest.raises(ValueError, match="predecessor changed"):
+        reviewed_bytes(name, changed, pinned, tmp_path)
+
+
+def test_structure_rows_show_the_text_the_rights_review_assessed():
+    from scripts.inventory_distribution_licenses import POLICY, components
+
+    name = "peritheos/data/materials/coesite.eosmat"
+    review = json.loads(
+        (ROOT / "peritheos/data/eos-structure-rights-review.json").read_bytes()
+    )
+    scopes = json.loads(POLICY.read_text(encoding="utf-8"))["scopes"]
+    content = (ROOT / name).read_bytes()
+    # The jcpds provenance was reworded after the split; its original is kept
+    # in the sidecar, and the review assessed it.
+    assert b"sio2-coe2.jcpds" not in content
+    rows = components({name: content}, scopes, True, review)
+    (structure,) = [r for r in rows if r["kind"] == "structure_and_diffraction"]
+    assert "sio2-coe2.jcpds" in structure["source"]

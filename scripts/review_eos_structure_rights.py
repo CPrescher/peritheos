@@ -126,8 +126,15 @@ def build_review(root=ROOT):
         relative = path.relative_to(root).as_posix()
         content = path.read_bytes()
         if hashlib.sha256(content).hexdigest() != policy["material_sha256"][relative]:
-            # The record/audit split changed only the layout. Its receipt
-            # recovers the exact reviewed bytes; any other change still fails.
+            # The review pins the pre-split file. The audit-split receipt
+            # recovers it, refusing a record file or sidecar whose hash it
+            # does not bind, and the result must equal the pin, so a change to
+            # a structured field or to never-revised text fails. Text revised
+            # after the split is replaced by its stored original in the
+            # sidecar during recovery: its current wording is bound only by
+            # the receipt's after_record_sha256, and no check compares it with
+            # the reviewed text (scripts/apply_record_text.py --verify checks
+            # the stored originals, not the current wording).
             from scripts.split_eosmat_audits import pre_split_bytes
 
             content = pre_split_bytes(path.stem, root=root)
