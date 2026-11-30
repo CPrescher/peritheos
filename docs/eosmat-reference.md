@@ -311,6 +311,13 @@ nothing about how the source estimated it; state that in `notes`.
 `SoundVelocityDebyeHelmholtz`, `DoubleDebyeHelmholtz` and
 `DoubleDebyeLogMomentHelmholtz`.
 
+`Sokolova2016` is the older name of `MultiOscillatorGruneisen`, the
+[multi-oscillator Grüneisen thermal pressure](equations/thermal/multi-oscillator.md)
+of Sokolova et al. (2016). Both names load the same model with the same
+parameters. The old name is kept for compatibility: files that use it,
+including the bundled Sokolova et al. records, load and export with it
+unchanged. New files use `MultiOscillatorGruneisen`.
+
 The optional law choices are `debye_temperature_law`,
 `thermal_pressure_reference`, `thermal_expansion_law`, `reference_volume_law`,
 `bulk_modulus_law` and `zero_point_pressure`; their allowed values and

@@ -159,6 +159,13 @@ All notable changes to Peritheos are documented here. The project follows
   a0; the Table 1 value is stored by maintainer decision and the record's
   note states the conflict. It is not a default; the 300 K record remains the
   default.
+- `scripts/inventory_distribution_licenses.py` runs on the split catalog
+  again: it accepts a record file that differs from its rights-review pin
+  when the audit-split receipt recovers exactly the pinned pre-split file (as
+  `scripts/review_eos_structure_rights.py` does), and a structure row's
+  `source` is taken from that recovered file, the text the review assessed.
+  The licence inventory under `docs/data/license-inventory/` is regenerated
+  for the current catalog; its release rows are unchanged.
 - `scripts/apply_catalog_revision.py` can flag or give an error to a
   parameter stored as a bare number (it takes the object form with the same
   value), add a bound to an existing `validity` object, create a `validity`

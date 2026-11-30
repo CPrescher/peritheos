@@ -126,6 +126,8 @@ _THERMAL_MODELS = {
     "VariableQMieGruneisenDebye": "variable_q_mie_gruneisen_debye",
     "MieGruneisenEinstein": "mie_gruneisen_einstein",
     "MultiOscillatorGruneisen": ("multi_oscillator_gruneisen_thermal_pressure"),
+    # Older name of MultiOscillatorGruneisen (Sokolova et al. 2016), kept so
+    # files that use it load and export unchanged; new files use the new name.
     "Sokolova2016": "multi_oscillator_gruneisen_thermal_pressure",
     "ThermalModifiedTait": "thermal_modified_tait",
 }

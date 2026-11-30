@@ -16,6 +16,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 import tarfile
 import urllib.request
 import zipfile
@@ -42,6 +43,34 @@ RIGHTS_KEYS = {
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def reviewed_bytes(name, content, pinned, root=ROOT):
+    """A material file in the form the rights review pinned, or ``content``.
+
+    The EOS/structure rights review pins the pre-split material files and
+    assessed their text. As in ``scripts/review_eos_structure_rights.py``, a
+    checkout record file that differs from its pin is replaced by the
+    pre-split bytes its audit-split receipt recovers
+    (``scripts/split_eosmat_audits.py``); recovery refuses a record file or
+    sidecar whose hash the receipt does not bind. The caller compares the
+    result with the pin, so a change to a structured field or to text that
+    was never revised still fails. Text revised after the split (stored
+    originals in the sidecar's ``superseded_record_text`` or
+    ``superseded_material_text``) is replaced by its stored original during
+    recovery: its current wording is bound only by the receipt's
+    ``after_record_sha256``, and no check compares it with the reviewed text
+    (``scripts/apply_record_text.py --verify`` checks the stored originals,
+    not the current wording). Other content is returned unchanged.
+    """
+    path = root / name
+    if digest(content) == pinned or not path.is_file() or path.read_bytes() != content:
+        return content
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.split_eosmat_audits import pre_split_bytes
+
+    return pre_split_bytes(Path(name).stem, root=root)
 
 
 def dependency_lock_fingerprint(content):
@@ -270,20 +299,30 @@ def components(payloads, scopes, current, component_review=None):
                     }
                 )
         # A material file is not just its datasets: do not omit structures/peaks.
+        # The structural source is the text the rights review assessed: for a
+        # record file split from its audit sidecar, the recovered pre-split
+        # document (text revised after the split returns to its original).
+        reviewed = document
+        pinned = (component_review or {}).get("material_sha256", {}).get(name)
+        if current and pinned is not None:
+            recovered = reviewed_bytes(name, content, pinned)
+            if digest(recovered) != pinned:
+                raise ValueError(f"EOS/structure review source changed: {name}")
+            reviewed = json.loads(recovered)
         structural_source = {
-            k: document[k] for k in ("reference", "source", "notes") if k in document
+            k: reviewed[k] for k in ("reference", "source", "notes") if k in reviewed
         }
         if current:
             # Keep dedicated structural provenance, not just an EOS citation.
             structural_source.update(
                 {
-                    k: document[k]
+                    k: reviewed[k]
                     for k in (
                         "structure_reference",
                         "structure_provenance",
                         "phase_references",
                     )
-                    if k in document
+                    if k in reviewed
                 }
             )
         if material == "brucite" and not current:
@@ -317,7 +356,7 @@ def components(payloads, scopes, current, component_review=None):
                 "related_rights_evidence": "",
                 "source": compact(structural_source),
                 "rights_statements": compact(
-                    {k: document[k] for k in RIGHTS_KEYS if k in document}
+                    {k: reviewed[k] for k in RIGHTS_KEYS if k in reviewed}
                 ),
                 "required_action": "Assess structural facts, source compilation rights and any imported peak patterns separately; a dataset license is not a blanket grant for the material.",
             }
@@ -422,7 +461,8 @@ def components(payloads, scopes, current, component_review=None):
         )
         index, entry = reviewed[key]
         name = row["evidence"].split("#", 1)[0]
-        if digest(payloads[name]) != component_review["material_sha256"][name]:
+        pinned = component_review["material_sha256"][name]
+        if digest(reviewed_bytes(name, payloads[name], pinned)) != pinned:
             raise ValueError(f"EOS/structure review source changed: {name}")
         assessment = entry["assessment"]
         rationale = component_review["rationales"][assessment]
