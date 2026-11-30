@@ -619,6 +619,12 @@ def recover_pre_split(
         raise ValueError(f"EOSMAT audit split record file changed: {relative}")
     if _sha(audit_bytes) != binding["after_audit_sha256"]:
         raise ValueError(f"EOSMAT audit split sidecar changed: {material}")
+    # The binding pins both files by hash (checked above), so it and the
+    # material fix the result; a recovery that succeeded is not repeated.
+    key = (material, json.dumps(binding))
+    original = _RECOVERED.get(key)
+    if original is not None:
+        return original
     merged = merge_audit(json.loads(record_bytes), json.loads(audit_bytes))
     original = _render(restore(merged, binding), binding)
     # After a catalog revision the files restore to the revised reference;
@@ -626,7 +632,17 @@ def recover_pre_split(
     expected = binding.get("catalog_revision_sha256", binding["before_sha256"])
     if _sha(original) != expected:
         raise ValueError(f"EOSMAT audit split predecessor changed: {relative}")
+    if len(_RECOVERED) >= _RECOVERED_SIZE:
+        _RECOVERED.clear()
+    _RECOVERED[key] = original
     return original
+
+
+#: Successful recoveries by (material, binding text): a catalog-wide check
+#: recovers every material, and a process (a test run, a revision's checks)
+#: repeats such checks on mostly unchanged files.
+_RECOVERED: dict[tuple[str, str], bytes] = {}
+_RECOVERED_SIZE = 4096
 
 
 def pre_split_view(

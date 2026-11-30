@@ -597,7 +597,6 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
             raise ValueError(
                 f"Catalog revision {revision.get('id')} differs from its content digest"
             )
-    from peritheos._eosmat_format import format_eosmat
     from scripts.split_eosmat_audits import LAYOUTS
 
     binding = _binding(material, root)
@@ -606,6 +605,38 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
     check_head(material, binding, root)
     if _sha(data) != head:
         raise ValueError(f"Catalog revision reference changed: {material}")
+    # The walk depends only on the reference, the layout and the revisions,
+    # each pinned by its content digest (checked above); a walk that
+    # succeeded is not repeated.
+    key = (
+        binding.get("layout"),
+        head,
+        tuple(r["content_sha256"] for r in revisions),
+    )
+    walked = _WALKED.get(key)
+    if walked is None:
+        walked = _walk_back(data, material, revisions, layout)
+        if len(_WALKED) >= _WALKED_SIZE:
+            _WALKED.clear()
+        _WALKED[key] = walked
+    data = walked
+    if _sha(data) != binding["before_sha256"]:
+        raise ValueError(
+            f"Catalog revisions do not reach the pre-split file: {material}"
+        )
+    return data
+
+
+#: Successful walks back to the original pre-split file, by layout, starting
+#: reference hash and the revisions' content digests.
+_WALKED: dict[tuple, bytes] = {}
+_WALKED_SIZE = 4096
+
+
+def _walk_back(data: bytes, material: str, revisions: list[dict], layout) -> bytes:
+    """Apply each revision's reverse operations, newest first, checking hashes."""
+    from peritheos._eosmat_format import format_eosmat
+
     for revision in reversed(revisions):
         if _sha(data) != revision["reference_sha256"]["after"]:
             raise ValueError(
@@ -618,10 +649,6 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
             raise ValueError(
                 f"Catalog revision {revision['id']} predecessor changed: {material}"
             )
-    if _sha(data) != binding["before_sha256"]:
-        raise ValueError(
-            f"Catalog revisions do not reach the pre-split file: {material}"
-        )
     return data
 
 
