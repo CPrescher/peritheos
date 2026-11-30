@@ -5,7 +5,6 @@ from importlib import resources
 from pathlib import Path
 
 import jsonschema
-import numpy as np
 import pytest
 
 import peritheos._eosmat_audit as audit_module
@@ -656,7 +655,7 @@ def test_list_prints_one_line_per_material(capsys):
     rows = capsys.readouterr().out.splitlines()[1:]
     mgo = next(row for row in rows if row.startswith("mgo "))
     assert "37 records" in mgo and "Speziale et al. (2001)" in mgo
-    assert np.all([row.split()[0] for row in rows])
+    assert all(row.split()[0] for row in rows)
 
 
 @pytest.mark.parametrize(
