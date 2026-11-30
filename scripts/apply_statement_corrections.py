@@ -483,6 +483,54 @@ def _write(root: Path, changed: Mapping[str, tuple[dict, dict]]) -> list[str]:
     return written
 
 
+# Showing corrections in generated pages -----------------------------------
+
+
+def shown_correction(correction: Mapping[str, Any]) -> str:
+    """The correction with a short marker naming what superseded the statement."""
+    return (
+        f"{correction['correction']} [Corrected {correction['corrected_on']}: "
+        "replaces an earlier statement made false by catalog revision "
+        f"{correction['revision']}; the original is kept in the audit sidecar.]"
+    )
+
+
+def corrected_text(text: str, corrections: Iterable[Mapping[str, Any]]) -> str:
+    """``text`` with each corrected statement replaced by its correction."""
+    for correction in corrections:
+        text = text.replace(
+            correction["superseded_statement"], shown_correction(correction)
+        )
+    return text
+
+
+def corrected_record(record: Mapping[str, Any]) -> dict[str, Any]:
+    """A merged record copy whose named fields show their corrections.
+
+    For generated pages: the record itself keeps every statement verbatim.
+    """
+    result = copy.deepcopy(dict(record))
+    for correction in record.get(STATEMENT_CORRECTIONS, []):
+        for path in correction["fields"]:
+            *parents, last = path.split(".")
+            node: Any = result
+            for segment in parents:
+                node = node[int(segment)] if isinstance(node, list) else node[segment]
+            key: Any = int(last) if isinstance(node, list) else last
+            node[key] = corrected_text(node[key], [correction])
+    return result
+
+
+def corrections_by_record(root: Path = ROOT) -> dict[str, list[dict]]:
+    """Every bundled record's statement corrections, by record identifier."""
+    result: dict[str, list[dict]] = {}
+    for path in sorted((root / "peritheos/data/audits").glob("*.audit.json")):
+        for identifier, entry in json.loads(path.read_bytes())["records"].items():
+            if STATEMENT_CORRECTIONS in entry:
+                result[identifier] = entry[STATEMENT_CORRECTIONS]
+    return result
+
+
 def remove(material: str, record: str, revision: str, root: Path = ROOT) -> list[str]:
     """Delete a record's entries that cite ``revision``; rebind the receipt."""
     document, sidecar = _read(root, material)

@@ -27,6 +27,7 @@ from peritheos._eosmat_audit import (
     REPRODUCTION_VALUES,
     headline,
 )
+from scripts.apply_statement_corrections import corrected_record
 from scripts.generate_material_summaries import coded, details, metadata, text
 from scripts.reconstruction_diagnostics import DiagnosticComparison
 from scripts.reconstruction_figures import (
@@ -371,7 +372,12 @@ def record_section(
     root: Path,
     anchors: set[str],
 ) -> list[str]:
-    """One record: headline and warning, scope and basis, then recorded content only."""
+    """One record: headline and warning, scope and basis, then recorded content only.
+
+    A statement with a ``statement_corrections`` entry is shown with its
+    correction and a marker naming the revision that made it false.
+    """
+    record = corrected_record(record)
     material = document["identifier"]
     rid = record["identifier"]
     assessment = record["evidence"]["reproduction"]["assessment"]

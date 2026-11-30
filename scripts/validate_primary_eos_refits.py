@@ -6400,7 +6400,18 @@ def _investigation_findings(item: dict[str, Any]) -> list[str]:
     return findings
 
 
-def render_markdown(ledger: dict[str, Any]) -> str:
+def render_markdown(
+    ledger: dict[str, Any], corrections: dict[str, list[dict]] | None = None
+) -> str:
+    """The refit ledger page; ``corrections`` (default: the bundled sidecars)
+    are statement corrections by record identifier."""
+    from scripts.apply_statement_corrections import (
+        corrected_text,
+        corrections_by_record,
+    )
+
+    if corrections is None:
+        corrections = corrections_by_record()
     summary = ledger["summary"]
     lines = [
         "# Primary EOS refit validation",
@@ -6534,6 +6545,12 @@ def render_markdown(ledger: dict[str, Any]) -> str:
             )
         data = ", ".join(item["dataset_identifiers"]) or item["primary_data_status"]
         reason = item.get("reason") or item.get("qualification")
+        if reason:
+            # A statement corrected in the audit sidecar is shown with its
+            # correction; the ledger keeps the copied text verbatim.
+            reason = corrected_text(
+                reason, corrections.get(item["record_identifier"], [])
+            )
         outcome = item["status"]
         if (
             item["status"]

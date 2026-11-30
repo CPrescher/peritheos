@@ -407,3 +407,37 @@ def test_marker_and_entry_appear_together_in_any_block_shape():
     # Every marker has its entry in the block that holds it.
     text = json.dumps(shown)
     assert text.count(marker) == 3 and text.count(note) == 3
+
+
+def test_reports_and_refit_page_show_the_correction_with_its_marker():
+    # Generated pages print a corrected statement as its correction plus a
+    # marker naming the revision; the record keeps the statement verbatim.
+    from scripts.validate_primary_eos_refits import render_markdown
+
+    record = standalone()["eos_records"][0]
+    record["scope_history"] = ["Before. Fictional statement. After."]
+    record[KEY] = [entry()]
+    shown = tool.corrected_record(record)
+    marker = tool.shown_correction(entry())
+    assert marker.startswith("Fictional correction. [Corrected 2026-11-29:")
+    assert "2026-11-28-example" in marker
+    assert shown["scope_history"] == [f"Before. {marker} After."]
+    assert record["scope_history"] == ["Before. Fictional statement. After."]
+    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_bytes())
+    item = next(i for i in ledger["records"] if i.get("reason"))
+    statement = item["reason"].split(". ")[0]
+    correction = entry(superseded_statement=statement)
+    page = render_markdown(ledger, {item["record_identifier"]: [correction]})
+    row = next(line for line in page.splitlines() if item["record_identifier"] in line)
+    assert tool.shown_correction(correction) in row
+    # The bundled pages show no corrected statement on its own.
+    pages = [
+        (ROOT / "docs/primary-eos-refits.md").read_text(encoding="utf-8"),
+        *(
+            p.read_text(encoding="utf-8")
+            for p in (ROOT / "docs/reconstruction-reports").glob("*.md")
+        ),
+    ]
+    for corrections in tool.corrections_by_record().values():
+        for bundled in corrections:
+            assert all(bundled["superseded_statement"] not in page for page in pages)
