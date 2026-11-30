@@ -82,7 +82,9 @@ def test_figure_evidence_and_isaak_identity_are_qualified_at_plot_resolution():
         )
 
 
-def test_followup_preserves_historical_receipts_and_does_not_claim_full_fit():
+def test_followup_preserves_historical_receipts_and_does_not_claim_full_fit(
+    assert_audit_close,
+):
     old = json.loads((DATA / "artifact-manifest.json").read_text())
     for item in old["files"]:
         assert (
@@ -91,7 +93,15 @@ def test_followup_preserves_historical_receipts_and_does_not_claim_full_fit():
         )
     saved = json.loads((DATA / "followup-recovery.json").read_text())
     result = audit()
-    assert saved == result
+    # Exact, except the residual mean and rms: NumPy's summation order
+    # depends on the CPU's SIMD path (last-digit differences seen in CI).
+    assert_audit_close(
+        result,
+        saved,
+        rel=1e-12,
+        abs=0,
+        float_paths=("report.*.mean", "report.*.rms"),
+    )
     assert result["coverage"]["tabulated_or_table_derived_channels"] == 213
     assert result["coverage"]["additional_digitized_processed_channels"] == 7
     assert (
