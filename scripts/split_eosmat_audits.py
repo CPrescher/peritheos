@@ -83,7 +83,9 @@ each time. A successful :func:`recover_pre_split` is kept under the material
 and the binding's full text: the binding pins the record file and sidecar by
 hash (checked before the lookup) and holds every key recovery reads
 (statement corrections and text originals included), so equal keys give equal
-bytes. Failures are never kept.
+bytes. A recovery is stored only after all its checks pass. The receipt
+cache holds three receipts and the recovery cache 512 recoveries (least
+recently used dropped first), about 20 MB together at the current catalog size.
 """
 
 from __future__ import annotations
@@ -621,24 +623,45 @@ def pre_split_bytes(material: str, *, root: Path | None = None) -> bytes:
 
 #: Each material's binding as JSON text, with the exact receipt bytes it was
 #: read from, by receipt path; a catalog-wide check reads one binding per
-#: material. The file is read and compared byte for byte on every call.
+#: material. The file is read and compared byte for byte on every call. Three
+#: receipts (about 0.7 MB each) cover the repository, a revision's staging
+#: copy and a test's copy.
 _BINDINGS: dict[Path, tuple[bytes, dict[str, str]]] = {}
-_BINDINGS_SIZE = 8
+_BINDINGS_SIZE = 3
+#: Successful recoveries (about 36 kB each) by (material, binding text): a
+#: catalog-wide check recovers every material, and a process (a test run, a
+#: revision's checks) repeats such checks on mostly unchanged files. Twice the
+#: catalog, least recently used dropped first.
+_RECOVERED: dict[tuple[str, str], bytes] = {}
+_RECOVERED_SIZE = 512
+
+
+def _remember(cache: dict, key: Any, value: Any, size: int) -> None:
+    """Store ``value`` as the most recent entry, dropping the least recent."""
+    cache.pop(key, None)
+    while len(cache) >= size:
+        del cache[next(iter(cache))]
+    cache[key] = value
+
+
+def _recall(cache: dict, key: Any) -> Any:
+    """The entry for ``key`` (``None`` when absent), now the most recent."""
+    value = cache.pop(key, None)
+    if value is not None:
+        cache[key] = value
+    return value
 
 
 def _receipt_binding(receipt_path: Path, material: str) -> dict | None:
     """A new copy of ``material``'s binding in the receipt, or ``None``."""
     data = receipt_path.read_bytes()
-    cached = _BINDINGS.get(receipt_path)
+    cached = _recall(_BINDINGS, receipt_path)
     if cached is not None and cached[0] == data:
         texts = cached[1]
     else:
         materials = json.loads(data)["materials"]
         texts = {name: json.dumps(binding) for name, binding in materials.items()}
-        _BINDINGS.pop(receipt_path, None)
-        while len(_BINDINGS) >= _BINDINGS_SIZE:
-            del _BINDINGS[next(iter(_BINDINGS))]
-        _BINDINGS[receipt_path] = (data, texts)
+        _remember(_BINDINGS, receipt_path, (data, texts), _BINDINGS_SIZE)
     text = texts.get(material)
     return None if text is None else json.loads(text)
 
@@ -655,7 +678,7 @@ def recover_pre_split(
     # The binding pins both files by hash (checked above), so it and the
     # material fix the result; a recovery that succeeded is not repeated.
     key = (material, json.dumps(binding))
-    original = _RECOVERED.get(key)
+    original = _recall(_RECOVERED, key)
     if original is not None:
         return original
     merged = merge_audit(json.loads(record_bytes), json.loads(audit_bytes))
@@ -665,17 +688,9 @@ def recover_pre_split(
     expected = binding.get("catalog_revision_sha256", binding["before_sha256"])
     if _sha(original) != expected:
         raise ValueError(f"EOSMAT audit split predecessor changed: {relative}")
-    if len(_RECOVERED) >= _RECOVERED_SIZE:
-        _RECOVERED.clear()
-    _RECOVERED[key] = original
+    # Kept only once every check of the recovery has passed.
+    _remember(_RECOVERED, key, original, _RECOVERED_SIZE)
     return original
-
-
-#: Successful recoveries by (material, binding text): a catalog-wide check
-#: recovers every material, and a process (a test run, a revision's checks)
-#: repeats such checks on mostly unchanged files.
-_RECOVERED: dict[tuple[str, str], bytes] = {}
-_RECOVERED_SIZE = 4096
 
 
 def pre_split_view(

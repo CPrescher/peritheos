@@ -68,7 +68,10 @@ file on every call, so a changed ledger is always parsed again; each call
 returns new objects. A successful walk of :func:`prior_revision_bytes` is kept
 under the layout, the starting reference hash and every revision's content
 digest, all checked before the lookup; the walk reads nothing else, so equal
-keys give equal bytes. Failures are never kept.
+keys give equal bytes. A walk is stored only after all its checks pass,
+including the binding's ``before_sha256``. The ledger cache holds three
+ledgers and the walk cache 128 walks (least recently used dropped first),
+about 30 MB together at the current catalog size.
 """
 
 from __future__ import annotations
@@ -167,9 +170,31 @@ def _parse_ledger(data: bytes) -> dict:
 #: recovery); parsing the whole ledger for each made its cost grow with
 #: materials times revisions. The file is read and compared byte for byte on
 #: every call, so a lookup never sees stale revisions, and every call returns
-#: new objects.
+#: new objects. Three ledgers (about 6 MB each at 89 revisions) cover the
+#: repository, a revision's staging copy and a test's copy.
 _BY_MATERIAL: dict[Path, tuple[bytes, dict[str, str]]] = {}
-_BY_MATERIAL_SIZE = 8
+_BY_MATERIAL_SIZE = 3
+#: Successful walks back to the original pre-split file (about 75 kB each),
+#: by layout, starting reference hash and the revisions' content digests;
+#: twice the revised materials, least recently used dropped first.
+_WALKED: dict[tuple, bytes] = {}
+_WALKED_SIZE = 128
+
+
+def _remember(cache: dict, key: Any, value: Any, size: int) -> None:
+    """Store ``value`` as the most recent entry, dropping the least recent."""
+    cache.pop(key, None)
+    while len(cache) >= size:
+        del cache[next(iter(cache))]
+    cache[key] = value
+
+
+def _recall(cache: dict, key: Any) -> Any:
+    """The entry for ``key`` (``None`` when absent), now the most recent."""
+    value = cache.pop(key, None)
+    if value is not None:
+        cache[key] = value
+    return value
 
 
 def material_revisions(material: str, root: Path | None = None) -> list[dict]:
@@ -178,7 +203,7 @@ def material_revisions(material: str, root: Path | None = None) -> list[dict]:
     if not path.exists():
         return []
     data = path.read_bytes()
-    cached = _BY_MATERIAL.get(path)
+    cached = _recall(_BY_MATERIAL, path)
     if cached is not None and cached[0] == data:
         texts = cached[1]
     else:
@@ -187,10 +212,7 @@ def material_revisions(material: str, root: Path | None = None) -> list[dict]:
             if isinstance(revision.get("material"), str):
                 grouped.setdefault(revision["material"], []).append(revision)
         texts = {name: json.dumps(items) for name, items in grouped.items()}
-        _BY_MATERIAL.pop(path, None)
-        while len(_BY_MATERIAL) >= _BY_MATERIAL_SIZE:
-            del _BY_MATERIAL[next(iter(_BY_MATERIAL))]
-        _BY_MATERIAL[path] = (data, texts)
+        _remember(_BY_MATERIAL, path, (data, texts), _BY_MATERIAL_SIZE)
     text = texts.get(material)
     return [] if text is None else json.loads(text)
 
@@ -622,24 +644,18 @@ def prior_revision_bytes(data: bytes, material: str, root: Path | None = None) -
         head,
         tuple(r["content_sha256"] for r in revisions),
     )
-    walked = _WALKED.get(key)
+    walked = _recall(_WALKED, key)
+    fresh = walked is None
     if walked is None:
         walked = _walk_back(data, material, revisions, layout)
-        if len(_WALKED) >= _WALKED_SIZE:
-            _WALKED.clear()
-        _WALKED[key] = walked
-    data = walked
-    if _sha(data) != binding["before_sha256"]:
+    if _sha(walked) != binding["before_sha256"]:
         raise ValueError(
             f"Catalog revisions do not reach the pre-split file: {material}"
         )
-    return data
-
-
-#: Successful walks back to the original pre-split file, by layout, starting
-#: reference hash and the revisions' content digests.
-_WALKED: dict[tuple, bytes] = {}
-_WALKED_SIZE = 4096
+    if fresh:
+        # Kept only once every check of the walk has passed.
+        _remember(_WALKED, key, walked, _WALKED_SIZE)
+    return walked
 
 
 def _walk_back(data: bytes, material: str, revisions: list[dict], layout) -> bytes:
