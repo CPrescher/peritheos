@@ -134,8 +134,12 @@ def read_ledger(root: Path | None = None) -> dict:
     path = (ROOT if root is None else root) / LEDGER
     if not path.exists():
         return empty_ledger()
+    return _parse_ledger(path.read_bytes())
+
+
+def _parse_ledger(data: bytes) -> dict:
     try:
-        ledger = json.loads(path.read_bytes())
+        ledger = json.loads(data)
     except ValueError as error:
         raise ValueError(f"{LEDGER} is not valid JSON: {error}") from None
     if (
@@ -148,9 +152,34 @@ def read_ledger(root: Path | None = None) -> dict:
     return ledger
 
 
+#: Each material's revisions as JSON text, keyed by the exact bytes of the
+#: ledger they were read from. A catalog-wide check asks for one material's
+#: revisions hundreds of times (every binding, every pre-split recovery);
+#: parsing the whole ledger for each made its cost grow with materials times
+#: revisions. A changed file is a new key, so a lookup never sees stale
+#: revisions, and every call returns new objects.
+_BY_MATERIAL: dict[bytes, dict[str, str]] = {}
+_BY_MATERIAL_SIZE = 4
+
+
 def material_revisions(material: str, root: Path | None = None) -> list[dict]:
     """A material's revisions, oldest first."""
-    return [r for r in read_ledger(root)["revisions"] if r.get("material") == material]
+    path = (ROOT if root is None else root) / LEDGER
+    if not path.exists():
+        return []
+    data = path.read_bytes()
+    texts = _BY_MATERIAL.get(data)
+    if texts is None:
+        grouped: dict[str, list[dict]] = {}
+        for revision in _parse_ledger(data)["revisions"]:
+            if isinstance(revision.get("material"), str):
+                grouped.setdefault(revision["material"], []).append(revision)
+        texts = {name: json.dumps(items) for name, items in grouped.items()}
+        while len(_BY_MATERIAL) >= _BY_MATERIAL_SIZE:
+            del _BY_MATERIAL[next(iter(_BY_MATERIAL))]
+        _BY_MATERIAL[data] = texts
+    text = texts.get(material)
+    return [] if text is None else json.loads(text)
 
 
 #: Every field of a revision, in order. ``content_sha256`` is the digest of
