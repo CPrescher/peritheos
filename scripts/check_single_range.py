@@ -233,7 +233,18 @@ def emit_rows() -> list[dict[str, Any]]:
             objects = {}
         exports["object_v3_export"] = objects
         for identifier in identifiers:
-            record = get_eos_record(identifier)
+            try:
+                record = get_eos_record(identifier)
+            except Exception:  # noqa: BLE001 - a deferred or explicit-only record
+                # Not executable through the catalog: load it from the
+                # complete document, as load_rows does.
+                from peritheos import Material
+
+                record = Material.from_eosmat(
+                    stored,
+                    require_primary_validation=False,
+                    record_identifiers=[identifier],
+                ).eos_records[0]
             outputs = {name: values.get(identifier) for name, values in exports.items()}
             outputs["summary"] = record.summary()
             rows.append(_row(material, record, outputs))
