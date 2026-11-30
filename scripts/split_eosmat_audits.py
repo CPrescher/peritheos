@@ -599,7 +599,7 @@ def pre_split_bytes(material: str, *, root: Path | None = None) -> bytes:
     receipt_path = root / RECEIPT.relative_to(ROOT)
     if not receipt_path.exists():
         return data
-    binding = json.loads(receipt_path.read_bytes())["materials"].get(material)
+    binding = _receipt_binding(receipt_path, material)
     if binding is None:
         return data
     from scripts.catalog_revisions import check_head
@@ -608,6 +608,30 @@ def pre_split_bytes(material: str, *, root: Path | None = None) -> bytes:
     check_head(material, binding, root)
     audit = (root / f"peritheos/data/audits/{material}.audit.json").read_bytes()
     return recover_pre_split(material, data, audit, binding)
+
+
+#: Each material's binding as JSON text, with the exact receipt bytes it was
+#: read from, by receipt path; a catalog-wide check reads one binding per
+#: material. The file is read and compared byte for byte on every call.
+_BINDINGS: dict[Path, tuple[bytes, dict[str, str]]] = {}
+_BINDINGS_SIZE = 8
+
+
+def _receipt_binding(receipt_path: Path, material: str) -> dict | None:
+    """A new copy of ``material``'s binding in the receipt, or ``None``."""
+    data = receipt_path.read_bytes()
+    cached = _BINDINGS.get(receipt_path)
+    if cached is not None and cached[0] == data:
+        texts = cached[1]
+    else:
+        materials = json.loads(data)["materials"]
+        texts = {name: json.dumps(binding) for name, binding in materials.items()}
+        _BINDINGS.pop(receipt_path, None)
+        while len(_BINDINGS) >= _BINDINGS_SIZE:
+            del _BINDINGS[next(iter(_BINDINGS))]
+        _BINDINGS[receipt_path] = (data, texts)
+    text = texts.get(material)
+    return None if text is None else json.loads(text)
 
 
 def recover_pre_split(
