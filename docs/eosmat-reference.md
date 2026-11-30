@@ -449,8 +449,21 @@ record is read. Bundled materials add an entry with
 the statement is whole sentences of exactly the named fields, that the
 revision set each `contradicted_by` field and the record still holds that
 value, and refuses a statement `check.source_note` would still show. A cited
-revision cannot be undone while the entry exists. The material sheets print
-the correction in place of the statement.
+revision cannot be undone while the entry exists.
+
+Generated pages never show a corrected statement on its own. The material
+sheets print a marker in its place, "[Corrected <date> (catalog revision
+<id>); see Corrections under <section>.]", and the correction once, as a
+Corrections bullet of the first section the sheet prints. The reconstruction
+reports and the refit ledger page print the correction in its place,
+followed by "[Corrected <date>: replaces an earlier statement made false by
+catalog revision <id>; the original is kept in the audit sidecar.]".
+
+The primary-source audit report (`peritheos/data/primary-source-audit.json`)
+is excluded: it is the dated record of the source audit, its entries for
+existing records are kept as written rather than regenerated from the
+sidecars, and so it may still quote a corrected statement. The sidecar's
+`statement_corrections` take precedence over it.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

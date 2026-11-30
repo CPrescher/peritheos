@@ -345,8 +345,15 @@ All notable changes to Peritheos are documented here. The project follows
   statement. The repository tool `scripts/apply_statement_corrections.py`
   adds and removes entries and binds them in the audit-split receipt;
   pre-split recovery removes them. `scripts/apply_catalog_revision.py --undo`
-  refuses a revision an entry cites. Material sheets show the correction once
-  per section in place of the statement.
+  refuses a revision an entry cites. Material sheets, reconstruction reports
+  and the refit ledger page show the correction and a marker naming the
+  revision instead of the statement; the primary-source audit report keeps
+  its dated entries.
+- Correct three superseded error statements: the gold Hirose/Fei refit's
+  "catalog parameter errors remain unset" and the NaCl-B2 Fei (2007) staged
+  refit's "catalog parameter errors and covariance are unset" and "Not stored
+  as catalog parameter errors or joint covariance", made false by the
+  2026-11-28 revisions that stored their errors.
 - Shorten bundled record labels and the notes of the reviewed palladium, MgO
   and (Mg0.9Fe0.1)O sample under that standard; every replaced original is
   kept in the sidecars. Coefficients, ranges and classifications are

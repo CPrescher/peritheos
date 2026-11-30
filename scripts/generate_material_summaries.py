@@ -112,32 +112,32 @@ def record_check(
     }
 
 
-#: Key under which a sheet section lists its statement corrections once.
+#: Key under which a sheet section lists its statement corrections.
 CORRECTIONS_KEY = "corrections"
+#: Sheet sections that show an audit block, in the order the sheet prints them.
+_SECTION_LABELS = {
+    "scientific_validation": "Source review",
+    "pressure_calibration": "Pressure calibration",
+    "parameter_provenance": "Parameter provenance",
+}
 
 
 def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
     """A copy showing statement corrections in place of their statements.
 
     A record's ``statement_corrections`` quote audit statements a later
-    catalog revision made false; the sidecar keeps them verbatim. In every
-    named field the sheet shows ``[Corrected <date>; see Corrections below.]``
-    instead, and the audit block holding the field (one sheet section, such
-    as the source review) lists each correction once, with a pointer to where
-    the original wording is kept: under ``corrections`` in an object block, as
-    an added item of a list block. A field directly in ``evidence`` or the
-    record uses the object holding it.
+    catalog revision made false; the sidecar keeps them verbatim. Every named
+    field shows a marker with the date and the revision instead, and one
+    section of the sheet (the first the sheet prints) lists the correction
+    once with a pointer to where the original wording is kept: under
+    ``corrections`` in an object block, as an added item of a list block. A
+    field directly in ``evidence`` or the record uses the object holding it.
     """
     result = copy.deepcopy(dict(document))
     for record in result.get("eos_records", []):
         for correction in record.get("statement_corrections", []):
-            marker = f"[Corrected {correction['corrected_on']}; see Corrections below.]"
-            note = (
-                f"{correction['corrected_on']}: {correction['correction']} The "
-                "original wording is kept in the audit sidecar under "
-                "statement_corrections."
-            )
-            sections = []
+            date, revision = correction["corrected_on"], correction["revision"]
+            places = []
             for path in correction["fields"]:
                 segments = path.split(".")
                 # The sheet section is the audit block holding the field: the
@@ -145,26 +145,40 @@ def corrected(document: Mapping[str, Any]) -> dict[str, Any]:
                 depth = 2 if segments[0] == "evidence" else 1
                 node: Any = record
                 section: Any = None
+                name = segments[0]
                 for index, segment in enumerate(segments[:-1]):
                     node = (
                         node[int(segment)] if isinstance(node, list) else node[segment]
                     )
                     if index == depth - 1:
-                        section = node
+                        section, name = node, segment
                 key: Any = int(segments[-1]) if isinstance(node, list) else segments[-1]
+                places.append((node, key, node if section is None else section, name))
+            order = list(_SECTION_LABELS)
+            _, _, target, name = min(
+                places,
+                key=lambda place: (
+                    order.index(place[3]) if place[3] in order else len(order)
+                ),
+            )
+            label = _SECTION_LABELS.get(name, name.replace("_", " ").capitalize())
+            marker = (
+                f"[Corrected {date} (catalog revision {revision}); see Corrections "
+                f"under {label}.]"
+            )
+            for node, key, _, _ in places:
                 node[key] = node[key].replace(
                     correction["superseded_statement"], marker
                 )
-                if section is None:
-                    section = node
-                if all(section is not s for s in sections):
-                    sections.append(section)
-            # The marker and its entry always appear together.
-            for section in sections:
-                if isinstance(section, list):
-                    section.append(f"Correction {note}")
-                else:
-                    section.setdefault(CORRECTIONS_KEY, []).append(note)
+            note = (
+                f"{date}, catalog revision {revision}: {correction['correction']} "
+                "The original wording is kept in the audit sidecar under "
+                "statement_corrections."
+            )
+            if isinstance(target, list):
+                target.append(f"Correction {note}")
+            else:
+                target.setdefault(CORRECTIONS_KEY, []).append(note)
     return result
 
 

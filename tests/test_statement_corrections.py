@@ -345,68 +345,70 @@ def test_bundled_corrections_verify():
     assert failures == []
 
 
-def test_material_sheet_shows_each_correction_once_per_section():
+NOTE = (
+    "2026-11-29, catalog revision 2026-11-28-example: Fictional correction. The "
+    "original wording is kept in the audit sidecar under statement_corrections."
+)
+
+
+def test_material_sheet_shows_each_correction_once():
     document = standalone()
     record = document["eos_records"][0]
     validation = record["evidence"]["scientific_validation"]
     validation["note"] = "Kept. Fictional statement. Also kept."
     validation["primary_source_check"] = {"finding": "Fictional statement."}
+    record["evidence"]["parameter_provenance"] = {"V0": "Fictional statement."}
     record[KEY] = [
         entry(
             fields=[
+                "evidence.parameter_provenance.V0",
                 "evidence.scientific_validation.note",
                 "evidence.scientific_validation.primary_source_check.finding",
             ]
         )
     ]
-    shown = corrected(document)["eos_records"][0]["evidence"]["scientific_validation"]
-    marker = "[Corrected 2026-11-29; see Corrections below.]"
-    assert shown["note"] == f"Kept. {marker} Also kept."
-    assert shown["primary_source_check"]["finding"] == marker
-    assert shown["corrections"] == [
-        "2026-11-29: Fictional correction. The original wording is kept in the "
-        "audit sidecar under statement_corrections."
-    ]
+    shown = corrected(document)["eos_records"][0]["evidence"]
+    marker = (
+        "[Corrected 2026-11-29 (catalog revision 2026-11-28-example); see "
+        "Corrections under Source review.]"
+    )
+    # Every corrected field keeps a marker naming date and revision; the
+    # correction is printed once, in the section the sheet prints first.
+    assert shown["scientific_validation"]["note"] == f"Kept. {marker} Also kept."
+    assert shown["scientific_validation"]["primary_source_check"]["finding"] == marker
+    assert shown["parameter_provenance"]["V0"] == marker
+    assert shown["scientific_validation"]["corrections"] == [NOTE]
+    assert "corrections" not in shown["parameter_provenance"]
     # The document itself keeps the statement verbatim.
     assert validation["primary_source_check"]["finding"] == "Fictional statement."
 
 
 def test_marker_and_entry_appear_together_in_any_block_shape():
-    # A list-valued top-level block, a field directly in evidence and an
-    # object block, built at run time.
-    document = standalone()
-    record = document["eos_records"][0]
+    # A list-valued top-level block and a field directly in evidence, built
+    # at run time: each holds the one entry when it is the only section.
     statement = "Fictional statement."
-    record["scope_history"] = ["Kept.", f"Before. {statement}"]
-    record["evidence"]["fictional_note"] = statement
-    record["evidence"]["scientific_validation"]["note"] = statement
-    record[KEY] = [
-        entry(
-            fields=[
-                "scope_history.1",
-                "evidence.fictional_note",
-                "evidence.scientific_validation.note",
-            ]
+    for path, holder, label in (
+        ("scope_history.1", ("scope_history",), "Scope history"),
+        ("evidence.fictional_note", ("evidence",), "Evidence"),
+    ):
+        document = standalone()
+        record = document["eos_records"][0]
+        record["scope_history"] = ["Kept.", f"Before. {statement}"]
+        record["evidence"]["fictional_note"] = statement
+        record[KEY] = [entry(fields=[path])]
+        shown = corrected(document)["eos_records"][0]
+        marker = (
+            "[Corrected 2026-11-29 (catalog revision 2026-11-28-example); see "
+            f"Corrections under {label}.]"
         )
-    ]
-    shown = corrected(document)["eos_records"][0]
-    marker = "[Corrected 2026-11-29; see Corrections below.]"
-    note = (
-        "2026-11-29: Fictional correction. The original wording is kept in the "
-        "audit sidecar under statement_corrections."
-    )
-    assert shown["scope_history"] == [
-        "Kept.",
-        f"Before. {marker}",
-        f"Correction {note}",
-    ]
-    assert shown["evidence"]["fictional_note"] == marker
-    assert shown["evidence"]["corrections"] == [note]
-    assert shown["evidence"]["scientific_validation"]["note"] == marker
-    assert shown["evidence"]["scientific_validation"]["corrections"] == [note]
-    # Every marker has its entry in the block that holds it.
-    text = json.dumps(shown)
-    assert text.count(marker) == 3 and text.count(note) == 3
+        text = json.dumps(shown)
+        assert text.count(marker) == 1 and text.count(NOTE) == 1
+        block = shown[holder[0]]
+        if isinstance(block, list):
+            assert block == ["Kept.", f"Before. {marker}", f"Correction {NOTE}"]
+        else:
+            assert block["fictional_note"] == marker
+            assert block["corrections"] == [NOTE]
 
 
 def test_reports_and_refit_page_show_the_correction_with_its_marker():
