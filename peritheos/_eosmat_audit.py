@@ -59,6 +59,7 @@ AUDIT_RECORD_KEYS = (
     "migration_corrections",
     "scope_history",
     "author_input_followup",
+    "range_evidence",
     "superseded_record_text",
     "statement_corrections",
 )
@@ -79,6 +80,48 @@ STATEMENT_CORRECTION_KEYS = (
 #: Audit blocks a correction never names: itself, and stored originals, which
 #: are history rather than current statements.
 UNCORRECTED_AUDIT_BLOCKS = ("statement_corrections", "superseded_record_text")
+
+#: How the endpoints of a stated pressure range were obtained:
+#: ``validity.pressure_basis`` of a record, ``pressure_basis`` of its
+#: ``range_evidence`` block and the legacy top-level ``pressure_range_status``.
+PRESSURE_BASIS_VALUES = (
+    "reported_exactly",
+    "reported_qualitatively",
+    "theoretical",
+    "reference_parameterization",
+)
+
+#: The audit block keeping the span of the data behind a record's fit where
+#: the record file states only its ``validity`` range: ``data_pressure_gpa``
+#: and ``data_temperature_k`` (the former ``experimental_pressure_range_gpa``
+#: and ``experimental_temperature_range_k``, verbatim) and ``pressure_basis``
+#: when it describes that data span rather than ``validity.pressure_gpa``.
+RANGE_EVIDENCE_KEY = "range_evidence"
+RANGE_EVIDENCE_FIELDS = ("data_pressure_gpa", "data_temperature_k", "pressure_basis")
+#: Legacy record field each ``range_evidence`` field keeps.
+RANGE_EVIDENCE_LEGACY = {
+    "data_pressure_gpa": "experimental_pressure_range_gpa",
+    "data_temperature_k": "experimental_temperature_range_k",
+    "pressure_basis": "pressure_range_status",
+}
+
+
+def data_span(record: Mapping[str, Any], legacy: str) -> Any:
+    """A record's legacy range field, or its copy in ``range_evidence``.
+
+    ``legacy`` is a value of :data:`RANGE_EVIDENCE_LEGACY`. A record in the
+    single-range form keeps the former ``experimental_*`` ranges (and a
+    ``pressure_range_status`` that describes them) verbatim in its
+    ``range_evidence`` audit block; ``None`` when neither holds it.
+    """
+    if record.get(legacy) is not None:
+        return record[legacy]
+    evidence = record.get(RANGE_EVIDENCE_KEY)
+    if not isinstance(evidence, Mapping):
+        return None
+    names = {value: key for key, value in RANGE_EVIDENCE_LEGACY.items()}
+    return evidence.get(names[legacy])
+
 
 #: Free-text record fields whose replaced original text a record keeps in its
 #: ``superseded_record_text`` audit block: ``label``, ``notes``,
@@ -1096,6 +1139,51 @@ def validate_superseded_record_text(value: Any, location: str) -> None:
         raise EosmatError(f"{where}.validity_notes must be an array of strings or null")
 
 
+def _validate_range_pair(value: Any, where: str) -> None:
+    if (
+        not isinstance(value, list)
+        or len(value) != 2
+        or not all(
+            isinstance(item, (int, float))
+            and not isinstance(item, bool)
+            and math.isfinite(item)
+            for item in value
+        )
+    ):
+        raise EosmatError(f"{where} must be two finite numbers")
+    if value[0] > value[1]:
+        raise EosmatError(f"{where} must be ordered")
+
+
+def validate_pressure_basis(value: Any, where: str) -> None:
+    """Validate one ``pressure_basis`` code (see :data:`PRESSURE_BASIS_VALUES`)."""
+    if value not in PRESSURE_BASIS_VALUES:
+        raise EosmatError(f"{where} must be one of {', '.join(PRESSURE_BASIS_VALUES)}")
+
+
+def validate_range_evidence(value: Any, location: str) -> None:
+    """Validate a record's ``range_evidence`` audit block.
+
+    It keeps the span of the data behind the fit (``data_pressure_gpa``,
+    ``data_temperature_k``) and, where it describes that span, the
+    ``pressure_basis``. It never changes how the record is read: the enforced
+    range is ``validity``.
+    """
+    where = f"{location}.{RANGE_EVIDENCE_KEY}"
+    if not isinstance(value, Mapping):
+        raise EosmatError(f"{where} must be an object")
+    unknown = set(value) - set(RANGE_EVIDENCE_FIELDS)
+    if unknown:
+        raise EosmatError(f"{where} has unknown fields {sorted(unknown)}")
+    if not value:
+        raise EosmatError(f"{where} must not be empty")
+    for key in ("data_pressure_gpa", "data_temperature_k"):
+        if key in value:
+            _validate_range_pair(value[key], f"{where}.{key}")
+    if "pressure_basis" in value:
+        validate_pressure_basis(value["pressure_basis"], f"{where}.pressure_basis")
+
+
 def validate_superseded_material_text(value: Any, location: str = "material") -> None:
     """Validate a material's ``superseded_material_text`` audit block.
 
@@ -1520,6 +1608,10 @@ def validate_sidecar(sidecar: Any, material: str) -> None:
             validate_statement_corrections(
                 entry["statement_corrections"], f"audit sidecar entry {identifier!r}"
             )
+        if RANGE_EVIDENCE_KEY in entry:
+            validate_range_evidence(
+                entry[RANGE_EVIDENCE_KEY], f"audit sidecar entry {identifier!r}"
+            )
     if MATERIAL_AUDIT_KEY in sidecar:
         validate_superseded_material_text(
             sidecar[MATERIAL_AUDIT_KEY], f"audit sidecar for {material!r}"
@@ -1647,6 +1739,10 @@ __all__ = [
     "GENERIC_QUALIFICATIONS",
     "GENERIC_VALIDATION_NOTES",
     "MATERIAL_AUDIT_KEY",
+    "PRESSURE_BASIS_VALUES",
+    "RANGE_EVIDENCE_FIELDS",
+    "RANGE_EVIDENCE_KEY",
+    "RANGE_EVIDENCE_LEGACY",
     "RECORD_NOTE_MAX_LENGTH",
     "REPRODUCTION_HEADLINES",
     "SUPERSEDED_DATASET_TEXT_FIELDS",
@@ -1658,6 +1754,7 @@ __all__ = [
     "audit_entry",
     "check_block",
     "compared_scope",
+    "data_span",
     "derived_report_links",
     "load_bundled_audit",
     "merge_audit",
@@ -1668,6 +1765,8 @@ __all__ = [
     "usage_warning",
     "validate_statement_corrections",
     "validate_check_text",
+    "validate_pressure_basis",
+    "validate_range_evidence",
     "validate_superseded_material_text",
     "validate_superseded_record_text",
     "WARNING_REASON_MAX_LENGTH",

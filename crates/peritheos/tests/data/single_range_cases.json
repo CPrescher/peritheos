@@ -1,0 +1,463 @@
+{
+  "description": "Validation (load) and write outcomes of single-range EOSMAT records, shared by the Python and Rust tests. validate: null or an error substring; write: null or an error substring for saving the valid document.",
+  "cases": [
+    {
+      "name": "legacy ranges only",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "experimental_pressure_range_gpa": [
+              0,
+              30
+            ],
+            "pressure_range_status": "reported_exactly"
+          }
+        ]
+      },
+      "validate": null,
+      "write": null
+    },
+    {
+      "name": "single range with basis and data span",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "pressure_gpa": [
+                0,
+                30
+              ],
+              "pressure_basis": "reported_exactly",
+              "notes": [
+                "A note."
+              ]
+            },
+            "range_evidence": {
+              "data_pressure_gpa": [
+                1,
+                30
+              ],
+              "data_temperature_k": [
+                300,
+                300
+              ]
+            }
+          }
+        ]
+      },
+      "validate": null,
+      "write": null
+    },
+    {
+      "name": "unknown pressure basis",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "pressure_gpa": [
+                0,
+                30
+              ],
+              "pressure_basis": "measured"
+            }
+          }
+        ]
+      },
+      "validate": "pressure_basis must be one of",
+      "write": null
+    },
+    {
+      "name": "basis and legacy status",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "pressure_gpa": [
+                0,
+                30
+              ],
+              "pressure_basis": "theoretical"
+            },
+            "pressure_range_status": "theoretical"
+          }
+        ]
+      },
+      "validate": "keep one",
+      "write": null
+    },
+    {
+      "name": "basis without pressure bound",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "volume_ratio": [
+                0.7,
+                1.0
+              ],
+              "pressure_basis": "theoretical"
+            }
+          }
+        ]
+      },
+      "validate": "which is absent",
+      "write": null
+    },
+    {
+      "name": "inverted validity pressure",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "pressure_gpa": [
+                30,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "validate": "must be ordered",
+      "write": null
+    },
+    {
+      "name": "inverted validity temperature",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "temperature_k": [
+                2000,
+                300
+              ]
+            }
+          }
+        ]
+      },
+      "validate": "must be ordered",
+      "write": null
+    },
+    {
+      "name": "inverted data span",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "range_evidence": {
+              "data_pressure_gpa": [
+                30,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "validate": "must be ordered",
+      "write": null
+    },
+    {
+      "name": "unknown data span field",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "range_evidence": {
+              "observed": [
+                0,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "validate": "unknown fields",
+      "write": null
+    },
+    {
+      "name": "empty data span",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "range_evidence": {}
+          }
+        ]
+      },
+      "validate": "must not be empty",
+      "write": null
+    },
+    {
+      "name": "v5 validity without a bound",
+      "document": {
+        "format_version": 5,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "notes": [
+                "No range."
+              ]
+            },
+            "experimental_pressure_range_gpa": [
+              0,
+              30
+            ]
+          }
+        ]
+      },
+      "validate": null,
+      "write": "states no bound"
+    },
+    {
+      "name": "v4 validity without a bound",
+      "document": {
+        "format_version": 4,
+        "identifier": "example_oxide",
+        "formula": "MgO",
+        "eos_records": [
+          {
+            "identifier": "example_oxide_bm3",
+            "model": "BM3",
+            "temperature_ref": 300,
+            "parameters": {
+              "V0": {
+                "value": 74.7,
+                "error": 0.02
+              },
+              "K0": {
+                "value": 160,
+                "error": 2
+              },
+              "K0_prime": {
+                "value": 4,
+                "fixed": true
+              }
+            },
+            "validity": {
+              "notes": [
+                "No range."
+              ]
+            }
+          }
+        ]
+      },
+      "validate": null,
+      "write": null
+    }
+  ]
+}

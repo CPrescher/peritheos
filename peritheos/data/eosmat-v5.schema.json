@@ -1006,6 +1006,15 @@
         "volume_ratio": {
           "$ref": "#/$defs/range"
         },
+        "pressure_basis": {
+          "enum": [
+            "reported_exactly",
+            "reported_qualitatively",
+            "theoretical",
+            "reference_parameterization"
+          ],
+          "description": "How the pressure endpoints were obtained: printed in the source, stated without exact endpoints, calculated states, or the span of a reference or database parameterization."
+        },
         "notes": {
           "type": "array",
           "items": {
@@ -1013,7 +1022,30 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "The one stated range of a record, enforced by check_validity=True. A v5 object states at least one bound. temperature_k is written for thermal records; an isothermal or Hugoniot record accepts only temperature_ref. pressure_basis says how the pressure_gpa endpoints were obtained.",
+      "anyOf": [
+        {
+          "required": [
+            "pressure_gpa"
+          ]
+        },
+        {
+          "required": [
+            "temperature_k"
+          ]
+        },
+        {
+          "required": [
+            "volume_ratio"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "pressure_basis": [
+          "pressure_gpa"
+        ]
+      }
     },
     "volume_metadata": {
       "type": "object",
@@ -1995,6 +2027,9 @@
         },
         "statement_corrections": {
           "$ref": "#/$defs/statement_corrections"
+        },
+        "range_evidence": {
+          "$ref": "#/$defs/range_evidence"
         }
       },
       "additionalProperties": true,
@@ -3302,6 +3337,29 @@
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         }
       },
+      "additionalProperties": false
+    },
+    "range_evidence": {
+      "type": "object",
+      "description": "Audit-only: the span of the data behind the fit where the record states only its validity range. data_pressure_gpa and data_temperature_k keep the former experimental_pressure_range_gpa and experimental_temperature_range_k verbatim; pressure_basis is present when it describes this data span rather than validity.pressure_gpa. It never changes how the record is read. Bundled materials store this block in the audit sidecar.",
+      "properties": {
+        "data_pressure_gpa": {
+          "$ref": "#/$defs/range"
+        },
+        "data_temperature_k": {
+          "$ref": "#/$defs/range"
+        },
+        "pressure_basis": {
+          "enum": [
+            "reported_exactly",
+            "reported_qualitatively",
+            "theoretical",
+            "reference_parameterization"
+          ],
+          "description": "How the pressure endpoints were obtained: printed in the source, stated without exact endpoints, calculated states, or the span of a reference or database parameterization."
+        }
+      },
+      "minProperties": 1,
       "additionalProperties": false
     }
   },

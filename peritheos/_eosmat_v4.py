@@ -68,8 +68,32 @@ EVIDENCE_RESERVED = frozenset(
         "equation_options",
         "evidence",
         "check",
+        "range_evidence",
     }
 )
+#: The bounds of a ``validity`` object; a v5 object states at least one.
+VALIDITY_BOUNDS = ("pressure_gpa", "temperature_k", "volume_ratio")
+
+
+def require_validity_bounds(document: Mapping[str, Any]) -> None:
+    """Refuse to write a v5 ``validity`` object that states no bound.
+
+    Such an object enforces nothing and hides any legacy experimental range.
+    Readers still accept it in any version, with that meaning, so existing
+    files keep loading; ``save_eosmat`` and v5 exports refuse it.
+    """
+    if document.get("format_version") != 5:
+        return
+    for record in document.get("eos_records") or []:
+        validity = record.get("validity") if isinstance(record, Mapping) else None
+        if isinstance(validity, Mapping) and not any(
+            validity.get(key) is not None for key in VALIDITY_BOUNDS
+        ):
+            raise EosmatError(
+                f"eos_records[{record.get('identifier', '?')!r}].validity states "
+                "no bound; give pressure_gpa, temperature_k or volume_ratio, or "
+                "remove the object"
+            )
 
 
 def _object(value: Any, location: str) -> dict[str, Any]:

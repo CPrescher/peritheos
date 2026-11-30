@@ -1121,6 +1121,26 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
                     )
             if not isinstance(validity.get("notes", []), list):
                 raise EosmatError(f"{location}.validity.notes must be an array")
+            if "pressure_basis" in validity:
+                from peritheos._eosmat_audit import validate_pressure_basis
+
+                validate_pressure_basis(
+                    validity["pressure_basis"], f"{location}.validity.pressure_basis"
+                )
+                if record.get("pressure_range_status") is not None:
+                    raise EosmatError(
+                        f"{location} states validity.pressure_basis and the legacy "
+                        "pressure_range_status; keep one"
+                    )
+                if validity.get("pressure_gpa") is None:
+                    raise EosmatError(
+                        f"{location}.validity.pressure_basis describes "
+                        "validity.pressure_gpa, which is absent"
+                    )
+        if "range_evidence" in record:
+            from peritheos._eosmat_audit import validate_range_evidence
+
+            validate_range_evidence(record["range_evidence"], location)
 
         calibration = record.get("pressure_calibration")
         if calibration is not None:
@@ -1345,8 +1365,10 @@ def save_eosmat(path: str | Path, document: Mapping[str, Any]) -> None:
     All field values, array order, and unknown extension fields are retained.
     """
     from peritheos._eosmat_format import format_eosmat
+    from peritheos._eosmat_v4 import require_validity_bounds
 
     validate_eosmat_document(document)
+    require_validity_bounds(document)
     payload = format_eosmat(document)
     Path(path).write_bytes(payload.encode("utf-8"))
 
@@ -1648,12 +1670,21 @@ def convert_eosmat(
                 and record.get("identifier") not in external_audit
             ):
                 record.pop("check", None)
+            # Older readers know the pressure basis as the top-level
+            # pressure_range_status; it has the same codes and meaning.
+            validity = record.get("validity") if isinstance(record, dict) else None
+            if isinstance(validity, dict) and "pressure_basis" in validity:
+                record["pressure_range_status"] = validity.pop("pressure_basis")
     if version in (4, 5):
         if compact:
             result = share_metadata(result)
         elif inline:
             result = expand_metadata(result)
     validate_eosmat_document(result)
+    if version == 5:
+        from peritheos._eosmat_v4 import require_validity_bounds
+
+        require_validity_bounds(result)
     return result
 
 

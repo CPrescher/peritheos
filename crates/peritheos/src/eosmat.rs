@@ -1743,9 +1743,41 @@ pub fn validate_eosmat_document(document: &Value) -> Result<(), EosmatError> {
 /// Returns an error when the document is invalid or cannot be serialized.
 pub fn serialize_eosmat(document: &Value) -> Result<String, EosmatError> {
     validate_eosmat_document(document)?;
+    require_validity_bounds(document)?;
     let mut serialized = serde_json::to_string_pretty(document)?;
     serialized.push('\n');
     Ok(serialized)
+}
+
+/// Refuse to write a v5 `validity` object that states no bound.
+///
+/// Such an object enforces nothing and hides any legacy experimental range.
+/// Readers still accept it in every version, with that meaning, so existing
+/// files keep loading; serialization and saving refuse it.
+///
+/// # Errors
+/// Returns an error naming the first such record of a v5 document.
+fn require_validity_bounds(document: &Value) -> Result<(), EosmatError> {
+    if document["format_version"].as_u64() != Some(5) {
+        return Ok(());
+    }
+    for record in document["eos_records"].as_array().into_iter().flatten() {
+        let unbounded = record
+            .get("validity")
+            .and_then(Value::as_object)
+            .is_some_and(|validity| {
+                ["pressure_gpa", "temperature_k", "volume_ratio"]
+                    .iter()
+                    .all(|key| validity.get(*key).is_none_or(Value::is_null))
+            });
+        if unbounded {
+            return Err(invalid_document(format!(
+                "eos_records[{}].validity states no bound; give pressure_gpa, temperature_k or volume_ratio, or remove the object",
+                record.get("identifier").unwrap_or(&Value::Null)
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Export a complete native v4 document for historical v3 consumers.
@@ -1776,10 +1808,20 @@ pub fn export_eosmat_v3(document: &Value) -> Result<Value, EosmatError> {
         .unwrap_or_default();
     if let Some(records) = result["eos_records"].as_array_mut() {
         for (index, record) in records.iter_mut().enumerate() {
+            let Some(record) = record.as_object_mut() else {
+                continue;
+            };
             if !external.get(index).copied().unwrap_or(false) {
-                if let Some(record) = record.as_object_mut() {
-                    record.remove("check");
-                }
+                record.remove("check");
+            }
+            // Older readers know the pressure basis as the top-level
+            // pressure_range_status, with the same codes and meaning.
+            let basis = record
+                .get_mut("validity")
+                .and_then(Value::as_object_mut)
+                .and_then(|validity| validity.remove("pressure_basis"));
+            if let Some(basis) = basis {
+                record.insert("pressure_range_status".into(), basis);
             }
         }
     }
@@ -2859,6 +2901,28 @@ fn validate_document_structure(document: &Value) -> Result<(), EosmatError> {
                     "{location}.validity.notes must be an array"
                 )));
             }
+            if let Some(basis) = validity.get("pressure_basis") {
+                audit::validate_pressure_basis(
+                    basis,
+                    &format!("{location}.validity.pressure_basis"),
+                )?;
+                if record
+                    .get("pressure_range_status")
+                    .is_some_and(|value| !value.is_null())
+                {
+                    return Err(invalid_document(format!(
+                        "{location} states validity.pressure_basis and the legacy pressure_range_status; keep one"
+                    )));
+                }
+                if validity.get("pressure_gpa").is_none_or(Value::is_null) {
+                    return Err(invalid_document(format!(
+                        "{location}.validity.pressure_basis describes validity.pressure_gpa, which is absent"
+                    )));
+                }
+            }
+        }
+        if let Some(block) = record.get("range_evidence") {
+            audit::validate_range_evidence(block, &location)?;
         }
         if let Some(value) = record
             .get("pressure_calibration")

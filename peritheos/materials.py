@@ -2282,17 +2282,33 @@ def _record_to_eosmat(
         validity["notes"] = list(record.validity.notes)
     else:
         validity.pop("notes", None)
+    # v5 states one range, ``validity``; historical exports also repeat it as
+    # the experimental range their readers fall back to. Stored legacy fields
+    # of a loaded record are kept as they are either way.
+    legacy_ranges = format_version in (3, 4)
     if np.all(np.isfinite(record.validity.pressure_gpa)):
         pressure_range = list(record.validity.pressure_gpa)
-        result.setdefault("experimental_pressure_range_gpa", pressure_range)
+        if legacy_ranges:
+            result.setdefault("experimental_pressure_range_gpa", pressure_range)
         validity["pressure_gpa"] = pressure_range
     if np.all(np.isfinite(record.validity.temperature_k)):
         temperature_range = list(record.validity.temperature_k)
-        result.setdefault("experimental_temperature_range_k", temperature_range)
+        if legacy_ranges:
+            result.setdefault("experimental_temperature_range_k", temperature_range)
         validity["temperature_k"] = temperature_range
     if record.validity.volume_ratio is not None:
         validity["volume_ratio"] = list(record.validity.volume_ratio)
     if validity:
+        if "notes" in validity:
+            # Notes stay the last key of the object.
+            validity["notes"] = validity.pop("notes")
+        if not legacy_ranges and not any(
+            key in validity for key in ("pressure_gpa", "temperature_k", "volume_ratio")
+        ):
+            raise MaterialError(
+                f"EOS record {record.identifier!r} has validity notes but no "
+                "validity bound; EOSMAT v5 requires a bound in a validity object"
+            )
         result["validity"] = validity
     if thermal_eos is not None:
         thermal = _merge_eosmat_component(

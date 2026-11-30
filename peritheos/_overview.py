@@ -715,7 +715,9 @@ def _stored_range(value: Any) -> list | None:
     return None if value is None else [_plain(item) for item in value]
 
 
-def _ranges(record: EOSRecord, metadata: Mapping[str, Any]) -> dict[str, Any]:
+def _ranges(
+    record: EOSRecord, metadata: Mapping[str, Any], *, include_audit: bool = True
+) -> dict[str, Any]:
     validity = metadata.get("validity")
     stored_validity = None
     if isinstance(validity, Mapping):
@@ -728,12 +730,30 @@ def _ranges(record: EOSRecord, metadata: Mapping[str, Any]) -> dict[str, Any]:
         "experimental_pressure_range_gpa",
         "experimental_temperature_range_k",
     )
+    # The data span: legacy record fields, or the audit range_evidence block
+    # of a record that states only its validity range.
+    evidence = (
+        record.audit.get("range_evidence")
+        if include_audit
+        else metadata.get("range_evidence")
+    )
+    if not isinstance(evidence, Mapping):
+        evidence = {}
+    data_pressure = metadata.get(
+        experimental_keys[0], evidence.get("data_pressure_gpa")
+    )
+    data_temperature = metadata.get(
+        experimental_keys[1], evidence.get("data_temperature_k")
+    )
+    status = metadata.get("pressure_range_status", evidence.get("pressure_basis"))
+    if status is None and isinstance(validity, Mapping):
+        status = validity.get("pressure_basis")
     experimental = None
-    if any(metadata.get(key) is not None for key in experimental_keys):
+    if data_pressure is not None or data_temperature is not None:
         experimental = {
-            "pressure_gpa": _stored_range(metadata.get(experimental_keys[0])),
-            "temperature_k": _stored_range(metadata.get(experimental_keys[1])),
-            "status": metadata.get("pressure_range_status"),
+            "pressure_gpa": _stored_range(data_pressure),
+            "temperature_k": _stored_range(data_temperature),
+            "status": status,
         }
     enforced = record.validity
     effective = {
@@ -922,7 +942,7 @@ def record_overview(
             else [str(name) for name in record.covariance_parameters or ()]
         ),
         "correlation": _correlation(record),
-        "ranges": _ranges(record, metadata),
+        "ranges": _ranges(record, metadata, include_audit=include_audit),
         "pressure_scale": _pressure_scale(record) if include_audit else None,
         "notes": [str(note) for note in record.notes],
         "thermal_notes": None if thermal_notes is None else _plain(thermal_notes),

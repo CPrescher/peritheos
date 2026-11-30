@@ -8,9 +8,11 @@ from collections.abc import Iterable, Mapping
 from numbers import Real
 from typing import Any, Literal, Union
 
+import numpy as np
+
 from peritheos.eos import ThermalEOS
 from peritheos.errors import MaterialError
-from peritheos.materials import EOSRecord, Material
+from peritheos.materials import EOSRecord, Material, _closed_interval
 
 RangeQuery = Union[float, tuple[float, float]]
 RangeSemantics = Literal["contains", "overlaps"]
@@ -107,26 +109,37 @@ def _range_query(value: RangeQuery | None, field: str) -> tuple[float, float] | 
     return bounds
 
 
+#: Lower temperature bound the reader gives a record that states none (any
+#: positive temperature).
+_OPEN_TEMPERATURE_FLOOR = float(np.nextafter(0.0, 1.0))
+
+
 def _calibration_range(
     record: EOSRecord, field: Literal["pressure_gpa", "temperature_k"]
 ) -> tuple[float, float] | None:
-    """Return a reported range, without turning missing metadata into coverage."""
-    metadata = record.eosmat_metadata
-    validity = metadata.get("validity")
-    value: Any = validity.get(field) if isinstance(validity, Mapping) else None
-    if value is None:
-        legacy_name = {
-            "pressure_gpa": "experimental_pressure_range_gpa",
-            "temperature_k": "experimental_temperature_range_k",
-        }[field]
-        value = metadata.get(legacy_name)
-    if value is not None:
-        return (float(value[0]), float(value[1]))
-    if field == "temperature_k" and not record.is_thermal:
-        # An isothermal fit is calibrated on its declared reference isotherm,
-        # even when a separate one-point temperature interval was not repeated.
-        return (record.reference_temperature, record.reference_temperature)
-    return None
+    """The range ``check_validity=True`` enforces, ``None`` where it is open.
+
+    It is ``record.validity``, the same envelope as ``within_calibration_range``,
+    so search and enforcement never disagree. An unbounded quantity is unknown
+    coverage and never matches a range query. An isothermal or Hugoniot record
+    accepts only its reference temperature, so that is its temperature range
+    (none when its stated temperature range excludes it).
+    """
+    if field == "pressure_gpa":
+        low, high = record.validity.pressure_gpa
+        if math.isinf(low) and math.isinf(high):
+            return None
+        return (float(low), float(high))
+    if not record.is_thermal:
+        reference = float(record.reference_temperature)
+        admitted = _closed_interval(
+            np.asarray(reference), record.validity.temperature_k
+        )
+        return (reference, reference) if bool(admitted) else None
+    low, high = record.validity.temperature_k
+    if low <= _OPEN_TEMPERATURE_FLOOR and math.isinf(high):
+        return None
+    return (float(low), float(high))
 
 
 def _range_matches(
