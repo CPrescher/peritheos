@@ -952,6 +952,66 @@ def test_an_added_bound_must_contain_the_data_span(pristine):
     )
 
 
+@SINGLE_FORM
+def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys):
+    material, record = _thermal_without_temperature_bound(pristine)
+    low, high = record["range_evidence"]["data_temperature_k"]
+    widened = [min(low, record["temperature_ref"]) - 10.0, high + 10.0]
+    path = tmp_path / "request.json"
+    path.write_text(
+        json.dumps(
+            set_request(
+                "t",
+                material,
+                [
+                    change(
+                        record["identifier"],
+                        ["validity", "temperature_k"],
+                        ABSENT,
+                        widened,
+                    )
+                ],
+            )
+        )
+    )
+    assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
+    output = capsys.readouterr().out
+    assert f"validity.temperature_k: absent -> {json.dumps(widened)}" in output
+    assert f"temperature [{widened[0]!r}, {widened[1]!r}] K" in output
+
+
+@SINGLE_FORM
+def test_a_reference_temperature_outside_a_thermal_range_is_refused(pristine):
+    """A thermal record's validity.temperature_k must contain temperature_ref."""
+
+    def accepts(record):
+        thermal = record.get("thermal") or {}
+        tr = (thermal.get("parameters") or {}).get("Tr")
+        # temperature_ref must also equal a stored Tr value; a bare Tr is not.
+        return (
+            bool(thermal)
+            and "temperature_k" in (record.get("validity") or {})
+            and not isinstance(tr, dict)
+        )
+
+    material, record = _single_form_record(pristine, accepts)
+    high = record["validity"]["temperature_k"][1]
+    request = set_request(
+        "t",
+        material,
+        [
+            change(
+                record["identifier"],
+                ["temperature_ref"],
+                record["temperature_ref"],
+                high + 100.0,
+            )
+        ],
+    )
+    with pytest.raises(tool.Refused, match="outside validity.temperature_k"):
+        tool.plan_revision(request, pristine, derived=False)
+
+
 def test_a_validity_bound_or_note_is_not_set_or_removed_freely(pristine):
     material, record = next(
         (material, record)
