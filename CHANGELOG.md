@@ -128,6 +128,57 @@ All notable changes to Peritheos are documented here. The project follows
   now say that their 0.683 confidence level assumes a normal distribution,
   where the text said the confidence fraction is not specified. Values and
   errors are unchanged.
+- `scripts/apply_catalog_revision.py` can make a `published` record a
+  `refit` only when the files prove its stored coefficients are a Peritheos
+  fit: the sidecar's `parameter_provenance` names a Peritheos fit for every
+  free coefficient, the provenance dataset is bundled by the record's primary
+  data check and fitted by its refit row, and the refit reproduces every
+  stored free coefficient within 1e-5 relative (`not_a_refit` otherwise). A
+  `derived` record stays derived. An added `evidence.fit_provenance` may hold
+  only what the files back (dataset, the refit row's objective and selection,
+  the record's free and fixed coefficients); every revision is now checked
+  against the normative EOSMAT v5 schema, which requires more of a
+  provenance. The assessment is re-derived in the same revision, so
+  `check.compared` becomes `peritheos_refit` and must be acknowledged. No
+  record changes in this release.
+- A derived record whose `evidence.fit_provenance` documents the Peritheos
+  fit behind its coefficients is compared as that stored fit (scope
+  `independent_refit`, `compared: peritheos_refit`), not as a published fit.
+  Of the bundled records this is the NiO principal Hugoniot of Noguchi et
+  al. (1999); its assessment changes with a reassessment.
+- `fixed` means held fixed in the final regression, also for a coefficient an
+  earlier stage of a staged fit determined. When a record marks such a
+  coefficient fixed and its refit row shows the stage,
+  `scripts/validate_primary_eos_refits.py` keeps the coefficient's comparison
+  unchanged under the row's `first_stage_parameters` (and the assessment's
+  `fit.first_stage_parameters`) instead of comparing it as a free coefficient
+  of the final fit, lists it as fixed and names the order of a row
+  covariance that still covers it (`parameter_covariance_parameters`). A
+  first-stage coefficient that failed a criterion is not moved, and one fixed
+  at a literature value stays compared. A `fit_provenance` records such
+  coefficients as `first_stage_refined_parameters` (new in the EOSMAT v5
+  schema), with `refined_parameters` the final-stage ones; a revision can
+  set both and checks them against the record's fixed flags. Statuses,
+  published values and errors are not recomputed. The reconstruction
+  reports draw a staged refit curve with its first-stage coefficients. No
+  row changes until a record marks the coefficient fixed.
+- A refit whose coefficients the data do not determine is judged by the
+  objective-minimum rule, which generalizes the joint-fit rule: the published
+  fit is reproduced only if the refit minimum of the objective is not lower
+  than the objective at the published coefficients (within 0.1%);
+  coefficients are not compared (`similar_criterion: objective_minimum`), and
+  `check.why` gives both pressure RMSE values, identically in Python and
+  Rust. The refit rows of the Benedict (2014) and Correa (2008) diamond
+  double-Debye fits can say `refit_coefficients: not_determined` with the
+  evidence computed at the refit minimum (numerical rank of the scaled
+  Jacobian, bound-active coefficients); `--check` compares their refit RMSE
+  and reduced chi-square to 1e-3 relative. Their reports keep the curve
+  figure (source curve, refit minimum by its RMS) and drop the coefficient
+  figures; the reports index counts them among the records with a stored
+  coefficient or objective comparison.
+  `scripts.generate_reconstruction_reports --check` now fails on any figure
+  no record produces. The saved rows and the records' assessments
+  change with a reassessment of the two records.
 - A catalog revision can change a record that
   `docs/data/uncertainty-reconstruction-inputs.json` pins by digest: the pin
   is checked on the record as it was before any revision. The RbCl record of

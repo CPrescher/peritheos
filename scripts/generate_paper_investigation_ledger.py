@@ -344,6 +344,10 @@ def discrepancy_summary(record: dict[str, Any]) -> str:
     """Summarize published-to-refit changes for a discrepant record."""
     differences = []
     for parameter in record.get("parameters", []):
+        # A refit whose coefficients are not determined has refit null and
+        # no criterion flags; its reason says so.
+        if parameter.get("refit") is None:
+            continue
         if not parameter.get("similar") and not parameter.get("within_combined_2sigma"):
             differences.append(
                 f"{parameter['parameter']} {parameter['published']:.6g} -> "

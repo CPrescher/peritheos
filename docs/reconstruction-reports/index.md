@@ -250,7 +250,7 @@ after later audits; repository-relative `report_path` links work offline.
 | [Zirconium (omega)](zirconium_omega.md) | 1 | 1 |  |  |  |  |
 | **All materials** | **688** | **358** | **73** | **61** | **196** | **34** |
 
-495 of 495 records with a stored coefficient comparison have curve/residual plots, including 3 explicitly partial replays listed below.
+495 of 495 records with a stored coefficient or objective comparison have curve/residual plots, including 3 explicitly partial replays listed below.
 
 ## Partial replays
 

@@ -496,6 +496,9 @@ def ledger_outcome(record):
         "observations": 47,
         "fit_kind": "staged_cold_then_thermal_bm3_reference_state",
         "parameters": comparisons,
+        # The cold stage determines K0', which the thermal regression holds
+        # fixed (validate_primary_eos_refits.FIRST_STAGE_HINT; removed there).
+        "first_stage_coefficients": ["rt_eos.K0_prime"],
         "objective": report["objective"],
         "rmse_gpa": report["thermal_stage"]["pressure_rmse_gpa"],
         "solver_success": True,

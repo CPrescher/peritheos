@@ -57,6 +57,11 @@ errors and says nothing they do not:
   tested against twice the combined error." Where the published error decided
   the screen, the line says "within the published error". A coefficient the
   record holds fixed is not a candidate for the test and is not named.
+- A refit whose coefficients the data do not determine
+  ([below](#what-parity-compares)) gives both objective values instead of
+  coefficients: "Refit vs published: the published coefficients give an RMSE
+  of 3.18 GPa against 0.941 GPa at the refit minimum; the data do not
+  determine the coefficients."
 
 ## Warning
 
@@ -142,6 +147,7 @@ names it:
 | `published_error` | the printed source error | the published error |
 | `relative_limit` | one relative limit the audit applies to every coefficient, stored in `similar_relative_limit` | the audit's 5% limit (for 0.05) |
 | `joint_fit` | the joint-fit rule below | see below |
+| `objective_minimum` | the objective-minimum rule below | see below |
 
 **Joint fits.** When the published coefficients come from one simultaneous
 fit of several materials, a record's coefficients are judged with the whole
@@ -156,12 +162,27 @@ published error, but the joint fit does not reproduce the published
 coefficients." The Dorfman et al. (2012) co-compression records follow this
 rule.
 
+**Undetermined coefficients.** When the data do not determine a refit's
+coefficients (the refit-ledger row says `refit_coefficients: not_determined`
+and records the evidence: the numerical rank of the scaled Jacobian at the
+refit minimum and the coefficients at a bound), no coefficient is compared,
+since another numerical build stops at different coefficients with the same
+residual. The same rule as for joint fits decides: the published fit is
+reproduced only if the replay's minimum of the objective is not lower than
+the objective at the published coefficients (within 0.1%). Every
+coefficient's row carries that verdict as `similar` with
+`similar_criterion: objective_minimum`, and `why` gives both values, which
+the audit stores as `fit.published_rmse_gpa` and `fit.rmse_gpa`. The
+Benedict et al. (2014) and Correa et al. (2008) diamond double-Debye records
+follow this rule.
+
 The rule has a limit that belongs to its reading: the objective is evaluated
 on the data the replay has. Where those differ from the authors' data (a run
 that is not published, rounded inputs), the replay finds a lower minimum
 than the published coefficients give, so the rule can only report "not
 reproduced"; it says that the published coefficients are not the minimum for
-the available data, not that the authors' fit is wrong.
+the available data, not that the authors' fit is wrong. This holds for joint
+fits and for undetermined coefficients alike.
 
 **Similar** means each free coefficient passes either the combined-error
 comparison or its agreement limit; **parity** requires both. Agreement within printed widths without a reconstruction covariance, or

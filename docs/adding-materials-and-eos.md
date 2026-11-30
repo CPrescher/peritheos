@@ -456,12 +456,45 @@ reference-isotherm or thermal parameter), `parameter_error_confidence`,
 that already carries it), `temperature_ref`, `experimental_pressure_range_gpa`,
 `experimental_temperature_range_k`, `pressure_range_status`, the
 `pressure_gpa`, `temperature_k` and `volume_ratio` bounds of a `validity`
-object, and `volume_basis.molar_mass_g_mol` (only on a record that already
-carries it). Everything else is refused, among it the identifier, all
+object, `volume_basis.molar_mass_g_mol` (only on a record that already
+carries it), and `record_kind` and `evidence.fit_provenance` as described
+next. Everything else is refused, among it the identifier, all
 other text (use the text tools), `check`, `model`, the thermal model and its laws,
-`record_kind`, `determination_method`, `equation_kind`, `reference`,
-`aliases`, default flags, `catalog_access` and dataset links. The material's
-`default_records` changes only through a `set_default` request (below).
+any other `record_kind` change, `determination_method`, `equation_kind`,
+`reference`, `aliases`, default flags, `catalog_access` and dataset links. The
+material's `default_records` changes only through a `set_default` request
+(below).
+
+A record whose stored coefficients are a Peritheos fit of bundled
+observations, but which is stored as `published` (or without `record_kind`),
+becomes a refit with `"path": ["record_kind"], "value": "refit"`. The tool
+asks the files for proof that the stored coefficients are that fit, and
+refuses otherwise (`not_a_refit`): the record's fresh refit-ledger row must
+refit observations (`parity`, `similar` or `parity_not_achieved`) of the
+provenance's dataset, which the record's primary data check bundles; its
+sidecar's `parameter_provenance` must name a Peritheos fit for every free
+coefficient; and the refit must reproduce every stored free coefficient
+within 1e-5 relative (the refit ledger's roundoff tolerance), not merely
+within a similarity criterion. A `derived` record stays derived: Us-up
+coefficients fitted to a table are a derivation
+([Hugoniots](hugoniots.md#data-provenance)), and such a record whose
+`evidence.fit_provenance` documents the fit is already compared as the
+stored Peritheos fit (`compared: peritheos_refit`).
+
+A refit needs `evidence.fit_provenance`; a record without one may get it in
+the same request (`"path": ["evidence", "fit_provenance"], "expected_absent":
+true`), written to the audit sidecar. It takes only what the files back:
+`dataset`, `objective` (equal to the refit row's), `selection` (`predicate`
+and `included_rows`, equal to the row's `selection` and `observations`), and
+`refined_parameters` and `fixed_parameters` (the record's free and fixed
+coefficients). Software, weights, statistics and other text are refused, and
+the EOSMAT schema, which requires `software` and `statistics`, then refuses a
+provenance that has only these: a refit whose software and statistics nobody
+recorded cannot be given a provenance by this tool. An existing
+`fit_provenance` is not replaced. The assessment is re-derived in the same
+revision (scope `independent_refit`), so `check.compared` becomes
+`peritheos_refit` and the request must acknowledge that change. Every
+revision is checked against the normative EOSMAT v5 schema.
 
 A parameter stored as a bare number (`"K0": 444.5`) takes an `error` or
 `fixed` flag like any other: the revision writes the object form with the same
@@ -614,6 +647,37 @@ refused (`no_change`); a changed headline needs the acknowledgement described
 above. Decide first, from the code and the numbers, that the fresh row is the
 right one: a reassessment of a `refit_ledger_stale` row replaces the saved
 numbers with this machine's.
+
+A staged fit's first-stage coefficient that the final regression holds fixed
+is marked `fixed` in its record ([meaning of `fixed`](eosmat-reference.md))
+with a `set_fields` change of its `fixed` flag. The validator then moves its
+comparison unchanged from the row's `parameters` to `first_stage_parameters`
+(copied to the assessment's `fit.first_stage_parameters`), removes it from
+`free_parameters`, lists it in `fixed_parameters` and, where the row has a
+`parameter_covariance` over the former free coefficients, names their order
+in `parameter_covariance_parameters`. The row's status, published values and
+errors are not recomputed. It does so only where the row shows the stage
+(its `stages`, or the coefficients the producing script names as
+`first_stage_coefficients`); a coefficient fixed at a literature value stays
+compared and the request is refused (`row_disagrees`). A first-stage
+coefficient that failed a criterion is not moved either (`refit_ledger`
+refusal), since its failure decides the status. A record with a
+`fit_provenance` keeps it truthful in the same request: `refined_parameters`
+becomes the final-stage free coefficients and
+`first_stage_refined_parameters` lists the first-stage ones (both settable on
+an existing provenance); its `fixed_parameters` stay those fixed in every
+stage.
+
+A refit whose free coefficients the data do not determine is listed in
+`NOT_DETERMINED_REFITS` of `scripts/validate_primary_eos_refits.py`. Its row
+stores the evidence (`identification`: numerical rank of the scaled Jacobian
+at the refit minimum, threshold and bound-active coefficients), says
+`refit_coefficients: not_determined` with a `reason`, and keeps each
+published value and error with `refit` and `refit_error` null. Its status
+follows the objective-minimum rule ([EOS labels](eos-labels.md#what-parity-compares)),
+not the unstable coefficients. `--check` compares its refit RMSE and reduced
+chi-square with a 1e-3 relative tolerance and everything else as usual. A
+reassessment of the record brings the change into the catalog.
 
 The **rights statement** is required because the rights review
 (`docs/data/eos-structure-rights-policy.json`) pins the whole reviewed content

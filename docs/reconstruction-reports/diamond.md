@@ -225,7 +225,7 @@ Recorded pressure RMS error (GPa), in the audit's own coordinates and objective:
 
 **disagrees** · `diamond_correa_2008_double_debye_log_moment_5` · `Vinet` · [Coefficients and source](../material-summaries/diamond.md#record-diamond_correa_2008_double_debye_log_moment_5)
 
-**Scope:** Comparison with the source parameterization. **Basis:** The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.
+**Scope:** Comparison with the source parameterization by its objective; the data do not determine the coefficients. **Basis:** Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 14 free coefficients has rank 12 (singular values below 1e-8 of the largest); theta\_0\_0 is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
 
 ### Method
 
@@ -246,31 +246,30 @@ Recorded pressure RMS error (GPa), in the audit's own coordinates and objective:
 | Fit | Pressure RMS error (GPa) |
 | --- | ---: |
 | Original / source fit | 1.79 |
-| Reconstruction / refit | 1.08 |
+| Refit minimum (coefficients not determined) | 1.08 |
 
 Both fits use the same 57 recovered audit input rows. **Volume coordinate:** volume\_a3\_per\_atom. **Row selection:** all rows.
 
-### Coefficients
+The data do not determine the refit coefficients, so only the source curve is drawn; the refit minimum is given by its pressure RMS error.
 
-![Source/target and reconstructed central values for diamond_correa_2008_double_debye_log_moment_5](figures/diamond_correa_2008_double_debye_log_moment_5.svg#only-light)
-![Source/target and reconstructed central values for diamond_correa_2008_double_debye_log_moment_5](figures/diamond_correa_2008_double_debye_log_moment_5-dark.svg#only-dark)
+### Coefficients
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| rt\_eos.V0 | 46.28 | Not reported | 46.7 | 0.7 | Free |
-| rt\_eos.K0 | 368.2 | Not reported | 350 | 30 | Free |
-| rt\_eos.K0\_prime | 4.038 | Not reported | 4.11 | 0.14 | Free |
-| Vp | 0.335493 | Not reported | 0.45 | 0.19 | Free |
-| theta\_a0 | 1887.8 | Not reported | 8800.1923 | 0.0022 | Free |
-| a\_a | -5.2473 | Not reported | 0 | 6 | Free |
-| b\_a | 0.913 | Not reported | -1.7 | 1.5 | Free |
-| theta\_b0 | 1887.8 | Not reported | 2882.077 | 0.005 | Free |
-| a\_b | 2.78971 | Not reported | 2 | 6 | Free |
-| b\_b | 0.429 | Not reported | 0.2 | 1.1 | Free |
-| theta\_0\_0 | 1887.8 | Not reported | 37756.00000 | 0.00016 | Free |
-| a\_0 | 2.17531 | Not reported | 1.5 | 0.6 | Free |
-| b\_0 | 0.202 | Not reported | 0.37 | 0.14 | Free |
-| anharmonic\_a | 3.8e-05 | Not reported | 3.8e-05 | 0 (reported) | Free |
+| rt\_eos.V0 | 46.28 | Not reported | Not determined | — | Free |
+| rt\_eos.K0 | 368.2 | Not reported | Not determined | — | Free |
+| rt\_eos.K0\_prime | 4.038 | Not reported | Not determined | — | Free |
+| Vp | 0.335493 | Not reported | Not determined | — | Free |
+| theta\_a0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_a | -5.2473 | Not reported | Not determined | — | Free |
+| b\_a | 0.913 | Not reported | Not determined | — | Free |
+| theta\_b0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_b | 2.78971 | Not reported | Not determined | — | Free |
+| b\_b | 0.429 | Not reported | Not determined | — | Free |
+| theta\_0\_0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_0 | 2.17531 | Not reported | Not determined | — | Free |
+| b\_0 | 0.202 | Not reported | Not determined | — | Free |
+| anharmonic\_a | 3.8e-05 | Not reported | Not determined | — | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
@@ -285,9 +284,16 @@ Both fits use the same 57 recovered audit input rows. **Volume coordinate:** vol
 - **Degrees of freedom:** 43
 - **Solver success:** True
 - **Solver message:** \`xtol\` termination condition is satisfied.
-- **Rmse gpa:** 1.08493
+- **Rmse gpa:** 1.08489
 - **Published rmse gpa:** 1.79089
-- **Reduced chi square:** 1.56032
+- **Reduced chi square:** 1.5602
+- **Refit coefficients:** not\_determined
+- **Identification:**
+    - **Bound active parameters:** theta\_0\_0
+    - **Free parameters:** 14
+    - **Rank threshold:** 1e-08
+    - **Scaled jacobian rank:** 12
+    - **Weighted:** False
 
 </details>
 
@@ -301,7 +307,7 @@ Both fits use the same 57 recovered audit input rows. **Volume coordinate:** vol
 
 **disagrees** · `diamond_benedict_2014_double_debye_4` · `Vinet` · [Coefficients and source](../material-summaries/diamond.md#record-diamond_benedict_2014_double_debye_4)
 
-**Scope:** Comparison with the source parameterization. **Basis:** The recorded parameter reconstruction did not meet the audit's agreement criterion; the parameter comparisons retain the actual reconstructed values.
+**Scope:** Comparison with the source parameterization by its objective; the data do not determine the coefficients. **Basis:** Refit coefficients not determined: at the refit minimum the scaled Jacobian of the 16 free coefficients has rank 13 (singular values below 1e-8 of the largest); kappa is at a bound. No coefficient is compared; the published fit counts as reproduced only if the refit minimum of the objective is not lower than the objective at the published coefficients.
 
 ### Method
 
@@ -322,33 +328,32 @@ Both fits use the same 57 recovered audit input rows. **Volume coordinate:** vol
 | Fit | Pressure RMS error (GPa) |
 | --- | ---: |
 | Original / source fit | 3.18 |
-| Reconstruction / refit | 0.942 |
+| Refit minimum (coefficients not determined) | 0.941 |
 
 Both fits use the same 96 recovered audit input rows. **Volume coordinate:** volume\_a3\_per\_atom. **Row selection:** all rows.
 
-### Coefficients
+The data do not determine the refit coefficients, so only the source curve is drawn; the refit minimum is given by its pressure RMS error.
 
-![Source/target and reconstructed central values for diamond_benedict_2014_double_debye_4](figures/diamond_benedict_2014_double_debye_4.svg#only-light)
-![Source/target and reconstructed central values for diamond_benedict_2014_double_debye_4](figures/diamond_benedict_2014_double_debye_4-dark.svg#only-dark)
+### Coefficients
 
 | Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
 | --- | --- | --- | --- | --- | --- |
-| rt\_eos.V0 | 45.6272 | Not reported | 45.44 | 0.16 | Free |
-| rt\_eos.K0 | 432.4 | Not reported | 435 | 5 | Free |
-| rt\_eos.K0\_prime | 3.793 | Not reported | 3.82 | 0.03 | Free |
-| Vp | 0.335493 | Not reported | 0.30 | 0.25 | Free |
-| theta\_a0 | 1887.8 | Not reported | 21625684216e-7 | 4e-7 | Free |
-| a\_a | -5.2473 | Not reported | -4.759 | 0.017 | Free |
-| b\_a | 0.913 | Not reported | -0.01 | 0.17 | Free |
-| theta\_b0 | 1887.8 | Not reported | 188797761.4e-5 | 2.9e-5 | Free |
-| a\_b | 2.78971 | Not reported | 1.7 | 2.1 | Free |
-| b\_b | 0.429 | Not reported | 0.6 | 1.1 | Free |
-| theta\_1\_0 | 1887.8 | Not reported | 177093970e-5 | 4e-5 | Free |
-| a\_1 | 1.40482 | Not reported | 1 | 3 | Free |
-| b\_1 | 0.499 | Not reported | 0.4 | 1.0 | Free |
-| alpha0 | 3.79e-05 | Not reported | 0.00006 | 0.00012 | Free |
-| Ve | 0.348381 | Not reported | 1754749e-7 | 3e-7 | Free |
-| kappa | 0 | Not reported | 1.0 | 1.3 | Free |
+| rt\_eos.V0 | 45.6272 | Not reported | Not determined | — | Free |
+| rt\_eos.K0 | 432.4 | Not reported | Not determined | — | Free |
+| rt\_eos.K0\_prime | 3.793 | Not reported | Not determined | — | Free |
+| Vp | 0.335493 | Not reported | Not determined | — | Free |
+| theta\_a0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_a | -5.2473 | Not reported | Not determined | — | Free |
+| b\_a | 0.913 | Not reported | Not determined | — | Free |
+| theta\_b0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_b | 2.78971 | Not reported | Not determined | — | Free |
+| b\_b | 0.429 | Not reported | Not determined | — | Free |
+| theta\_1\_0 | 1887.8 | Not reported | Not determined | — | Free |
+| a\_1 | 1.40482 | Not reported | Not determined | — | Free |
+| b\_1 | 0.499 | Not reported | Not determined | — | Free |
+| alpha0 | 3.79e-05 | Not reported | Not determined | — | Free |
+| Ve | 0.348381 | Not reported | Not determined | — | Free |
+| kappa | 0 | Not reported | Not determined | — | Free |
 
 <details markdown="1">
 <summary>Recorded diagnostics, covariance and additional protocol</summary>
@@ -363,9 +368,16 @@ Both fits use the same 96 recovered audit input rows. **Volume coordinate:** vol
 - **Degrees of freedom:** 80
 - **Solver success:** True
 - **Solver message:** \`xtol\` termination condition is satisfied.
-- **Rmse gpa:** 0.941549
+- **Rmse gpa:** 0.941494
 - **Published rmse gpa:** 3.17793
-- **Reduced chi square:** 1.06382
+- **Reduced chi square:** 1.06369
+- **Refit coefficients:** not\_determined
+- **Identification:**
+    - **Bound active parameters:** kappa
+    - **Free parameters:** 16
+    - **Rank threshold:** 1e-08
+    - **Scaled jacobian rank:** 13
+    - **Weighted:** False
 
 </details>
 

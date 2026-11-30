@@ -1101,3 +1101,248 @@ def test_recommendation_reason_is_stated_once_in_the_qualification():
         row["recommendation_date"]
         == record["scientific_validation"]["recommendation_date"]
     )
+
+
+def _staged_row():
+    """A two-stage row: K0 from a cold stage, then held in the final stage."""
+    comparison = {
+        "parameter": "K0",
+        "published": 223.2,
+        "published_error": 0.2,
+        "refit": 223.17,
+        "refit_error": 0.57,
+        "similar": True,
+    }
+    return {
+        "status": "parity",
+        "free_parameters": ["K0", "alpha1"],
+        "fixed_parameters": ["V0"],
+        "parameters": [
+            comparison,
+            {"parameter": "alpha1", "published": 1e-9, "refit": 1.1e-9},
+        ],
+        "stages": [
+            {"stage": "cold", "free_parameters": ["K0"], "fixed_parameters": ["V0"]},
+            {
+                "stage": "thermal",
+                "free_parameters": ["alpha1"],
+                "fixed_parameters": ["V0", "K0"],
+            },
+        ],
+    }
+
+
+def test_a_first_stage_coefficient_held_fixed_is_a_stage_result():
+    from scripts.validate_primary_eos_refits import (
+        FIRST_STAGE_HINT,
+        FIRST_STAGE_KEY,
+        separate_first_stage,
+    )
+
+    row = _staged_row()
+    # While the record leaves K0 free, the row is unchanged.
+    assert separate_first_stage(row, ["V0"]) == row
+    held = separate_first_stage(row, ["V0", "K0"])
+    assert [p["parameter"] for p in held["parameters"]] == ["alpha1"]
+    # The first-stage comparison is kept verbatim, nothing is recomputed.
+    assert held[FIRST_STAGE_KEY] == [row["parameters"][0]]
+    assert held["free_parameters"] == ["alpha1"]
+    assert held["fixed_parameters"] == ["V0", "K0"]
+    assert held["status"] == row["status"]
+    # The derived assessment compares alpha1 and keeps K0's stage result.
+    from scripts.standardize_reconstruction_metadata import assessment_for_record
+
+    assessment = assessment_for_record(
+        {"identifier": "x"}, {**held, "record_identifier": "x"}
+    )
+    assert [p["parameter"] for p in assessment["parameters"]] == ["alpha1"]
+    assert assessment["fit"][FIRST_STAGE_KEY] == held[FIRST_STAGE_KEY]
+    assert "K0" not in assessment["fit"]["free_parameters"]
+    # A producer without stages names the coefficient (any prefix); the
+    # hint itself is never stored.
+    hinted = {
+        **{k: v for k, v in row.items() if k != "stages"},
+        "parameters": [{**row["parameters"][0], "parameter": "rt_eos.K0"}],
+        FIRST_STAGE_HINT: ["rt_eos.K0"],
+    }
+    result = separate_first_stage(hinted, ["K0"])
+    assert FIRST_STAGE_HINT not in result
+    assert result["parameters"] == []
+    assert result[FIRST_STAGE_KEY][0]["parameter"] == "rt_eos.K0"
+    assert FIRST_STAGE_HINT not in separate_first_stage(hinted, [])
+    # A coefficient fixed in the record but not determined by an earlier
+    # stage stays compared (the revision tool then refuses the record).
+    unstaged = {k: v for k, v in row.items() if k != "stages"}
+    assert separate_first_stage(unstaged, ["K0"]) == unstaged
+
+
+def test_the_saved_ledger_has_no_first_stage_hint():
+    from scripts.validate_primary_eos_refits import FIRST_STAGE_HINT
+
+    assert not any(FIRST_STAGE_HINT in row for row in load_ledger()["records"])
+
+
+def _undetermined_outcome(**changes):
+    outcome = {
+        "status": "parity_not_achieved",
+        "observations": 96,
+        "objective": "pressure_residuals",
+        "free_parameters": ["K0", "b_a"],
+        "rmse_gpa": 0.9415488724060389,
+        "published_rmse_gpa": 3.177925436805747,
+        "reduced_chi_square": 1.0638171349549002,
+        "identification": {
+            "free_parameters": 2,
+            "scaled_jacobian_rank": 1,
+            "rank_threshold": 1e-8,
+            "bound_active_parameters": ["b_a"],
+            "weighted": False,
+        },
+        "parameters": [
+            {
+                "parameter": "b_a",
+                "published": 0.913,
+                "published_error": None,
+                "refit": -0.0068,
+                "refit_error": 0.17,
+                "difference": -0.92,
+                "relative_difference": 1.007,
+                "similar": True,
+                "within_combined_2sigma": None,
+            }
+        ],
+    }
+    outcome.update(changes)
+    return outcome
+
+
+def test_an_undetermined_refit_is_judged_by_its_objective_not_its_coefficients():
+    from scripts.validate_primary_eos_refits import (
+        DETERMINATION_KEY,
+        NOT_DETERMINED,
+        OBJECTIVE_MINIMUM,
+        mark_not_determined,
+    )
+
+    outcome = _undetermined_outcome()
+    row = mark_not_determined(outcome)
+    assert row[DETERMINATION_KEY] == NOT_DETERMINED
+    assert "rank 1" in row["reason"] and "b_a is at a bound" in row["reason"]
+    # The coefficient's own flag said similar; the verdict comes from the
+    # objective: the refit minimum lies far below the published objective.
+    assert row["status"] == "parity_not_achieved"
+    assert row["parameters"] == [
+        {
+            "parameter": "b_a",
+            "published": 0.913,
+            "published_error": None,
+            "refit": None,
+            "refit_error": None,
+            "similar": False,
+            "similar_criterion": OBJECTIVE_MINIMUM,
+        }
+    ]
+    for key in ("rmse_gpa", "published_rmse_gpa", "free_parameters"):
+        assert row[key] == outcome[key]
+    # The published coefficients at the minimum (within 0.1%) reproduce it,
+    # whatever the coefficient flags said.
+    at_minimum = mark_not_determined(
+        _undetermined_outcome(rmse_gpa=3.177, status="parity_not_achieved")
+    )
+    assert at_minimum["status"] == "parity"
+    assert at_minimum["parameters"][0]["similar"] is True
+    # A listed fit the data do determine, or another objective, is refused.
+    full = {**outcome["identification"], "scaled_jacobian_rank": 2}
+    full["bound_active_parameters"] = []
+    with pytest.raises(ValueError, match="full rank"):
+        mark_not_determined(_undetermined_outcome(identification=full))
+    with pytest.raises(ValueError, match="objective"):
+        mark_not_determined(_undetermined_outcome(objective="errors_in_variables"))
+
+
+def test_only_an_undetermined_rows_rmse_and_chi_square_get_the_wider_tolerance():
+    from scripts.validate_primary_eos_refits import (
+        DETERMINATION_KEY,
+        mark_not_determined,
+    )
+
+    row = mark_not_determined(_undetermined_outcome())
+    # Another numerical build: RMSE and chi-square move by ~1e-4 relative
+    # (measured on the diamond fits), which such a row accepts.
+    other = {
+        **row,
+        "rmse_gpa": 0.9414942399220609,
+        "reduced_chi_square": 1.0636936845677032,
+    }
+    check_ledger_values(row, other)
+    with pytest.raises(ValueError, match="calculated value"):
+        check_ledger_values(row, {**row, "rmse_gpa": 0.95})
+    # Every other number keeps its own rule.
+    with pytest.raises(ValueError, match="calculated value"):
+        check_ledger_values(
+            row, {**row, "published_rmse_gpa": row["published_rmse_gpa"] * 1.0001}
+        )
+    with pytest.raises(ValueError, match="published"):
+        check_ledger_values(
+            row, {**row, "parameters": [{**row["parameters"][0], "published": 0.9}]}
+        )
+    with pytest.raises(ValueError, match="scaled_jacobian_rank"):
+        identification = {**row["identification"], "scaled_jacobian_rank": 2}
+        check_ledger_values(row, {**row, "identification": identification})
+    # A determined row keeps the 1e-5 tolerance.
+    determined = {k: v for k, v in row.items() if k != DETERMINATION_KEY}
+    with pytest.raises(ValueError, match="calculated value"):
+        check_ledger_values(determined, {**determined, "rmse_gpa": 0.9414942399220609})
+
+
+def test_the_diamond_identification_is_computed_at_the_refit_minimum():
+    from scripts.validate_primary_eos_refits import NOT_DETERMINED_REFITS
+
+    rows = {r["record_identifier"]: r for r in load_ledger()["records"]}
+    for identifier in NOT_DETERMINED_REFITS:
+        found = rows[identifier].get("identification")
+        if found is None:
+            pytest.skip("the reassessment of the diamond rows is not applied yet")
+        assert found["scaled_jacobian_rank"] < found["free_parameters"]
+
+
+def test_a_failed_first_stage_coefficient_is_not_moved():
+    from scripts.validate_primary_eos_refits import separate_first_stage
+
+    row = _staged_row()
+    row["parameters"][0]["similar"] = False
+    with pytest.raises(ValueError, match="failed a criterion"):
+        separate_first_stage(row, ["V0", "K0"])
+
+
+def test_a_coefficient_fixed_at_a_literature_value_stays_compared():
+    """A record that fixes K0 at a literature value, without a stage that
+    determined it, keeps the comparison; the revision tool then refuses the
+    request as row_disagrees."""
+    from scripts.apply_catalog_revision import _row_disagreements
+    from scripts.validate_primary_eos_refits import separate_first_stage
+
+    row = {k: v for k, v in _staged_row().items() if k != "stages"}
+    record = {
+        "parameters": {
+            "V0": {"value": 1.0, "fixed": True},
+            "K0": {"value": 223.2, "error": 0.2, "fixed": True},
+            "alpha1": {"value": 1e-9},
+        }
+    }
+    kept = separate_first_stage(row, ["V0", "K0"])
+    assert [p["parameter"] for p in kept["parameters"]] == ["K0", "alpha1"]
+    assert _row_disagreements(record, kept, {"K0"}) == ["K0 fixed True vs row"]
+
+
+def test_a_staged_covariance_keeps_its_coefficient_order():
+    from scripts.validate_primary_eos_refits import (
+        COVARIANCE_ORDER_KEY,
+        separate_first_stage,
+    )
+
+    row = {**_staged_row(), "parameter_covariance": [[1.0, 0.1], [0.1, 1.0]]}
+    held = separate_first_stage(row, ["V0", "K0"])
+    assert held[COVARIANCE_ORDER_KEY] == ["K0", "alpha1"]
+    assert held["parameter_covariance"] == row["parameter_covariance"]
+    assert COVARIANCE_ORDER_KEY not in separate_first_stage(row, ["V0"])

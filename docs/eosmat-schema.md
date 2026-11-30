@@ -158,7 +158,7 @@ Each item in `eos_records` describes one source parameterization.
 | `determination_method` | bundled records | `experimental`, `theoretical`, `hybrid`, or `unknown`; omission in external/older files means `unknown`. Describes how the represented EOS parameters were determined. |
 | `derived_from_record` | for dependent refits | Identifier of the published or prior record supplying model choices or fixed parameters. Direct dataset refits may omit it. |
 | `pressure_scale_variant_of` | for published scale alternatives | Source EOS identifier in this material. Preserves a published alternative pressure-scale fit as an explicit reference variant; excludes it from normal discovery. The source and variant share the equation family, reference temperature and fixed-parameter choices. This link never creates a pressure-conversion route or claims exact curve equivalence. |
-| `fit_provenance` | for refits | Software/version, dataset, row selection, objective, weights, varied/fixed parameters, and fit statistics. |
+| `fit_provenance` | for refits | Software/version, dataset, row selection, objective, weights, varied/fixed parameters, and fit statistics. A staged fit lists the final-stage varied coefficients as `refined_parameters` and those an earlier stage varied before the final regression held them fixed as `first_stage_refined_parameters`. |
 | `derivation` | for derived records | Structured source kind and identifier, transformation method, sampling domain, software, and access/licensing information. |
 | `eos` | yes | Primary equation and parameters: an equilibrium reference isotherm or a Hugoniot path model. |
 | `thermal` | no | Thermal-pressure equation, parameters, and fixed equation choices. |

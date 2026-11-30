@@ -673,6 +673,10 @@ def ledger_outcome(record):
             "free_parameters": ["K0", "K0_prime", "q"],
             "fixed_parameters": ["V0", "gamma0", "theta0", "n", "Tr"],
             "parameters": parameters,
+            # The 300 K stage determines K0 and K0', which the 1000 K q fit
+            # holds fixed (validate_primary_eos_refits.FIRST_STAGE_HINT;
+            # removed there).
+            "first_stage_coefficients": ["K0", "K0_prime"],
             "solver_success": cold["solver_success"] and hot["solver_success"],
             "objective": record["fit_provenance"]["objective"],
             "reason": REFIT_NOTE,

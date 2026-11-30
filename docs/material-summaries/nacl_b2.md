@@ -64,7 +64,7 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | [Sakai et al. (2011), BM3, Holmes et al. (1989) Pt scale](#record-nacl_b2_sakai_2011_holmes_pt_bm3) | 38.01 ± 5.26 (fixed) | 43.42 ± 0.5 | 4.36 ± 0.02 |
 | [Sakai et al. (2011), Vinet, Holmes et al. (1989) Pt scale](#record-nacl_b2_sakai_2011_holmes_pt_vinet) | 38.01 ± 5.26 (fixed) | 36.07 ± 0.54 | 5.49 ± 0.04 |
 | [Fei et al. (2007), NaCl-B2 Vinet-MGD pressure scale](#record-nacl_b2_fei_2007) | 41.35 (fixed) | 26.86 ± 2.9 | 5.25 ± 0.26 |
-| [Peritheos refit of Fei et al. (2007), digitized Vinet thermal](#record-nacl_b2_fei_2007_staged_thermal_refit) | 41.35 (fixed) | 26.88910688628862 | 5.246912395711911 |
+| [Peritheos refit of Fei et al. (2007), digitized Vinet thermal](#record-nacl_b2_fei_2007_staged_thermal_refit) | 41.35 (fixed) | 26.88910688628862 (fixed) | 5.246912395711911 (fixed) |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -1325,8 +1325,8 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 41.35 | Not reported | Yes |
-| Primary | K0 | 26.88910688628862 | Not reported | Not listed |
-| Primary | K0\_prime | 5.246912395711911 | Not reported | Not listed |
+| Primary | K0 | 26.88910688628862 | Not reported | Yes |
+| Primary | K0\_prime | 5.246912395711911 | Not reported | Yes |
 | Thermal | Tr | 300.0 | Not reported | Yes |
 | Thermal | theta0 | 290.0 | Not reported | Yes |
 | Thermal | gamma0 | 1.7 | Not reported | Yes |

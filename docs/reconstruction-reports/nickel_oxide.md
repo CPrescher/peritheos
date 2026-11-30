@@ -102,7 +102,11 @@ Both fits use the same 8 recovered audit input rows. **Volume coordinate:** audi
 
 **reproduced** · `nickel_oxide_noguchi_1999_linear_hugoniot_2` · `LinearUsUpHugoniot` · [Coefficients and source](../material-summaries/nickel_oxide.md#record-nickel_oxide_noguchi_1999_linear_hugoniot_2)
 
-**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.
+**Scope:** Reproduction of a stored independent Peritheos refit. **Basis:** Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.
+
+- This comparison concerns the stored independent Peritheos refit, not recovery of the original publication's coefficients or author workflow.
+
+The source/target values below are the stored **Peritheos refit**. Agreement with it does not reproduce the original publication's coefficients.
 
 ### Method
 

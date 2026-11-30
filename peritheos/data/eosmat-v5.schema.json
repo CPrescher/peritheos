@@ -1152,6 +1152,15 @@
                 "minLength": 1
               }
             },
+            "first_stage_refined_parameters": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Coefficients an earlier stage of a staged fit refined and its final regression held fixed; refined_parameters lists the final-stage free coefficients and fixed_parameters those fixed in every stage.",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
             "covariance_scaling": {
               "type": "string"
             },

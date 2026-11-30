@@ -66,7 +66,7 @@ Pure MgSiO3 Cmcm topology from CC0 COD 9009217 (AMCSD 0015437), Murakami et al.,
 | [Li and Zeng (2009), GGA natural-strain-3 sensitivity](#record-mgsio3_post_perovskite_li_zeng_2009_gga_natural_strain3) | 167.75 | 226.7 | 4.684 |
 | [Liu et al. (2010), LDA static BM3](#record-mgsio3_post_perovskite_liu_2010_lda_static_bm3) | 163.3 | 219.3 | 4.4 |
 | [Dorogokupets et al. (2015), 298 K generalized Rydberg-Stacey](#record-mgsio3_post_perovskite_dorogokupets_2015_298k_rydberg_stacey) | 160.74018170242837 (fixed) | 253.7 | 4.03 |
-| [Komabayashi et al. (2008), MgO-scale thermal BM3](#record-mgsio3_post_perovskite_komabayashi_2008_thermal_bm3) | 163.813 (fixed) | 223.2 ± 0.2 | 4 (fixed) |
+| [Komabayashi et al. (2008), MgO-scale thermal BM3](#record-mgsio3_post_perovskite_komabayashi_2008_thermal_bm3) | 163.813 (fixed) | 223.2 ± 0.2 (fixed) | 4 (fixed) |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -1277,7 +1277,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 | Component | Parameter | Value | Reported error | Fixed |
 | --- | --- | --- | --- | --- |
 | Primary | V0 | 163.813 | Not reported | Yes |
-| Primary | K0 | 223.2 | 0.2 | Not listed |
+| Primary | K0 | 223.2 | 0.2 | Yes |
 | Primary | K0\_prime | 4 | Not reported | Yes |
 | Thermal | Tr | 300 | Not reported | Yes |
 | Thermal | alpha0 | 1.667e-05 | Not reported | Not listed |
