@@ -29,6 +29,7 @@ from scripts.split_eosmat_audits import (
     split_added_materials,
     verify_catalog,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -73,6 +74,8 @@ def root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     # The catalog revisions of these materials, whichever they have, so a
     # binding that names one still resolves.
     _write_ledger(tmp_path, materials)
@@ -520,6 +523,8 @@ def usage_root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     shutil.copy2(ROOT / LEDGER, tmp_path / LEDGER)
     shutil.copy2(ROOT / LEDGER_MARKDOWN, tmp_path / LEDGER_MARKDOWN)
     # The catalog revisions of these materials, which their bindings pin.
@@ -878,6 +883,8 @@ def stale_root(tmp_path):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     _write_ledger(tmp_path, REFRESH_MATERIALS)
     return tmp_path
 

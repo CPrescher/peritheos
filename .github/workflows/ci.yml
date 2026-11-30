@@ -221,6 +221,17 @@ jobs:
         with:
           key: python-${{ matrix.python-version }}
 
+      # The text ledger is append-only: its entries at the pull request's base
+      # must be unchanged. The shallow checkout lacks the base commit; fetch it
+      # (anonymously: the repository is public). Any failure fails the step.
+      - name: Check the text ledger against the base commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          uv run --frozen python scripts/text_revisions.py --verify --base "$BASE_SHA"
+
       - name: Run compatibility tests
         if: github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.full)
         run: uv run --frozen pytest -c .github/pytest-compatibility.ini --rootdir=. -q -W error --durations=30 -n auto --dist worksteal

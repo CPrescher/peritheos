@@ -287,6 +287,37 @@ for a record without a warning is always refused. Use `--check` first, then
 apply and run `--verify`; either tool writes nothing unless the whole run is
 valid.
 
+Both tools also append one entry per material to the text ledger
+`docs/data/text-revisions.json` (repository maintenance, not part of the
+package): the tool, the date and the SHA-256 of each changed field's new
+value, also when a field returns to its stored original (the original is then
+removed). A catalog revision that re-derives a bound check field (the
+assessment qualifications) appends an entry too, on apply and on undo.
+Recovery checks put the stored originals back, so this ledger is what binds
+the wording a reader sees: `--verify` of either tool,
+`scripts/split_eosmat_audits.py --verify` and
+`scripts/text_revisions.py --verify` fail, naming the material, record or
+dataset and the field, when a field with a stored original or a ledger entry
+holds anything but the latest bound value (an empty `""` or `[]` is not an
+absent field), so a hand edit or a hand revert fails, and both tools refuse
+to build on such a material (`text_binding`; the dry run shows it). Never
+edit curated text, a sidecar original or the ledger by hand; to recover,
+restore the bound files and the ledger from version control and make the
+change through the tool.
+
+The ledger is append-only. Plain `--verify` cannot tell an older consistent
+state from the current one: dropping a material's last entries while putting
+back the wording an earlier entry binds passes, as do entries of different
+materials reordered or an earlier entry re-digested with its later chain
+links. `scripts/text_revisions.py --verify --base REV` catches these: the
+entries at `REV` must be unchanged, so a reviewer sees every text change
+since then as an appended entry naming the tool. For a pull request use its
+merge base (`git merge-base origin/main HEAD`); a base without a ledger is
+reported as such and nothing is compared. When two branches append entries
+for the same material, the second one's chain breaks after a rebase: do not
+edit the ledger, drop that branch's ledger and text changes and run the tool
+again on the rebased tree.
+
 ## 7. Checklist
 
 1. Label matches the pattern, ≤ 60 characters where possible, unique within the

@@ -131,10 +131,11 @@ def build_review(root=ROOT):
             # does not bind, and the result must equal the pin, so a change to
             # a structured field or to never-revised text fails. Text revised
             # after the split is replaced by its stored original in the
-            # sidecar during recovery: its current wording is bound only by
-            # the receipt's after_record_sha256, and no check compares it with
-            # the reviewed text (scripts/apply_record_text.py --verify checks
-            # the stored originals, not the current wording).
+            # sidecar during recovery, so the review compares the reviewed
+            # text. The current wording is the rewording the text ledger
+            # (docs/data/text-revisions.json) binds; a hand edit of it fails
+            # scripts/split_eosmat_audits.py --verify and the text tools'
+            # --verify. A rewording itself is not re-reviewed for rights.
             from scripts.split_eosmat_audits import pre_split_bytes
 
             content = pre_split_bytes(path.stem, root=root)

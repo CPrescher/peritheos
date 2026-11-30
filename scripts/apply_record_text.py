@@ -12,7 +12,14 @@ back to its stored original removes that original. Nothing else in either
 file changes; both are written through the
 repository formatter, and the audit-split receipt binds the revised files
 (``scripts/split_eosmat_audits.py --verify`` still recovers every pre-split
-file byte for byte). The registered refit ledger
+file byte for byte). Each run appends one entry per material to the text
+ledger ``docs/data/text-revisions.json`` (``scripts/text_revisions.py``)
+holding the digest of every changed field's new wording: the stored
+originals say nothing about the current wording, the ledger binds it.
+Returning a field to its stored original removes the original and appends an
+entry too. A material that already holds wording the ledger does not bind is
+refused (``text_binding``, below; ``apply_plan`` raises ``ValueError`` and
+writes nothing). The registered refit ledger
 (``docs/data/primary-eos-refits.json``) copies each record's label and notes;
 those two copies are updated and ``docs/primary-eos-refits.md`` is re-rendered
 from the saved ledger, without recomputing anything.
@@ -66,7 +73,10 @@ overridable). Labels come only from ``--labels`` (CSV columns
 ``mechanical`` are applied.
 
 A record is refused, and reported, when its material's files are not in
-canonical layout (``not_canonical``; the dry run reports this too), when a
+canonical layout (``not_canonical``; the dry run reports this too), when the
+material holds text the text ledger does not bind (``text_binding``, not
+overridable; restore the bound wording and the ledger from version control
+first), when a
 ``before`` text or the CSV's current label differs from the file, when a
 validity note would create or remove the
 record's ``validity`` object (``validity_scope``: a ``validity`` object replaces
@@ -125,8 +135,10 @@ Usage::
     python scripts/apply_record_text.py --verify [--revision c26e8d81]
 
 ``--check`` reports what would change and every refusal without writing.
-``--verify`` confirms, for every record holding a ``superseded_record_text``
-block, that restoring the stored originals gives the record's text at the
+``--verify`` confirms that every reworded field holds the wording the text
+ledger binds (``scripts/text_revisions.py``) and, for every record holding a
+``superseded_record_text`` block, that restoring the stored originals gives
+the record's text at the
 revision (for a record added later by ``scripts/apply_catalog_revision.py``:
 the text it was added with), that no other record's text differs from that
 revision, the same for every material's notes and
@@ -172,7 +184,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
 )
 from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
-from scripts import dataset_bindings  # noqa: E402
+from scripts import dataset_bindings, text_revisions  # noqa: E402
 from scripts.split_eosmat_audits import (  # noqa: E402
     RECEIPT,
     dataset_by_identifier,
@@ -961,6 +973,14 @@ def plan_changes(
                     Refusal(material, record, "not_canonical", str(error))
                 )
             continue
+        # A rewrite builds on the wording the text ledger binds, never on a
+        # hand edit (apply_plan refuses it too). The other checks still run,
+        # so every reason is reported; nothing of the material is planned.
+        unbound = text_revisions.verify(root, [material])
+        for record in sorted(requested) if unbound else []:
+            plan.refusals.append(
+                Refusal(material, record, "text_binding", "; ".join(unbound))
+            )
         records = {r["identifier"]: r for r in document["eos_records"]}
         order = [r["identifier"] for r in document["eos_records"]]
         bound = set(bindings.get(material, {}).get("superseded_record_text", []))
@@ -1111,7 +1131,7 @@ def plan_changes(
         for identifier, change in proposals.items():
             if "label" in change and list(final.values()).count(change["label"]) > 1:
                 plan.allowed.append(f"{material}/{identifier}:label_unique")
-        if proposals:
+        if proposals and not unbound:
             plan.changes[material] = {
                 i: proposals[i]
                 for i in (MATERIAL_KEY, DATASETS_KEY, *order)
@@ -1267,8 +1287,16 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
     declarations: list[dataset_bindings.Change] = []
     receipt = _receipt(root)
     bindings = receipt.get("materials", {})
+    # A rewrite builds on the wording the text ledger binds, never on a hand
+    # edit; each run appends one entry per material binding its new wording.
+    failures = text_revisions.verify(root, plan.changes)
+    if failures:
+        raise ValueError("; ".join(failures))
+    text_ledger = text_revisions.read_ledger(root)
+    bound_entries = len(text_ledger["revisions"])
     for material, changes in plan.changes.items():
         document, sidecar = _read(root, material)
+        texts_before = text_revisions.current_texts(document, sidecar)
         order = [r["identifier"] for r in document["eos_records"]]
         entries = sidecar["records"]
         if MATERIAL_KEY in changes:
@@ -1296,6 +1324,19 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
             if not entry:
                 del entries[identifier]
         sidecar["records"] = {i: entries[i] for i in order if i in entries}
+        text_ledger = text_revisions.appended(
+            text_ledger,
+            [
+                text_revisions.new_entry(
+                    text_ledger,
+                    material,
+                    date,
+                    text_revisions.RECORD_TOOL,
+                    texts_before,
+                    text_revisions.current_texts(document, sidecar),
+                )
+            ],
+        )
         record_bytes = format_eosmat(document)
         audit_bytes = format_audit(sidecar)
         merged = merge_audit(json.loads(record_bytes), json.loads(audit_bytes))
@@ -1339,6 +1380,10 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         path.write_text(text, encoding="utf-8")
     for relative, data in rebound.items():
         (root / relative).write_bytes(data)
+    if len(text_ledger["revisions"]) != bound_entries:
+        (root / text_revisions.LEDGER).write_text(
+            text_revisions.ledger_text(text_ledger), encoding="utf-8"
+        )
 
 
 def ledger_files(
@@ -1406,6 +1451,9 @@ def verify(
     from scripts.catalog_revisions import check_bindings
 
     failures: list[str] = check_bindings(root)
+    # The current wording of every reworded field is the one the text ledger
+    # binds; the checks below restore the stored originals.
+    failures.extend(text_revisions.verify(root))
     revised_declarations: dict[tuple[str, str], dict] = {}
     checked = 0
     bindings = _receipt(root).get("materials", {})
@@ -1659,7 +1707,11 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             lines.append(_describe(material, identifier, new, records[identifier]))
     if not arguments.check:
-        apply_plan(plan, arguments.date)
+        try:
+            apply_plan(plan, arguments.date)
+        except ValueError as error:
+            print(f"FAILED {error}; nothing was written.")
+            return 1
     for line in lines:
         print(f"{tag} {line}")
     for allowed in plan.allowed:

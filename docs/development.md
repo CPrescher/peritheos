@@ -194,7 +194,14 @@ python scripts/apply_record_text.py --verify
 python scripts/apply_check_text.py --verify
 python scripts/apply_catalog_revision.py --verify
 python scripts/review_eos_structure_rights.py --check
+python scripts/text_revisions.py --verify --base "$(git merge-base origin/main HEAD)"
 ```
+
+The last command checks the current wording of every reworded text against
+the append-only text ledger `docs/data/text-revisions.json` and that the
+ledger's entries at the merge base are unchanged (a branch behind
+`origin/main` would fail against `origin/main` itself). CI runs it against a
+pull request's base commit; locally, omit `--base` without the history.
 
 The Rust reader prints the same coefficient units and names in `check.why`
 from `crates/peritheos/src/eosmat/parameter_units.rs`, generated from the unit

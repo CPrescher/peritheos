@@ -38,6 +38,7 @@ from scripts.split_eosmat_audits import (
     set_record_text,
     verify_catalog,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -184,6 +185,8 @@ def _catalog_copy(tmp_path, materials):
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    # The text ledger binding the current wording of the reworded fields.
+    shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     _restore_originals(tmp_path, materials)
     return tmp_path
 
@@ -351,7 +354,7 @@ def test_apply_round_trip_on_two_materials(tmp_path):
     document["eos_records"][1]["notes"] = "Edited by hand."
     path.write_text(format_eosmat(document))
     checked, failures = tool.verify(root=root, read=read)
-    assert checked == 2 and failures and "unrecorded change of notes" in failures[0]
+    assert checked == 2 and any("unrecorded change of notes" in f for f in failures)
 
 
 def test_second_rewrite_keeps_the_first_original_and_a_revert_drops_it(tmp_path):
@@ -463,6 +466,14 @@ def test_a_validity_note_may_not_create_or_remove_the_validity_object(tmp_path):
     # check_validity enforces, so text alone must not add or remove one.
     root = _catalog_copy(tmp_path, ["akimotoite"])
     bare = "akimotoite_siersch_2021_bm3_1"
+    # Since the single-range migration every bundled record states a
+    # validity range; the copy's record loses it, as a legacy-form record.
+    path = root / "peritheos/data/materials/akimotoite.eosmat"
+    document = json.loads(path.read_bytes())
+    record = next(r for r in document["eos_records"] if r["identifier"] == bare)
+    assert "notes" not in record.get("validity", {})
+    record.pop("validity", None)
+    path.write_text(format_eosmat(document))
     assert "validity" not in _record(root, "akimotoite", bare)
     batches = _change(root, "akimotoite", bare, validity_notes=["Range note."])
     refusals, plan = _refusals(root, batches)

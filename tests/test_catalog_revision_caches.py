@@ -30,6 +30,7 @@ from scripts.catalog_revisions import (
     read_ledger,
     verify_ledger,
 )
+from scripts.text_revisions import LEDGER as TEXT_LEDGER
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPT = split.RECEIPT.relative_to(split.ROOT).as_posix()
@@ -42,9 +43,10 @@ def _sha(data: bytes) -> str:
 
 def _copy_catalog(target: Path) -> Path:
     """The files recovery, the revision walk and the ledger check read: the
-    bundled data, the audit-split receipt, the ledger and the rights policy."""
+    bundled data, the audit-split receipt, the ledger, the rights policy and
+    the text ledger."""
     shutil.copytree(ROOT / "peritheos/data", target / "peritheos/data")
-    for relative in (RECEIPT, LEDGER, tool.POLICY):
+    for relative in (RECEIPT, LEDGER, tool.POLICY, TEXT_LEDGER):
         (target / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target / relative)
     return target
@@ -183,6 +185,20 @@ def test_a_changed_receipt_binding_is_seen_after_a_cached_recovery(catalog, revi
     with pytest.raises(ValueError):
         _original(material, catalog)
     with pytest.raises(ValueError):
+        split.verify_catalog(catalog)
+
+
+def test_a_changed_text_ledger_is_seen_after_cached_recoveries(catalog):
+    # The text ledger is read on every check and is no cache key: a cached
+    # recovery restores the stored originals, so the current wording it
+    # binds is checked separately.
+    ledger = json.loads((catalog / TEXT_LEDGER).read_bytes())
+    removed = ledger["revisions"].pop()
+    (catalog / TEXT_LEDGER).write_text(
+        json.dumps(ledger, indent=2, ensure_ascii=False) + "\n"
+    )
+    _original(removed["material"], catalog)
+    with pytest.raises(ValueError, match=removed["material"]):
         split.verify_catalog(catalog)
 
 

@@ -407,6 +407,25 @@ All notable changes to Peritheos are documented here. The project follows
   `text_corrections` entry. `scripts/calculate_reference_patterns.py --check`
   requires every record to equal its input text.
 - Correct the ice VIII pattern qualification (9.9 GPa row of Besson Table II).
+- Bind the current wording of reworded catalog text, not only its stored
+  original. Every recovery check puts the original back, so a hand edit of a
+  reworded `label`, `notes`, `validity.notes`, `thermal.notes`, material
+  `notes`, `source.pattern_qualification`, dataset `description`/`notes` or
+  curated check text passed every verify mode once the receipt hashes were
+  recomputed. The repository ledger `docs/data/text-revisions.json` now holds
+  the digest of each field's current wording, appended per run by
+  `scripts/apply_record_text.py` and `scripts/apply_check_text.py` (which
+  refuse to build on a hand edit, in the dry run too) and, for a re-derived
+  bound check field, `scripts/apply_catalog_revision.py` on apply and undo. `scripts/split_eosmat_audits.py --verify`,
+  `scripts/apply_record_text.py --verify`, `scripts/apply_check_text.py
+  --verify` and the new `scripts/text_revisions.py --verify [--base REV]`
+  name the material, record or dataset and the field of any other wording,
+  including a hand revert to the stored original and an empty value where
+  the bound field is absent.
+  The ledger holds no secret; it is append-only, and `--base` checks that the
+  ledger at a base revision is unchanged, so every text change shows up as a
+  reviewable entry. Its first entries were bound by a one-time tool run
+  (`--backfill`); no record, sidecar, export or summary changed.
 - Add the record audit block `statement_corrections` (Python, Rust, schema):
   a dated entry quoting an audit statement a later catalog revision made
   false, the fields it appears in, the correction, the revision and the

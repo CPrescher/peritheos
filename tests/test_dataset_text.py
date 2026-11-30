@@ -514,7 +514,11 @@ def test_dataset_input_is_checked_against_the_file(tmp_path):
         format_audit(sidecar)
     )
     refusals, _ = _refusals(root, _change(root, material, identifier, notes=NOTES))
-    assert refusals == {(identifier, "predates_split")}
+    # Its wording is not the one the text ledger binds either.
+    assert refusals == {
+        (identifier, "predates_split"),
+        (tool.DATASETS_KEY, "text_binding"),
+    }
 
 
 def test_a_material_without_records_is_refused():
