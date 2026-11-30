@@ -32,13 +32,22 @@ ROOT = Path(__file__).resolve().parents[1]
 MINIMUM = "3.9"
 CURRENT = "3.13"
 PACKAGES = ("scripts", "tests", "benchmarks")
-#: 3.9-only findings that are not defects, with the reason.
+#: 3.9-only findings that are not defects, with the reason: (file, message).
+#: importlib.resources.files() returns a pathlib.Path for an installed package
+#: directory on 3.9, whose joinpath takes several parts; typeshed types it as
+#: the 3.11 Traversable protocol.
+_TRAVERSABLE = re.compile(
+    r'Too many arguments for "joinpath" of "Traversable"'
+    r'|Argument 1 to "Path" has incompatible type "Traversable"'
+)
 ACCEPTED = (
-    # importlib.resources.files() returns a pathlib.Path for an installed
-    # package directory on 3.9, whose joinpath takes several parts; typeshed
-    # types it as the 3.11 Traversable protocol.
-    re.compile(r'Too many arguments for "joinpath" of "Traversable"'),
-    re.compile(r'Argument 1 to "Path" has incompatible type "Traversable"'),
+    ("scripts/reproduce_aip_handbook_cu_vinet_refit.py", _TRAVERSABLE),
+    ("scripts/reproduce_sun_2010_morse_eos.py", _TRAVERSABLE),
+    ("scripts/smoke_test_datasets.py", _TRAVERSABLE),
+    ("scripts/smoke_test_wheel.py", _TRAVERSABLE),
+    ("tests/test_experimental_metal_eos_batch_47.py", _TRAVERSABLE),
+    ("tests/test_sun_2010_morse_records.py", _TRAVERSABLE),
+    ("tests/test_zhang_2025_hcp_iron.py", _TRAVERSABLE),
 )
 _ERROR = re.compile(r"^(?P<path>[^:]+):(?P<line>\d+): error: (?P<message>.*)$")
 _CODE = re.compile(r"\s+\[(?P<code>[a-z-]+)\]$")
@@ -66,8 +75,6 @@ def _errors(version: str, cache: Path) -> list[tuple[str, int, str, str]]:
     for package in PACKAGES:
         command += ["-p", package]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    if result.returncode not in (0, 1):
-        raise SystemExit(f"mypy failed for Python {version}:\n{result.stderr}")
     errors = []
     for line in result.stdout.splitlines():
         match = _ERROR.match(line)
@@ -83,7 +90,47 @@ def _errors(version: str, cache: Path) -> list[tuple[str, int, str, str]]:
                 message,
             )
         )
+    # Exit status 1 means "errors found" only when there are errors to read:
+    # a missing mypy also exits with 1, and blocking errors exit with 2 and
+    # are printed on stdout.
+    if result.returncode not in (0, 1) or (result.returncode == 1 and not errors):
+        raise SystemExit(
+            f"mypy failed for Python {version} (exit status {result.returncode}):\n"
+            f"{result.stdout}{result.stderr}"
+        )
     return errors
+
+
+_QUOTED = re.compile(r'"([^"]*)"')
+_NAME = re.compile(r"[\w.]+")
+_GENERIC = re.compile(r"[\w.]+\[")
+
+
+def _without_generics(text: str) -> str:
+    """``text`` with each subscripted type (``List[dict[str, Any]]``) as ``<type>``."""
+    result, position = [], 0
+    while (match := _GENERIC.search(text, position)) is not None:
+        depth, index = 1, match.end()
+        while index < len(text) and depth:
+            depth += {"[": 1, "]": -1}.get(text[index], 0)
+            index += 1
+        result.append(text[position : match.start()] + "<type>")
+        position = index
+    return "".join(result) + text[position:]
+
+
+def _skeleton(message: str) -> str:
+    """The message with each type expression replaced by ``<type>``.
+
+    Quoted names (``"zip"``, ``"Decimal"``, ``"int"``) are kept; compound type
+    expressions are not compared, since typeshed and mypy spell them
+    differently per target version (``Optional[X]`` or ``X | None``,
+    ``List[...]`` or ``list[...]``, an added ``Buffer``, another member order).
+    """
+    message = _QUOTED.sub(
+        lambda m: m[0] if _NAME.fullmatch(m[1]) else '"<type>"', message
+    )
+    return _without_generics(message)
 
 
 def minimum_only(
@@ -92,17 +139,23 @@ def minimum_only(
 ) -> list[tuple[str, int, str, str]]:
     """Errors of the minimum-version run that the current run does not have.
 
-    Errors are matched by path, line and code, counted per location; the
-    message is not compared, since mypy spells types differently per version.
+    Errors are matched by path, line, code and message skeleton (see
+    :func:`_skeleton`), counted per location, so an error only 3.9 reports is
+    not hidden by another error with the same code on the same line.
     """
-    remaining = Counter((path, line, code) for path, line, code, _ in current)
+    remaining = Counter(
+        (path, line, code, _skeleton(message)) for path, line, code, message in current
+    )
     found = []
-    for error in minimum:
-        key = error[:3]
+    for path, line, code, message in minimum:
+        key = (path, line, code, _skeleton(message))
         if remaining[key]:
             remaining[key] -= 1
-        elif not any(pattern.search(error[3]) for pattern in ACCEPTED):
-            found.append(error)
+        elif not any(
+            path == accepted and pattern.search(message)
+            for accepted, pattern in ACCEPTED
+        ):
+            found.append((path, line, code, message))
     return found
 
 
