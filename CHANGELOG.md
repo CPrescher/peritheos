@@ -36,8 +36,13 @@ All notable changes to Peritheos are documented here. The project follows
   `validity` from the experimental ranges, that range is now the validity
   line, no longer an enforced data range. The validity line of an
   isothermal or Hugoniot record no longer prints its temperature, which is
-  always `temperature_ref`. `Material.summary()` shows "-" for that
-  temperature in its range column.
+  always `temperature_ref`. In `Material.summary()` the T column of an
+  isothermal or Hugoniot record shows its reference temperature, the only
+  one it accepts (`overview()` gives it as
+  `ranges.effective.accepted_temperature_k`): records that stated no
+  temperature bound now show it instead of "-", and the isothermal records
+  listed above for catalog search show it instead of their wider stated
+  interval.
 - Catalog search uses the range `check_validity=True` enforces
   (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
   ranges, so search and checked evaluation never disagree; an isothermal or

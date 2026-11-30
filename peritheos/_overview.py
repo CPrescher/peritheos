@@ -781,10 +781,24 @@ def _ranges(
         effective["particle_velocity_km_s"] = [
             float(bound) for bound in domain.particle_velocity_km_s
         ]
+    # An isothermal or Hugoniot record accepts only its reference
+    # temperature, where its stated range admits it (as catalog search reads
+    # it); None for a thermal record or where the range excludes it.
+    accepted = None
+    if not record.is_thermal:
+        from peritheos.materials import _closed_interval
+
+        reference = float(record.reference_temperature)
+        if bool(_closed_interval(np.asarray(reference), enforced.temperature_k)):
+            accepted = reference
     return {
         "validity": stored_validity,
         "experimental": experimental,
-        "effective": {"source": source, **effective},
+        "effective": {
+            "source": source,
+            **effective,
+            "accepted_temperature_k": accepted,
+        },
     }
 
 
@@ -1371,7 +1385,14 @@ def material_summary(overview: Mapping[str, Any]) -> str:
                 record["identifier"],
                 model,
                 format_range(effective["pressure_gpa"]) or "-",
-                format_range(effective["temperature_k"]) or "-",
+                # An isothermal or Hugoniot record: its reference temperature,
+                # the only one it accepts.
+                (
+                    format_range([effective["accepted_temperature_k"]] * 2)
+                    if effective.get("accepted_temperature_k") is not None
+                    else format_range(effective["temperature_k"])
+                )
+                or "-",
                 record["check"]["reproduction"],
             )
         )

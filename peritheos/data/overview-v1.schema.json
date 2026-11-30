@@ -708,7 +708,8 @@
             "pressure_gpa",
             "temperature_k",
             "volume_ratio",
-            "particle_velocity_km_s"
+            "particle_velocity_km_s",
+            "accepted_temperature_k"
           ],
           "properties": {
             "source": {
@@ -788,6 +789,13 @@
                     ]
                   }
                 }
+              ]
+            },
+            "accepted_temperature_k": {
+              "description": "An isothermal or Hugoniot record: its reference temperature, the only one it accepts, where its range admits it; otherwise null.",
+              "type": [
+                "number",
+                "null"
               ]
             }
           }
