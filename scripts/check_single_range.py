@@ -29,7 +29,8 @@ on a record present on one side only, unless the record is listed with a
 decision identifier in ``--decisions``, a JSON object
 ``{"<record>": "<decision id>"}``. The count of equal exports and summaries is
 always printed. Two summary changes the migration makes by design are
-reported by kind and are not failures (:func:`summary_change`):
+reported by kind and are not failures (:func:`summary_change`, and for the
+material summary :func:`material_summary_change`):
 ``temperature_only`` (a non-thermal record's validity line no longer prints
 the temperature bound the migration drops) and ``validity_stated`` (a record
 whose validity the migration made names that range as the stated one).
@@ -87,6 +88,7 @@ OUTPUT_COLUMNS = (
     "file_v4_export",
     "object_v3_export",
     "summary",
+    "material_summary",
 )
 COLUMNS = (
     "material",
@@ -217,11 +219,13 @@ def load_rows(root: Path, materials: Iterable[str] | None = None) -> dict:
             record_identifiers=identifiers,
         )
         exports["object_v3_export"] = _entries(loaded.to_eosmat(format_version=3))
+        material_text = loaded.summary()
         for record in loaded.eos_records:
             outputs = {
                 name: values.get(record.identifier) for name, values in exports.items()
             }
             outputs["summary"] = record.summary()
+            outputs["material_summary"] = material_text
             rows[(material, record.identifier)] = _row(material, record, outputs)
     return rows
 
@@ -277,6 +281,10 @@ def emit_rows() -> list[dict[str, Any]]:
         except Exception:  # noqa: BLE001 - a card without executable records
             objects = {}
         exports["object_v3_export"] = objects
+        try:
+            material_text = get_material(material).summary()
+        except Exception:  # noqa: BLE001 - a card without executable records
+            material_text = None
         for identifier in identifiers:
             try:
                 record = get_eos_record(identifier)
@@ -292,6 +300,7 @@ def emit_rows() -> list[dict[str, Any]]:
                 ).eos_records[0]
             outputs = {name: values.get(identifier) for name, values in exports.items()}
             outputs["summary"] = record.summary()
+            outputs["material_summary"] = material_text
             rows.append(_row(material, record, outputs))
     return rows
 
@@ -463,6 +472,72 @@ def summary_change(before: Mapping[str, Any], after: Mapping[str, Any]) -> Any:
     return False
 
 
+#: ``material_summary_equal`` of a material summary whose only changes are
+#: record-table T cells of isothermal or Hugoniot records that now show the
+#: reference temperature, the only one they accept: ``-`` before (no stated
+#: temperature bound) or a wider stated interval before.
+REFERENCE_TEMPERATURE_SHOWN = "reference_temperature_shown"
+REFERENCE_TEMPERATURE_NARROWED = "reference_temperature_narrowed"
+
+
+def _cells(line: str) -> list[str]:
+    import re
+
+    return re.split(r"\s{2,}", line.strip())
+
+
+def material_summary_change(before: str | None, after: str | None) -> Any:
+    """``False``, or the kind of change in a material summary's record table.
+
+    Every differing line holds the old cells, realigned to a changed column
+    width, or is a table row equal to the old one except in one cell, the T
+    column: :data:`REFERENCE_TEMPERATURE_SHOWN` when every old
+    cell was ``-``, :data:`REFERENCE_TEMPERATURE_NARROWED` when any was an
+    interval containing the new single temperature.
+    """
+    if before is None or after is None:
+        return False
+    old, new = before.splitlines(), after.splitlines()
+    if len(old) != len(new):
+        return False
+    kinds = set()
+    for line, revised in zip(old, new):
+        if line == revised:
+            continue
+        a, b = _cells(line), _cells(revised)
+        if len(a) != len(b):
+            return False
+        differing = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        if not differing:
+            continue  # the same cells, realigned to a changed column width
+        if len(differing) != 1:
+            return False
+        was, now = a[differing[0]], b[differing[0]]
+        try:
+            value = float(now)
+        except ValueError:
+            return False
+        if was == "-":
+            kinds.add(REFERENCE_TEMPERATURE_SHOWN)
+            continue
+        low, _, high = (
+            was.partition("-") if " to " not in was else was.partition(" to ")
+        )
+        try:
+            if not float(low) <= value <= float(high or low):
+                return False
+        except ValueError:
+            return False
+        kinds.add(REFERENCE_TEMPERATURE_NARROWED)
+    if not kinds:
+        return False
+    return (
+        REFERENCE_TEMPERATURE_NARROWED
+        if REFERENCE_TEMPERATURE_NARROWED in kinds
+        else REFERENCE_TEMPERATURE_SHOWN
+    )
+
+
 def _text(value: Any) -> str:
     if value is None:
         return ""
@@ -493,6 +568,10 @@ def table(
             outputs = {name: old.get(name) == new.get(name) for name in OUTPUT_COLUMNS}
             if not outputs["summary"]:
                 outputs["summary"] = summary_change(old, new)
+            if not outputs["material_summary"]:
+                outputs["material_summary"] = material_summary_change(
+                    old.get("material_summary"), new.get("material_summary")
+                )
         base = new or old
         assert base is not None
         rows.append(
@@ -589,12 +668,32 @@ def main(argv: list[str] | None = None) -> int:
         same = sum(row[f"{name}_equal"] == "True" for row in rows)
         kinds = {
             kind: sum(row[f"{name}_equal"] == kind for row in rows)
-            for kind in (TEMPERATURE_ONLY, VALIDITY_STATED)
+            for kind in (
+                TEMPERATURE_ONLY,
+                VALIDITY_STATED,
+                REFERENCE_TEMPERATURE_SHOWN,
+                REFERENCE_TEMPERATURE_NARROWED,
+            )
         }
         print(
             f"  {name}: {same} of {len(rows)} equal"
             + "".join(f", {n} {kind}" for kind, n in kinds.items() if n)
         )
+    materials: dict[str, str] = {}
+    for row in rows:
+        materials.setdefault(row["material"], row["material_summary_equal"])
+    print(
+        f"  material summaries: {len(materials)} materials; "
+        + ", ".join(
+            f"{kind} {n}"
+            for kind, n in sorted(
+                {
+                    k: list(materials.values()).count(k)
+                    for k in set(materials.values())
+                }.items()
+            )
+        )
+    )
     for failure in failures:
         print(failure)
     return 1 if failures else 0
