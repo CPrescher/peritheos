@@ -59,6 +59,13 @@
           "thermodynamic_basis": "K0 and K0_prime are the source's adiabatic/isentrope coefficients K0S and K0S', not room-temperature isothermal K0T values. The schema's isothermal token denotes the executable equilibrium BM3 family because it has no separate adiabatic enum."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [47.75, 140.64],
+        "data_temperature_k": [298.15, 298.15],
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
+        }
+      },
       "superseded_record_text": {
         "notes": "Accepted LitCurate source row 447. This equilibrium BM3 is the source's shock-reduced reference isentrope, not the directly measured principal Hugoniot and not an independently fitted 298 K isotherm. The AIP proceedings DOI 10.1063/1.1780510 repeats this same data set and is not represented as a second record.",
         "validity_notes": [

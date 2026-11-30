@@ -117,6 +117,14 @@
           "reference_pressure": "Ambient0.001kbar=0.0001GPa is approximated as the zero-pressure gauge reference; effect is much smaller than printed compressed-state pressure/volume errors."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 4.0],
+        "data_temperature_k": [296.15, 296.15],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [296.15, 296.15]
+        }
+      },
       "superseded_record_text": {
         "label": "Finger et al. (1979), 23 degC BM2, measured ambient-cell reconstruction",
         "notes": "Derived ambient-cell reconstruction, not an independently refitted record and not a claim to have recovered the original fit intercept. Static default; the separate 2011 thermal candidate remains staged outside the executable catalog. PublishedK0 unchanged;Kprime=4 fixed. ReferenceT296.15K; no300K or thermal behavior claimed.",

@@ -45,11 +45,9 @@
       "validity": {
         "pressure_gpa": [0.0, 47.0],
         "temperature_k": [300.0, 1100.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["High-spin B1 branch only; the paper excludes observations at and above about 47 GPa from the fit."]
       },
-      "experimental_pressure_range_gpa": [0.0, 47.0],
-      "experimental_temperature_range_k": [300.0, 1100.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg083fe017o_matsui_2012_table1_pvt"],
@@ -93,7 +91,6 @@
       },
       "validity": {
         "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300],
         "notes": ["Not for the mixed-spin region around the 49.2 GPa transition midpoint (20-80% width 8.2 GPa)."]
       },
       "determination_method": "experimental",
@@ -138,7 +135,6 @@
       },
       "validity": {
         "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300],
         "notes": ["Not for the mixed-spin region around the 49.2 GPa transition midpoint (20-80% width 8.2 GPa)."]
       },
       "determination_method": "experimental",

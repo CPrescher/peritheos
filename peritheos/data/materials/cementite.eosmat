@@ -26,8 +26,9 @@
         "K0_prime": {"value": 5.1, "error": 0.3}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 73.2],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 73.2]
+      },
       "determination_method": "experimental",
       "notes": "Weighted BM3 fit to 300 K compression data, with V0 fixed at the separately measured ambient unit-cell volume. The highest diffraction pattern is at 73.2 GPa (Figure 1); the title and abstract round this to 73 GPa.",
       "reference": {
@@ -60,9 +61,10 @@
         "K0_prime": {"value": 5.9, "error": 0.2}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 47.4],
-      "experimental_temperature_range_k": [293, 293],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0, 47.4],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Full-range BM3 fit; the primary dataset is the 19 Table S1 points with ruby pressures (1.8-47.4 GPa); the main text rounds the upper limit to 47 GPa. V0 is not printed in the paper: it is adopted from the published calculated full-range curve, not from the ambient measurement, and held fixed. Its error and whether the authors fixed V0 are unknown.",
       "fit_datasets": ["cementite_prescher_2012_table_s1"],
@@ -96,9 +98,10 @@
         "K0_prime": {"value": 4.8, "error": 0.8}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0001, 30.5],
-      "experimental_temperature_range_k": [299, 301],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0001, 30.5],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "300 K BM3 fit with V0 fixed, as in the source, at the measured ambient volume of the conventional Pnma cell (Z = 4). Coefficients are on the original pressure scale, not the Litasov (2013) recalibration. No crystallographic transition was observed to 30.5 GPa; the magnetic state was not measured.",
@@ -137,15 +140,12 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [0, 34.3],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Measurements reach 66.5 GPa, but this fit uses only those to 34.3 GPa (Table 3: ≤ 35 GPa).",
           "Low-pressure ferromagnetic branch as assigned by the source; no magnetic transition is modelled."
         ]
       },
-      "experimental_pressure_range_gpa": [0, 34.3],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Figure 4 experimental fit <35 GPa; Table 3 <=35 GPa; Table 1 actual included span 0-34.3 GPa",
         "temperature": "Figure 4 experimental circles at 300 K; Methods/Results post-anneal XRD"

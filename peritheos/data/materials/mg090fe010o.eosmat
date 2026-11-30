@@ -30,10 +30,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300]
+        "pressure_gpa": [0, 140]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "High-spin end-member branch of a coupled spin-crossover fit (MINUTI program); not the mixed-spin curve through the transition.",
@@ -79,10 +77,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300]
+        "pressure_gpa": [0, 140]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Low-spin end-member branch of a coupled spin-crossover fit (MINUTI program); not the mixed-spin curve through the transition.",
@@ -127,12 +123,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0, 43.8],
-        "temperature_k": [300, 300]
+        "pressure_gpa": [0, 43.8]
       },
-      "experimental_pressure_range_gpa": [0.0001, 43.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "High-spin isothermal BM3 fit to XRD data below 45 GPa, with K0 constrained by room-pressure Brillouin data.",
@@ -180,12 +172,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -240,12 +229,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -300,12 +286,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -361,12 +344,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -422,12 +402,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -482,12 +459,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -543,12 +517,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -603,12 +574,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -663,12 +631,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -723,12 +688,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -783,12 +745,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",
@@ -843,12 +802,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [63.9, 77.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": ["Not for the mixed-spin region (45-63 GPa). V0 is extrapolated, not a measured ambient low-spin volume."]
       },
-      "experimental_pressure_range_gpa": [63.9, 77.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "One of 12 alternative constrained low-spin fits (Table S1); none is preferred, and their spread reflects the assumed V0 and K0', not statistical error. Only K0 is fitted, to the six XRD points above 63 GPa.",

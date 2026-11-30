@@ -41,9 +41,11 @@
         "notes": "Thermal pressure is taken relative to 300 K: Delta Pth = gamma/V [E_D(V,T) - E_D(V,300 K)] (Equations 3-6)."
       },
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [96.5, 153.0],
-      "experimental_temperature_range_k": [300.0, 3400.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [96.5, 153.0],
+        "temperature_k": [300.0, 3400.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Model 2 (Tables 1 and S3): BM3 300 K isotherm plus Mie-Grüneisen-Debye thermal pressure; the prose says Murnaghan, but Equation 2 is BM3, equal to BM2 with K0' = 4 fixed. V0 is per Pbcn cell (four formula units), extrapolated from high-pressure data, not measured at ambient conditions. Two Table S2 Rh2O3(II) points at 156.7 GPa and 3670 K, at the onset of CaIrO3-type Al2O3, lie outside the range.",
       "fit_datasets": ["alumina_rh2o3_ii_shi_2022_table_s2_pvt"],

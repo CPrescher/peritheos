@@ -48,6 +48,13 @@
           "parameters": "Text following Table 1: V0=160.5 A^3, K0=270.0 GPa, K0'=3.96 for x=0.25.",
           "method": "Variable-cell plane-wave pseudopotential GGA calculation with one Fe substituted for Mg in the 20-atom cell."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 136.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
+        }
       }
     },
     "mg075fe025sio3_bridgmanite_wu_2013_gga_bm3": {
@@ -95,6 +102,13 @@
           "equation": "Equation (10), third-order Birch-Murnaghan pressure-volume EOS.",
           "parameters": "Table 1 Fe25 calculation column: V0=164.977 A^3, B0=248 GPa, B0'=4.03.",
           "method": "CASTEP ultrasoft-pseudopotential PBE-GGA static calculation with one high-spin Fe2+ replacing Mg in the 20-atom cell."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 140.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {

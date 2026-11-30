@@ -26,7 +26,9 @@
         "K0": {"value": 20.4, "error": null},
         "K0_prime": {"value": 4.7, "error": null}
       },
-      "experimental_pressure_range_gpa": [0.0, 10.0],
+      "validity": {
+        "pressure_gpa": [0.0, 10.0]
+      },
       "determination_method": "experimental",
       "notes": "300 K BM3 for D2O ice VIII. Published V0 = 12.45 cm³/mol; stored per Z = 8 tetragonal cell. The authors state that it must not be used above 10 GPa.",
       "reference": {

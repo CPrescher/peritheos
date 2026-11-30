@@ -28,7 +28,6 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "notes": "Table 2 parameterization of a joint pressure-scale network. For most materials the source fixes V0 and K0 from cited primary measurements and fits K0' to the internally consistent compression network. K_infinity' is fixed at 5/3 except for Cu.",
       "reference": {
@@ -71,7 +70,9 @@
         "V0": {"value": 41.67, "error": 3.18},
         "K0": {"value": 36.2, "error": 4.2}
       },
-      "experimental_pressure_range_gpa": [25.0, 70.0],
+      "validity": {
+        "pressure_gpa": [25.0, 70.0]
+      },
       "determination_method": "experimental",
       "notes": "Second-order finite-strain fit (K0' = 4). The paper gives V0(B2)/V0(B1) = 0.929 ± 0.071; the stored V0 and its error are converted using the ambient B1 volume.",
       "reference": {
@@ -105,7 +106,9 @@
         "K0": {"value": 24.92, "error": 0.11},
         "K0_prime": {"value": 5.63, "error": 0.02}
       },
-      "experimental_pressure_range_gpa": [33.0, 140.0],
+      "validity": {
+        "pressure_gpa": [33.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II Cu-referenced fit to the DAC-2 data. The published curve gives negative residuals for all DAC-2 Table S1 observations above 35 GPa; the source-fit discrepancy is unresolved.",
       "reference": {
@@ -141,11 +144,9 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [30, 330],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": ["Approximate: the article does not give the pressure extrema of the recalculated data."]
       },
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Sakai (2011a) NaCl-B2 observations recalculated on the Yokoo et al. (2009) Pt scale. V0 was determined by a g-G analysis and then fixed.",
@@ -183,14 +184,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [53.7, 304.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [53.7, 304.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -234,14 +232,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [53.7, 304.4],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [53.7, 304.4],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -285,14 +280,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54, 301.8],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54, 301.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -337,14 +329,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54, 301.8],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54, 301.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -389,14 +378,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54.7, 313.8],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54.7, 313.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -441,14 +427,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54.7, 313.8],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54.7, 313.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -493,14 +476,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54.5, 333.1],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54.5, 333.1],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -545,14 +525,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [54.5, 333.1],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Range of the new Table I data on this Pt scale; the fit also includes lower-pressure Sata et al. (2002) data."
         ]
       },
-      "experimental_pressure_range_gpa": [54.5, 333.1],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "pressure": "Table I: exact envelope of the 27 new measurements on this Pt scale; joint fit additionally uses lower-pressure Sata (2002) data.",
         "temperature": "Section III.C explicitly defines P300K; 1500–2000 K is annealing temperature, not the fitted isotherm."
@@ -607,8 +584,9 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_temperature_range_k": [300.0, 1000.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "temperature_k": [300.0, 1000.0]
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet + Mie-Grüneisen-Debye fit to room-temperature data up to 107 GPa and a 1000 K decompression series from 98 to 34 GPa; the paper's 2000 K curve is an extrapolation. The Debye temperature follows the printed variable-exponent equation; the drawn curves cannot uniquely distinguish it from the integrated law.",
@@ -660,11 +638,9 @@
       "validity": {
         "pressure_gpa": [31.46241121667742, 107.53915690434465],
         "temperature_k": [300.0, 1000.0],
+        "pressure_basis": "reference_parameterization",
         "notes": ["Only separate 300 K and 1000 K series; no data at intermediate temperatures."]
       },
-      "experimental_pressure_range_gpa": [31.46241121667742, 107.53915690434465],
-      "experimental_temperature_range_k": [300.0, 1000.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos two-stage refit of data digitized from Fei (2007): 300 K Figure 3 points give K0 and K0' with V0 fixed, then 1000 K Figure 4 points give q, the only parameter with an error, with K0 and K0' held fixed. V0, gamma0, theta0 and the variable-exponent Debye law are taken from the published record. Not a reproduction of the authors' fit or an independent validation of pressure accuracy.",

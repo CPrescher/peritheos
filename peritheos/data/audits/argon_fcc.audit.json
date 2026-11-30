@@ -155,6 +155,11 @@
           "electronic_g": "One: arbitrary inactive exponent of the zero electronic coefficient."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.3463738, 64.599632],
+        "data_temperature_k": [10.0, 296.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Cold curve is at 0 K; Tr=296 K anchors thermal-pressure increments only. Absolute Debye thermal pressure excludes zero-point pressure. Gamma=0.5+2.2*(V/V0). Fit coverage is quasi-hydrostatic runs 2-3 plus pure argon below 5 GPa; pure-Ar compression to 114 GPa is a separate comparison. Low-temperature validation is below about 20 GPa, not the full P-T rectangle. Paper says 300 K in fitting prose although Methods report 296 K; both are audited. No fitted parameter errors or covariance reported. Supplement contains 5.5 K and 300 K rows beyond the headline 10-296 K range.",
         "superseded_on": "2026-11-16"
@@ -324,6 +329,11 @@
           "K0_prime": "Supplementary Table 2: 8.02(0.95)."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [4.44, 136.7],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Conventional fcc cell, Z=4. V0 is an extrapolated fit parameter, not a measured ambient solid volume. Source one-sigma errors retained; covariance and exact fit weights are unavailable. Only the experimental 300 K Vinet curve is represented. The separate AIMD thermal extension is not included.",
         "superseded_on": "2026-11-16"
@@ -416,6 +426,11 @@
           "b3": "Table 4, 7.85, dimensionless."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 6.3],
+        "data_temperature_k": [0.0, 760.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "0 K cold curve includes zero-point energy; Debye thermal term excludes it. Marginal model/fit envelope 0-760 K and up to 6.3 GPa is not a rectangular solid-stability region; use solid branch below melting. New data cover 7.96-50.02 K only. Volume uncertainties estimated k=1: 0.1% sublimation, 0.5% melting/compressed; coefficient covariance/errors not published. Gas reference entropy 130.37 J/mol/K belongs to coupled fluid equilibrium model and does not enter solid pressure. No fluid fugacity/phase-equilibrium solver supplied. The complete global refit has not been reproduced from available files; workbook reference calculations are theory, not observations. The author workbook gas constant R=8.31451 J/mol/K is retained explicitly for published numerical parity. Record temperature_ref=70 K selects the evaluation/reporting temperature; it is not the cold-curve reference temperature, which is 0 K.",
         "superseded_on": "2026-11-16"
@@ -484,6 +499,11 @@
           "pressure_range": "34.9 GPa is the lowest explicitly identified new-study diffraction pattern; maximum 114 GPa. Full raw fit selection is not supplied.",
           "determination_method": "BM3 parameters fitted to experimental fcc X-ray diffraction volumes and ruby pressures; fcc data include phase coexistence."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [34.9, 114.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Fcc-specific BM3 fit, including fcc reflections in fcc+hcp coexistence from 49.6 to 114 GPa; not a combined-phase fit. Hcp atomic volumes are stated equal within accuracy, but no independent hcp EOS or hcp volume table is supplied. Uncertainty confidence and covariance are unspecified. Annealing above 2000 K is sample preparation, not the EOS temperature. Figure 5 inset caption says fcc(220), while main text says non-overlapping fcc(200); retain this inconsistency. Exact fit selection and weights unavailable. Supporting phase asset: datasets/argon-errandonea-2006-phase-observations.csv.",
@@ -577,6 +597,10 @@
           "c3": "Equation (6), p.7194 coefficient list. Units GPa/(g/cm^3)^3. No uncertainty/covariance reported.",
           "determination_method": "Published regression of earlier experimental X-ray density measurements. The acoustic table densities are derived from this equation, not independent fit observations."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [1.31, 33.58],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Grimsditch et al. (1986), published refit of earlier X-ray density data",
@@ -761,6 +785,11 @@
           "determination_method": "Cold-curve derivative parameters fitted to experimental 293 K diffraction and ruby-pressure observations with source-adopted Debye thermal terms."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.28, 8.17],
+        "data_temperature_k": [292.0, 294.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Second-order Murnaghan means quadratic K(P), not BM2. Static P0 offset plus zero-point and absolute Debye terms. V0/K0 are adopted low-temperature constraints, not room-temperature zero-pressure solid values. Eq. (1) has an apparent extra equals sign before PT; additive form follows the described decomposition and Eqs. (2)-(6). Printed P_z0 does not exactly cancel Eq. (2) at V0 with printed gamma1/theta0; retain all source values. Other-temperature isotherms in Fig.2 are predictions, not measured points. No solid-solid transition observed through 8.17 GPa. Uncertainty confidence level and covariance unspecified.",
         "superseded_on": "2026-11-16"
@@ -829,6 +858,11 @@
           "C9": "Table 1 A9 divided by 10*V0_molar^9, where V0_molar is the numerical P=0 root; exact algebraic reparameterization into GPa.",
           "determination_method": "Empirical inverse-volume polynomial fitted to experimental piston-displacement compression measurements after source thermal and sample-holder reductions."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.075, 2.0],
+        "data_temperature_k": [4.2, 4.2],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Isothermal series, not a continuous thermal EOS. Do not interpolate temperature or extrapolate above 2 GPa. Pressure range is the usable thesis observations within 1.1 K of this nominal isotherm, with holder-dependent lower limits; exact common-temperature reductions are unavailable. Paper Table 1 prints 4 K for actual 4.2 K measurements. Phase assigned as low-pressure fcc solid Ar, not measured by diffraction in this experiment. Absolute molar normalization tied to Peterson et al. (1966); coefficients have no individual uncertainties. Overall volume accuracy approximately 0.001 of the T=0 P=0 volume, not point sigma.",
@@ -899,6 +933,11 @@
           "determination_method": "Empirical inverse-volume polynomial fitted to experimental piston-displacement compression measurements after source thermal and sample-holder reductions."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.05, 2.0],
+        "data_temperature_k": [20.0, 20.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Isothermal series, not a continuous thermal EOS. Do not interpolate temperature or extrapolate above 2 GPa. Pressure range is the usable thesis observations within 1.1 K of this nominal isotherm, with holder-dependent lower limits; exact common-temperature reductions are unavailable. Paper Table 1 prints 4 K for actual 4.2 K measurements. Phase assigned as low-pressure fcc solid Ar, not measured by diffraction in this experiment. Absolute molar normalization tied to Peterson et al. (1966); coefficients have no individual uncertainties. Overall volume accuracy approximately 0.001 of the T=0 P=0 volume, not point sigma.",
         "superseded_on": "2026-11-16"
@@ -967,6 +1006,11 @@
           "C9": "Table 1 A9 divided by 10*V0_molar^9, where V0_molar is the numerical P=0 root; exact algebraic reparameterization into GPa.",
           "determination_method": "Empirical inverse-volume polynomial fitted to experimental piston-displacement compression measurements after source thermal and sample-holder reductions."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.025, 2.0],
+        "data_temperature_k": [40.0, 40.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Isothermal series, not a continuous thermal EOS. Do not interpolate temperature or extrapolate above 2 GPa. Pressure range is the usable thesis observations within 1.1 K of this nominal isotherm, with holder-dependent lower limits; exact common-temperature reductions are unavailable. Paper Table 1 prints 4 K for actual 4.2 K measurements. Phase assigned as low-pressure fcc solid Ar, not measured by diffraction in this experiment. Absolute molar normalization tied to Peterson et al. (1966); coefficients have no individual uncertainties. Overall volume accuracy approximately 0.001 of the T=0 P=0 volume, not point sigma.",
@@ -1037,6 +1081,11 @@
           "determination_method": "Empirical inverse-volume polynomial fitted to experimental piston-displacement compression measurements after source thermal and sample-holder reductions."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.025, 2.0],
+        "data_temperature_k": [60.0, 60.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Isothermal series, not a continuous thermal EOS. Do not interpolate temperature or extrapolate above 2 GPa. Pressure range is the usable thesis observations within 1.1 K of this nominal isotherm, with holder-dependent lower limits; exact common-temperature reductions are unavailable. Paper Table 1 prints 4 K for actual 4.2 K measurements. Phase assigned as low-pressure fcc solid Ar, not measured by diffraction in this experiment. Absolute molar normalization tied to Peterson et al. (1966); coefficients have no individual uncertainties. Overall volume accuracy approximately 0.001 of the T=0 P=0 volume, not point sigma.",
         "superseded_on": "2026-11-16"
@@ -1105,6 +1154,11 @@
           "C9": "Table 1 A9 divided by 10*V0_molar^9, where V0_molar is the numerical P=0 root; exact algebraic reparameterization into GPa.",
           "determination_method": "Empirical inverse-volume polynomial fitted to experimental piston-displacement compression measurements after source thermal and sample-holder reductions."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.025, 2.0],
+        "data_temperature_k": [77.0, 77.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Isothermal series, not a continuous thermal EOS. Do not interpolate temperature or extrapolate above 2 GPa. Pressure range is the usable thesis observations within 1.1 K of this nominal isotherm, with holder-dependent lower limits; exact common-temperature reductions are unavailable. Paper Table 1 prints 4 K for actual 4.2 K measurements. Phase assigned as low-pressure fcc solid Ar, not measured by diffraction in this experiment. Absolute molar normalization tied to Peterson et al. (1966); coefficients have no individual uncertainties. Overall volume accuracy approximately 0.001 of the T=0 P=0 volume, not point sigma.",
@@ -1184,6 +1238,13 @@
           "source_constraints": {"pressure_gpa": 2, "density_g_cm3": 2.18, "bulk_modulus_gpa": 15.1, "bulk_modulus_pressure_derivative": 5.4},
           "derivation": "P(x)=32.5325*x^3-47.415*x^(7/3)+16.8825*x^(5/3), x=rho/2.18. With D=x*d/dx, impose P=2, DP=15.1, D^2P=15.1*5.4 at x=1. Select mechanically stable zero-pressure branch.",
           "reported_parameter_uncertainties": "Source uncertainties retained in reported-values dataset. Covariance and uncertainty propagation to reconstructed coefficients are unavailable."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [1.23188372, 26.06236454],
+        "data_temperature_k": [290, 290],
+        "legacy_validity": {
+          "temperature_k": [290, 290]
         }
       },
       "superseded_record_text": {
@@ -1358,6 +1419,13 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.23188372, 26.06236454],
+        "data_temperature_k": [290, 290],
+        "legacy_validity": {
+          "temperature_k": [290, 290]
+        }
+      },
       "superseded_record_text": {
         "label": "Chen (2010) — Peritheos BM3 refit of digitized Brillouin densities",
         "notes": "Independent Peritheos refit; source publication EOS remains not_reproduced. Nominal error-in-variables weighting does not resolve unknown covariance or confidence levels. Parameter errors unavailable. Unadjusted residuals and weighting/deletion/systematic-coordinate sensitivities are reported. Do not extrapolate from fitted range or interpret near-coincident PDF positions as statistically independent. Comparison and source discrepancy: docs/literature-reproductions/chen-2010-argon.md.",
@@ -1421,6 +1489,10 @@
           "published_coefficients": "Fixed Tables 1 and 3, equations 4 and 7–19; no diagnostic refit coefficients substituted.",
           "determination_method": "Hybrid Helmholtz model: quantum zero-point energy and coefficients fitted to existing experimental literature; no new measured data table."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0, 16],
+        "data_temperature_k": [0, 300]
       },
       "superseded_record_text": {
         "label": "Maltby et al. (2024) — unvalidated published EOS",
@@ -1602,6 +1674,11 @@
           },
           "uncertainty_note": "No calibrated parameter uncertainties or covariance assigned; equal weights are an analyst choice, and fits depend strongly on the residual objective."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [1.6, 114.1347],
+        "data_temperature_k": [298.0, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Provisional Peritheos BM3 refit: Ross (1986) + Errandonea (2006)",

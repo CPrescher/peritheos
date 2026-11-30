@@ -24,7 +24,9 @@
         "K0": {"value": 443.0, "error": 3.0},
         "K0_prime": {"value": 3.97, "error": 0.05}
       },
-      "experimental_pressure_range_gpa": [0.0, 152.919271497],
+      "validity": {
+        "pressure_gpa": [0.0, 152.919271497]
+      },
       "determination_method": "experimental",
       "notes": "Reanalysis of the Occelli et al. diamond data. Published V0 = 5.6733 Å³/atom; stored per conventional cell (×8). Occelli et al. report run 2 to 139 GPa on the MXB1986 scale, which is 152.92 GPa on H2005.",
       "fit_datasets": ["diamond_occelli_2003_figure2_digitized"],
@@ -59,7 +61,9 @@
         "K0_prime": {"value": 4.18, "error": 0.15}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.0, 80.0],
+      "validity": {
+        "pressure_gpa": [0.0, 80.0]
+      },
       "determination_method": "experimental",
       "notes": "Single-crystal XRD fit in neon, with K0 fixed to the isothermal ultrasonic value. Published V0 = 5.6693 Å³/atom; stored per conventional cell (×8).",
       "reference": {
@@ -114,7 +118,6 @@
           "n": {"value": 1.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations.",
       "reference": {

@@ -138,6 +138,13 @@
           "fit_selection": "The source describes third- and fourth-order fits to the experimental data and deposits all 95 P-V observations, but does not publish a machine-readable row mask, weights, covariance, or regression objective."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 41.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Preferred source fit. Table 2's K0' uncertainty (0.2) is stored instead of the abstract's inconsistent 0.1.",
         "validity_notes": [
@@ -272,6 +279,13 @@
           "fit_selection": "Same deposited 95-point experimental P-V series as the BM3; retained separately because the source explicitly reports the full higher-order coefficient set."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 41.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Sensitivity record only; intentionally has no default_for. Its K0, K0', and K0'' are strongly covariant and the source does not publish covariance.",
         "validity_notes": [
@@ -346,6 +360,12 @@
           "K0_prime": "Table 2: 3.4.",
           "K0_double_prime": "Table 2: -0.05 GPa^-1.",
           "model": "Methods: PAW-GGA in VASP, 1000 eV cutoff, 2x2x2 Monkhorst-Pack grid, P21 primitive cell; total energies converged within 5 meV/atom."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [-8.0, 115.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
         }
       },
       "superseded_record_text": {

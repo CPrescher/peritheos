@@ -96,6 +96,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Vinet formulation; Table I, beta row; Table II, alpha and omega rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [35.0, 240.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "The beta-phase fit used the selected constrained value V0 = 22.6 A^3/atom. The paper cautions that this far-extrapolated reference volume has no direct physical significance; it is doubled here for the conventional bcc cell.",
         "superseded_on": "2026-11-16"

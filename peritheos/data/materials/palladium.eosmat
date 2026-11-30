@@ -33,7 +33,6 @@
         "K0": {"value": 195.0, "error": 2.5},
         "K0_prime": {"value": 5.1, "error": 0.1}
       },
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "notes": "Static 0 K DFT cold curve for fcc Pd, fitted to calculated P(V) values; not the authors' experimental 300 K BM3 fit. Published V0 = 14.6167 Å³/atom; stored per conventional cell (×4).",
       "reference": {
@@ -65,8 +64,10 @@
         "K0": {"value": 162.0, "error": 2.0},
         "K0_prime": {"value": 6.2, "error": 0.9}
       },
-      "experimental_pressure_range_gpa": [5.0, 65.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [5.0, 65.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature Vinet fit to pure Pd compressed in neon, from a Pd-hydride study. Published V0 = 14.75(4) Å³/atom; stored per conventional cell (×4). The pure-Pd data reach 65 GPa (as identified by Frost et al.); the 100 GPa in the article title refers to the hydride study.",
       "reference": {
@@ -98,8 +99,10 @@
         "K0": {"value": 157.0, "error": 3.0},
         "K0_prime": {"value": 9.9, "error": 0.4}
       },
-      "experimental_pressure_range_gpa": [0.0, 31.2],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 31.2],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit to the 15 pure-Pd observations of Table 1, with neon as pressure medium and pressure marker.",
       "reference": {
@@ -131,8 +134,10 @@
         "V0": {"value": 58.868, "error": 0.002, "fixed": true},
         "K0": {"value": 203.0, "error": 3.0}
       },
-      "experimental_pressure_range_gpa": [0.0, 31.2],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 31.2],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Second-order Birch-Murnaghan fit with K0' = 4 imposed, to the same 15 Table 1 observations as the BM3 record. The published curve fits these data poorly although its coefficients are reproduced. V0 is fixed here for the reconstruction; the paper does not say the authors fixed it.",
       "reference": {
@@ -167,8 +172,10 @@
         "K0": {"value": 189.3, "error": 3.0},
         "K0_prime": {"value": 5.473, "error": 0.063}
       },
-      "experimental_pressure_range_gpa": [0.0, 182.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 182.0],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature Vinet fit to three hydrogen-free fcc-Pd loadings compressed in neon in a DAC. V0 is an extrapolated fit coefficient, below the separately reported ambient a = 3.8909(1) Å (V = 58.9047 Å³). The paper does not state the fitting objective or covariance convention, so the published fit is not fully reproduced.",
       "reference": {
@@ -203,8 +210,10 @@
         "K0": {"value": 197.5, "error": 3.3},
         "K0_prime": {"value": 4.996, "error": 0.066}
       },
-      "experimental_pressure_range_gpa": [0.0, 182.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 182.0],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Alternative room-temperature BM3 fit to the same three hydrogen-free fcc-Pd loadings in neon as the Frost et al. (2023) Vinet record. V0 is an extrapolated fit coefficient, below the separately reported ambient a = 3.8909(1) Å (V = 58.9047 Å³). The paper does not state the fitting objective or covariance convention, so the published fit is not fully reproduced.",
       "reference": {
@@ -239,7 +248,9 @@
         "K0": {"value": 190.0, "error": 3.0},
         "K0_prime": {"value": 5.3, "error": 0.2}
       },
-      "experimental_pressure_range_gpa": [0.0, 80.0],
+      "validity": {
+        "pressure_gpa": [0.0, 80.0]
+      },
       "determination_method": "experimental",
       "notes": "Experimental 300 K BM3 fit. Published V0 = 14.72(4) Å³/atom; stored per conventional cell (×4).",
       "reference": {

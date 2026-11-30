@@ -29,8 +29,10 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 314],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 314],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Generalized Rydberg-Stacey pressure scale from Table 2 of the paper. V0 and K0 are fixed by the source, K0' is fitted to the internally consistent compression network, and K∞' is fixed at 5/3. Parameter covariance and the confidence convention for printed errors are not reported.",
       "fit_datasets": ["mgo_sakai_2025_table_s7_measured_pairs"],
@@ -88,8 +90,10 @@
           "n": {"value": 2.0, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [0.0, 196.0],
-      "experimental_temperature_range_k": [300.0, 3700.0],
+      "validity": {
+        "pressure_gpa": [0.0, 196.0],
+        "temperature_k": [300.0, 3700.0]
+      },
       "determination_method": "experimental",
       "notes": "Pressure-scale-free Vinet + Mie-Grüneisen-Debye EOS (Fit3 in the paper), fitted jointly to acoustic, thermal-expansion and shock data. The 2010 correction changes Figure 11 only, not these parameters.",
       "fit_datasets": [
@@ -126,7 +130,9 @@
         "K0": {"value": 177.0, "error": 4.0},
         "K0_prime": {"value": 4.0, "error": 0.1}
       },
-      "experimental_pressure_range_gpa": [0.0, 227.0],
+      "validity": {
+        "pressure_gpa": [0.0, 227.0]
+      },
       "determination_method": "experimental",
       "notes": "Static BM3 fit to nonhydrostatic compression data. Published V0 = 11.253 cm³/mol (fixed); stored per conventional B1 cell (Z = 4).",
       "reference": {
@@ -175,7 +181,6 @@
         "temperature_k": [300.0, 3663.0],
         "notes": ["Static thermal comparisons reach 53 GPa and 2500 K; shock comparisons cover 174-203 GPa."]
       },
-      "experimental_pressure_range_gpa": [0.0, 52.0],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published BM3 reference isotherm with the final variable-q Mie-Grüneisen-Debye thermal model.",
@@ -214,12 +219,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 10.95],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The upper bound is the largest calculated sample pressure in Table 1; the title rounds it to 11 GPa."]
       },
-      "experimental_pressure_range_gpa": [0.0, 10.95],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The paper's 300 K absolute-pressure scale, not a direct BM3 fit to independent P-V observations. Table 1 pressures are outputs of this EOS, not independent observations for a P-V refit. The V0 error is one standard deviation; K0 and K0' have no error because the source does not propagate one.",
@@ -257,11 +259,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 86.6],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 86.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "BM3 fit to the non-hydrostatic KCl-medium series, with pressures from the Mao et al. (1978) non-hydrostatic ruby scale. The data are the Table 2 high-pressure observations plus the ambient V0 anchor printed in Table 1, from Jacobsen et al. (2002).",
       "fit_datasets": ["mgo_jacobsen_2008_table2_kcl_compression"],
@@ -298,14 +297,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 111.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The upper bound is the Mao-1986/Sun pressure of the last row; the 118.1 GPa in the paper is the same volume on the Zha et al. (2000) scale."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 111.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "BM3 fit to all three helium-medium runs. Pressures from the Mao et al. (1986) ruby scale to 85 GPa and, above that, from six Sun et al. (2005) diamond-Raman points calibrated to the same ruby scale. The authors attribute the low K0' either to a change in MgO compression above 40 GPa or to the Mao-1986 ruby gauge in helium; this record takes no position.",
       "fit_datasets": ["mgo_jacobsen_2008_table1_helium_compression"],
@@ -340,7 +336,9 @@
         "K0": {"value": 161.9, "error": 0.7},
         "K0_prime": {"value": 4.08, "error": 0.03}
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
+      "validity": {
+        "pressure_gpa": [0.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit to the DAC-2 data, with pressures from the simultaneously measured Cu volumes.",
       "reference": {
@@ -390,13 +388,11 @@
         "pressure_gpa": [0.0, 345.0],
         "temperature_k": [300.0, 8500.0],
         "volume_ratio": [0.563747, 1.006692],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "Tables II-III quote compression relative to the ambient V0 = 1/rho0 (rho0 = 3.590 g/cm³); Equation (B2) and these volume-ratio bounds use the smaller fitted 0 K V0."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 345.0],
-      "experimental_temperature_range_k": [300.0, 8500.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The complete empirical pressure scale of Appendix B, not a standalone 300 K Vinet fit. Equation (3) gives a 0 K cold Vinet curve; Equation (B2) adds an absolute thermal pressure that is nonzero at 300 K. The stored Tr = 300 K is the Taylor-expansion reference, not the temperature of the cold curve.",
@@ -459,7 +455,6 @@
           "n": {"value": 2.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations; the a_0 coefficient follows its 2016 correction.",
       "reference": {
@@ -508,8 +503,6 @@
         "temperature_k": [300.0, 2474.0],
         "notes": ["The highest tabulated temperature is 2474 K; the abstract rounds the limit to 2500 K."]
       },
-      "experimental_pressure_range_gpa": [0.0, 53.0],
-      "experimental_temperature_range_k": [300.0, 2474.0],
       "determination_method": "experimental",
       "notes": "The authors' preferred P-V-T EOS (Table 5): 300 K BM3 reference isotherm + quasi-harmonic Mie-Grüneisen-Debye thermal pressure. The paper gives three K0' errors (0.06, 0.2 and 0.3); the stored 0.2 is the pressure-propagated value. K0' is fitted to the room-temperature data and then held fixed, with V0, K0, theta0 and gamma0, while q is fitted to the thermal pressure.",
       "fit_datasets": ["mgo_dewaele_2000_table2_pvt"],
@@ -544,11 +537,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [0.0, 65.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 65.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Table 3 sensitivity fit with K0' fixed at 4, to the same combined 300 K data as the authors' preferred BM3 reference isotherm. Not the preferred fit, not a separate experiment and not a thermal EOS.",
       "reference": {
@@ -585,11 +575,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [0.0, 65.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 65.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Table 3 Murnaghan fit to the combined 300 K data, a nonpreferred functional-form sensitivity fit. Not a separate experiment or a thermal EOS.",
       "reference": {
@@ -626,11 +613,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [0.0, 65.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 65.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Table 3 Vinet fit to the combined 300 K data, a nonpreferred functional-form sensitivity fit. Not a separate experiment or a thermal EOS.",
       "reference": {
@@ -667,11 +651,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [0.0, 65.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 65.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Table 3 fit to the combined 300 K data, a nonpreferred functional-form sensitivity fit. The paper calls it the logarithmic EOS (after Poirier-Tarantola); it is stored as the equivalent third-order natural-strain model.",
       "reference": {
@@ -709,13 +690,10 @@
       "parameter_error_confidence": 0.6826894921370859,
       "validity": {
         "pressure_gpa": [14.0, 133.0],
-        "temperature_k": [298.15, 298.15],
         "volume_ratio": [0.6945, 0.9306],
+        "pressure_basis": "reported_exactly",
         "notes": ["The temperature bounds describe the normalized precursor state, not a constant-temperature shock path."]
       },
-      "experimental_pressure_range_gpa": [14.0, 133.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Principal Hugoniot of untransformed B1 MgO only; not the equilibrium 300 K isotherm or a general P(V,T) surface. The c0, s and rho0 errors are one standard deviation. V0 is computed from rho0 and has no separate error.",
@@ -775,14 +753,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "Static GGA calculation; the range follows the pressure span discussed for the source EOS comparisons, not an experimental envelope."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -818,11 +793,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static GGA theoretical comparison branch.",
@@ -859,11 +831,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static GGA theoretical comparison branch.",
@@ -901,11 +870,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static GGA theoretical branch.",
@@ -944,11 +910,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Static small-core PAW pressures shifted by -7.736 GPa to match the experimental ambient volume. Excludes zero-point and thermal pressure.",
@@ -986,11 +949,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Pressure-corrected 0 K isotherm including zero-point energy; do not conflate with the Static record.",
@@ -1027,11 +987,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "A single theoretical isotherm, not the paper's full thermal model.",
@@ -1068,11 +1025,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [1000.0, 1000.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [1000.0, 1000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "reference": {
@@ -1108,11 +1062,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [2000.0, 2000.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [2000.0, 2000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "reference": {
@@ -1148,11 +1099,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [3000.0, 3000.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [3000.0, 3000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "reference": {
@@ -1188,12 +1136,9 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [4000.0, 4000.0],
+        "pressure_basis": "theoretical",
         "notes": ["Source AIMD cross-checks extend to 4500 K."]
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [4000.0, 4000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "reference": {
@@ -1231,11 +1176,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 170.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 170.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Uncorrected LDA branch, used by the authors to quantify exchange-correlation pressure differences. The paper does not designate it as a preferred physical EOS.",
@@ -1274,11 +1216,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 170.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 170.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Uncorrected GGA branch. The authors find it more compatible than their LDA branch with the external Karki and Isaak comparisons, but they study exchange-correlation differences rather than recommend a pressure standard.",
@@ -1316,11 +1255,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0001, 30.0],
-        "temperature_k": [298.15, 298.15]
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0001, 30.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "unknown",
       "record_kind": "published",
       "notes": "Periclase (per) thermodynamic endmember.",
@@ -1355,9 +1291,10 @@
         "K0": {"value": 180.0, "error": null},
         "K0_prime": {"value": 4.04, "error": null}
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
+      "validity": {
+        "pressure_gpa": [0.0, 100.0],
+        "pressure_basis": "theoretical"
+      },
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -1396,11 +1333,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static LDA calculation for B1 MgO. V0 is computed as a0³ from the published a0 = 4.2506 Å (conventional cell, Z = 4).",
@@ -1439,11 +1373,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Model-order sensitivity fit reported by the source: BM3 fitted to the same static LDA B1 pressure-volume states as the preferred BM4 fit.",
@@ -1483,11 +1414,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 168.74],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 168.74],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice B3LYP branch only. Zero-point and finite-temperature contributions belong to the paper's first-principles Mie-Grüneisen model and are not included in this BM3 record.",
@@ -1527,15 +1455,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 1000.0],
-        "temperature_k": [0.0, 0.0],
         "volume_ratio": [0.35, 1.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "Comparison domain, not a calibration range: the source reports Vinet agreement with static-lattice theory for diatomic solids to about 1 TPa or V/V0 = 0.35."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 1000.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice reference values from Table 1, used in the paper's Vinet comparison. V0 is converted from the atomic-unit volume printed in Table 1.",
@@ -1574,11 +1499,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 300.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_qualitatively"
       },
-      "experimental_pressure_range_gpa": [0.0, 300.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Ye et al.'s fitted 300 K co-compression isotherm. Zhu et al. later fixed this isotherm as the static branch of their separate thermal P-V-T model.",
@@ -1633,11 +1555,9 @@
       "validity": {
         "pressure_gpa": [0.0001, 138.104],
         "temperature_k": [298.0, 2986.0],
-        "volume_ratio": [0.6890643822781422, 1.1490817828938562]
+        "volume_ratio": [0.6890643822781422, 1.1490817828938562],
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0001, 138.104],
-      "experimental_temperature_range_k": [298.0, 2986.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Temperature-dependent P-V-T model whose 300 K Vinet isotherm is fixed from the Ye et al. co-compression fit. The coefficients follow the v3 optimizer and property script (gamma0 = 1.53 after rounding); the separate v3 pressure calculator hard-codes gamma0 = 1.52.",

@@ -36,12 +36,9 @@
       },
       "validity": {
         "pressure_gpa": [0.37, 39.97],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.8815994217, 0.9986154845]
+        "volume_ratio": [0.8815994217, 0.9986154845],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.37, 39.97],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' preferred fit. Pressures follow their mixed coordinate: Mao-1986 ruby below 25 GPa, Hemley-1989 neon above. The stored one-standard-deviation covariance is built from the published marginal errors and correlation.",
@@ -89,12 +86,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.37, 39.97],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.8816210255, 0.9986399559]
+        "volume_ratio": [0.8816210255, 0.9986399559],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.37, 39.97],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Alternative BM3 fit; K0' is statistically indistinguishable from 4, so the paper favors the BM2 record. Pressures follow the authors' mixed coordinate: Mao-1986 ruby below 25 GPa, Hemley-1989 neon above.",

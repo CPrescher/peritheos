@@ -32,13 +32,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 42.75],
-        "temperature_k": [300, 300],
         "notes": [
           "The paper's approximate 42 GPa limit is taken to include the Table S3 B1 point at 42.75 GPa; the range does not extend into the rhombohedral phase.",
           "Do not use one branch across the spin crossover; outside its spin regime the curve is an extrapolation."
         ]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The range is the approximate fitting domain stated in the paper, not a sharp spin stability boundary.",

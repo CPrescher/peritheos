@@ -148,6 +148,13 @@
           "fit_selection": "Results: pv pressure-volume data at 83-106 GPa together with the recovered-sample V0."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 106.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "validity_notes": [
           "Only the recovered V0 and 83-106 GPa coexisting-phase observations constrain this fit; the interval between them is an interpolation, not a densely sampled dataset."

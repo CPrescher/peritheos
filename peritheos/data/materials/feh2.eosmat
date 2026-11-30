@@ -24,7 +24,9 @@
         "K0": {"value": 127.2, "error": 8.1},
         "K0_prime": {"value": 5.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [23.0, 87.0],
+      "validity": {
+        "pressure_gpa": [23.0, 87.0]
+      },
       "determination_method": "experimental",
       "notes": "Published molar V0 = 10.221(108) cm³/mol; V0 and its error are stored per tetragonal cell (Z = 4).",
       "reference": {

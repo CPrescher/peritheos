@@ -132,6 +132,11 @@
           "statistics": {"observations": 18, "free_parameters": 1, "pressure_rmse_gpa": 0.522269741084158},
           "reproduction": {"script": "scripts/reproduce_redfern_1993_magnesite.py", "status": "parity"}
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 19.7],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
       }
     },
     "mg0991fe0008mn0001co3_redfern_1993_bm3_2": {
@@ -293,6 +298,11 @@
           },
           "reproduction": {"script": "scripts/reproduce_redfern_1993_magnesite.py", "status": "similar"}
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 19.7],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

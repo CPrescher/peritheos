@@ -137,6 +137,13 @@
           "fit_selection": "Low-pressure trigonal Fe-dolomite observations before the approximately 17 GPa transition."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 17.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Parenthetical parameter errors are preserved as printed; the confidence convention, covariance, row-wise uncertainties, and source fitting weights are not reported.",
         "superseded_on": "2026-11-16"

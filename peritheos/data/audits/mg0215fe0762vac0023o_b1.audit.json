@@ -216,6 +216,13 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.823, 55.542],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Canonical equilibrium-oriented record. V0 is fitted under a 78.94 +/- 0.1 A^3 ambient prior rather than fixed; K0 and K0_prime are freely varied. Parenthetical values are the source's 1-sigma fit uncertainties, stored with null confidence because they are standard errors rather than interval half-widths. The 300 K reference is nominal room temperature and no row-wise temperature observations are reported.",
         "validity_notes": [
@@ -423,6 +430,13 @@
             "sha256": "80f895e66372fe27ba8104a7b65960fea67846b3aea10225c644df77ffc845d2"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [1.314, 19.244],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Published stress-sensitive low-pressure neon alternative. V0 and K0_prime were constrained by priors, not fixed, so fixed_parameters is empty. The authors attribute the stiffer curve relative to helium to neon crystallization and nonhydrostaticity; this record is intentionally not the default. Parenthetical values are 1-sigma fit uncertainties.",

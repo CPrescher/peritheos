@@ -37,8 +37,10 @@
         },
         "debye_temperature_law": "integrated_gruneisen"
       },
-      "experimental_pressure_range_gpa": [0.0, 210.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 210.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Thermal EOS for iron-saturated FeO, not a standalone 300 K BM3; the pressure range spans all studies in the global B1 fit (Fischer, Seagle, Ozawa and Campbell data). The Fe0.94O starting powder was mixed with Fe; the authors treat the equilibrated oxide as approximately stoichiometric FeO. Sample temperatures include the source's 3% downward axial-gradient correction; use them as tabulated.",
       "reference": {
@@ -74,12 +76,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 22.8],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The last cubic observation is at 22.8 GPa; the rhombohedral phase is observed from 27.7 GPa onward."]
       },
-      "experimental_pressure_range_gpa": [0.0, 22.8],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Fit for non-stoichiometric Fe0.93O in the cubic B1 phase, to the seven Table 1 observations. The source calls it third-order Birch-Murnaghan although fixing K0' = 4 reduces it numerically to BM2.",
       "fit_datasets": ["jacobsen_2005_table1_compression"],
@@ -116,7 +115,6 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 73],
-        "temperature_k": [1160, 1160],
         "notes": ["The upper bound is the source's transition midpoint."]
       },
       "determination_method": "theoretical",
@@ -156,11 +154,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0001, 30.0],
-        "temperature_k": [298.15, 298.15]
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0001, 30.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "unknown",
       "record_kind": "published",
       "notes": "Ideal FeO B1 (fper) thermodynamic endmember; not a stoichiometry claim for natural wustite.",
@@ -209,8 +204,10 @@
         "notes": "theta = theta0*(V/V0)^(-gamma(V)) with gamma = gamma0*(V/V0)^q. No explicit electronic or anharmonic pressure."
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [3.9954833425198, 93.0],
-      "experimental_temperature_range_k": [873.0, 2590.0],
+      "validity": {
+        "pressure_gpa": [3.9954833425198, 93.0],
+        "temperature_k": [873.0, 2590.0]
+      },
       "range_provenance": {
         "source_location": "Tables S2-S3; Seagle (2008) Table 1 and subsolidus supplement for Fe/FeO",
         "notes": "Marginal experimental coverage, not a rectangular phase-stability field. Fe/FeO upper bounds include earlier Seagle approximate isobars; new-study-only bounds and selected-row extrema are in the reproduction JSON. fcc Fe and stoichiometric B1 FeO must remain within their source phase/composition fields. The 295 K reference is an extrapolation. NiO is a source cubic-average B1 model across unresolved magnetic distortion."

@@ -24,7 +24,9 @@
         "K0": {"value": 227.0, "error": 2.0},
         "K0_prime": {"value": 6.5, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 4.81],
+      "validity": {
+        "pressure_gpa": [0.0, 4.81]
+      },
       "determination_method": "experimental",
       "notes": "The paper gives these V0 and K0 for both its Murnaghan and Birch-Murnaghan fits, with K0' = 6.5 assumed. Its range is printed as 0-48.1 kbar.",
       "reference": {

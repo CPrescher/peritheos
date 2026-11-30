@@ -25,7 +25,9 @@
         "K0": {"value": 199.0, "error": 6.0},
         "K0_prime": {"value": 3.6, "error": 0.2}
       },
-      "experimental_pressure_range_gpa": [0.0, 79.0],
+      "validity": {
+        "pressure_gpa": [0.0, 79.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature hcp-cobalt Vinet fit. Volumes were normalized to the ambient hcp volume, stored here as the fixed conventional-cell V0.",
       "reference": {
@@ -61,10 +63,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 66.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 66.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Mao et al. (1986) ruby scale. The Dorogokupets (2007) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -101,10 +101,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 66.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 66.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Dorogokupets (2007) ruby scale. The Mao et al. (1986) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -140,8 +138,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 65.2],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 65.2],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published Table IV fit, distinct from the later 2019 all-free-parameter recalibration. V0 is fixed from a separate fit to the 0-5 GPa data. The input pressure scale is not the paper's new 2008 ruby calibration, which is an output of its later cross-calibration.",
@@ -178,8 +178,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 65.2],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 65.2],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published Table IV fit, distinct from the later 2019 all-free-parameter recalibration. V0 is fixed from a separate fit to the 0-5 GPa data, and K0 is adopted from ultrasonic data, not fitted. The input pressure scale is not the paper's new 2008 ruby calibration, which is an output of its later cross-calibration.",
@@ -216,8 +218,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 65.2],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 65.2],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published Table IV fit, distinct from the later 2019 all-free-parameter recalibration. V0 is fixed from a separate fit to the 0-5 GPa data, and K0 is adopted from ultrasonic data, not fitted. The input pressure scale is not the paper's new 2008 ruby calibration, which is an output of its later cross-calibration.",

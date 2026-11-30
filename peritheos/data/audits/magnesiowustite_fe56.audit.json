@@ -158,6 +158,13 @@
           "weighting": "Paragraph 25: error-weighted three-parameter fit with EoSFIT; the table supplies row-wise sample-lattice and pressure standard deviations."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0001, 8.923],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {
+          "temperature_k": [298.0, 298.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "The EOS volume is one conventional Fm-3m rocksalt cell with four oxygen-normalized formula units. All three coefficients were fitted. The source reports standard deviations but no parameter covariance matrix or explicit confidence convention beyond that designation.",
         "validity_notes": [

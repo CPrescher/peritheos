@@ -120,6 +120,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [2.55, 10.11],
+        "data_temperature_k": [300.5, 451.2]
+      },
       "superseded_record_text": {
         "notes": "Joint PVT fit for pure H2O ice VII. Published molar V0=12.49(1) cm^3/mol is converted to the Z=2 unit cell. The second-order Birch-Murnaghan form fixes K0'=4; dK/dT was fixed to zero because no temperature dependence was detectable. The numeric domains give the extrema of the ice-VII measurements tabulated in the paper.",
         "superseded_on": "2026-11-16"
@@ -239,6 +243,11 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation (2), pages 2782-2783; section 3.1, pages 2782-2783; Table 1; Figure 2."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [6.57, 60.52],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Independent 300 K compression fit. Published molar V0=12.4(1) cm^3/mol is converted to the Z=2 cubic cell. The fit used all three BM3 variables simultaneously; the numeric pressure domain is the range of the authors' 300 K compression data.",

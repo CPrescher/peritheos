@@ -112,6 +112,12 @@
           "fit_relationship": "The paired branches, transition pressure, and transition width form one source spin-crossover model; Peritheos currently stores only the independently executable reference branches."
         }
       },
+      "range_evidence": {
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
+        }
+      },
       "superseded_record_text": {
         "label": "Solomatova et al. (2016), hs BM3 reference branch",
         "notes": null,
@@ -230,6 +236,12 @@
           "K0_prime": "Table 7: low-spin K0' fixed to 4.",
           "original_dataset": "Solomatova et al. refit the P-V data of Chen et al. (2012), DOI 10.1029/2012JB009162.",
           "fit_relationship": "The paired branches, transition pressure, and transition width form one source spin-crossover model; Peritheos currently stores only the independently executable reference branches."
+        }
+      },
+      "range_evidence": {
+        "data_temperature_k": [300, 300],
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {

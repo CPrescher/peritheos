@@ -30,14 +30,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 4.0],
-        "temperature_k": [300.0, 300.0],
         "notes": [
           "The 300 K coefficients define a reference isotherm; pseudowollastonite is the source's high-temperature low-pressure polymorph."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

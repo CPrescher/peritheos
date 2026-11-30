@@ -25,8 +25,9 @@
         "K0": {"value": 113.7, "error": 0.7},
         "K0_prime": {"value": 1.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 11.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 11.0]
+      },
       "determination_method": "experimental",
       "notes": "Published V0 = 23.315 Å³/atom (fixed); stored per conventional two-atom cell (×2). The authors also fixed K0' = 1.",
       "reference": {

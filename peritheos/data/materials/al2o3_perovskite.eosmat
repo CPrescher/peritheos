@@ -30,12 +30,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-9.06596104, 211.30790612],
-        "temperature_k": [0, 0],
         "volume_ratio": [0.65, 1.05],
+        "pressure_basis": "theoretical",
         "notes": ["The bounds come from the source's energy grid, about 65-105% of V0, which reaches just above 200 GPa."]
       },
-      "experimental_pressure_range_gpa": [-9.06596104, 211.30790612],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -73,11 +71,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0001, 30.0],
-        "temperature_k": [298.15, 298.15]
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0001, 30.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "unknown",
       "record_kind": "published",
       "notes": "Reference isotherm of the AlAlO3 perovskite (apv) thermodynamic endmember.",

@@ -26,8 +26,9 @@
         "K0_prime": {"value": 4.0, "error": null, "fixed": true}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.0, 10.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 10.0]
+      },
       "determination_method": "experimental",
       "notes": "Low-pressure alpha-phase Vinet fit.",
       "reference": {

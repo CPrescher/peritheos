@@ -29,11 +29,8 @@
       },
       "validity": {
         "pressure_gpa": [16.09, 28.85],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [16.09, 28.85],
-      "experimental_temperature_range_k": [300.0, 1400.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "300 K reference isotherm for cubic Pa-3 SnO2 only, although the Table 2 data span 300-1400 K. V0 is a fitted extrapolation because the cubic phase transforms on decompression.",
       "reference": {

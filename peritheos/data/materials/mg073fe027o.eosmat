@@ -30,12 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 51.1],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The source reports no phase transition or rhombohedral distortion over the experimental range."]
       },
-      "experimental_pressure_range_gpa": [0.0, 51.1],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "fit_datasets": ["jacobsen_2005_table1_compression"],
       "reference": {

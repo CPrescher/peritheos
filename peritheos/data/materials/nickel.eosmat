@@ -27,8 +27,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 156.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 156.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "V0 was fixed from a fit to the low-pressure (0-5 GPa) data. Run-2 Ag/Mo rows with revised pressure above 100 GPa are excluded, as stated in Section III. The input pressures are not on the paper's new 2008 ruby scale, which is an output of its later cross-calibration.",
@@ -64,7 +66,9 @@
         "K0_prime": {"value": 4.83, "error": 0.09}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.0, 157.0],
+      "validity": {
+        "pressure_gpa": [0.0, 157.0]
+      },
       "determination_method": "experimental",
       "notes": "Compatibility identifier for the Dewaele (2019) Mao-scale Vinet fit of Table 1, with the same coefficients; not an additional experiment. The 2008 paper's own Table IV fits are separate records.",
       "fit_datasets": ["nickel_dewaele_2008_table2_compression"],
@@ -100,10 +104,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 157.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 157.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static DAC X-ray compression data in helium or neon, with pressures on the Mao-1986 ruby scale. The Dorogokupets-2007-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -140,10 +142,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 157.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 157.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static DAC X-ray compression data in helium or neon, with pressures on the Dorogokupets-2007 ruby scale. The Mao-1986-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -194,8 +194,6 @@
         "pressure_gpa": [2.336174779961698, 65.9],
         "temperature_k": [295.0, 2457.07]
       },
-      "experimental_pressure_range_gpa": [2.336174779961698, 65.9],
-      "experimental_temperature_range_k": [298.0, 2457.07],
       "range_provenance": {
         "source_location": "Tables S2-S3; Seagle (2008) Table 1 and subsolidus supplement for Fe/FeO",
         "notes": "Marginal experimental coverage, not a rectangular phase-stability field. Fe/FeO upper bounds include earlier Seagle approximate isobars; new-study-only bounds and selected-row extrema are in the reproduction JSON. fcc Fe and stoichiometric B1 FeO must remain within their source phase/composition fields. The 295 K reference is an extrapolation. NiO is a source cubic-average B1 model across unresolved magnetic distortion."
@@ -234,8 +232,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 156.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 156.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "V0 was fixed from a fit to the low-pressure (0-5 GPa) data, and K0 is adopted from ultrasonic measurements, not fitted. Run-2 Ag/Mo rows with revised pressure above 100 GPa are excluded, as stated in Section III. The input pressures are not on the paper's new 2008 ruby scale, which is an output of its later cross-calibration.",

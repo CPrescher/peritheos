@@ -38,9 +38,11 @@
         "debye_temperature_law": "integrated_gruneisen"
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [29.59643816464321, 149.9480701694589],
-      "experimental_temperature_range_k": [300, 2590.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [29.59643816464321, 149.9480701694589],
+        "temperature_k": [300, 2590.0],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "Table S1, Sheet1 A3:M148; Section III.D and Figure 6",
         "notes": "Marginal source coverage, not a rectangular phase-stability field. Thermal observations span 29.5964-149.9481 GPa and 1220-2590 K; 300 K denotes the separately fitted literature reference isotherm. The paper describes a 40-150 GPa model range. All supplied rows are retained; neither FeS-VI stability nor common-model applicability below 40 GPa is asserted."

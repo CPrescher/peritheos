@@ -44,14 +44,12 @@
       "validity": {
         "pressure_gpa": [0.54, 26.05],
         "temperature_k": [300.0, 1800.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "B2 solid only, with a hypothetical zero-pressure reference. B1 transition and melting curves are not encoded; confirm the phase before use as a marker.",
           "High-temperature data reach only about 21 GPa. The 26 GPa bound is 300 K DAC data."
         ]
       },
-      "experimental_pressure_range_gpa": [0.54, 26.05],
-      "experimental_temperature_range_k": [300.0, 1800.0],
-      "pressure_range_status": "reported_exactly",
       "range_provenance": {
         "source": "Supplement S1-S4; main text Experimental Runs and Conclusion",
         "dac": {

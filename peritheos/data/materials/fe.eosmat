@@ -25,7 +25,9 @@
         "K0": {"value": 162.1, "error": 2.5},
         "K0_prime": {"value": 5.4, "error": 0.5}
       },
-      "experimental_pressure_range_gpa": [0.0, 15.5],
+      "validity": {
+        "pressure_gpa": [0.0, 15.5]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit to the combined DAC-1 and DAC-2 data, with pressures from the simultaneously measured Cu volumes. The bcc-phase data extend to 15.5 GPa.",
       "reference": {
@@ -59,8 +61,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 14.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 14.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit. V0 is fixed from a separate fit to the 0-5 GPa data. The new 2008 ruby scale is an output of the paper's later cross-calibration, not the pressure scale of this fit.",
@@ -97,8 +101,10 @@
       },
       "parameter_error_confidence": 0.95,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 14.6],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 14.6],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table IV fit with V0 fixed from a separate fit to the 0-5 GPa data and K0 adopted from ultrasound. The new 2008 ruby scale is an output of the paper's later cross-calibration, not the pressure scale of this fit.",

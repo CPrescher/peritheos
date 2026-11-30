@@ -25,8 +25,9 @@
         "K0": {"value": 14.2, "error": null},
         "K0_prime": {"value": 5.5, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 2.3],
-      "experimental_temperature_range_k": [298.0, 298.0],
+      "validity": {
+        "pressure_gpa": [0.0, 2.3]
+      },
       "determination_method": "experimental",
       "notes": "Table III fit to B1 data in helium, with K0' fixed at the ultrasonic value. Published V0 = 71.89 Å³ per formula unit; stored per conventional cell (×4).",
       "reference": {

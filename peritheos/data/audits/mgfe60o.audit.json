@@ -96,6 +96,10 @@
           "equation": "Richet et al. (1989), Table 1 footnote and equation (1): second-order Eulerian finite strain with K0'=4"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 49.4],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Fit-specific room-temperature BM2 for MW60, the sample containing 60 mol% FeO. It is distinct from the paper's later global linear-composition model. V0 and its error are propagated from the primary a0=4.2805(4) A measurement; K0=149+/-4 GPa and K0'=4 fixed. Table 2 spans 0-49.4 GPa. No covariance or confidence convention for the K0 error is reported.",
         "superseded_on": "2026-11-16"
@@ -146,6 +150,11 @@
           "K0": "Table 7: 159 GPa.",
           "K0_prime": "Table 7 HS value.",
           "original_dataset": "Lin et al. (2005), DOI 10.1038/nature03825."
+        }
+      },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {
@@ -200,6 +209,11 @@
           "K0": "Table 7: 169 GPa.",
           "K0_prime": "Fixed to 4.",
           "original_dataset": "Lin et al. (2005), DOI 10.1038/nature03825."
+        }
+      },
+      "range_evidence": {
+        "legacy_validity": {
+          "temperature_k": [300, 300]
         }
       },
       "superseded_record_text": {

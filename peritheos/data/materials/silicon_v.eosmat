@@ -26,7 +26,9 @@
         "K0_prime": {"value": 4.6, "error": 0.5}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [15.8, 40.9],
+      "validity": {
+        "pressure_gpa": [15.8, 40.9]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature fit of Table 8. V0 is an extrapolated volume per atom, equal to the one-atom cell volume.",
       "reference": {

@@ -25,8 +25,9 @@
         "K0": {"value": 146.7, "error": 1.9},
         "K0_prime": {"value": 3.4, "error": 0.1}
       },
-      "experimental_pressure_range_gpa": [49.0, 75.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [49.0, 75.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit.",
       "reference": {
@@ -68,8 +69,10 @@
           "n": {"value": 5, "error": null, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [49.0, 75.0],
-      "experimental_temperature_range_k": [300.0, 2200.0],
+      "validity": {
+        "pressure_gpa": [49.0, 75.0],
+        "temperature_k": [300.0, 2200.0]
+      },
       "determination_method": "experimental",
       "notes": "Joint high-pressure, high-temperature BM3-MGD fit, with n = 5 atoms per formula unit.",
       "reference": {

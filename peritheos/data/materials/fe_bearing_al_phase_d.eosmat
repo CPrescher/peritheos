@@ -31,16 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 38.0],
-        "temperature_k": [291.0, 295.0],
         "volume_ratio": [0.85207935, 1.0],
         "notes": [
           "Room-temperature pre-crossover fit only; it does not represent the changed compression behavior above 38 GPa.",
           "The paper places the broad Fe3+ spin crossover at about 30-65 GPa, so the 0-38 GPa interval is not a high-spin stability field."
         ]
       },
-      "experimental_pressure_range_gpa": [0.35, 37.92],
-      "experimental_temperature_range_k": [291.0, 295.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records.",
@@ -86,13 +82,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 38.0],
-        "temperature_k": [291.0, 295.0],
         "volume_ratio": [0.85207935, 1.0],
         "notes": ["Do not extrapolate through the changed compression behavior above 38 GPa."]
       },
-      "experimental_pressure_range_gpa": [0.35, 37.92],
-      "experimental_temperature_range_k": [291.0, 295.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published alternative to the BM3 record over the same room-temperature pre-crossover observations: the first Vinet row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants are not stored as records.",

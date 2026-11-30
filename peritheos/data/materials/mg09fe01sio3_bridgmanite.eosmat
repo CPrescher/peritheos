@@ -32,16 +32,13 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [25.4, 125.6],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.7691266913, 0.9257687577],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Only for the fully post-transition branch: the authors fit observations above 25 GPa. Do not apply it to high-spin or 18-25 GPa mixed-spin data.",
           "V0 is an ambient-pressure extrapolation of the low-spin branch, not the measured ambient high-spin cell volume."
         ]
       },
-      "experimental_pressure_range_gpa": [25.4, 125.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published 300 K post-transition branch with low-spin B-site Fe3+. Stored as BM3 because the source calls the fit third-order Birch-Murnaghan; with K0' = 4 fixed it reduces to the second-order form.",
@@ -88,9 +85,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 30.0],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 30.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Second-order fit stored as BM3 with K0' = 4 fixed, which is algebraically identical. K0 is fitted to the Fe10 data only; the authors apply the same compression curve to all three compositions with their own ambient volumes.",

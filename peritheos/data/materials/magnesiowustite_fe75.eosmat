@@ -31,13 +31,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 7.179],
-        "temperature_k": [298.0, 298.0],
         "volume_ratio": [0.95864, 1.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The Fe75 crystal cracked against the upper diamond near 8 GPa; no higher-pressure points were reported."]
       },
-      "experimental_pressure_range_gpa": [0.0001, 7.179],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The printed errors are standard deviations.",

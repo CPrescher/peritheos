@@ -53,13 +53,11 @@
         "pressure_gpa": [33.15, 132.7],
         "temperature_k": [300.0, 2455.0],
         "volume_ratio": [0.75030645, 0.89844325],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The authors report that every experimental state followed a path within the bridgmanite stability field and found no H-phase exsolution."
         ]
       },
-      "experimental_pressure_range_gpa": [33.15, 132.7],
-      "experimental_temperature_range_k": [300.0, 2455.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The 300 K Vinet and thermal parameters form one coupled published thermal EOS. The complete five-parameter covariance is reconstructed from Tables 3-4; the errors are strongly correlated and should not be treated as independent.",

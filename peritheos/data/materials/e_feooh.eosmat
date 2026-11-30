@@ -27,12 +27,9 @@
       },
       "validity": {
         "pressure_gpa": [3.81, 21.01],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.9102564102564102, 0.9808446455505279]
+        "volume_ratio": [0.9102564102564102, 0.9808446455505279],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [3.81, 21.01],
-      "experimental_temperature_range_k": [473.15, 673.15],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "300 K BM2 reference curve from a pooled fit to 49 hot observations reduced to 300 K with the paper's goethite alpha0, a step the paper does not write out; K0' = 4 assumed, V0 from a separate G-versus-g extrapolation. Not a temperature-dependent EOS: hot states must not be evaluated as 300 K observations. Phase: InOOH-type with off-center hydrogen, P21mn setting in the source (P21nm here).",
@@ -83,13 +80,11 @@
         "pressure_gpa": [0.0001, 11.07],
         "temperature_k": [300.0, 700.0],
         "volume_ratio": [0.93832, 1.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The authors note a possible change in compression slope at 3-7 GPa (possibly deviatoric stress or hydrogen-bond symmetrization); the fit is one smooth curve."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 11.07],
-      "experimental_temperature_range_k": [300.0, 700.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "High-temperature BM3 for InOOH-type epsilon-FeOOH, far below the spin transition near 53 GPa discussed by Gleason et al. (2013); not the hydrogen-centered low-spin Pnnm phase.",

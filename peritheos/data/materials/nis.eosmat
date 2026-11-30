@@ -26,8 +26,10 @@
         "K0": {"value": 156.0, "error": 10.0},
         "K0_prime": {"value": 4.4, "error": 1.2}
       },
-      "experimental_pressure_range_gpa": [0.0, 44.9],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 44.9],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 for metastable NiAs-type (B8) NiS. V0 and its error are propagated from the paper's ambient a and c. Above 45 GPa the diffraction lines become unreadable.",
       "reference": {

@@ -27,8 +27,10 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 394],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 394],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Table 2 parameterization. The source fixes V0 and K0 (for most of its nine materials, at values from cited primary measurements), fits K0' to its internally consistent compression network, and fixes K_infinity' = 5/3.",
       "fit_datasets": ["platinum_sakai_2025_table_s2_measured_pairs"],
@@ -81,8 +83,10 @@
           "alpha_KT": {"value": 0.0069426, "error": null}
         }
       },
-      "experimental_pressure_range_gpa": [0.0, 550.0],
-      "experimental_temperature_range_k": [300.0, 2000.0],
+      "validity": {
+        "pressure_gpa": [0.0, 550.0],
+        "temperature_k": [300.0, 2000.0]
+      },
       "determination_method": "hybrid",
       "notes": "Theoretical universal (Vinet) 300 K EOS of Holmes et al., represented to 550 GPa and qualified to at least 10% in pressure against shock data (32-660 GPa Hugoniot range, not the isotherm range). K0 and K0' map exactly from Equation (11) P_T and eta, not the rounded Table IV values. The approximate thermal term alpha*B_T*(T - 300 K) uses rounded B_T = 266 GPa, stated adequate below 2000 K.",
       "reference": {
@@ -122,7 +126,9 @@
         "K0": {"value": 261.2, "error": 0.5},
         "K0_prime": {"value": 5.75, "error": 0.02}
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
+      "validity": {
+        "pressure_gpa": [0.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit to the DAC-2 data, with pressures referenced to Cu. Measurements were made at 298.5 ± 0.5 K.",
       "reference": {
@@ -189,8 +195,6 @@
           "Rounded Table I coefficients reproduce Table VI pressures within about 0.02 GPa, not at every printed digit."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 262.523],
-      "experimental_temperature_range_k": [298.15, 3000.0],
       "determination_method": "experimental",
       "notes": "Complete Pt pressure scale of Equations (6)-(14): two generalized-Bose and two Einstein oscillator terms, a volume-dependent Grüneisen law, intrinsic anharmonicity, electronic excitation and vacancies, all referenced to 298.15 K. Published V0 = 9.091 cm³/mol; stored per four-atom fcc conventional cell.",
       "fit_datasets": ["platinum_dewaele_2004_table1_compression"],
@@ -247,7 +251,6 @@
           "n": {"value": 1.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations.",
       "reference": {
@@ -284,10 +287,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 95.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 95.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The Mao-1986 and Dorogokupets-2007 ruby-scale records are alternative reductions of the same data, not independent experiments.",
@@ -324,10 +325,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 95.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 95.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The Mao-1986 and Dorogokupets-2007 ruby-scale records are alternative reductions of the same data, not independent experiments.",
@@ -365,10 +364,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 90.0],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 90.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Static 298 K synchrotron X-ray compression fit to all Table I observations for this metal, with V0 fixed from the authors' 0-5 GPa determination. The classical (Mao ruby) and revised ruby-scale records are alternative pressure reductions of the same diffraction observations, not independent experiments.",
@@ -404,10 +401,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 93.6],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 93.6],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Static 298 K synchrotron X-ray compression fit to all Table I observations for this metal. V0 is fixed from the authors' 0-5 GPa determination, and K0 is printed as fixed (bold) in Table II. The classical (Mao ruby) and revised ruby-scale records are alternative pressure reductions of the same diffraction observations, not independent experiments.",
@@ -444,14 +439,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 226.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The range follows the published Table 2 pressure-standard parameterization, not the observation envelope.",
           "The available auxiliary rows containing Pt span 5.2-231.3 GPa in the source's printed derived pressures."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 226.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Co-compression pressure-standard fit (Table 2), with the Tange et al. (2009) MgO Vinet EOS (Fit 3 in that paper) as the fixed 300 K anchor. The K0-fixed and K0-free solutions are correlated alternatives from the same data, not independent experiments.",
@@ -489,14 +482,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 226.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The range follows the published Table 2 pressure-standard parameterization, not the observation envelope.",
           "The available auxiliary rows containing Pt span 5.2-231.3 GPa in the source's printed derived pressures."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 226.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Co-compression pressure-standard fit (Table 2), with the Tange et al. (2009) MgO Vinet EOS (Fit 3 in that paper) as the fixed 300 K anchor. The K0-fixed and K0-free solutions are correlated alternatives from the same data, not independent experiments.",
@@ -533,11 +524,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 300.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_qualitatively"
       },
-      "experimental_pressure_range_gpa": [0.0, 300.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fitted 300 K co-compression isotherm of Ye et al. Zhu et al. later fixed this static branch inside their separate thermal P-V-T model.",
@@ -592,11 +580,9 @@
       "validity": {
         "pressure_gpa": [0.0, 682.402],
         "temperature_k": [293.0, 1900.0],
-        "volume_ratio": [0.5945710500165617, 0.9277393176548525]
+        "volume_ratio": [0.5945710500165617, 0.9277393176548525],
+        "pressure_basis": "reference_parameterization"
       },
-      "experimental_pressure_range_gpa": [0.0, 682.402],
-      "experimental_temperature_range_k": [293.0, 1900.0],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Temperature-dependent P-V-T model whose 300 K branch is the fitted co-compression isotherm of the separate Ye et al. record. theta0 = 240 K and the rounded gamma coefficients follow the authors' v3 optimizer. The separate v3 pressure calculator instead hard-codes theta0 = 230 K.",
@@ -649,9 +635,6 @@
         "pressure_gpa": [0.0, 28.24],
         "temperature_k": [300.0, 1873.0]
       },
-      "experimental_pressure_range_gpa": [3.7, 28.24],
-      "experimental_temperature_range_k": [300.0, 1873.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Volumes per four-atom fcc conventional cell. The paper does not state whether V0 and theta0 were fixed in the fit.",
@@ -697,12 +680,8 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0.0, 21.02],
-        "temperature_k": [300.0, 300.0]
+        "pressure_gpa": [0.0, 21.02]
       },
-      "experimental_pressure_range_gpa": [3.7, 21.02],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Preliminary 300 K fit (Section 3.2) to the seven 300 K observations of Table 2, with the V0 of Table 3. The narrow compression range leaves K0' poorly constrained, and the authors prefer their simultaneous thermal fit. The paper does not state whether V0 and theta0 were fixed.",
@@ -742,12 +721,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 300.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The source recommends its complete model to 300 GPa. Its shock constraints reach 290 GPa and are not 300 K observations."
         ]
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Exact 300 K reference isotherm (Table II) of the Matsui thermal EOS only, not the full thermal model.",
@@ -911,12 +889,12 @@
       "validity": {
         "pressure_gpa": [0.0, 300.0],
         "temperature_k": [300.0, 3000.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The electronic-pressure table is not extrapolated outside 0-5000 K.",
           "0-300 GPa and 300-3000 K is the authors' recommended scale envelope, modeled rather than measured coverage."
         ]
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Matsui Vinet + integrated-q Debye thermal pressure plus the volume-independent electronic pressure of Tsuchiya-Kawamura (2002) Table I, from which P_el(300 K) = 0.04 GPa is subtracted once. Linear interpolation between the 100 K electronic-pressure nodes is an implementation choice, not specified by the authors. The 2003 erratum to Tsuchiya-Kawamura (2002) corrects only the Au values.",
@@ -955,12 +933,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 93.6],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["The range is that of the Dewaele cold subset, not of all later use of this pressure scale."]
       },
-      "experimental_pressure_range_gpa": [0.0, 93.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Exact 300 K reference isotherm (Table 1) of the Fei thermal EOS only, not the full thermal model. The same rounded coefficients appear in Dewaele (2004) with a 298 K reference, but this record uses Fei's 300 K convention.",
@@ -1014,13 +989,11 @@
       "validity": {
         "pressure_gpa": [0.0, 93.6],
         "temperature_k": [300.0, 1873.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The paired high-temperature data cover much lower pressures than the cold data. There is no measured high-temperature coverage at 93.6 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 93.6],
-      "experimental_temperature_range_k": [300.0, 1873.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Complete Vinet + Mie-Grüneisen-Debye pressure scale, with the variable-exponent Debye-temperature law printed after Equation (3). It combines the ruby-referenced cold data of Dewaele (2004) with the paired Au-Pt data of Fei (2004), recalculated on the new Au scale. The paper does not fully state how V0 and theta0 were treated or how the sources were weighted.",
@@ -1061,13 +1034,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 522.6307426505111],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reference_parameterization",
         "notes": [
           "The range is the source grid V/V0 = 0.6-1.0, modeled rather than static data coverage.",
           "The full-model grid reaching 550.69 GPa at 3000 K is not this Vinet fit."
         ]
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fitted 300 K Vinet branch of Table IV, not an exact projection of the full cold-BM3 + phonon + electronic model, whose Table V differs by up to 6.0093 GPa on its 300 K grid. V0 = 60.55 Å³ per four-atom fcc cell is derived from the printed ambient density 21.40 Mg/m³ and rounded at the density precision. The 0 K BM3 derivative error must not be transferred to this fit.",

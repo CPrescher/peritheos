@@ -27,8 +27,10 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 431],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 431],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Table 2 parameterization: V0 and K0 are fixed (the source fixes most ambient V0 and K0 values from cited primary measurements), and K0' is fitted to the source's internally consistent compression network.",
       "fit_datasets": ["rhenium_sakai_2025_table_s1_measured_pairs"],
@@ -74,7 +76,9 @@
         "K0_prime": {"value": 4.56, "error": 0.17}
       },
       "parameter_error_confidence": 0.95,
-      "experimental_pressure_range_gpa": [0.0, 144.0],
+      "validity": {
+        "pressure_gpa": [0.0, 144.0]
+      },
       "determination_method": "experimental",
       "notes": "Quasi-hydrostatic powder-XRD fit in helium. Published V0 = 8.8726 cm³/mol (14.7333 Å³/atom); stored per conventional hcp cell (×2).",
       "reference": {
@@ -110,10 +114,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 144.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 144.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, reduced with the Mao-1986 ruby scale. The Dorogokupets-2007-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -150,10 +152,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 144.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 144.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, reduced with the Dorogokupets-2007 ruby scale. The Mao-1986-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -191,14 +191,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [130.0, 310.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Bounds are read approximately from Figure 10. The text gives RP01 to 280 GPa on a lower pressure scale; on the Yokoo-Pt scale it reaches about 310 GPa.",
           "The approximately 464 GPa Micro16 result is an extrapolation beyond the Re-Pt co-compression fit."
         ]
       },
-      "experimental_pressure_range_gpa": [130.0, 310.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit of Re-Pt co-compression on the Yokoo et al. (2009) platinum pressure scale. Figure 10 shows conventional-DAC RP01 points (silica glass medium, tungsten gasket) and ds-DAC Micro17 points (glycerin, direct anvil loading); which points and weights entered the fit is not specified.",
@@ -254,9 +252,11 @@
           "dK_dT_V": {"value": -0.00815, "error": null}
         }
       },
-      "experimental_pressure_range_gpa": [6.41, 8.47],
-      "experimental_temperature_range_k": [1380.3, 1914.5],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [6.41, 8.47],
+        "temperature_k": [1380.3, 1914.5],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Continuous Equation (6) thermal EOS of Table III, not the authors' preferred fixed-V0 isotherms of Tables IV and V; pressures rest on the cited Anderson gold calibration. Data cover only V > Va (the source Va differs from this material's structural cell); application to 20% compression and 3000 K is a large source extrapolation. K0' = 4.5 (Table III); the text's 4.53 is 4.5 with citation mark 3.",

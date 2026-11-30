@@ -26,7 +26,9 @@
         "K0": {"value": 281.0, "error": 4.0},
         "K0_prime": {"value": 4.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 134.0],
+      "validity": {
+        "pressure_gpa": [0.0, 134.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit to 47 P-V measurements.",
       "reference": {
@@ -59,8 +61,10 @@
         "K0_prime": {"value": 4.098, "error": null}
       },
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 160.0],
-      "pressure_range_status": "theoretical",
+      "validity": {
+        "pressure_gpa": [0.0, 160.0],
+        "pressure_basis": "theoretical"
+      },
       "determination_method": "theoretical",
       "notes": "Static-lattice 0 K DFT fit for the ideal cubic Pm-3m (Glazer a0a0a0) CaSiO3 perovskite branch. The paper finds this branch dynamically unstable at all investigated pressures, so the curve is a theoretical reference, not a stable ambient phase. Table 2 reports V0/Z; with Z = 1 the stored V0 is also the conventional cubic-cell volume.",
       "reference": {
@@ -107,14 +111,12 @@
         "pressure_gpa": [0.0, 150.0],
         "temperature_k": [1000.0, 4000.0],
         "volume_ratio": [0.7, 1.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "Section 2 prints 300-1500 K, but Figure 2 shows calculated points at 1000-4000 K. The temperature range follows the plotted and tabulated output.",
           "The paper warns that the very-low-pressure, high-temperature corner lies outside cubic CaSiO3 stability or near melting."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [1000.0, 4000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "notes": "Preferred Vinet reference isotherm plus constant-q Mie-Grüneisen-Debye thermal pressure relative to 1000 K, from LDA first-principles molecular dynamics. The Debye-temperature law follows Equations 4-10 of Tange et al. (2009), which the authors adopt. V0 and n = 5 refer to one formula unit, which is the cubic Pm-3m cell (Z = 1).",
       "fit_datasets": [],
@@ -165,13 +167,11 @@
         "pressure_gpa": [20.6, 68.5],
         "temperature_k": [1272.0, 2380.0],
         "volume_ratio": [0.8349385539, 0.9578823674],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Two measurements above 90 GPa (Figures 7-8 only) were excluded by the authors because Pt-Ar peak overlap made their pressures highly uncertain."
         ]
       },
-      "experimental_pressure_range_gpa": [20.6, 68.5],
-      "experimental_temperature_range_k": [1272.0, 2380.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' separate fit to their 34 Table 1 DAC observations alone, with the BM3 reference and theta0 fixed. Their preferred result is the combined DAC + Wang et al. LVP fit (gamma0 = 1.92(5), q = 0.6(3)), not stored because this article does not publish the Wang observations. Published V0 = 27.45(2) cm³/mol; stored per Z = 1 cubic Pm-3m cell.",
@@ -221,7 +221,9 @@
         "K0_prime": {"value": 3.9, "error": 0.2}
       },
       "parameter_error_confidence": 0.6826894921370859,
-      "experimental_pressure_range_gpa": [0.0, 108.0],
+      "validity": {
+        "pressure_gpa": [0.0, 108.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit for cubic CaSiO3 perovskite with K0 and K0' free and V0 fixed (the fit Table 2 calls unconstrained). Errors are one standard deviation.",
       "reference": {
@@ -267,11 +269,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [51.3, 127.2],
-        "temperature_k": [700.0, 2300.0]
+        "temperature_k": [700.0, 2300.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [51.3, 127.2],
-      "experimental_temperature_range_k": [700.0, 2300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Preferred model 1: a BM2 reference isotherm at 700 K plus constant-q Mie-Grüneisen-Debye thermal pressure for cubic CaSiO3. The authors chose 700 K to stay above the cubic transition and avoid mixing tetragonal and cubic data; the 700 K isotherm is not converted to a 300 K state. Printed temperatures span 697-2278 K, with the 697-704 K externally heated series treated as 700 K by the authors.",
@@ -332,11 +332,9 @@
       },
       "validity": {
         "pressure_gpa": [21.2, 156.0],
-        "temperature_k": [1200.0, 2600.0]
+        "temperature_k": [1200.0, 2600.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [21.2, 156.0],
-      "experimental_temperature_range_k": [1200.0, 2600.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Joint BM3 + Mie-Grüneisen-Debye fit (model 1 in Table 2) for cubic Pm-3m CaSiO3. Printed fit rows span 21.2-151.8 GPa; 156 GPa is the paper's overall diffraction range. The 300 K reference isotherm is an extrapolated, metastable model reference: cubic CaSiO3 is not quenchable, and the record must not be interpreted as a stable cubic phase at 300 K.",
       "fit_datasets": ["ca_perovskite_sun_2016_table1_pvt"],
@@ -373,15 +371,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [2.66, 10.07],
-        "temperature_k": [300.0, 306.0],
         "volume_ratio": [0.961606, 0.987934],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The cubic phase is metastable at room temperature; observations below 2 GPa were excluded because amorphization and differential stress invalidate a state-function EOS."
         ]
       },
-      "experimental_pressure_range_gpa": [2.66, 10.07],
-      "experimental_temperature_range_k": [300.0, 306.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["ca_perovskite_wang_1996_table1_room_temperature"],
@@ -421,11 +416,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [1.2, 134.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_qualitatively"
       },
-      "experimental_pressure_range_gpa": [1.2, 134.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Wang et al.'s equal-weight sensitivity reanalysis of the Mao et al. data, not their preferred fit to their own new data.",
@@ -466,11 +458,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 134.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 134.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Diagnostic sensitivity fit that includes the points the authors consider contaminated by amorphization. Not preferred for physical use.",
@@ -511,11 +500,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [1.2, 134.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_qualitatively"
       },
-      "experimental_pressure_range_gpa": [1.2, 134.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Sensitivity fit showing the bias from the amorphized sub-1-GPa data. Not the paper's preferred combined interpretation.",
@@ -556,11 +542,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice LAPW fit for ideal cubic CaSiO3. The source also finds the cubic structure rotationally unstable.",
@@ -597,11 +580,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice LAPW convergence fit for ideal cubic CaSiO3.",
@@ -638,11 +618,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Final nine-point static-lattice LAPW fit for ideal cubic CaSiO3, before the thermal correction.",
@@ -679,11 +656,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Thermally corrected ideal-cubic model; a sensitivity fit with K0' = 4 constrained.",
@@ -720,11 +694,8 @@
       },
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "The source's preferred thermally corrected ideal-cubic model. In the source calculation cubic CaSiO3 is dynamically unstable to octahedral rotations.",
@@ -762,12 +733,9 @@
       },
       "validity": {
         "pressure_gpa": [0.0001, 30.0],
-        "temperature_k": [298.15, 298.15],
+        "pressure_basis": "reference_parameterization",
         "notes": ["The low-pressure reference is extrapolated."]
       },
-      "experimental_pressure_range_gpa": [0.0001, 30.0],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "unknown",
       "record_kind": "published",
       "notes": "Cubic CaSiO3-perovskite (cpv) thermodynamic endmember.",
@@ -806,11 +774,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Orthorhombic Pnma VIBC branch, including zero-point and 300 K vibrational contributions.",
@@ -849,11 +814,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Cubic Pm3m VIBC branch, including zero-point and 300 K vibrational contributions.",
@@ -892,11 +854,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 150.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Cubic Pm3m VIB branch, without the empirical Si-O covalent correction.",
@@ -935,12 +894,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 106.0],
-        "temperature_k": [0.0, 0.0],
+        "pressure_basis": "theoretical",
         "notes": ["The 106 GPa bound is the explicitly tested structural-stability range."]
       },
-      "experimental_pressure_range_gpa": [0.0, 106.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Cubic perovskite result from the moderately extended basis set B.",
@@ -978,15 +934,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [2.0, 9.0],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "The source gives the fitted interval as above 2.0 GPa, about 2-9 GPa; its 11.7 GPa value is a thermal-expansion isobar, not part of this fit.",
           "Lower-pressure decompression points were excluded because amorphization changes the volume. The 1-bar Kanzaki et al. point in Figure 3 is not fitted."
         ]
       },
-      "experimental_pressure_range_gpa": [2.0, 9.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "reference": {
@@ -1031,11 +984,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 160],
-        "temperature_k": [0, 0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0, 160],
-      "experimental_temperature_range_k": [0, 0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice 0 K DFT fit for the cubic Pm-3m (a0a0a0) octahedral-tilt branch; not an ambient-stability claim. The source fits BM3 and BM4 to the same calculation series.",
@@ -1074,11 +1024,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 200.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 200.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice LDA fit for cubic CaSiO3 perovskite.",
@@ -1132,13 +1079,11 @@
       "validity": {
         "pressure_gpa": [0.0, 150.0],
         "temperature_k": [300.0, 2200.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Cubic CaSiO3 is not quenchable at ambient conditions. The 300 K zero-pressure state is a model reference, not an ambient-stability claim."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 150.0],
-      "experimental_temperature_range_k": [300.0, 2200.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Coefficients published by Fu et al. (2023) for a joint fit to Sun et al. (2016) and Gréaux et al. (2019) experimental data.",
@@ -1179,11 +1124,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice LDA plane-wave pseudopotential result for the ideal cubic Pm-3m branch.",
@@ -1230,11 +1172,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [15.0, 175.0],
-        "temperature_k": [2000.0, 4000.0]
+        "temperature_k": [2000.0, 4000.0],
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [15.0, 175.0],
-      "experimental_temperature_range_k": [2000.0, 4000.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Ono's high-temperature extension of the 300 K BM3 of Shim et al. (2000), whose coefficients are adopted. The thermal-pressure term is Ono's own fit, and the range covers the 27 AIMD pressure-temperature conditions stated in the source. The source's velocity equations are not encoded.",
@@ -1293,11 +1233,9 @@
       },
       "validity": {
         "pressure_gpa": [12.05, 151.8],
-        "temperature_k": [700.0, 2200.0]
+        "temperature_k": [700.0, 2200.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [12.05, 151.8],
-      "experimental_temperature_range_k": [700.0, 2200.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos refit to the inferred Fu et al. data selection, with unit weight on every pressure, bulk-modulus and shear-modulus residual. Errors are residual-scaled standard errors from the full seven-parameter joint fit, which also refines mu0, mu0' and eta_s0 against Gréaux elastic data. Not Fu et al.'s published regression; that is stored as a separate record.",
@@ -1357,8 +1295,6 @@
           "P-T coverage is uneven. P = 0 at the fitted V0 and 300 K is an extrapolated reference, not an observed ambient stable phase."
         ]
       },
-      "experimental_pressure_range_gpa": [2.66, 12.25],
-      "experimental_temperature_range_k": [301.0, 1594.0],
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos BM3 + linear thermal-pressure refit with equal pressure weights to 64 Table 1 states, without the two sub-2-GPa states the source flags as amorphizing. Conditional residual-scaled standard errors omit coordinate uncertainties, correlations, pressure-scale systematics and fixed-parameter uncertainty. Not a reproduction of the published thermal fit or a validated pressure standard.",

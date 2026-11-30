@@ -26,7 +26,9 @@
         "K0": {"value": 96.0, "error": 3.0},
         "K0_prime": {"value": 8.4, "error": 1.9}
       },
-      "experimental_pressure_range_gpa": [0.0, 5.2],
+      "validity": {
+        "pressure_gpa": [0.0, 5.2]
+      },
       "determination_method": "experimental",
       "notes": "V0 is the volume of the cited ambient structure; no V0 error was reported.",
       "reference": {
@@ -61,14 +63,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 36.9],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "Effective compression branch across the minor coesite-I to II to III transitions, explicitly represented by one EOS in the source."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 36.9],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["coesite_i_iii_bykova_2018_author_fit_export"],

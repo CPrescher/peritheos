@@ -25,7 +25,9 @@
         "V0": {"value": 52.899988, "error": 0.355452, "fixed": true},
         "K0": {"value": 28.7, "error": 0.6}
       },
-      "experimental_pressure_range_gpa": [2.0, 56.0],
+      "validity": {
+        "pressure_gpa": [2.0, 56.0]
+      },
       "determination_method": "experimental",
       "notes": "Composite B2 isotherm: Campbell and Heinz report V0(B2)/V0(B1) = 0.8483 ± 0.0057, and V0 = 0.8483 × 62.36 Å³ per formula unit uses the experimental B1 V0 of Dewaele et al. (2012). The V0 error propagates only the ratio error, since Dewaele et al. give no B1 V0 error.",
       "reference": {
@@ -65,8 +67,10 @@
           "alpha_KT": {"value": 0.00275, "error": 9e-05}
         }
       },
-      "experimental_pressure_range_gpa": [3.18, 8.14],
-      "experimental_temperature_range_k": [296.15, 873.15],
+      "validity": {
+        "pressure_gpa": [3.18, 8.14],
+        "temperature_k": [296.15, 873.15]
+      },
       "determination_method": "experimental",
       "notes": "Preferred staged B2 result of Table 3 (bold row): K0 and K0' are fitted to the room-temperature data with the fictive V0 fixed, then Equation BE1 fits alpha0*K0 to the P-V-T data. The paper considers individual parameter errors meaningless because of correlation and gives an error only for alpha0*K0. The simultaneous four-parameter solution (italic row) is not this record.",
       "reference": {
@@ -115,8 +119,6 @@
           "Above 165 GPa or 298 K the range rests on molecular-dynamics thermal pressures (Equation (2), Table V), not static-compression data."
         ]
       },
-      "experimental_pressure_range_gpa": [2.6, 165.0],
-      "experimental_temperature_range_k": [298.0, 298.0],
       "determination_method": "hybrid",
       "notes": "Vinet fit to helium-medium 298 K data, written as a 300 K term in Equation (2), plus an additive alpha*K_T thermal term from ab initio molecular dynamics. V0 is a fictive zero-pressure B2 value fixed from the 2-6 GPa observations.",
       "reference": {
@@ -168,8 +170,6 @@
           "The B2 phase has a fictive zero-pressure reference state."
         ]
       },
-      "experimental_pressure_range_gpa": [4.2, 228.6],
-      "experimental_temperature_range_k": [300.0, 2560.0],
       "determination_method": "experimental",
       "notes": "Preferred final-publication fit on the Sokolova Pt scale. The accepted manuscript printed gamma0 = 0.58 ± 0.05 and q = 0.9 ± 0.2; this record uses the final article's values.",
       "reference": {
@@ -220,8 +220,6 @@
           "Temperatures are the authors' modeled effective KCl values, below the measured Pt surface temperature, not homogeneous sample temperatures."
         ]
       },
-      "experimental_pressure_range_gpa": [2.6, 167.52],
-      "experimental_temperature_range_k": [300.0, 2377.0],
       "determination_method": "experimental",
       "notes": "The preferred Birch-Murnaghan EOS of Table I, fitted jointly to 155 new high-temperature observations and the 123 room-temperature B2 observations of Dewaele et al. (2012). High-temperature pressures are from the Dorogokupets-Oganov (2007) Pt EOS. Published V0 = 32.0(3) cm³/mol; stored per B2 formula unit (one per conventional cell).",
       "fit_datasets": ["kcl_dewaele_2012_table1_compression", "kcl_chidester_2021_supplemental_pvt"],
@@ -283,8 +281,6 @@
           "The B2 phase has a fictive zero-pressure reference state."
         ]
       },
-      "experimental_pressure_range_gpa": [4.1561738823899645, 233.49079710343722],
-      "experimental_temperature_range_k": [300.0, 2560.0],
       "determination_method": "experimental",
       "notes": "Final-publication Table 1 alternative with pressures on the Holmes (1989) Pt scale. Tateno et al. do not deposit these Holmes pressures; the bundled values are reconstructed from the official Pt volumes with Holmes Equations 11 and 12. Holmes limits its approximate thermal term to below 2000 K, while these data reach 2560 K.",
       "fit_datasets": ["kcl_tateno_2019_official_table_s1"],
@@ -334,8 +330,6 @@
           "The B2 phase has a fictive zero-pressure reference state."
         ]
       },
-      "experimental_pressure_range_gpa": [4.1561738823899645, 233.49079710343722],
-      "experimental_temperature_range_k": [300.0, 2560.0],
       "determination_method": "experimental",
       "notes": "Final-publication Table 1 alternative with pressures on the Holmes (1989) Pt scale. Tateno et al. do not deposit these Holmes pressures; the bundled values are reconstructed from the official Pt volumes with Holmes Equations 11 and 12. Holmes limits its approximate thermal term to below 2000 K, while these data reach 2560 K.",
       "fit_datasets": ["kcl_tateno_2019_official_table_s1"],
@@ -385,8 +379,6 @@
           "The B2 phase has a fictive zero-pressure reference state."
         ]
       },
-      "experimental_pressure_range_gpa": [4.2, 228.6],
-      "experimental_temperature_range_k": [300.0, 2560.0],
       "determination_method": "experimental",
       "notes": "Final-publication Table 1 alternative with a linear thermal-pressure term, on the Sokolova Pt scale.",
       "fit_datasets": ["kcl_tateno_2019_official_table_s1"],
@@ -438,8 +430,6 @@
           "Temperatures are the authors' modeled effective KCl values, below the measured Pt surface temperature, not homogeneous sample temperatures."
         ]
       },
-      "experimental_pressure_range_gpa": [2.6, 167.52],
-      "experimental_temperature_range_k": [300.0, 2377.0],
       "determination_method": "experimental",
       "notes": "Vinet alternative of Table I, fitted jointly to the 123 room-temperature rows of Dewaele et al. and the 155 high-temperature rows of Chidester et al., whose Pt-derived pressures have a different calibration. Published V0 = 34.3(5) cm³/mol; stored per B2 formula unit (Z = 1).",
       "fit_datasets": ["kcl_dewaele_2012_table1_compression", "kcl_chidester_2021_supplemental_pvt"],
@@ -495,14 +485,12 @@
       },
       "validity": {
         "pressure_gpa": [3.1578608426387715, 85.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "The room-temperature acoustic data extend to about 85 GPa.",
           "The S3 model grid (to 144.1826 GPa) and S4 thermal grid (to 4000 K) are pressure extrapolation and modeled thermal extension, not experimental coverage."
         ]
       },
-      "experimental_pressure_range_gpa": [3.1578608426387715, 85.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 1 BM3 + Mie-Grüneisen-Debye pressure scale from room-temperature acoustic data, with eight Walker states (296.15/297.15 K, recalibrated and corrected to 300 K) as low-pressure anchors. V0 is a fictive, extrapolated zero-pressure value, since B2 KCl is stable only above about 2-3 GPa.",

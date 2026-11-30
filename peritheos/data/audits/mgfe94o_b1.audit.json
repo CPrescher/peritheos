@@ -204,6 +204,14 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.5, 23.3],
+        "data_temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Published B1 parameterization on the Dewaele-2008 ruby scale. V0 is stored on the conventional eight-atom cell basis. K0-prime was constrained by a finite prior and is therefore listed as free, not fixed. No numerical covariance matrix is available.",
         "validity_notes": [

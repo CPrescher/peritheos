@@ -183,6 +183,11 @@
           }
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [16.6, 62],
+        "data_temperature_k": [1018, 2553],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "label": "Chidester et al. (2018), cotunnite-type ThO2 experimental thermal EOS",
         "notes": "All 59 high-temperature observations. No reliable room-temperature lattice parameters or volumes: the 300 K reference curve and V0 are extrapolations, not measured ambient cotunnite properties. Marginal envelopes are not a rectangular phase-stability guarantee; phase coexistence and kinetic inhibition occur. Published errors have unspecified confidence; fixed V0 measurement error is retained for thorianite. Published parameters are unchanged; diagnostic refits are not additional catalog EOSs. See docs/literature-reproductions/chidester-2018-tho2.md.",

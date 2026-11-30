@@ -48,6 +48,14 @@
           "parameters": "Table 2, this-work GGA wollastonite row.",
           "method": "PBE-GGA quasi-harmonic free-energy calculation at room temperature."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 100.0],
+        "data_temperature_k": [300.0, 300.0],
+        "pressure_basis": "theoretical",
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       }
     }
   }

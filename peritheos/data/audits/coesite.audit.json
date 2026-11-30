@@ -111,6 +111,10 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Abstract; Table 7, P-V data; page 328, Elasticity section, Birch-Murnaghan fit."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 5.2],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "label": "data from JCPDS and Levien and Prewitt, 1981",
         "notes": "Levien and Prewitt report K0 = 96 +/- 3 GPa and K0' = 8.4 +/- 1.9. V0 is retained from the cited ambient structure; no separate fitted V0 uncertainty was reported.",
@@ -354,6 +358,13 @@
           "equation": "Results, Crystal structure of coesite-III: third-order Birch-Murnaghan.",
           "parameters": "Results paragraph and Figure 1 caption; V0/Z is multiplied by Z=16 for this conventional-cell material card.",
           "method": "Published 300 K joint BM3, unchanged coefficients. Author follow-up supplies 22 EoSFit inputs: 21 measured entries plus a prior fitted ambient anchor. Replay varies all three coefficients with pressure weights 1/sigma_P^2; current-study V/Z rounded to 0.1 A3 per formula unit. Central-coefficient parity is achieved; the author's fit values are reproduced at reported precision. Uncertainty/covariance parity and every original EoSFit configuration detail remain unverified."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 36.9],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       }
     }

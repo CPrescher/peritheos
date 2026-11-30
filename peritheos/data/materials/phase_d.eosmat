@@ -26,8 +26,10 @@
         "V0": {"value": 88.12, "error": 0.32, "fixed": true},
         "K0": {"value": 134.0, "error": 5.0}
       },
-      "experimental_pressure_range_gpa": [0.0, 24.6],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 24.6],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Reference-volume variant for run AntA, with V0 from Table 2. The paper fits one BM2 with one K0 to the combined antigorite-derived data, but AntA and AntB have different ambient volumes, so each record uses its run's measured V0.",
       "reference": {
@@ -58,8 +60,10 @@
         "V0": {"value": 87.191, "error": 0.097, "fixed": true},
         "K0": {"value": 134.0, "error": 5.0}
       },
-      "experimental_pressure_range_gpa": [0.0, 22.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 22.0],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Reference-volume variant for run AntB, with V0 from Table 2. The paper fits one BM2 with one K0 to the combined antigorite-derived data, but AntA and AntB have different ambient volumes, so each record uses its run's measured V0.",
       "reference": {

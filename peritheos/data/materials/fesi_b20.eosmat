@@ -29,9 +29,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 36.27929763454465],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 36.27929763454465],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "2014 official Table S2, source worksheet row numbers retained",
         "selection": "phase=B20",
@@ -74,9 +75,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 36.27929763454465],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0.0, 36.27929763454465],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "source_location": "2014 official Table S2, source worksheet row numbers retained",
         "selection": "phase=B20",

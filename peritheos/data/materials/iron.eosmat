@@ -27,8 +27,10 @@
         "K_infinity_prime": {"value": 1.6666666666666667, "error": null, "fixed": true}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 324],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [0, 324],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Table 2 parameterization. The authors adopt most ambient V0 and K0 values from cited primary measurements and fit K0' to their internally consistent compression network. K_infinity_prime is fixed at 5/3 for every material except Cu.",
       "fit_datasets": ["iron_sakai_2025_table_s6_measured_pairs"],
@@ -74,7 +76,9 @@
         "K0": {"value": 165.0, "error": 4.0},
         "K0_prime": {"value": 5.33, "error": 0.09}
       },
-      "experimental_pressure_range_gpa": [19.2, 300.0],
+      "validity": {
+        "pressure_gpa": [19.2, 300.0]
+      },
       "determination_method": "experimental",
       "notes": "Coefficients as published for the two-atom hcp cell. The legacy volume was corrected for the hexagonal sin(120°) factor.",
       "reference": {
@@ -106,7 +110,9 @@
         "K0": {"value": 168.55, "error": 0.6},
         "K0_prime": {"value": 5.53, "error": 0.03}
       },
-      "experimental_pressure_range_gpa": [16.0, 140.0],
+      "validity": {
+        "pressure_gpa": [16.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit combining the DAC-1 and DAC-2 data, with pressures from the Cu volumes measured in the same runs. The hcp-phase data lie above 16 GPa.",
       "reference": {
@@ -142,10 +148,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [17.0, 204.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [17.0, 204.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Mao (1986) ruby scale. The Dorogokupets (2007) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -181,10 +185,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [17.0, 204.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [17.0, 204.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Dorogokupets (2007) ruby scale. The Mao (1986) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -251,12 +253,11 @@
       "validity": {
         "pressure_gpa": [10.7, 1374.0],
         "temperature_k": [298.0, 12000.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Static Table S1 rows reach 4695 K, although Methods Section 2.1 says 3400 K. The deposited rows and residuals show that these rows were fitted."
         ]
       },
-      "experimental_pressure_range_gpa": [10.7, 1374.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Mixed-input thermal EOS (Fit #1 in the paper), the authors' preferred solution with V0 free. Fitted to 1,078 static experimental, 132 dynamic P-V and 103 ab-initio rows; the dynamic temperatures are calculated or model-assigned, not measured.",
@@ -319,12 +320,11 @@
       "validity": {
         "pressure_gpa": [10.7, 1374.0],
         "temperature_k": [298.0, 12000.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Static Table S1 rows reach 4695 K, although Methods Section 2.1 says 3400 K. The deposited rows and residuals show that these rows were fitted."
         ]
       },
-      "experimental_pressure_range_gpa": [10.7, 1374.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Mixed-input thermal EOS (Fit #2 in the paper); not the authors' preferred fit, which is Fit #1 with V0 free. Fitted to 1,078 static experimental, 132 dynamic P-V and 103 ab-initio rows; the dynamic temperatures are calculated or model-assigned, not measured.",
@@ -387,12 +387,11 @@
       "validity": {
         "pressure_gpa": [10.7, 1374.0],
         "temperature_k": [298.0, 12000.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Static Table S1 rows reach 4695 K, although Methods Section 2.1 says 3400 K. The deposited rows and residuals show that these rows were fitted."
         ]
       },
-      "experimental_pressure_range_gpa": [10.7, 1374.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Mixed-input thermal EOS (Fit #5 in the paper); not the authors' preferred fit, which is Fit #1 with V0 free. Fitted to 1,078 static experimental, 132 dynamic P-V and 103 ab-initio rows; the dynamic temperatures are calculated or model-assigned, not measured.",
@@ -453,9 +452,6 @@
           "The range is the authors' proposed pressure-scale domain (298-7000 K isotherms through core pressures), not a static P-V-T data envelope."
         ]
       },
-      "experimental_pressure_range_gpa": [17.0, 197.0],
-      "experimental_temperature_range_k": [298.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Equations (1)-(2) of the paper: a 300 K Vinet reference isotherm plus single-Debye, intrinsic-anharmonic and electronic thermal pressures, each subtracted at 300 K. Published atomic V0 and its error are stored per two-atom hcp cell (×2).",
@@ -494,14 +490,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [18.72, 204.6],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The range covers this study's rows only. The 300 K fit uses data to 280 GPa; the thermal fit also uses shock data near 200 GPa and 5000 K."
         ]
       },
-      "experimental_pressure_range_gpa": [18.72, 204.6],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published combined fit to this study's 74 Table S1 rows and intercalibrated earlier literature data; Mao (1990) data were excluded.",
@@ -541,14 +534,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [18.72, 204.6],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The range covers this study's rows only. The 300 K fit uses data to 280 GPa; the thermal fit also uses shock data near 200 GPa and 5000 K."
         ]
       },
-      "experimental_pressure_range_gpa": [18.72, 204.6],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published combined fit to this study's 74 Table S1 rows and intercalibrated earlier literature data; Mao (1990) data were excluded.",
@@ -601,13 +591,11 @@
       "validity": {
         "pressure_gpa": [53.96, 99.69],
         "temperature_k": [1208, 1795],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The range covers this study's rows only. The 300 K fit uses data to 280 GPa; the thermal fit also uses shock data near 200 GPa and 5000 K."
         ]
       },
-      "experimental_pressure_range_gpa": [53.96, 99.69],
-      "experimental_temperature_range_k": [1208, 1795],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Combined fit with intercalibrated earlier literature data, excluding Mao (1990). Thermal pressure is MGD with integrated gamma(V) plus A*(V/V0)^m*(T^2-300^2); Table S2 holds only the static thermal data. With independent gamma_e = 2 (in A) and k = 1.34 (m = k - 1) this is an empirical pressure surface, not a thermodynamically consistent caloric potential; do not infer caloric observables.",
@@ -647,11 +635,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P1. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -687,11 +672,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P1. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -728,11 +710,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Mao value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -769,11 +748,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Mao value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -810,11 +786,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Dewaele value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -851,11 +824,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 279.2],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 279.2],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 alternative fit on pressure scale P1, with V0 fixed at the Dewaele value instead of the preliminary g-G plot value. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -891,14 +861,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P2. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -935,14 +902,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P2. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -979,14 +943,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P3. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1023,14 +984,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P3. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1068,11 +1026,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 299.0],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 299.0],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P4. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1109,11 +1064,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 299.0],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 299.0],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P4. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1150,14 +1102,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P5. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1194,14 +1143,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "No exact pressure extrema are tabulated for this scale; the bounds are the envelope of the published P1, P4 and P6 measurements."
         ]
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P5. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1239,11 +1185,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P6. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1280,11 +1223,8 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [24.2, 304.7],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [24.2, 304.7],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table 3 fit on pressure scale P6. V0 comes from a preliminary g-G plot and is held fixed while K0 and K0' are fitted. Low-pressure NaCl-B1 rows use Brown (1999); the NaCl-B2 reduction differs between the scale variants.",
@@ -1338,11 +1278,9 @@
       "parameter_error_confidence": 0.682689492137,
       "validity": {
         "pressure_gpa": [19.8, 82.9],
-        "temperature_k": [300, 1900]
+        "temperature_k": [300, 1900],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [19.8, 82.9],
-      "experimental_temperature_range_k": [300, 1900],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Debye, anharmonic and electronic thermal pressures, subtracted at 300 K. The paper's power-law gamma is represented exactly by gamma_inf = 0 and beta = q. The thermal correction constants are adopted from Alfè et al. (2001).",
@@ -1408,11 +1346,9 @@
       "parameter_error_confidence": 0.682689492137,
       "validity": {
         "pressure_gpa": [19.8, 82.9],
-        "temperature_k": [300, 1900]
+        "temperature_k": [300, 1900],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [19.8, 82.9],
-      "experimental_temperature_range_k": [300, 1900],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "hybrid",
       "record_kind": "published",
       "notes": "Debye, anharmonic and electronic thermal pressures, subtracted at 300 K. The paper's power-law gamma is represented exactly by gamma_inf = 0 and beta = q. The thermal correction constants are adopted from Alfè et al. (2001).",
@@ -1474,11 +1410,9 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [18, 305],
-        "temperature_k": [300, 1700]
+        "temperature_k": [300, 1700],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [18, 305],
-      "experimental_temperature_range_k": [300, 1700],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "K0 is computed from the published compressibility coefficients as 1/(b1 + b2*300 + b3*300²); it has no stored error because no covariance is available. Table II gives a single thermal expansivity, so a constant alpha = 6.93e-5/K is used.",
@@ -1523,11 +1457,8 @@
       "parameter_error_confidence": 0.95,
       "validity": {
         "pressure_gpa": [17, 197],
-        "temperature_k": [300, 300]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [17, 197],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Table I BM3 alternative to the separate Vinet thermal record. The published atomic-volume error is doubled for the two-atom hcp cell.",
@@ -1565,14 +1496,11 @@
       "parameter_error_confidence": null,
       "validity": {
         "pressure_gpa": [39.6, 191.8],
-        "temperature_k": [300, 300],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "No shock temperatures are reported. The temperature bounds describe the normalized initial state, not a constant-temperature shock path."
         ]
       },
-      "experimental_pressure_range_gpa": [39.6, 191.8],
-      "experimental_temperature_range_k": [300, 300],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published full-range linear Us-up fit, used only for the solid-iron subset below 200 GPa that Fei (2016) used; the high-pressure mixed-phase path is not represented. Samples are about 99% low-carbon steel (up to 0.7% Mn), not pure iron, so the density 7.850 g/cm³ must not be replaced by the pure-Fe density.",
@@ -1632,9 +1560,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [10.7, 117.8322],
-      "experimental_temperature_range_k": [298, 300],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [10.7, 117.8322],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "notes": "Actual marginal ranges of the supplied hcp rows; no rectangular phase-stability guarantee. Article prose rounds thermal coverage to 45–135 GPa and 1300–3300 K, abstract to 140 GPa/3500 K. Extrapolated 300+ GPa core curves are not measured coverage."
       },
@@ -1677,9 +1606,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [10.7, 117.8322],
-      "experimental_temperature_range_k": [298, 300],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [10.7, 117.8322],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "notes": "Actual marginal ranges of the supplied hcp rows; no rectangular phase-stability guarantee. Article prose rounds thermal coverage to 45–135 GPa and 1300–3300 K, abstract to 140 GPa/3500 K. Extrapolated 300+ GPa core curves are not measured coverage."
       },
@@ -1733,9 +1663,11 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [10.7, 127.9736],
-      "experimental_temperature_range_k": [298, 3399],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [10.7, 127.9736],
+        "temperature_k": [298, 3399],
+        "pressure_basis": "reported_exactly"
+      },
       "range_provenance": {
         "notes": "Actual marginal ranges of the supplied hcp rows; no rectangular phase-stability guarantee. Article prose rounds thermal coverage to 45–135 GPa and 1300–3300 K, abstract to 140 GPa/3500 K. Extrapolated 300+ GPa core curves are not measured coverage."
       },
@@ -1799,11 +1731,9 @@
       "validity": {
         "pressure_gpa": [10.7, 129.3071497589813],
         "temperature_k": [298.0, 3399.0],
+        "pressure_basis": "reference_parameterization",
         "notes": ["Zero-pressure coefficients are extrapolated from compressed hcp Fe."]
       },
-      "experimental_pressure_range_gpa": [10.7, 129.3071497589813],
-      "experimental_temperature_range_k": [298.0, 3399.0],
-      "pressure_range_status": "reference_parameterization",
       "range_provenance": {
         "notes": "Actual extrema after explicit MgO pressure recalculation; not the supplied pressure bounds or a rectangular stability domain."
       },
@@ -1874,9 +1804,11 @@
           [0.00344183886892158, -0.5513088788292667, 0.02582036916033822, 0.024572803228756598, 0.04925872874277741]
         ]
       },
-      "experimental_pressure_range_gpa": [10.7, 126.47120445384469],
-      "experimental_temperature_range_k": [298.0, 3399.0],
-      "pressure_range_status": "reference_parameterization",
+      "validity": {
+        "pressure_gpa": [10.7, 126.47120445384469],
+        "temperature_k": [298.0, 3399.0],
+        "pressure_basis": "reference_parameterization"
+      },
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Independent Peritheos refit with equal pressure weights, not Miozzi's published EOS. All 116 MgO-series pressures are recalculated with the Speziale (2001) variable-q Debye MgO model; the 15 He pressures are unchanged. Errors and covariance are local, conditional on this calibration, the objective and the fixed parameters, and exclude calibrant systematics, predictor and inter-row covariance and fixed-theta0 uncertainty.",

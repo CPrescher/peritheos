@@ -504,7 +504,8 @@ fit is not fully reproduced.
       K0  = 189.3 +/- 3       GPa
       K0' = 5.473 +/- 0.063   dimensionless
   Ranges (P in GPa, T in K):
-    Experimental data range (enforced by check_validity=True): P 0-182"""
+    Validity range (enforced by check_validity=True): P 0-182
+    Experimental data range: P 0-182"""
 
 SHEN_WARNING = """\
 mgo_shen_2026_vinet_3
@@ -564,7 +565,7 @@ enforced by check_validity=True, - none stated):
     identifier                                        model  P (GPa)          \
 T (K)  check     reference
     al2o3_post_perovskite_akber_knutson_2005_gga_bm3  BM3    -8.834 to 220.5  \
-0      untested  Akber-Knutson et al. 2005"""
+-      untested  Akber-Knutson et al. 2005"""
 
 
 def test_record_summary_snapshots():

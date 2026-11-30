@@ -40,9 +40,11 @@
         "bulk_modulus_law": "linear_temperature"
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 11.5],
-      "experimental_temperature_range_k": [300.0, 1000.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 11.5],
+        "temperature_k": [300.0, 1000.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "range_provenance": {
         "source_location": "Abstract; Experimental; Figure 2",
         "notes": "Marginal experimental coverage, not a fully sampled rectangle or phase boundary. The bcc-to-rhombohedral transitions discussed near 60-69 GPa are outside this experiment and do not extend its validity. Excludes oxidized/reacted material and initially stressed foil."

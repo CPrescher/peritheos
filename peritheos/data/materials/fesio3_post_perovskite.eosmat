@@ -31,12 +31,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-10.0, 150.0],
-        "temperature_k": [0.0, 0.0],
         "volume_ratio": [0.700886, 1.063137],
+        "pressure_basis": "theoretical",
         "notes": ["The range is the source's energy grid: eight pressures from -10 to 150 GPa."]
       },
-      "experimental_pressure_range_gpa": [-10.0, 150.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

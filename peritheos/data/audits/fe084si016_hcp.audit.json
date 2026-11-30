@@ -166,6 +166,11 @@
           "Tr": "300 K thermal-energy subtraction."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [46.46991151576709, 197.0644255148494],
+        "data_temperature_k": [1128.7150000000001, 2566.255],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged. BM3 is the source-preferred default; Vinet is a separately preserved published alternative. Do not extrapolate the fixed structure or thermal EOS across phase coexistence boundaries.",
         "superseded_on": "2026-11-16"
@@ -322,6 +327,11 @@
           "n": "One atom per fractional alloy formula; cell-to-formula normalization uses the explicit Z.",
           "Tr": "300 K thermal-energy subtraction."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [46.46991151576709, 197.0644255148494],
+        "data_temperature_k": [1128.7150000000001, 2566.255],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Diagnostic refits use unweighted pressure residuals; the source does not publish the numerical objective/weights or covariance. Published coefficients remain unchanged. BM3 is the source-preferred default; Vinet is a separately preserved published alternative. Do not extrapolate the fixed structure or thermal EOS across phase coexistence boundaries.",

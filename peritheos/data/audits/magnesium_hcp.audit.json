@@ -93,6 +93,11 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: 300 K EOS section; Vinet fit table for hcp and bcc Mg."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 61.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

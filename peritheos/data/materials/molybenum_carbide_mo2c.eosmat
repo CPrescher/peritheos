@@ -27,7 +27,9 @@
         "K0": {"value": 307.0, "error": 5.0},
         "K0_prime": {"value": 6.2, "error": 0.3}
       },
-      "experimental_pressure_range_gpa": [0.0, 46.0],
+      "validity": {
+        "pressure_gpa": [0.0, 46.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit to relative-volume (V/V0) X-ray data; the paper does not report V0 as a fitted coefficient. The stored V0 is computed from the sample's measured ambient hexagonal subcell, a = 3.0128(4) Å and c = 4.7357(9) Å, converted to the four-formula-unit orthorhombic cell, with its error propagated from the lattice-parameter errors.",
       "reference": {
@@ -67,7 +69,9 @@
           [-6.015520032543208, 0.42431292331192705]
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 45.499],
+      "validity": {
+        "pressure_gpa": [0.0, 45.499]
+      },
       "determination_method": "experimental",
       "record_kind": "refit",
       "notes": "Peritheos BM3 refit of the points digitized from Figure 2 of Haines et al. (2001), not a published parameter set. V0 is fixed at the measured ambient volume used for the source's V/V0 data; K0 and K0' are fitted with errors in both digitized pressure and relative volume.",

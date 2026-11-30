@@ -23,8 +23,9 @@
         "V0": {"value": 367.789, "error": 0.004},
         "K0": {"value": 73.46, "error": 0.27}
       },
-      "experimental_pressure_range_gpa": [0.0, 1.435],
-      "experimental_temperature_range_k": [298.0, 298.0],
+      "validity": {
+        "pressure_gpa": [0.0, 1.435]
+      },
       "determination_method": "experimental",
       "notes": "Second-order Birch-Murnaghan fit to room-temperature single-crystal measurements; K0' = 4 is implicit in BM2.",
       "reference": {

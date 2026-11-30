@@ -25,7 +25,9 @@
         "K0": {"value": 130.0, "error": 0.9},
         "K0_prime": {"value": 4.12, "error": 0.07}
       },
-      "experimental_pressure_range_gpa": [0.0, 48.0],
+      "validity": {
+        "pressure_gpa": [0.0, 48.0]
+      },
       "determination_method": "experimental",
       "notes": "Fit to single-crystal compression data in helium, with V0 fixed to its measured value.",
       "reference": {
@@ -74,8 +76,6 @@
         "pressure_gpa": [-0.04769169043700805, 13.692764824786556],
         "temperature_k": [300.0, 1958.0929053394116]
       },
-      "experimental_pressure_range_gpa": [-0.04769169043700805, 13.692764824786556],
-      "experimental_temperature_range_k": [304.03104831760197, 1958.0929053394116],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Recommended thermal option: full-precision coefficients of the author's deposited geotherm code (theta0 = 760 K), without published uncertainties; Table 2 bootstrap errors are not assigned to them. The Table 2 record uses a different theta0 and rounded values. Peritheos uses exact Debye quadrature, not the code's polynomial approximation; the negative lower pressure bound is near-ambient noise.",
@@ -126,8 +126,6 @@
         "pressure_gpa": [-0.04769169043700805, 13.692764824786556],
         "temperature_k": [300.0, 1958.0929053394116]
       },
-      "experimental_pressure_range_gpa": [-0.04769169043700805, 13.692764824786556],
-      "experimental_temperature_range_k": [304.03104831760197, 1958.0929053394116],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Final Table 2 coefficients, fixing theta0 = 768 K; the author's scripts use another value. No 2022 geotherm or olivine Cp reproduction is claimed; the paper uses a separate empirical ambient Cp in Equation (12). The material's ambient diffraction cell is from a different sample and differs from this V0; the negative lower pressure bound is near-ambient data noise, not a tensile stability claim.",

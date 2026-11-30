@@ -30,10 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 33.4],
+        "pressure_basis": "reported_exactly",
         "notes": ["The range spans only the two observations that define the EOS, not a continuous stability field."]
       },
-      "experimental_pressure_range_gpa": [0.0, 33.4],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "CaFe2O4-type run-2 product only, distinct from the higher-pressure CaTi2O4-type phase of runs 3 and 4. A one-point construction, not a multi-point fit: the only compressed volume is the in-situ run-2 observation after laser heating, and V0 was measured after recovery.",
@@ -79,10 +78,9 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0.0, 34.7]
+        "pressure_gpa": [0.0, 34.7],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 34.7],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Only three compressed states plus the recovered ambient state: do not infer a free K0', covariance or thermal coefficients.",
@@ -138,14 +136,12 @@
       "validity": {
         "pressure_gpa": [0.0001, 41.5],
         "temperature_k": [298.0, 2400.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Data: KMA 24.8-41.5 GPa, DAC 1.5-11.6 GPa at 300 K, and ambient HTXRD 298-836 K.",
           "Section 3.1 gives 28.7-41.5 GPa for the room-temperature KMA data, but Table 1 also has observations at 24.8 and 26.6 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 41.5],
-      "experimental_temperature_range_k": [298.0, 2400.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published thermal parameterization, with the 300 K BM3 coefficients fixed at the authors' first-stage estimates.",
@@ -197,14 +193,12 @@
       "validity": {
         "pressure_gpa": [0.0001, 41.5],
         "temperature_k": [298.0, 2400.0],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Data: KMA 24.8-41.5 GPa, DAC 1.5-11.6 GPa at 300 K, and ambient HTXRD 298-836 K.",
           "Section 3.1 gives 28.7-41.5 GPa for the room-temperature KMA data, but Table 1 also has observations at 24.8 and 26.6 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0001, 41.5],
-      "experimental_temperature_range_k": [298.0, 2400.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published thermal parameterization, with the 300 K BM3 coefficients fixed at the authors' first-stage estimates.",

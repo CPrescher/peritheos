@@ -117,6 +117,10 @@
           "equation": "Campbell and Heinz (1994), pages 11767-11768: third-order Eulerian finite-strain equation"
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [1.11, 32.3],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Room-temperature third-order Birch-Murnaghan fit to all 24 RbCl-B2 compression observations in Table 1. Campbell and Heinz fixed the non-quenchable phase's hypothetical zero-pressure density at rho02=3.3068(10) Mg/m^3 and report K0=17.9(10) GPa and K0'=5.23(29). Peritheos converts that density to the one-formula-unit reference volume using M(RbCl)=120.9208 g/mol; its uncertainty is propagated from the reported density error.",
         "superseded_on": "2026-11-16"
@@ -410,6 +414,10 @@
           "n": "Eq. (7): two atoms per formula unit. Z=1, so two atoms per conventional Pm-3m cell.",
           "Tr": "Main text section 3 and Eqs. (2),(6): 300 K."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.54, 26.05],
+        "data_temperature_k": [300.0, 1800.0]
       },
       "superseded_record_text": {
         "label": "Farla et al. (2025), RbCl-B2 BM3-MGD, CsCl pressures (case 1)",

@@ -93,6 +93,11 @@
           "parameters": "Experimental fit: V0=49.18(5) A3, K0=211(3) GPa, K0'=4 fixed.",
           "fit_selection": "Sixteen Table 1 rows from 9.0 to 37.8 GPa; the 6.2 GPa point was excluded because partial amorphization starts below 9 GPa."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [9.0, 37.8],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
       }
     },
     "srsio3_cubic_xiao_2013_gga_bm2_2": {
@@ -139,6 +144,11 @@
           "equation": "Same printed Birch-Murnaghan convention used for calculated P-V results.",
           "parameters": "Static-GGA cubic fit: V0=49.97(1) A3, K0=207.7(4) GPa, K0'=4 fixed."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 40.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

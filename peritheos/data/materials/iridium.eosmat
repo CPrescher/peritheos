@@ -34,8 +34,10 @@
           "n": {"value": 1.0, "fixed": true}
         }
       },
-      "experimental_pressure_range_gpa": [0.0, 101.0],
-      "experimental_temperature_range_k": [300.0, 5600.0],
+      "validity": {
+        "pressure_gpa": [0.0, 101.0],
+        "temperature_k": [300.0, 5600.0]
+      },
       "determination_method": "experimental",
       "notes": "BM3 300 K reference isotherm plus Holland-Powell thermal pressure. The 300 K data are from Monteseguro et al. (2019); the thermal part rests on the present resistive- and laser-heating experiments, with temperatures the arithmetic mean of upstream and downstream pyrometry. fcc Ir remained stable to 101 GPa and 5600 K in these experiments.",
       "fit_datasets": ["iridium_anzellini_2025_tables_s1_s3_pvt", "iridium_anzellini_2025_figure4_300k_830k_vector_digitized"],

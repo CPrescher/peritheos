@@ -31,10 +31,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [13.0, 131.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [13.0, 131.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, reduced with the Mao-1986 ruby scale. The fit also includes earlier Kuznetsov et al. hcp data on the Brown NaCl scale; the paper does not state the subset, weights or scale treatment used. The Dorogokupets-2007-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -71,10 +69,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [13.0, 131.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [13.0, 131.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, reduced with the Dorogokupets-2007 ruby scale. The fit also includes earlier Kuznetsov et al. hcp data on the Brown NaCl scale; the paper does not state the subset, weights or scale treatment used. The Mao-1986-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -110,15 +106,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [12.0, 40.0],
-        "temperature_k": [296.0, 296.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "296 K slice of a P-V-T model fitted to experiments extending to 40 GPa and 800 K.",
           "At room temperature transformation begins near 12 GPa and fcc-hcp coexistence persists to about 20 GPa; this is not a sharp equilibrium stability boundary."
         ]
       },
-      "experimental_pressure_range_gpa": [12.0, 40.0],
-      "experimental_temperature_range_k": [296.0, 296.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Published 296 K isotherm of the source's temperature-dependent hcp BM3 model; the full P-V-T surface is outside the current thermal schema.",

@@ -168,6 +168,13 @@
           "temperature_ref": "Abstract and experimental description: pressure-volume observations at 300 K."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [12.0, 106.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "label": "Shieh et al. (2006), preferred second-order Eulerian finite-strain fit",
         "notes": null,
@@ -327,6 +334,13 @@
           "K0": "Results: 198(5) GPa.",
           "K0_prime": "Results: fixed at 4.4.",
           "uncertainties": "Results states that parenthetical values are one-sigma uncertainties."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [12.0, 106.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {

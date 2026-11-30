@@ -156,6 +156,10 @@
           "K0_prime": "Noguchi et al. (1999), abstract and shock-reduced 300 K BM3 curve; independently checked by the executable Debye Mie-Gruneisen reduction documented in scientific_validation.independent_refit."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 147.6],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "The reference volume and uncertainty are calculated from the reported pseudo-cubic a0 = 4.177(1) A for the Z=3 rhombohedral hexagonal cell. The paper reports the BM3 isothermal parameters K0 = 191 GPa and K0' = 3.9 without parameter uncertainties; its quoted K0'' = -0.03 GPa^-1 is the value implied by that third-order fit, not an independent BM4 coefficient. The primary reduction uses a 300 K Debye Mie-Gruneisen correction with theta0=390 K, gamma0=1.38, gamma/V constant (the q=1 integrated-Gruneisen law), two atoms per NiO formula unit, and the source Us=5.36+1.19up relation. The shock table must never be fitted directly as an isotherm.",
         "superseded_on": "2026-11-16"
@@ -289,6 +293,14 @@
             "audit_date": "2026-09-04",
             "result": "Peritheos 0.6.0 native fit reproduced the stored coefficients and covariance."
           }
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [17.7, 147.6],
+        "data_temperature_k": [298.15, 298.15],
+        "pressure_basis": "reported_exactly",
+        "legacy_validity": {
+          "temperature_k": [298.15, 298.15]
         }
       },
       "superseded_record_text": {

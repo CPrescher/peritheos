@@ -28,7 +28,9 @@
         "K0": {"value": 191.0, "error": null},
         "K0_prime": {"value": 3.9, "error": null}
       },
-      "experimental_pressure_range_gpa": [0.0, 147.6],
+      "validity": {
+        "pressure_gpa": [0.0, 147.6]
+      },
       "determination_method": "experimental",
       "notes": "BM3 isotherm reduced from shock data with a 300 K Mie-Grüneisen-Debye correction (q = 1 integrated-Grüneisen law, two atoms per NiO formula unit); do not fit the shock table directly as an isotherm. V0 is stored for the Z = 3 rhombohedral hexagonal cell. The quoted K0'' = -0.03 GPa⁻¹ is implied by the third-order fit, not an independent BM4 coefficient.",
       "fit_datasets": ["nickel_oxide_noguchi_1999_table1_shock"],
@@ -72,16 +74,12 @@
       },
       "validity": {
         "pressure_gpa": [17.1, 147.7],
-        "temperature_k": [298.15, 298.15],
         "volume_ratio": [0.6984, 0.9267],
         "notes": [
           "The pressure bounds are the fitted line at the observed particle-velocity extremes; the measured pressure extrema are 17.7-147.6 GPa.",
           "The temperature bounds describe the normalized precursor state, not a constant-temperature shock path."
         ]
       },
-      "experimental_pressure_range_gpa": [17.7, 147.6],
-      "experimental_temperature_range_k": [298.15, 298.15],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "derived",
       "notes": "Principal Hugoniot of the untransformed rhombohedral B1 branch only; not the paper's separate 300 K Mie-Grüneisen-reduced isotherm or a general P(V,T) EOS. V0 is computed from rho0 and has no separate error.",

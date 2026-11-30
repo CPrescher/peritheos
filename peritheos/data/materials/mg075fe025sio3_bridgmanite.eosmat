@@ -30,12 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 136.0],
-        "temperature_k": [0.0, 0.0],
+        "pressure_basis": "theoretical",
         "notes": ["Static ordered-composition GGA branch over the lower-mantle pressure range discussed by the source."]
       },
-      "experimental_pressure_range_gpa": [0.0, 136.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {
@@ -74,14 +71,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 140.0],
-        "temperature_k": [0.0, 0.0],
+        "pressure_basis": "theoretical",
         "notes": [
           "The source finds high-spin Fe2+ stable over the studied mantle pressures; this is the static branch, without the separate quasiharmonic temperature correction."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "reference": {

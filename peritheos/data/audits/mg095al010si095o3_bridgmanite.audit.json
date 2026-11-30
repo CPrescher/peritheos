@@ -192,6 +192,13 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.37, 39.97],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Preferred second-order Birch-Murnaghan fit. K0_prime=4 is intrinsic to BM2, so V0 and K0 are the only free EOS parameters and fixed_parameters is empty. The one-sigma covariance is reconstructed transparently from the published marginal errors and correlation.",
         "validity_notes": [
@@ -401,6 +408,13 @@
             "doi": "10.1007/BF00308114"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.37, 39.97],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Third-order Birch-Murnaghan alternative with V0, K0, and K0_prime all fitted. Its derivative is statistically indistinguishable from 4 and the paper therefore favors the BM2 representation.",

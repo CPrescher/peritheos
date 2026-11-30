@@ -30,12 +30,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0001, 44.0],
-        "temperature_k": [293.0, 293.0],
-        "volume_ratio": [0.846027846, 0.9991809992]
+        "volume_ratio": [0.846027846, 0.9991809992],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0001, 44.0],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Fitted with the EosFit7c program. The source gives only room temperature; 293 K is the temperature of its companion CIF measurement, and no row-wise temperatures are published.",

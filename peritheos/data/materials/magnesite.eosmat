@@ -27,7 +27,9 @@
         "K0": {"value": 117.0, "error": 3.0},
         "K0_prime": {"value": 2.3, "error": 0.7}
       },
-      "experimental_pressure_range_gpa": [0.0, 7.0],
+      "validity": {
+        "pressure_gpa": [0.0, 7.0]
+      },
       "determination_method": "experimental",
       "notes": "Room-temperature BM3 fit to single-crystal data, with all three parameters free. The paper also gives a BM2 fit (K0 = 111 ± 1 GPa), which is not this record.",
       "reference": {
@@ -60,8 +62,10 @@
         "K0_prime": {"value": 4.28, "error": 0.01}
       },
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [-2.41596, 207.419],
-      "pressure_range_status": "theoretical",
+      "validity": {
+        "pressure_gpa": [-2.41596, 207.419],
+        "pressure_basis": "theoretical"
+      },
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static-lattice GGA pseudopotential BM3 fit to nine relaxed volumes of the 30-atom (Z = 6) cell, with no vibrational contribution, so the reference temperature is 0 K. Table 1 labels its volumes and energies per formula unit, but they are per 30-atom cell. No discontinuity was found in the calculated range, but reconstructive transitions with an energy barrier are not ruled out.",
@@ -117,8 +121,6 @@
           "Rhombohedral R-3c magnesite only. Measurements showing the high-temperature transformation to magnesite-II were not used in the fit."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 119.5],
-      "experimental_temperature_range_k": [300.0, 2200.0],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The preferred thermal EOS of Table 1: 300 K BM3 reference isotherm + quasi-harmonic Mie-Grüneisen-Debye thermal pressure. The paper's high-temperature BM3 fit with alpha0, alpha1 and dK/dT is not represented. The authors describe the MGD model as more reliable for extrapolation.",

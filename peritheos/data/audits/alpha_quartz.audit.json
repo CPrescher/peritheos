@@ -109,6 +109,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Primary abstract; third-order Birch-Murnaghan fit."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 8.9],
+        "data_temperature_k": [298.0, 298.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Third-order Birch-Murnaghan fit to 22 single-crystal measurements from ambient pressure to 8.9 GPa at room temperature. The range describes the fitted data, not the alpha-quartz stability field.",
         "superseded_on": "2026-11-16"
@@ -169,6 +174,13 @@
           "equation": "Equations of States section: Vinet fits to thermal Helmholtz-free-energy isotherms.",
           "parameters": "Table 1, quartz QMC column.",
           "volume_conversion": "254(2) bohr3 per SiO2 multiplied by (0.529177210903 A/bohr)^3 and Z=3."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 40.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {

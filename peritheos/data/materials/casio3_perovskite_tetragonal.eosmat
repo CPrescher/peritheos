@@ -30,13 +30,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [19.7, 45.8],
-        "temperature_k": [300.0, 300.0],
         "notes": [
           "Measured after laser annealing and temperature quench; the paper does not establish this tetragonal structure as the high-temperature phase."
         ]
       },
-      "experimental_pressure_range_gpa": [19.7, 45.8],
-      "experimental_temperature_range_k": [300.0, 300.0],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Volumes are per the source's P4/mmm pseudocell (Z = 1); the phase is identified only as tetragonal because P4/mmm and I4/mmm refinements gave nearly identical residuals. V0 is an adopted zero-pressure extrapolation, since this phase is not recovered at ambient conditions. The 19.7 GPa refinement is cubic.",

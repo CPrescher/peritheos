@@ -26,7 +26,9 @@
         "K0": {"value": 218.0, "error": 2.0},
         "K0_prime": {"value": 7.0, "error": null, "fixed": true}
       },
-      "experimental_pressure_range_gpa": [0.0, 4.96],
+      "validity": {
+        "pressure_gpa": [0.0, 4.96]
+      },
       "determination_method": "experimental",
       "notes": "BM3 representation at 20 °C with K0' fixed at 7. V0 is calculated from the Table 3 ambient a0 and c0.",
       "reference": {

@@ -54,6 +54,13 @@
           "method": "Spin-polarized GGA-PAW first-principles molecular dynamics in the NVT ensemble."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 140.0],
+        "data_temperature_k": [3000.0, 3000.0],
+        "legacy_validity": {
+          "temperature_k": [3000.0, 3000.0]
+        }
+      },
       "superseded_record_text": {
         "notes": null,
         "validity_notes": [

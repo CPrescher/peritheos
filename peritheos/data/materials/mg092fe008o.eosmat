@@ -30,10 +30,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0, 40],
-        "temperature_k": [300, 300],
         "notes": ["The source gives the spin transition as a 40-60 GPa interval, not a fitted midpoint with an uncertainty."]
       },
-      "experimental_temperature_range_k": [300, 300],
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Pure high-spin reference branch; not the measured mixed-spin curve between 40 and 60 GPa.",

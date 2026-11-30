@@ -25,7 +25,9 @@
         "K0": {"value": 194.7, "error": 4.8},
         "K0_prime": {"value": 3.4, "error": 0.1}
       },
-      "experimental_pressure_range_gpa": [0.0, 174.23],
+      "validity": {
+        "pressure_gpa": [0.0, 174.23]
+      },
       "determination_method": "experimental",
       "notes": "Ambient-temperature BM3 fit to bcc tantalum. Published V0 = 10.865 cm³/mol (fixed); stored per conventional two-atom cell.",
       "reference": {
@@ -57,7 +59,9 @@
         "K0": {"value": 195.2, "error": 0.4},
         "K0_prime": {"value": 3.62, "error": 0.02}
       },
-      "experimental_pressure_range_gpa": [0.0, 140.0],
+      "validity": {
+        "pressure_gpa": [0.0, 140.0]
+      },
       "determination_method": "experimental",
       "notes": "Table II fit to the DAC-1 data, with pressures referenced to Cu. The DAC-2 data were excluded.",
       "reference": {
@@ -112,7 +116,6 @@
           "n": {"value": 1.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations.",
       "reference": {
@@ -149,10 +152,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 90.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 90.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The Mao-1986 and Dorogokupets-2007 ruby-scale records are alternative reductions of the same data, not independent experiments.",
@@ -189,10 +190,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 90.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 90.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The Mao-1986 and Dorogokupets-2007 ruby-scale records are alternative reductions of the same data, not independent experiments.",
@@ -230,10 +229,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 90.0],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 90.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Static 298 K synchrotron X-ray compression fit to all Table I observations for this metal, with V0 fixed from the authors' 0-5 GPa determination. The classical (Mao ruby) and revised ruby-scale records are alternative pressure reductions of the same diffraction observations, not independent experiments.",
@@ -269,10 +266,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 93.6],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 93.6],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Static 298 K synchrotron X-ray compression fit to all Table I observations for this metal. V0 is fixed from the authors' 0-5 GPa determination, and K0 is printed as fixed (bold) in Table II. The classical (Mao ruby) and revised ruby-scale records are alternative pressure reductions of the same diffraction observations, not independent experiments.",

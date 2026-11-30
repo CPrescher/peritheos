@@ -28,9 +28,10 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [0.0, 30.0],
-      "experimental_temperature_range_k": [298.0, 298.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [0.0, 30.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "BM2 stored as an algebraically identical BM3 with K0' = 4 fixed. K0 is fitted to the Fe10 data only; the authors apply the same compression curve to all three compositions, each with its own ambient V0.",

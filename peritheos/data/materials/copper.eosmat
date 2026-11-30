@@ -27,8 +27,10 @@
         "K_infinity_prime": {"value": 2, "error": 0.002}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0, 1200],
-      "pressure_range_status": "reference_parameterization",
+      "validity": {
+        "pressure_gpa": [0, 1200],
+        "pressure_basis": "reference_parameterization"
+      },
       "determination_method": "experimental",
       "notes": "Generalized Rydberg-Stacey pressure scale from Table 2 of the paper. V0 and K0 are fixed (the source takes most ambient V0 and K0 values from cited primary measurements) and K0' is fitted to the internally consistent compression network; for Cu, unlike the other markers, K∞' is not fixed at 5/3. Parameter covariance and the confidence convention for printed errors are not reported.",
       "reference": {
@@ -76,10 +78,8 @@
       "parameter_error_confidence": 0.95,
       "validity": {
         "pressure_gpa": [0.0, 153.0],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 153.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "notes": "Static 298 K Vinet fit to all Table I observations, with pressures on the revised ruby scale (P'_R). V0 was fixed by the authors; the published atomic V0 is stored per conventional cell.",
       "reference": {
@@ -134,7 +134,6 @@
           "n": {"value": 1.0, "error": null, "fixed": true}
         }
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "notes": "Self-consistent pressure-scale fit of Sokolova et al. (2013), fitted jointly to shock-wave, ultrasonic, X-ray diffraction, dilatometric and thermochemical data: reference volume and composition inputs from Table 1, Holzapfel and thermal coefficients from Table 4. Sokolova et al. (2016) supplies the spreadsheet implementation, reference-temperature convention and corrected equations.",
       "reference": {
@@ -171,10 +170,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 155.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 155.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Mao et al. (1986) ruby scale. The Dorogokupets (2007) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -211,10 +208,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 155.0],
-        "temperature_k": [300.0, 300.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 155.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon, with pressures on the Dorogokupets (2007) ruby scale. The Mao et al. (1986) ruby-scale record is an alternative reduction of the same data, not an independent experiment.",
@@ -252,10 +247,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 144.3],
-        "temperature_k": [298.0, 298.0]
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 144.3],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Static 298 K synchrotron X-ray compression fit to all Table I observations, with pressures on the classical Mao ruby scale. V0 was fixed from the authors' 0-5 GPa determination. The revised-scale record is an alternative reduction of the same observations, not an independent experiment.",
@@ -298,7 +291,6 @@
           "No pressure range is stored: ramp data reach 2.30 TPa and fcc diffraction 1.15 TPa, but neither is the published 298 K fit interval."
         ]
       },
-      "pressure_range_status": "reference_parameterization",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Central 298 K isotherm of Table I, in the third-order Vinet form of Equation (2) of Supplement S4; Table I and S4 specify 298 K, the main text says 300 K. V0 is computed from the prescribed rho0 = 8.939 g/cm³ (no uncertainty given) for four atoms per fcc cell. The upper and lower Table I rows are separate envelope fits, not coefficient errors.",

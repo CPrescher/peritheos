@@ -41,11 +41,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [30.0, 111.0],
-        "temperature_k": [300.0, 2569.0]
+        "temperature_k": [300.0, 2569.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [30.0, 111.0],
-      "experimental_temperature_range_k": [300.0, 2569.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Effective EOS of the Ca-perovskite coexisting in KLB-1 pyrolite. Its high-temperature diffraction is cubic.",

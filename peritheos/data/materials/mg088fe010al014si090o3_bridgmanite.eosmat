@@ -31,15 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [4.2, 64.6],
-        "temperature_k": [293.0, 293.0],
         "volume_ratio": [0.83179737564845, 0.98687824229479],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Neon becomes increasingly nonhydrostatic above 15 GPa; the article reports no volume discontinuity through 64.6 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [4.2, 64.6],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Eulerian BM2 fit at 293 K, co-reported with the BM3 fit; neither is designated preferred.",
@@ -87,15 +84,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [4.2, 64.6],
-        "temperature_k": [293.0, 293.0],
         "volume_ratio": [0.82780612244897, 0.98214285714287],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "Neon becomes increasingly nonhydrostatic above 15 GPa; the article reports no volume discontinuity through 64.6 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [4.2, 64.6],
-      "experimental_temperature_range_k": [293.0, 293.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Eulerian BM3 fit at 293 K, co-reported with the BM2 fit; neither is designated preferred.",
@@ -142,12 +136,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 72.6],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.82308396946565, 1.0]
+        "volume_ratio": [0.82308396946565, 1.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 72.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "V0 is fixed at the measured ambient cell volume (Text S1). The 0.01 Å³ printed with it in Table S2 is the uncertainty of that ambient observation, not a fitted parameter error.",
@@ -190,12 +181,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 72.6],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.82308396946565, 1.0]
+        "volume_ratio": [0.82308396946565, 1.0],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [0.0, 72.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "fit_datasets": ["mg088fe010al014si090o3_bridgmanite_fu_2023_table_s2_pv"],

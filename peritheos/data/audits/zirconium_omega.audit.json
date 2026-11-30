@@ -100,6 +100,11 @@
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Vinet formulation; Table I, beta row; Table II, alpha and omega rows."
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 33.0],
+        "data_temperature_k": [300.0, 300.0],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "The fit constrained V0 to the independently measured decompression value 23.05(3) A^3/atom; volume and uncertainty are tripled for the conventional Z=3 cell.",
         "superseded_on": "2026-11-16"

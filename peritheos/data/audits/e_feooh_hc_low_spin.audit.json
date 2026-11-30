@@ -211,6 +211,13 @@
           "fit_statistic": null
         }
       },
+      "range_evidence": {
+        "data_pressure_gpa": [30.0, 140.0],
+        "data_temperature_k": [0.0, 0.0],
+        "legacy_validity": {
+          "temperature_k": [0.0, 0.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "This record represents only the volumetric BM3 fit for the hydrogen-centered low-spin ferromagnetic Pnnm branch. The paper's self-consistent Hubbard U changes with pressure; it is part of the computational protocol, not an EOS coefficient. Table 3 elastic moduli and velocities come from stress-strain elastic tensors and Voigt-Reuss-Hill averaging and are not substituted for the volumetric K0 or K0'. All three BM3 parameters were fitted. Published parameter errors are retained, but their confidence level and covariance are unavailable.",
         "validity_notes": [

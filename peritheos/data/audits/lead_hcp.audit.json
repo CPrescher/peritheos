@@ -121,6 +121,12 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [13.0, 131.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
         "validity_notes": ["Published fit/data envelope, not a phase-stability or extrapolation guarantee."],
@@ -241,6 +247,12 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [13.0, 131.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
         "validity_notes": ["Published fit/data envelope, not a phase-stability or extrapolation guarantee."],
@@ -336,6 +348,13 @@
             "doi": "10.1016/S0038-1098(02)00112-6"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [12.0, 40.0],
+        "data_temperature_k": [296.0, 296.0],
+        "legacy_validity": {
+          "temperature_k": [296.0, 296.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Published 296 K isotherm of the source's temperature-dependent hcp BM3 model. The full polynomial P-V-T surface is executable in scripts/audit_fortes_2019_fcc_pb.py but is outside the current thermal schema. This is a source-published parameterization, not a Peritheos refit.",

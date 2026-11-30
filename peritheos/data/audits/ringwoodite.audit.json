@@ -104,6 +104,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: 300 K fit reported in the article; EOS table and P-V-T discussion."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 30.0],
+        "legacy_validity": {"created": true}
       }
     }
   }

@@ -39,9 +39,11 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [4.7, 115.0],
-      "experimental_temperature_range_k": [300.0, 1000.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [4.7, 115.0],
+        "temperature_k": [300.0, 1000.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Cold BM3 branch with the single Table 1 Mie-Grüneisen-Debye parameter set that the paper gives for both cold equations, relative to 300 K. The 300 K fit combined Finger (1981), Hemley (1989, recalculated to the Dewaele 2004 ruby scale) and new Fei Pt- and Au-scale data. The 2000 K curve is a calculated extrapolation, and recalculated data endpoints can lie slightly above the reported maximum of about 115 GPa.",
       "fit_datasets": [
@@ -121,9 +123,11 @@
       },
       "parameter_error_confidence": null,
       "parameter_covariance": null,
-      "experimental_pressure_range_gpa": [4.7, 115.0],
-      "experimental_temperature_range_k": [300.0, 1000.0],
-      "pressure_range_status": "reported_qualitatively",
+      "validity": {
+        "pressure_gpa": [4.7, 115.0],
+        "temperature_k": [300.0, 1000.0],
+        "pressure_basis": "reported_qualitatively"
+      },
       "determination_method": "experimental",
       "notes": "Cold Vinet branch with the single Table 1 Mie-Grüneisen-Debye parameter set that the paper gives for both cold equations, relative to 300 K. The 300 K fit combined Finger (1981), Hemley (1989, recalculated to the Dewaele 2004 ruby scale) and new Fei Pt- and Au-scale data. The 2000 K curve is a calculated extrapolation, and recalculated data endpoints can lie slightly above the reported maximum of about 115 GPa.",
       "fit_datasets": [
@@ -190,8 +194,10 @@
         "K0": {"value": 1.7277462566083195, "error": 0.22322191999036312},
         "K0_prime": {"value": 6.972110967032526, "error": 0.5439133435530098}
       },
-      "experimental_pressure_range_gpa": [10.0, 110.4],
-      "pressure_range_status": "reported_exactly",
+      "validity": {
+        "pressure_gpa": [10.0, 110.4],
+        "pressure_basis": "reported_exactly"
+      },
       "determination_method": "experimental",
       "notes": "Peritheos errors-in-variables BM3 refit of the 21 raw 300 K observations in Table I, with the tabulated Mao ruby pressures and lattice-parameter uncertainties. V0 is fixed to the paper's low-temperature 13.394 cm³/mol, converted to the four-atom fcc cell. Not the paper's thermally reduced 0 K fit, which also used the Finger et al. low-pressure data and gave K0 = 1.097 GPa and K0' = 9.23(3).",
       "reference": {

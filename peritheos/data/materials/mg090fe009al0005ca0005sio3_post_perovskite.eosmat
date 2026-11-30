@@ -30,13 +30,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [12.0, 106.0],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.755039, 0.950539],
+        "pressure_basis": "reported_exactly",
         "notes": ["The range is the measured metastable decompression envelope."]
       },
-      "experimental_pressure_range_gpa": [12.0, 106.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors fixed K0' = 4 because the long extrapolation from the measured range to zero pressure makes V0 and K0 strongly correlated.",
@@ -85,12 +82,9 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [12.0, 106.0],
-        "temperature_k": [300.0, 300.0],
-        "volume_ratio": [0.749133, 0.943057]
+        "volume_ratio": [0.749133, 0.943057],
+        "pressure_basis": "reported_exactly"
       },
-      "experimental_pressure_range_gpa": [12.0, 106.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "Nonpreferred parameter-trade-off sensitivity fit reported by the authors; the preferred fit is the BM2 record.",

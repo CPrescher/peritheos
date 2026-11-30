@@ -31,15 +31,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 41.0],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.767993, 1.002622],
+        "pressure_basis": "reported_exactly",
         "notes": [
           "The 3.65 Å phase is expected to form from the 10 Å phase near 9-10 GPa; below that pressure it was retained metastably."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 41.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' preferred fit. The K0' error is from Table 2; the abstract gives 0.1.",
@@ -90,13 +87,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 41.0],
-        "temperature_k": [300.0, 300.0],
         "volume_ratio": [0.767993, 1.002622],
+        "pressure_basis": "reported_exactly",
         "notes": ["Do not extrapolate K0'' outside the measured compression range."]
       },
-      "experimental_pressure_range_gpa": [0.0, 41.0],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "BM4 sensitivity fit to the same data as the preferred BM3 record; not the paper's preferred EOS. K0, K0' and K0'' are strongly correlated; the source gives no covariance.",
@@ -138,14 +132,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [-8.0, 115.0],
-        "temperature_k": [0.0, 0.0],
         "volume_ratio": [0.594001, 1.138501],
+        "pressure_basis": "theoretical",
         "notes": [
           "The energy-volume grid is not tabulated; the bounds conservatively follow the calculation markers of Figure 3a."
         ]
       },
-      "experimental_pressure_range_gpa": [-8.0, 115.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Static PAW-GGA model-crystal curve, not an experimental ambient-temperature fit.",

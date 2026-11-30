@@ -28,8 +28,9 @@
         "K0_prime": {"value": 3.57, "error": 0.09}
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 33.01],
-      "experimental_temperature_range_k": [300.0, 300.0],
+      "validity": {
+        "pressure_gpa": [0.0, 33.01]
+      },
       "range_provenance": "Extrema of all 27 Table 2 rows at 300 K. The full P-V-T experiment reaches 1673 K, but this record represents only the 300 K isotherm.",
       "determination_method": "experimental",
       "record_kind": "published",
@@ -116,8 +117,10 @@
           ]
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 33.01],
-      "experimental_temperature_range_k": [300.0, 1673.0],
+      "validity": {
+        "pressure_gpa": [0.0, 33.01],
+        "temperature_k": [300.0, 1673.0]
+      },
       "range_provenance": "Marginal extrema of the 111 fitted Table 2 observations, not a rectangular phase-stability or independent predictive-validation domain.",
       "determination_method": "experimental",
       "record_kind": "refit",
@@ -167,8 +170,10 @@
         "reference_volume_law": "integrated_expansivity"
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [0.0, 33.01],
-      "experimental_temperature_range_k": [300.0, 1673.0],
+      "validity": {
+        "pressure_gpa": [0.0, 33.01],
+        "temperature_k": [300.0, 1673.0]
+      },
       "range_provenance": "Extrema of all 111 Table 2 rows, not a rectangular phase-stability domain.",
       "determination_method": "experimental",
       "record_kind": "published",

@@ -30,11 +30,8 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 100.0],
-        "temperature_k": [0.0, 0.0]
+        "pressure_basis": "theoretical"
       },
-      "experimental_pressure_range_gpa": [0.0, 100.0],
-      "experimental_temperature_range_k": [0.0, 0.0],
-      "pressure_range_status": "theoretical",
       "determination_method": "theoretical",
       "record_kind": "published",
       "notes": "Ordered P2/m model-1 branch. The metastable symmetric-hydrogen-bond extension plotted in the source is not an independently fitted EOS.",

@@ -44,11 +44,9 @@
       "validity": {
         "pressure_gpa": [0.0, 47.0],
         "temperature_k": [300.0, 1100.0],
+        "pressure_basis": "reported_exactly",
         "notes": ["High-spin B1 branch only. The authors exclude observations at and above about 47 GPa from the fit."]
       },
-      "experimental_pressure_range_gpa": [0.0, 47.0],
-      "experimental_temperature_range_k": [300.0, 1100.0],
-      "pressure_range_status": "reported_exactly",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The thermal term is the source's reference-subtracted increment from 300 K, not absolute Debye pressure.",
@@ -95,14 +93,10 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 50.0],
-        "temperature_k": [300.0, 300.0],
         "notes": [
           "The source places the 300 K mixed-spin interval at 50-75 GPa. Do not extend this branch through or above that interval."
         ]
       },
-      "experimental_pressure_range_gpa": [0.0, 48.4],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' 300 K high-spin reference branch, not the continuous spin-crossover model. The corrected source calls the fit third-order Birch-Murnaghan. With K0' fixed at 4 it is identical to BM2.",
@@ -152,15 +146,12 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [76.1, 129.6],
-        "temperature_k": [300.0, 300.0],
+        "pressure_basis": "reported_qualitatively",
         "notes": [
           "V0 is an ambient-pressure extrapolation for the low-spin state, not an observable ambient low-spin cell volume.",
           "Do not apply this branch below the first post-crossover observation at 76.1 GPa."
         ]
       },
-      "experimental_pressure_range_gpa": [76.1, 129.6],
-      "experimental_temperature_range_k": [300.0, 300.0],
-      "pressure_range_status": "reported_qualitatively",
       "determination_method": "experimental",
       "record_kind": "published",
       "notes": "The authors' 300 K low-spin reference branch, not the continuous spin-crossover model. The corrected source calls the fit third-order Birch-Murnaghan. With K0' fixed at 4 it is identical to BM2.",
@@ -208,7 +199,6 @@
       },
       "validity": {
         "pressure_gpa": [0, 52],
-        "temperature_k": [1160, 1160],
         "notes": ["The upper bound is the source's transition midpoint."]
       },
       "determination_method": "theoretical",
@@ -247,7 +237,6 @@
       },
       "validity": {
         "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300],
         "notes": ["Not for the mixed-spin region around the 62.6 GPa transition midpoint (20-80% width 15.9 GPa)."]
       },
       "determination_method": "experimental",
@@ -292,7 +281,6 @@
       },
       "validity": {
         "pressure_gpa": [0, 140],
-        "temperature_k": [300, 300],
         "notes": ["Not for the mixed-spin region around the 62.6 GPa transition midpoint (20-80% width 15.9 GPa)."]
       },
       "determination_method": "experimental",

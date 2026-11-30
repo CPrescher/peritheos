@@ -39,8 +39,10 @@
         "notes": "theta = theta0*(V/V0)^(-gamma(V)) with gamma = gamma0*(V/V0)^q. No explicit electronic or anharmonic pressure."
       },
       "parameter_error_confidence": null,
-      "experimental_pressure_range_gpa": [3.9954833425198, 27.0],
-      "experimental_temperature_range_k": [873.0, 2160.0],
+      "validity": {
+        "pressure_gpa": [3.9954833425198, 27.0],
+        "temperature_k": [873.0, 2160.0]
+      },
       "range_provenance": {
         "source_location": "Tables S2-S3; Seagle (2008) Table 1 and subsolidus supplement for Fe/FeO",
         "notes": "Marginal experimental coverage, not a rectangular phase-stability field. Fe/FeO upper bounds include earlier Seagle approximate isobars; new-study-only bounds and selected-row extrema are in the reproduction JSON. fcc Fe and stoichiometric B1 FeO must remain within their source phase/composition fields. The 295 K reference is an extrapolation. NiO is a source cubic-average B1 model across unresolved magnetic distortion."

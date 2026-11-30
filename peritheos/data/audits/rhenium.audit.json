@@ -97,6 +97,10 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0, 431],
+        "legacy_validity": {"created": true}
+      },
       "superseded_record_text": {
         "notes": "Table 2 source parameterization. The source fixes most ambient V0 and K0 values from cited primary measurements, fits K0_prime to the internally consistent compression network, and fixes K_infinity_prime=5/3 except for Cu. Table S9 is derived output and is used only as an exact curve checkpoint. Parameter covariance and the confidence convention for printed ± values are not reported.",
         "superseded_on": "2026-11-16"
@@ -243,6 +247,10 @@
         "parameter_provenance": {
           "determination_method": "Measurements or their experimental reduction determine this EOS; source: Equation 6; Table III, measured pressures and lattice parameters; Table IV, 300 K Vinet fit; Figure 3."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 144.0],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "notes": "Quasi-hydrostatic powder-XRD fit in helium to 144 GPa. The published molar V0=8.8726 cm^3/mol is converted to 14.7333 A^3/atom and multiplied by two atoms in the conventional hcp cell.",
@@ -417,6 +425,12 @@
             "doi": "10.3390/min9110684"
           }
         ]
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 144.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
       },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
@@ -593,6 +607,12 @@
           }
         ]
       },
+      "range_evidence": {
+        "data_pressure_gpa": [0.0, 144.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
+        }
+      },
       "superseded_record_text": {
         "notes": "Vinet fit to static diamond-anvil-cell X-ray compression data in helium or neon. The two records preserve the published Mao-1986 and Dorogokupets-2007 ruby-scale sensitivity; they are alternative reductions of the same data, not independent experiments.",
         "validity_notes": ["Published fit/data envelope, not a phase-stability or extrapolation guarantee."],
@@ -710,6 +730,12 @@
           "K0": "Same paragraph: 358(10) GPa, fitted.",
           "K0_prime": "Same paragraph: 4.8(2), fitted.",
           "temperature_ref": "Ambient-temperature DAC experiment; 300 K is the catalog room-temperature convention, not a measured value."
+        }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [130.0, 310.0],
+        "legacy_validity": {
+          "temperature_k": [300.0, 300.0]
         }
       },
       "superseded_record_text": {
@@ -835,6 +861,11 @@
           "Tr": "Equations (3)-(6): 300 K.",
           "equation": "Equation (6): BM3 plus [alpha*KT+(dKT/dT)_V ln(Va/V)](T-300)."
         }
+      },
+      "range_evidence": {
+        "data_pressure_gpa": [6.41, 8.47],
+        "data_temperature_k": [1380.3, 1914.5],
+        "legacy_validity": {"created": true}
       },
       "superseded_record_text": {
         "label": "Zha et al. (2004), Table III BM3 plus logarithmic thermal pressure",
