@@ -527,10 +527,12 @@ Agreement with another software library is not sufficient for
 
 Bundled records additionally carry `audit_date`, a `primary_source_check`
 object with DOI/URL and equation-table-page locations, and either
-`verified_fields` or `unresolved`. These are additive extension fields. The
-record-by-record package ledger is
-`peritheos/data/primary-source-audit.json`, which supplies the current audit
-outcomes. Validation status is separate from `record_kind` and fit reproduction.
+`verified_fields` or `unresolved`. These are additive extension fields.
+`peritheos/data/primary-source-audit.json` is the dated primary-source audit
+report, record by record; its entries are kept as written, and later
+corrections of an audit statement live in the sidecars'
+`statement_corrections` ([audit sidecar](eosmat-reference.md#audit-sidecar)).
+Validation status is separate from `record_kind` and fit reproduction.
 See [EOS record categories](catalog.md#eos-record-categories) for their meanings
 and the author-confirmed Speziale thermal EOS example.
 

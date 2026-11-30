@@ -3292,7 +3292,28 @@
           "Marginal observed coverage only, not a validated P-T rectangle. Hot coverage: [8.628704299040267, 117.44474550589783] GPa and [1273.0, 2330.0] K. No 3000 K extrapolation recommendation inherited."
         ],
         "superseded_on": "2026-11-16"
-      }
+      },
+      "statement_corrections": [
+        {
+          "corrected_on": "2026-11-30",
+          "superseded_statement": "Stage-conditional curvature widths/covariance are archived only; catalog parameter errors remain unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty/covariance are not propagated.",
+          "fields": [
+            "evidence.parameter_provenance.uncertainties",
+            "evidence.reproduction.assessment.qualifications.1",
+            "evidence.scientific_validation.note",
+            "evidence.scientific_validation.primary_source_check.finding"
+          ],
+          "correction": "The record now stores the errors of beta1, beta2, beta3 and kprime_log_coefficient and their covariance from the final (thermal) stage: the conditional residual-scaled covariance s^2 (J^T J)^-1 with equal pressure weights, conditional on K0' and every fixed parameter, at one standard deviation (revision 2026-11-28-gold-hirose-fei-speziale-refit-one-sigma). They still omit predictor, calibrant, fixed-anchor and inter-stage uncertainty. K0' has no catalog error; its cold-stage width stays archived only.",
+          "revision": "2026-11-28-gold-hirose-fei-speziale-refit-thermal-covariance",
+          "contradicted_by": [
+            "thermal.parameters.beta1.error",
+            "thermal.parameters.beta2.error",
+            "thermal.parameters.beta3.error",
+            "thermal.parameters.kprime_log_coefficient.error",
+            "parameter_covariance"
+          ]
+        }
+      ]
     }
   }
 }

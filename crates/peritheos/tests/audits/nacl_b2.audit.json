@@ -1790,7 +1790,29 @@
           "Marginal digitized-observation coverage only. Separate 300 K cold and 1000 K hot series; no rectangular phase-stability or intermediate-temperature validation claim."
         ],
         "superseded_on": "2026-11-16"
-      }
+      },
+      "statement_corrections": [
+        {
+          "corrected_on": "2026-11-30",
+          "superseded_statement": "Conditional stage errors are archived in fit statistics only; catalog parameter errors and covariance are unset because predictor, calibrant, fixed-anchor and inter-stage uncertainty are not propagated.",
+          "fields": [
+            "evidence.parameter_provenance.determination_method",
+            "evidence.reproduction.assessment.qualifications.1",
+            "evidence.scientific_validation.note"
+          ],
+          "correction": "The record now stores the error of q, the only free parameter of the final (1000 K) stage, at one standard deviation: that stage's conditional standard error with equal pressure weights, conditional on K0 and K0' from the 300 K stage and on the fixed parameters. It still omits predictor, calibrant, fixed-anchor and inter-stage uncertainty. K0 and K0' have no catalog error, and no covariance is stored because the final-stage covariance has the single entry for q.",
+          "revision": "2026-11-28-nacl-b2-fei-2007-staged-refit-q-error",
+          "contradicted_by": ["thermal.parameters.q.error"]
+        },
+        {
+          "corrected_on": "2026-11-30",
+          "superseded_statement": "Not stored as catalog parameter errors or joint covariance.",
+          "fields": ["evidence.fit_provenance.covariance_scaling"],
+          "correction": "The final-stage conditional standard error of q is now stored as its catalog error at one standard deviation. K0 and K0' have no catalog error (their 300 K stage errors stay in the fit statistics), and no joint covariance is stored.",
+          "revision": "2026-11-28-nacl-b2-fei-2007-staged-refit-q-error",
+          "contradicted_by": ["thermal.parameters.q.error"]
+        }
+      ]
     }
   }
 }

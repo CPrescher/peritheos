@@ -27,10 +27,17 @@ replaced original in the record's ``superseded_record_text`` sidecar block. Its
 binding lists those records under ``superseded_record_text``; recovery first
 puts the stored originals back and removes the block (:func:`restore`), then
 undoes the split as before. The same tool rewrites a material's top-level
-``notes`` and a dataset's ``description`` and ``notes``, and keeps the
-originals in the sidecar's top-level ``superseded_material_text`` block
-(dataset text under ``datasets``); the binding then holds
+``notes``, a material's ``source.pattern_qualification`` and a dataset's
+``description`` and ``notes``, and keeps the originals in the sidecar's
+top-level ``superseded_material_text`` block (source text under ``source``,
+dataset text under ``datasets``); the binding then holds
 ``"superseded_material_text": true`` and recovery restores that text first.
+
+A statement in a record's audit trail that a later catalog revision made
+false is never edited; ``scripts/apply_statement_corrections.py`` adds a dated
+entry to the record's ``statement_corrections`` sidecar block instead. Its
+binding lists those records under ``statement_corrections``; recovery removes
+the block.
 
 The two curated ``check`` texts (``scripts/apply_check_text.py``) live in the
 sidecar evidence: ``scientific_validation.primary_source_check.record_note``
@@ -91,6 +98,7 @@ from peritheos._eosmat_audit import (  # noqa: E402
     GENERIC_VALIDATION_NOTES,
     MATERIAL_AUDIT_KEY,
     SUPERSEDED_DATASET_TEXT_FIELDS,
+    SUPERSEDED_SOURCE_TEXT_FIELDS,
     SUPERSEDED_TEXT_FIELDS,
     audit_is_external,
     merge_audit,
@@ -213,6 +221,34 @@ def set_material_notes(document: dict, value: Any) -> None:
         document["notes"] = value
 
 
+def source_text(document: dict, field: str) -> Any:
+    """A material's ``source.<field>`` text (``None`` when absent).
+
+    ``field`` is one of :data:`SUPERSEDED_SOURCE_TEXT_FIELDS`.
+    """
+    if field not in SUPERSEDED_SOURCE_TEXT_FIELDS:
+        raise ValueError(f"Unknown source text field {field!r}")
+    source = document.get("source")
+    return copy.deepcopy(source.get(field)) if isinstance(source, dict) else None
+
+
+def set_source_text(document: dict, field: str, value: str) -> None:
+    """Rewrite an existing ``source.<field>`` text in place.
+
+    Only a field that is present is rewritten, so it keeps its position and
+    restoring the original gives the file back byte for byte;
+    ``scripts/apply_record_text.py`` refuses adding or removing one.
+    """
+    if field not in SUPERSEDED_SOURCE_TEXT_FIELDS:
+        raise ValueError(f"Unknown source text field {field!r}")
+    source = document.get("source")
+    if not isinstance(source, dict) or field not in source:
+        raise ValueError(f"{document.get('identifier')}: no source.{field} to rewrite")
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"source.{field} must be rewritten with non-empty text")
+    source[field] = value
+
+
 def dataset_by_identifier(document: dict, identifier: str) -> dict | None:
     """The material's dataset with ``identifier`` (``None`` when absent)."""
     for dataset in document.get("datasets", []):
@@ -259,12 +295,16 @@ def set_dataset_text(dataset: dict, field: str, value: Any) -> None:
 def restore_material_text(document: dict) -> None:
     """Put a material's ``superseded_material_text`` originals back; drop the block.
 
-    The block holds the material ``notes`` and, under ``datasets``, the
-    replaced ``description`` and ``notes`` of each named dataset.
+    The block holds the material ``notes``, under ``source`` the replaced
+    ``source`` text fields and, under ``datasets``, the replaced
+    ``description`` and ``notes`` of each named dataset.
     """
     block = document.pop(MATERIAL_AUDIT_KEY)
     if "notes" in block:
         set_material_notes(document, block["notes"])
+    for field in SUPERSEDED_SOURCE_TEXT_FIELDS:
+        if field in block.get("source", {}):
+            set_source_text(document, field, block["source"][field])
     for identifier, fields in block.get("datasets", {}).items():
         dataset = dataset_by_identifier(document, identifier)
         if dataset is None:
@@ -423,7 +463,9 @@ def restore(document: dict, binding: dict) -> dict:
     ``superseded_material_text`` (``true``) marks a material whose top-level
     notes were revised after the split, and ``superseded_record_text`` names
     records whose free text was; their stored originals are restored and the
-    blocks removed before anything else. ``check_text`` entries ``[index, {field:
+    blocks removed before anything else; ``statement_corrections`` names
+    records whose ``statement_corrections`` block was added after the split,
+    and it is removed. ``check_text`` entries ``[index, {field:
     original}]`` then restore the bound check fields written after the split
     (curated check texts and a coded usage recommendation with its derived
     ``recommendation_reason`` and assessment qualifications).
@@ -445,6 +487,8 @@ def restore(document: dict, binding: dict) -> dict:
         restore_material_text(result)
     for index in binding.get("superseded_record_text", []):
         restore_record_text(records[index])
+    for index in binding.get(STATEMENT_CORRECTIONS, []):
+        del records[index][STATEMENT_CORRECTIONS]
     for index, originals in binding.get("check_text", []):
         restore_check_text(records[index], originals, result)
     for index in binding.get("added_check", []):
@@ -599,7 +643,8 @@ def pre_split_view(
     reference instead (``revised_default_flags``), as the rights review
     reads them. Text revised after the split is restored from the
     ``superseded_material_text`` and ``superseded_record_text`` blocks and
-    ``check_text`` originals the receipt binds. Documents without a
+    ``check_text`` originals the receipt binds, and bound
+    ``statement_corrections`` blocks are removed. Documents without a
     receipt binding are returned unchanged.
     """
     receipt_path = root / RECEIPT.relative_to(ROOT)
@@ -628,6 +673,10 @@ def pre_split_view(
         record = records.get(order[index])
         if record is not None and "superseded_record_text" in record:
             restore_record_text(record)
+    for index in binding.get(STATEMENT_CORRECTIONS, []):
+        record = records.get(order[index])
+        if record is not None:
+            record.pop(STATEMENT_CORRECTIONS, None)
     for index, originals in binding.get("check_text", []):
         record = records.get(order[index])
         if record is not None:
@@ -830,6 +879,23 @@ MATERIAL_TEXT_REVISION = (
     "superseded_material_text: true, and recovery restores the text and "
     "removes the block first."
 )
+#: Added to the receipt's material_text_revision statement once a material's
+#: source text is revised (the earlier wording stays a prefix).
+SOURCE_TEXT_REVISION = (
+    " A material's source.pattern_qualification revised after the split keeps "
+    "its original under source in the same block."
+)
+#: Sidecar entry key and binding key of statement corrections.
+STATEMENT_CORRECTIONS = "statement_corrections"
+STATEMENT_CORRECTION_REVISION = (
+    "A statement in a record's audit trail made false by a later catalog "
+    "revision is never edited; scripts/apply_statement_corrections.py adds a "
+    "dated entry to the record's statement_corrections sidecar block that "
+    "quotes it, names its fields, gives the correction and the revision. A "
+    "binding's statement_corrections lists those record indices; recovery "
+    "removes the block. after_audit_sha256 binds the revised sidecar; "
+    "before_sha256 values are unchanged."
+)
 
 
 def receipt_text(receipt: dict) -> str:
@@ -935,7 +1001,16 @@ def record_text_receipt(
     )
     if result is not None:
         if any(b.get(MATERIAL_AUDIT_KEY) for b in result["materials"].values()):
-            result["material_text_revision"] = MATERIAL_TEXT_REVISION
+            # Once a source text is revised the statement says so; it is
+            # never shortened again.
+            sources = SOURCE_TEXT_REVISION in receipt.get("material_text_revision", "")
+            sources = sources or any(
+                "source" in json.loads(audit).get(MATERIAL_AUDIT_KEY, {})
+                for _, audit in files.values()
+            )
+            result["material_text_revision"] = MATERIAL_TEXT_REVISION + (
+                SOURCE_TEXT_REVISION if sources else ""
+            )
         else:
             result.pop("material_text_revision", None)
     return result
@@ -1027,6 +1102,34 @@ def bind_check_text_revision(revised: dict[str, list], root: Path = ROOT) -> Non
     result = check_text_receipt(receipt, revised, files)
     if result is not None:
         receipt_path.write_text(receipt_text(result), encoding="utf-8")
+
+
+def _set_statement_corrections(binding: dict, indices: list[int]) -> None:
+    if indices:
+        binding[STATEMENT_CORRECTIONS] = sorted(set(indices))
+    else:
+        binding.pop(STATEMENT_CORRECTIONS, None)
+
+
+def statement_corrections_receipt(
+    receipt: dict,
+    revised: Mapping[str, list[int]],
+    files: Mapping[str, tuple[bytes, bytes]],
+) -> dict | None:
+    """``receipt`` binding statement corrections added to ``files``.
+
+    ``revised`` maps a material to the complete list of indices of records
+    whose sidecar entry holds a ``statement_corrections`` block. Computed and
+    verified in memory (every pre-split file must still be recovered exactly);
+    ``None`` when no split material is named.
+    """
+    return _revised_receipt(
+        receipt,
+        revised,
+        files,
+        _set_statement_corrections,
+        ("statement_correction_revision", STATEMENT_CORRECTION_REVISION),
+    )
 
 
 GENERATED_CHECK_REFRESH = (
@@ -1194,6 +1297,9 @@ __all__ = [
     "set_check_text",
     "set_material_notes",
     "set_record_text",
+    "set_source_text",
+    "source_text",
+    "statement_corrections_receipt",
     "split_added_materials",
     "split_material",
 ]

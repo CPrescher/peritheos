@@ -98,8 +98,8 @@ catalog revision ([Changing a bundled material](adding-materials-and-eos.md#chan
 
 Saved v5 records use this order. Fields not listed here are
 [extension fields](#extension-fields), written after `aliases`; the audit
-blocks `pressure_calibration`, `evidence` and `superseded_record_text` come
-last.
+blocks `pressure_calibration`, `evidence`, `superseded_record_text` and
+`statement_corrections` come last.
 
 | Field | Required | Type and unit | Meaning |
 | --- | --- | --- | --- |
@@ -394,8 +394,8 @@ Rules:
 - An entry may contain only `evidence`, `pressure_calibration`,
   `fit_input_inventory`, `network_reconstruction_audit`, `reproduction_audit`,
   `numerical_reproduction`, `validation_selection`, `migration_corrections`,
-  `scope_history`, `author_input_followup` and `superseded_record_text`. Each
-  keeps its inline meaning.
+  `scope_history`, `author_input_followup`, `superseded_record_text` and
+  `statement_corrections`. Each keeps its inline meaning.
 - A record uses its entry when `check.audit` names it and the record holds none
   of these blocks inline. The path is resolved relative to the record file; the
   fragment must equal the record identifier.
@@ -411,18 +411,59 @@ absent), with the revision date `superseded_on`. A later revision never
 overwrites a stored original, and the block never changes how the record is
 read.
 
-`superseded_material_text` does the same for the material's top-level `notes`
-and for the `description` and `notes` of its datasets, keyed by dataset
-identifier:
-`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "datasets":
-{"<dataset>": {"description": ..., "notes": ..., "declaration_sha256": ...,
-"superseded_on": "YYYY-MM-DD"}}}`. Each part appears only if that text changed
-and carries the date of its own revision; the top-level `superseded_on`
-belongs to `notes`. `declaration_sha256` (optional) is the SHA-256 of the
-whole dataset declaration before the first rewrite; restoring the original
+`superseded_material_text` does the same for the material's top-level `notes`,
+for `source.pattern_qualification` (the qualification of a calculated
+reference pattern) and for the `description` and `notes` of its datasets,
+keyed by dataset identifier:
+`{"notes": <original or null>, "superseded_on": "YYYY-MM-DD", "source":
+{"pattern_qualification": <original>, "superseded_on": "YYYY-MM-DD"},
+"datasets": {"<dataset>": {"description": ..., "notes": ...,
+"declaration_sha256": ..., "superseded_on": "YYYY-MM-DD"}}}`. Each part
+appears only if that text changed and carries the date of its own revision;
+the top-level `superseded_on` belongs to `notes`. Only a present
+`pattern_qualification` is rewritten, so its original is always text.
+`declaration_sha256` (optional) is the SHA-256 of the whole dataset
+declaration before the first rewrite; restoring the original
 text must reproduce it. The block is a top-level key of the sidecar, after
 `material`; merging makes it the last top-level key of the complete inline
 document, and a split moves it back.
+
+`statement_corrections` corrects a statement in the record's audit trail
+that a later
+[catalog revision](adding-materials-and-eos.md#changing-a-bundled-material)
+made false, without editing it: audit fields such as `finding` keep their
+original wording. Each entry of the list has exactly these keys:
+
+| Key | Meaning |
+| --- | --- |
+| `corrected_on` | ISO date of the correction |
+| `superseded_statement` | the false statement, verbatim: whole sentences or a whole field value |
+| `fields` | every audit field holding it, as dotted paths from the record's entry (`evidence.scientific_validation.note`); list positions are integers; never `superseded_record_text` |
+| `correction` | what is true now |
+| `revision` | identifier of the catalog revision that made the statement false |
+| `contradicted_by` | dotted paths of the record fields that revision set and that contradict the statement (`thermal.parameters.q.error`) |
+
+A statement is corrected once per record. The block never changes how the
+record is read. Bundled materials add an entry with
+`scripts/apply_statement_corrections.py` (repository only). It checks that
+the statement is whole sentences of exactly the named fields, that the
+revision set each `contradicted_by` field and the record still holds that
+value, and refuses a statement `check.source_note` would still show. A cited
+revision cannot be undone while the entry exists.
+
+Generated pages never show a corrected statement on its own. The material
+sheets print a marker in its place, "[Corrected <date> (catalog revision
+<id>); see Corrections under <section>.]", and the correction once, as a
+Corrections bullet of the first section the sheet prints. The reconstruction
+reports and the refit ledger page print the correction in its place,
+followed by "[Corrected <date>: replaces an earlier statement made false by
+catalog revision <id>; the original is kept in the audit sidecar.]".
+
+The primary-source audit report (`peritheos/data/primary-source-audit.json`)
+is excluded: it is the dated record of the source audit, its entries for
+existing records are kept as written rather than regenerated from the
+sidecars, and so it may still quote a corrected statement. The sidecar's
+`statement_corrections` take precedence over it.
 
 Two optional texts in an entry's `evidence.scientific_validation` are written
 for the reader of the record and copied into its `check` block:

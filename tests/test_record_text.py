@@ -309,7 +309,9 @@ def test_apply_round_trip_on_two_materials(tmp_path):
         assert new == old
     from scripts.validate_primary_eos_refits import render_markdown
 
-    assert (root / tool.LEDGER_MARKDOWN).read_text() == render_markdown(ledger)
+    assert (root / tool.LEDGER_MARKDOWN).read_text() == render_markdown(
+        ledger, root=root
+    )
     new_akimotoite = _record(root, "akimotoite", AKIMOTOITE)
     assert new_akimotoite["notes"] == "Static-lattice LDA BM4."
     assert "notes" not in new_akimotoite["validity"]

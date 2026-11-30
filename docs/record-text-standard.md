@@ -11,9 +11,10 @@ Nothing scientific is deleted. A rewrite of `label`, `notes`, `validity.notes`
 or `thermal.notes` is applied with `scripts/apply_record_text.py` (a repository
 maintenance tool), which keeps the complete original of every changed field
 verbatim in the record's `superseded_record_text` block of the audit sidecar
-(`peritheos/data/audits/<id>.audit.json`); a rewrite of the material `notes`
-or of a dataset's `description` or `notes` keeps its original in the sidecar's
-`superseded_material_text` block. Content that belongs under a
+(`peritheos/data/audits/<id>.audit.json`); a rewrite of the material `notes`,
+of `source.pattern_qualification` or of a dataset's `description` or `notes`
+keeps its original in the sidecar's `superseded_material_text` block. Content
+that belongs under a
 specific sidecar key (table in section 2) should also be written there.
 
 - Never change a number, a source location a user needs, or a qualification
@@ -35,6 +36,7 @@ specific sidecar key (table in section 2) should also be written there.
 | `validity.notes` | Record-specific facts about the stated range | ≤ 2 entries, ≤ 160 characters each |
 | `thermal.notes` | Conventions of the thermal model not expressed by `thermal` fields | ≤ 250 characters |
 | material `notes` | What the material/phase is; material-wide caveats | ≤ 600 characters |
+| `source.pattern_qualification` | The input model and limits of a calculated reference pattern; a copy of the material's `qualification` in `peritheos/data/calculated-pattern-inputs.json` | as the input manifest |
 | dataset `description` | What the dataset holds, in one phrase | ≤ 300 characters |
 | dataset `notes` | How the rows were obtained or must be read, where no dataset field says it | ≤ 600 characters |
 | `check.source_note` | What was checked against the source for this record (copy of the sidecar `record_note`, else of the verbatim `finding`) | ≤ 300 characters |
@@ -201,11 +203,22 @@ review it sentence by sentence.
 1. Write the reviewed text as a JSON file of `before`/`after` values per record
    (format in the docstring of `scripts/apply_record_text.py`), and labels as
    rows of a CSV flagged `mechanical`. Material notes use the reserved key
-   `"(material)"` in place of a record identifier, with `notes` only; the
+   `"(material)"` in place of a record identifier, with `notes`; the
    original is kept in the sidecar's top-level `superseded_material_text`
    block, and the guards are `numbers` (against the record file and the
    current or stored notes), `material_notes_length` (section 2) and
    `forbidden_text`, overridden with `--allow MATERIAL/(material):GUARD`.
+   The same key rewrites `pattern_qualification`, the material's
+   `source.pattern_qualification`. It must equal the material's
+   `qualification` in `peritheos/data/calculated-pattern-inputs.json`
+   (`pattern_inputs`, not overridable), so correct that manifest first with
+   `scripts/revise_pattern_inputs.py`; that tool re-issues the replacement
+   receipt's `inputs_sha256` with a dated `inputs_revisions` entry (previous
+   hash and replaced text), moves the rights-policy pin, regenerates the
+   rights review and corrects the CIF review with a dated `text_corrections`
+   entry. Only a present `pattern_qualification` is rewritten
+   (`source_field`); its original goes under `source` in the
+   `superseded_material_text` block with its own `superseded_on`.
    Dataset text uses the reserved key `"(datasets)"`, mapping each dataset
    identifier to `before`/`after` values of `description` and `notes`:
 

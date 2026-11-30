@@ -334,6 +334,13 @@ pub(super) fn expand(document: &Value) -> Result<Value, EosmatError> {
             );
             audit::validate_superseded_record_text(block, &location)?;
         }
+        if let Some(block) = source.get("statement_corrections") {
+            let location = format!(
+                "eos_records[{}]",
+                source.get("identifier").unwrap_or(&Value::Null)
+            );
+            audit::validate_statement_corrections(block, &location)?;
+        }
         audit::validate_check_text(
             source,
             Some(document),

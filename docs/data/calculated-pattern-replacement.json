@@ -319,7 +319,24 @@
     "87d241c0ad69e61118619a0fa7776a5a61b7a06906cb883e23944298c140a6e0": "9a718a2cead6cc06399376dcb75937a4a43051421c4985bf33aecdab23e51c09"
   },
   "after_catalog_scientific_sha256": "c0d4a555a1750ee5cd69ba18ec6dda841297b662d1c9bbbaa51d2c7e0ce2fd7c",
-  "inputs_sha256": "c561a03377a3e61a9571f285939b085f6de492c575ae51fb82bfa5578596b159",
+  "inputs_sha256": "4b56c8323ab5559b942b200f0876fe44f11f60c4f3a79d9cfb4771f6eac490ab",
+  "inputs_revisions": [
+    {
+      "date": "2026-11-29",
+      "decided_by": "Clemens Prescher",
+      "reason": "The qualification called COD 1566661 the Besson deuterated ice VIII structure at 2.8 GPa / 296 K. The bundled CIF (source file iceVIII_Besson1994_9p9.cif) has a = 4.4493 and c = 6.413 Å, O z = 0.1106, D y = 0.4256 and D z = 0.2011, which are the 9.9 GPa row of Table II in the bundled dataset ice-viii-besson-1994-table2-structure.csv. The CIF records no temperature or pressure; the dataset notes call the Table II rows approximately 265 K, a curator statement, so the corrected sentence states no temperature. Lattice, sites, checksums, licenses and the calculated peaks are unchanged. The maintainer approved re-issuing the receipt.",
+      "previous_inputs_sha256": "c561a03377a3e61a9571f285939b085f6de492c575ae51fb82bfa5578596b159",
+      "inputs_sha256": "4b56c8323ab5559b942b200f0876fe44f11f60c4f3a79d9cfb4771f6eac490ab",
+      "changes": [
+        {
+          "material": "iceviii",
+          "field": "qualification",
+          "before": "COD 1566661 is the cited Besson deuterated ice VIII structure at 2.8 GPa / 296 K. Reference cell retained. These are X-ray electron-scattering intensities, not neutron intensities; D has the H form factor.",
+          "after": "COD 1566661 is the cited Besson deuterated ice VIII structure; its cell and atom positions are the 9.9 GPa row of Besson et al. (1994) Table II. Reference cell retained. These are X-ray electron-scattering intensities, not neutron intensities; D has the H form factor."
+        }
+      ]
+    }
+  ],
   "original_peak_count": 452,
   "calculated_peak_count": 1154,
   "private_preservation_manifest_sha256": "f29bb540158844a909f1743b8779058e4cf9330133633c7ec6f613aac5de6e0c"

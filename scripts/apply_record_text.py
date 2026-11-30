@@ -26,10 +26,19 @@ Input files (JSON), any number::
         ...other keys are ignored}}}
 
 The reserved key ``"(material)"`` in place of a record identifier rewrites the
-material's top-level notes (no other field)::
+material's top-level notes and, for a material with a calculated reference
+pattern, its ``source.pattern_qualification``::
 
-    {"<material>": {"(material)": {"before": {"notes": str|null},
-                                   "after": {"notes": str|null}}}}
+    {"<material>": {"(material)": {
+        "before": {"notes": str|null, "pattern_qualification": str},
+        "after": {same keys}}}}
+
+``pattern_qualification`` is a copy of the material's ``qualification`` in
+``peritheos/data/calculated-pattern-inputs.json`` (revise that first with
+``scripts/revise_pattern_inputs.py``); a rewrite must equal it
+(``pattern_inputs``, not overridable). Only a present field is rewritten, never
+added or removed (``source_field``). Its original is kept under ``source`` in
+the ``superseded_material_text`` block with its own ``superseded_on``.
 
 The reserved key ``"(datasets)"`` rewrites the ``description`` and ``notes``
 of the material's datasets, addressed by dataset identifier; the originals
@@ -81,6 +90,10 @@ of these guards fails:
     a validity note over 160 characters, or more than 2 notes;
 ``thermal_length``
     thermal notes over 250 characters;
+``source_field`` and ``pattern_inputs`` (``source.pattern_qualification``,
+not overridable)
+    adding or removing the field, or a text that differs from the material's
+    ``qualification`` in the calculated-pattern input manifest;
 ``no_records`` (material notes and dataset text, not overridable)
     the material has no EOS records, so a file loader could not find the
     sidecar that would hold the original;
@@ -116,9 +129,11 @@ Usage::
 block, that restoring the stored originals gives the record's text at the
 revision (for a record added later by ``scripts/apply_catalog_revision.py``:
 the text it was added with), that no other record's text differs from that
-revision, the same for every material's notes and every dataset's
-description and notes with the material's ``superseded_material_text`` block
-(bound in the audit-split receipt), that each rewritten dataset with its
+revision, the same for every material's notes and
+``source.pattern_qualification`` and every dataset's description and notes
+with the material's ``superseded_material_text`` block (bound in the
+audit-split receipt), that every ``source.pattern_qualification`` equals its
+input's ``qualification``, that each rewritten dataset with its
 original text restored reproduces its stored ``declaration_sha256``, that
 every rebound declaration hash and chained pin agrees with the current files,
 and that the ledger's copies equal the catalog. This is not an
@@ -149,6 +164,7 @@ if str(ROOT) not in sys.path:
 from peritheos._eosmat_audit import (  # noqa: E402
     MATERIAL_AUDIT_KEY,
     SUPERSEDED_DATASET_TEXT_FIELDS,
+    SUPERSEDED_SOURCE_TEXT_FIELDS,
     SUPERSEDED_TEXT_FIELDS,
     merge_audit,
     validate_superseded_material_text,
@@ -168,6 +184,8 @@ from scripts.split_eosmat_audits import (  # noqa: E402
     set_dataset_text,
     set_material_notes,
     set_record_text,
+    set_source_text,
+    source_text,
 )
 
 DEFAULT_REVISION = "c26e8d81"
@@ -186,6 +204,10 @@ LABEL_MAX_CHARACTERS = 80
 MATERIAL_NOTES_MAX_CHARACTERS = 600
 #: Reserved input key, in place of a record identifier, for material notes.
 MATERIAL_KEY = "(material)"
+#: Fields the material key rewrites: the notes and the source text fields.
+MATERIAL_FIELDS = ("notes", *SUPERSEDED_SOURCE_TEXT_FIELDS)
+#: The calculated-pattern input manifest a ``pattern_qualification`` copies.
+PATTERN_INPUTS = "peritheos/data/calculated-pattern-inputs.json"
 #: Reserved input key, in place of a record identifier, for dataset text.
 DATASETS_KEY = "(datasets)"
 #: Dataset text limits (docs/record-text-standard.md, section 2); a text over
@@ -421,12 +443,23 @@ def read_batches(paths: Iterable[Path], plan: Plan) -> dict[str, dict[str, dict]
                     raise ValueError(f"{path}: {material}/{record} needs before/after")
                 if not isinstance(entry.get("after"), dict):
                     raise ValueError(f"{path}: {material}/{record} needs before/after")
-                if record == MATERIAL_KEY and (
-                    set(entry["before"]) | set(entry["after"])
-                ) - {"notes"}:
-                    raise ValueError(
-                        f"{path}: {material}/{MATERIAL_KEY} rewrites notes only"
-                    )
+                if record == MATERIAL_KEY:
+                    if (set(entry["before"]) | set(entry["after"])) - set(
+                        MATERIAL_FIELDS
+                    ):
+                        raise ValueError(
+                            f"{path}: {material}/{MATERIAL_KEY} rewrites notes "
+                            "only (and source.pattern_qualification)"
+                        )
+                    item = {
+                        "before": dict(entry["before"]),
+                        "after": dict(entry["after"]),
+                    }
+                    previous = merged.setdefault(material, {}).get(record)
+                    if previous is not None and previous != item:
+                        conflicts.add((material, record))
+                    merged[material][record] = item
+                    continue
                 if "label" in entry["after"] or "label" in entry["before"]:
                     plan.notices.append(
                         f"{material}/{record}: label in {path.name} ignored; labels "
@@ -624,24 +657,58 @@ def _plan_material(
     binding: Mapping[str, Any] | None,
     overrides: set[str],
     plan: Plan,
+    root: Path = ROOT,
 ) -> dict[str, Any] | None:
-    """The checked material-notes change, or ``None`` (refused or no change)."""
-    if "notes" not in entry["after"]:
-        return None
-    current = document.get("notes")
+    """The checked material text change, or ``None`` (refused or no change).
+
+    The change maps ``notes`` and/or a source text field to its new value.
+    """
     reasons = []
-    if not document.get("eos_records"):
+    changes: dict[str, Any] = {}
+    for name in MATERIAL_FIELDS:
+        if name not in entry["after"]:
+            continue
+        current = (
+            document.get("notes") if name == "notes" else source_text(document, name)
+        )
+        if name not in entry["before"]:
+            reasons.append(("before_missing", f"no before value for {name}"))
+            continue
+        if _normal(entry["before"][name]) != _normal(current):
+            reasons.append(("before_mismatch", f"{name} differs from the file"))
+            continue
+        new = _normal(entry["after"][name])
+        if new == _normal(current):
+            continue
+        if name != "notes":
+            if current is None or new is None:
+                # Source keys have no fixed order; only a present field is
+                # rewritten, so restoring it gives the file back exactly.
+                reasons.append(
+                    (
+                        "source_field",
+                        f"source.{name} can be rewritten, not added or removed",
+                    )
+                )
+                continue
+            expected = pattern_input_text(document, root)
+            if new != expected:
+                reasons.append(
+                    (
+                        "pattern_inputs",
+                        f"source.{name} must equal the material's qualification in "
+                        f"{PATTERN_INPUTS} ({expected!r}); revise that first",
+                    )
+                )
+                continue
+        changes[name] = new
+    if (changes or reasons) and not document.get("eos_records"):
         # ``load_eosmat`` finds a sidecar through its records' ``check.audit``;
         # without records the stored original would not be merged on load.
         reasons.append(
             ("no_records", "a material without EOS records cannot keep an original")
         )
-    if "notes" not in entry["before"]:
-        reasons.append(("before_missing", "no before value for notes"))
-    elif _normal(entry["before"]["notes"]) != _normal(current):
-        reasons.append(("before_mismatch", "notes differ from the file"))
-    new = _normal(entry["after"]["notes"])
-    if reasons or new == _normal(current):
+    if reasons or not changes:
         for reason, detail in reasons:
             plan.refusals.append(Refusal(material, MATERIAL_KEY, reason, detail))
         return None
@@ -661,13 +728,31 @@ def _plan_material(
         )
         return None
     refused = False
-    for guard, detail in _material_guards(document, new, stored):
+    failed = _material_guards(document, changes.get("notes"), stored)
+    for name in SUPERSEDED_SOURCE_TEXT_FIELDS:
+        found = [w for w in FORBIDDEN_TEXT if w in (changes.get(name) or "")]
+        if found:
+            failed.append(("forbidden_text", ", ".join(repr(w) for w in found)))
+    for guard, detail in failed:
         if f"{material}/{MATERIAL_KEY}:{guard}" in overrides:
             plan.allowed.append(f"{material}/{MATERIAL_KEY}:{guard} ({detail})")
             continue
         plan.refusals.append(Refusal(material, MATERIAL_KEY, guard, detail, True))
         refused = True
-    return None if refused else {"notes": new}
+    return None if refused else changes
+
+
+def pattern_input_text(document: Mapping[str, Any], root: Path = ROOT) -> str | None:
+    """The ``qualification`` a material's ``source.pattern_qualification`` copies.
+
+    ``None`` when the material does not name a calculated-pattern input model.
+    """
+    source = document.get("source")
+    if not isinstance(source, Mapping) or "pattern_input_model" not in source:
+        return None
+    inputs = json.loads((root / PATTERN_INPUTS).read_bytes())
+    model = inputs["materials"].get(source["pattern_input_model"], {})
+    return model.get("qualification")
 
 
 #: A hexadecimal digest; its digits are never numbers a text may use.
@@ -889,6 +974,7 @@ def plan_changes(
                 bindings.get(material),
                 overrides,
                 plan,
+                root,
             )
             if change is not None:
                 proposals[MATERIAL_KEY] = change
@@ -1062,21 +1148,42 @@ def revise_record(record: dict, entry: dict, new: Mapping[str, Any], date: str) 
         entry["superseded_record_text"] = ordered
 
 
-def revise_material(document: dict, sidecar: dict, notes: Any, date: str) -> None:
-    """Write new material ``notes``; keep the replaced original in ``sidecar``.
+def revise_material(
+    document: dict, sidecar: dict, changes: Mapping[str, Any], date: str
+) -> None:
+    """Write new material ``notes`` and source text; keep originals in ``sidecar``.
 
     The same rules as :func:`revise_record`: a stored original is never
-    overwritten, and notes rewritten back to it drop it. The block-level
-    ``superseded_on`` dates the notes only.
+    overwritten, and a field rewritten back to it drops it. The block-level
+    ``superseded_on`` dates the notes only; a source text original is kept
+    under ``source`` with its own ``superseded_on``.
     """
     block = copy.deepcopy(sidecar.get(MATERIAL_AUDIT_KEY, {}))
-    if "notes" not in block:
-        block["notes"] = document.get("notes")
-        block["superseded_on"] = date
-    elif _normal(block["notes"]) == _normal(notes):
-        del block["notes"]
-        block.pop("superseded_on", None)
-    set_material_notes(document, notes)
+    if "notes" in changes:
+        notes = changes["notes"]
+        if "notes" not in block:
+            block["notes"] = document.get("notes")
+            block["superseded_on"] = date
+        elif _normal(block["notes"]) == _normal(notes):
+            del block["notes"]
+            block.pop("superseded_on", None)
+        set_material_notes(document, notes)
+    for name in SUPERSEDED_SOURCE_TEXT_FIELDS:
+        if name not in changes:
+            continue
+        stored = dict(block.pop("source", {}))
+        if name not in stored:
+            stored[name] = source_text(document, name)
+            stored["superseded_on"] = date
+        elif stored[name] == changes[name]:
+            del stored[name]
+        set_source_text(document, name, changes[name])
+        if any(k in stored for k in SUPERSEDED_SOURCE_TEXT_FIELDS):
+            block["source"] = {
+                k: stored[k]
+                for k in (*SUPERSEDED_SOURCE_TEXT_FIELDS, "superseded_on")
+                if k in stored
+            }
     _store_material_block(document, sidecar, block)
 
 
@@ -1136,9 +1243,11 @@ def _store_material_block(document: dict, sidecar: dict, block: dict) -> None:
     A block without originals is removed.
     """
     sidecar.pop(MATERIAL_AUDIT_KEY, None)
-    if "notes" in block or "datasets" in block:
+    if "notes" in block or "source" in block or "datasets" in block:
         ordered = {
-            k: block[k] for k in ("notes", "superseded_on", "datasets") if k in block
+            k: block[k]
+            for k in ("notes", "superseded_on", "source", "datasets")
+            if k in block
         }
         validate_superseded_material_text(ordered, str(document.get("identifier")))
         sidecar[MATERIAL_AUDIT_KEY] = ordered
@@ -1163,7 +1272,7 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         order = [r["identifier"] for r in document["eos_records"]]
         entries = sidecar["records"]
         if MATERIAL_KEY in changes:
-            revise_material(document, sidecar, changes[MATERIAL_KEY]["notes"], date)
+            revise_material(document, sidecar, changes[MATERIAL_KEY], date)
         if DATASETS_KEY in changes:
             before = {
                 i: copy.deepcopy(dataset_by_identifier(document, i))
@@ -1255,7 +1364,7 @@ def ledger_files(
 
     return {
         path: json.dumps(ledger, indent=2, ensure_ascii=False) + "\n",
-        root / LEDGER_MARKDOWN: render_markdown(ledger),
+        root / LEDGER_MARKDOWN: render_markdown(ledger, root=root),
     }
 
 
@@ -1323,10 +1432,20 @@ def verify(
         )
         material_block = sidecar.get(MATERIAL_AUDIT_KEY)
         notes = current.get("notes")
+        sources = {
+            name: source_text(current, name) for name in SUPERSEDED_SOURCE_TEXT_FIELDS
+        }
         if material_block is not None:
             checked += 1
             validate_superseded_material_text(material_block, material)
             notes = material_block.get("notes", notes)
+            sources.update(
+                {
+                    k: v
+                    for k, v in material_block.get("source", {}).items()
+                    if k in SUPERSEDED_SOURCE_TEXT_FIELDS
+                }
+            )
             if material in bindings and not bindings[material].get(MATERIAL_AUDIT_KEY):
                 failures.append(f"{material}: {MATERIAL_AUDIT_KEY} is not bound")
         if old_bytes is None:
@@ -1335,6 +1454,22 @@ def verify(
         elif notes != json.loads(old_bytes).get("notes"):
             what = "restored" if material_block is not None else "unrecorded change of"
             failures.append(f"{material}: {what} material notes differ from {revision}")
+        if old_bytes is not None:
+            for name, value in sources.items():
+                if value != source_text(json.loads(old_bytes), name):
+                    kept = name in (material_block or {}).get("source", {})
+                    what = "restored" if kept else "unrecorded change of"
+                    failures.append(
+                        f"{material}: {what} source.{name} differs from {revision}"
+                    )
+        expected = pattern_input_text(current, root)
+        if expected is not None and source_text(current, "pattern_qualification") != (
+            expected
+        ):
+            failures.append(
+                f"{material}: source.pattern_qualification differs from its "
+                f"qualification in {PATTERN_INPUTS}"
+            )
         failures.extend(
             _dataset_text_failures(
                 material,
@@ -1453,8 +1588,13 @@ def _size(value: Any) -> int:
 def _describe(
     material: str, identifier: str, new: Mapping[str, Any], record: dict
 ) -> str:
+    def current(name: str) -> Any:
+        if identifier != MATERIAL_KEY:
+            return record_text(record, name)
+        return record.get("notes") if name == "notes" else source_text(record, name)
+
     parts = [
-        f"{name} {_size(record_text(record, name))}->{_size(value)} characters"
+        f"{name} {_size(current(name))}->{_size(value)} characters"
         for name, value in new.items()
     ]
     return f"{material}/{identifier}: " + ", ".join(parts)

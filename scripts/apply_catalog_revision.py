@@ -690,7 +690,7 @@ def _refit_ledger(stage: Path) -> dict:
     path = stage / REFITS
     data = path.read_bytes()
     ledger = json.loads(data)
-    if _json_bytes(ledger) != data or render_markdown(ledger) != (
+    if _json_bytes(ledger) != data or render_markdown(ledger, root=stage) != (
         stage / REFITS_PAGE
     ).read_text(encoding="utf-8"):
         raise Refused(
@@ -711,7 +711,9 @@ def _write_refit_ledger(stage: Path, ledger: dict) -> None:
 
     ledger["summary"] = _refit_summary(ledger["records"])
     (stage / REFITS).write_bytes(_json_bytes(ledger))
-    (stage / REFITS_PAGE).write_bytes(render_markdown(ledger).encode("utf-8"))
+    (stage / REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=stage).encode("utf-8")
+    )
 
 
 def _insert_row(rows: list[dict], row: dict, material: str) -> None:
@@ -3227,6 +3229,23 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
     if later:
         raise Refused("out_of_order", f"undo the later revisions {later} first")
     record_path, audit_path = _paths(material)
+    # A statement correction citing the revision would become false.
+    citing = sorted(
+        identifier
+        for identifier, entry in json.loads((root / audit_path).read_bytes())[
+            "records"
+        ].items()
+        if any(
+            c.get("revision") == revision_id
+            for c in entry.get("statement_corrections", [])
+        )
+    )
+    if citing:
+        raise Refused(
+            "cited_by_statement_correction",
+            f"statement_corrections of {citing} cite {revision_id}; remove them "
+            "with scripts/apply_statement_corrections.py --remove first",
+        )
     receipt = json.loads((root / RECEIPT_PATH).read_bytes())
     binding = receipt["materials"][material]
     unchanged = all(

@@ -86,7 +86,9 @@ experimentally validated.
 The [replacement receipt](../data/calculated-pattern-replacement.json) records
 before/after document and scientific hashes, per-array original/calculated
 hashes, unchanged-content projections and the private preservation-manifest
-hash. Original arrays are not embedded in a public replacement fixture.
+hash. Its `inputs_sha256` pins the input manifest; corrections of a
+manifest `qualification` are recorded in its dated `inputs_revisions`.
+Original arrays are not embedded in a public replacement fixture.
 All EOS records, observation declarations/resource bytes, lattice metrics,
 uncertainty conventions and scientific classifications remain unchanged.
 Only ten peak arrays, their root provenance/notes and the explicitly identified
