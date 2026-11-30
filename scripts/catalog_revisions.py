@@ -152,14 +152,15 @@ def _parse_ledger(data: bytes) -> dict:
     return ledger
 
 
-#: Each material's revisions as JSON text, keyed by the exact bytes of the
-#: ledger they were read from. A catalog-wide check asks for one material's
-#: revisions hundreds of times (every binding, every pre-split recovery);
-#: parsing the whole ledger for each made its cost grow with materials times
-#: revisions. A changed file is a new key, so a lookup never sees stale
-#: revisions, and every call returns new objects.
-_BY_MATERIAL: dict[bytes, dict[str, str]] = {}
-_BY_MATERIAL_SIZE = 4
+#: Each material's revisions as JSON text, with the exact ledger bytes they
+#: were read from, by ledger path. A catalog-wide check asks for one
+#: material's revisions hundreds of times (every binding, every pre-split
+#: recovery); parsing the whole ledger for each made its cost grow with
+#: materials times revisions. The file is read and compared byte for byte on
+#: every call, so a lookup never sees stale revisions, and every call returns
+#: new objects.
+_BY_MATERIAL: dict[Path, tuple[bytes, dict[str, str]]] = {}
+_BY_MATERIAL_SIZE = 8
 
 
 def material_revisions(material: str, root: Path | None = None) -> list[dict]:
@@ -168,16 +169,19 @@ def material_revisions(material: str, root: Path | None = None) -> list[dict]:
     if not path.exists():
         return []
     data = path.read_bytes()
-    texts = _BY_MATERIAL.get(data)
-    if texts is None:
+    cached = _BY_MATERIAL.get(path)
+    if cached is not None and cached[0] == data:
+        texts = cached[1]
+    else:
         grouped: dict[str, list[dict]] = {}
         for revision in _parse_ledger(data)["revisions"]:
             if isinstance(revision.get("material"), str):
                 grouped.setdefault(revision["material"], []).append(revision)
         texts = {name: json.dumps(items) for name, items in grouped.items()}
+        _BY_MATERIAL.pop(path, None)
         while len(_BY_MATERIAL) >= _BY_MATERIAL_SIZE:
             del _BY_MATERIAL[next(iter(_BY_MATERIAL))]
-        _BY_MATERIAL[data] = texts
+        _BY_MATERIAL[path] = (data, texts)
     text = texts.get(material)
     return [] if text is None else json.loads(text)
 
