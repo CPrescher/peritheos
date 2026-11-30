@@ -2583,6 +2583,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
     check_request(request)
     material = request["material"]
     kind = request["kind"]
+    _check_text_binding(root, material)
     ledger = read_ledger(root)
     if any(r["id"] == request["id"] for r in ledger["revisions"]):
         raise Refused("duplicate_id", f"{request['id']} is already in {LEDGER}")
@@ -3300,6 +3301,18 @@ def _check_snapshot(
         )
 
 
+def _check_text_binding(root: Path, material: str) -> None:
+    """Refuse a material holding text the text ledger does not bind.
+
+    A revision re-derives fields such as the assessment qualifications and
+    would overwrite (and then bind) a hand edit of them; like the text tools
+    it builds only on bound wording.
+    """
+    failures = verify_text_revisions(root, [material])
+    if failures:
+        raise Refused("text_binding", "; ".join(failures))
+
+
 def _bind_text(
     stage: Path,
     root: Path,
@@ -3588,6 +3601,7 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
     if revision is None:
         raise Refused("unknown_revision", f"{revision_id} is not in {LEDGER}")
     material = revision["material"]
+    _check_text_binding(root, material)
     later = [
         r["id"]
         for r in ledger["revisions"][ledger["revisions"].index(revision) + 1 :]

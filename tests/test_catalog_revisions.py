@@ -1503,7 +1503,9 @@ def test_text_then_content_then_text_then_undo_all(repo):
     assert added not in _identifiers(repo)
     assert_history(repo, [])
     _text_change(repo, SIDERITE, first, "notes", earlier)
-    assert_tree_but_text_ledger(repo, original, [SIDERITE] * 5)
+    # Five rewording runs, and the undo's entry binding the removed record's
+    # reworded fields as absent.
+    assert_tree_but_text_ledger(repo, original, [SIDERITE] * 6)
 
 
 def test_undo_keeps_a_later_notes_rewrite_of_a_record_whose_row_changed(repo):
@@ -2926,6 +2928,70 @@ def test_a_derived_bound_qualification_is_bound_on_apply_and_undo(
     # Every other file returns byte for byte; the append-only ledger keeps
     # both entries, the last binding the restored qualifications.
     assert_tree_but_text_ledger(repo, before, [material, material])
+
+
+@pytest.mark.parametrize("notes", [None, "Re-added with other notes."])
+def test_a_removed_record_with_reworded_text_can_be_added_again(repo, notes):
+    """The undo binds the removed record's fields as absent; a re-add rebinds."""
+    from scripts import text_revisions
+
+    request = add_request(repo, "t-readd")
+    added = request["record"]["identifier"]
+    apply(repo, request)
+    _check_text_change(repo, SIDERITE, added, "Checked against Table 1 of the paper.")
+    _text_change(repo, SIDERITE, added, "notes", "Rewritten note of the added record.")
+    undo(repo, "t-readd")
+    assert added not in _identifiers(repo)
+    assert verify_text_revisions(repo) == []
+    last = text_revisions.read_ledger(repo)["revisions"][-1]
+    assert last["tool"] == text_revisions.REVISION_TOOL
+    assert {(f["identifier"], f["field"]) for f in last["fields"]} == {
+        (added, "notes"),
+        (added, "record_note"),
+    }
+    assert {f["sha256"] for f in last["fields"]} == {text_revisions.text_sha256(None)}
+    again = add_request(repo, "t-readd")
+    if notes is not None:
+        again["record"]["notes"] = notes
+    apply(repo, again)
+    assert verify_text_revisions(repo) == []
+    assert_history(repo, [SIDERITE])
+    _text_change(repo, SIDERITE, added, "notes", "Rewritten once more.")
+    assert verify_text_revisions(repo) == []
+    assert_history(repo, [SIDERITE])
+
+
+def _hand_edit_qualifications(root: Path, material: str, identifier: str) -> None:
+    from peritheos._eosmat_format import format_audit
+
+    path = root / f"peritheos/data/audits/{material}.audit.json"
+    sidecar = json.loads(path.read_bytes())
+    assessment = sidecar["records"][identifier]["evidence"]["reproduction"][
+        "assessment"
+    ]
+    assessment["qualifications"] = [*assessment["qualifications"], "Edited by hand."]
+    path.write_text(format_audit(sidecar), encoding="utf-8")
+
+
+def test_a_revision_and_its_undo_refuse_a_hand_edited_bound_field(repo, monkeypatch):
+    material, identifier = _bound_qualifications(repo)
+    named = f"{material}/{identifier}: check text assessment_qualifications"
+    audit = repo / f"peritheos/data/audits/{material}.audit.json"
+    clean = audit.read_bytes()
+    _hand_edit_qualifications(repo, material, identifier)
+    # A reassessment would derive the qualifications again and overwrite it.
+    with pytest.raises(tool.Refused, match="text_binding") as refused:
+        tool.plan_revision(
+            reassess_request("t-hand", material, [identifier]), repo, derived=False
+        )
+    assert named in str(refused.value)
+    audit.write_bytes(clean)
+    _derive_with_extra(monkeypatch, identifier)
+    apply(repo, reassess_request("t-hand", material, [identifier]))
+    _hand_edit_qualifications(repo, material, identifier)
+    with pytest.raises(tool.Refused, match="text_binding") as refused:
+        tool.plan_undo("t-hand", repo, derived=False)
+    assert named in str(refused.value)
 
 
 def test_reassess_keeps_saved_roundoff_and_takes_what_changed():

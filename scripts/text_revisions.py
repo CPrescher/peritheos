@@ -301,17 +301,31 @@ def new_entry(
     """The entry binding every field whose value differs between two states.
 
     ``before`` and ``after`` are :func:`current_texts` of the material before
-    and after a run; ``only`` limits the entry to those fields. ``None`` when
-    nothing changed.
+    and after a run; a field missing from ``after`` (its record is gone) is
+    absent (``None``). Without ``only``, every field whose value changed is
+    bound. With ``only``, exactly those fields are considered, and each is
+    bound when its value after the run differs from the latest value the
+    ledger binds for it (or, when the ledger has never named it, from its
+    value before): a removed record's named fields are bound as absent, and a
+    re-added record's fields are bound again. ``None`` when nothing changed.
     """
     if tool not in TOOLS:
         raise ValueError(f"{tool!r} is not a tool that writes {LEDGER}")
-    changed = [key for key in after if key in before and before[key] != after[key]]
-    added = [key for key in after if key not in before and after[key] is not None]
-    keys = changed + added
-    if only is not None:
-        allowed = set(only)
-        keys = [key for key in keys if key in allowed]
+    if only is None:
+        changed = [k for k in after if k in before and before[k] != after[k]]
+        added = [k for k in after if k not in before and after[k] is not None]
+        keys = changed + added
+    else:
+        latest = bound_digests(material_entries(ledger, material))
+        keys = [
+            key
+            for key in set(only)
+            if (
+                text_sha256(after.get(key)) != latest[key]
+                if key in latest
+                else before.get(key) != after.get(key)
+            )
+        ]
     if not keys:
         return None
     rank = {target: index for index, target in enumerate(TARGETS)}
@@ -326,7 +340,7 @@ def new_entry(
                 "target": target,
                 "identifier": identifier,
                 "field": name,
-                "sha256": text_sha256(after[(target, identifier, name)]),
+                "sha256": text_sha256(after.get((target, identifier, name))),
             }
             for target, identifier, name in keys
         ],
@@ -349,9 +363,11 @@ def revision_entry(
     ``before`` and ``after`` are the record file and sidecar around a
     revision or its undo. Only fields holding a stored original (before or
     after) or named in the ledger are bound: a derived value of a bound check
-    field (``assessment_qualifications``) or the text of a record re-added
-    under an identifier the ledger names. Other text a revision adds is
-    checked by recovery, as for any field without an original.
+    field (``assessment_qualifications``); the fields of a record the undo of
+    its addition removes, bound as absent, so the ledger never names wording
+    of a record that is gone; and the text of a record re-added under an
+    identifier the ledger names. Other text a revision adds is checked by
+    recovery, as for any field without an original.
     """
     keys = (
         set(stored_originals(*before, binding))
