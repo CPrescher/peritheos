@@ -287,6 +287,20 @@ for a record without a warning is always refused. Use `--check` first, then
 apply and run `--verify`; either tool writes nothing unless the whole run is
 valid.
 
+Both tools also append one entry per material to the text ledger
+`docs/data/text-revisions.json` (repository maintenance, not part of the
+package): the tool, the date and the SHA-256 of each changed field's new
+wording. Recovery checks put the stored originals back, so this ledger is what
+binds the wording a reader sees: `--verify` of either tool,
+`scripts/split_eosmat_audits.py --verify` and
+`scripts/text_revisions.py --verify` fail, naming the material, record or
+dataset and the field, when a reworded field holds anything else, and both
+tools refuse to build on such a hand edit. Never edit curated text, a sidecar
+original or the ledger by hand. The ledger is append-only;
+`scripts/text_revisions.py --verify --base REV` (for a pull request, its
+merge base) checks that its entries at `REV` are unchanged, so a reviewer sees
+every text change since then as an appended entry naming the tool.
+
 ## 7. Checklist
 
 1. Label matches the pattern, ≤ 60 characters where possible, unique within the

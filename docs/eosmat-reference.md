@@ -471,7 +471,11 @@ revision under the [record text standard](record-text-standard.md) replaced:
 (`thermal.notes`), each verbatim and only if it changed (`null`: the field was
 absent), with the revision date `superseded_on`. A later revision never
 overwrites a stored original, and the block never changes how the record is
-read.
+read. The block keeps the original; it does not bind the current wording. In
+the bundled catalog that is bound by the repository's text ledger
+(`docs/data/text-revisions.json`, see the
+[record text standard](record-text-standard.md#6-applying-a-rewrite)); a
+standalone file needs nothing beyond the block.
 
 `range_evidence` keeps the span of the data behind a fit whose record states
 only its `validity` range: `data_pressure_gpa` and `data_temperature_k`

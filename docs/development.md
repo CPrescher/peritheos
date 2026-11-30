@@ -194,7 +194,13 @@ python scripts/apply_record_text.py --verify
 python scripts/apply_check_text.py --verify
 python scripts/apply_catalog_revision.py --verify
 python scripts/review_eos_structure_rights.py --check
+python scripts/text_revisions.py --verify --base origin/main
 ```
+
+The last command checks the current wording of every reworded text against
+the append-only text ledger `docs/data/text-revisions.json` and that the
+ledger's entries at the base revision are unchanged (omit `--base` without a
+full history).
 
 The Rust reader prints the same coefficient units and names in `check.why`
 from `crates/peritheos/src/eosmat/parameter_units.rs`, generated from the unit

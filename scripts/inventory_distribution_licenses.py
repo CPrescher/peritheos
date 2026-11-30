@@ -58,10 +58,13 @@ def reviewed_bytes(name, content, pinned, root=ROOT):
     was never revised still fails. Text revised after the split (stored
     originals in the sidecar's ``superseded_record_text`` or
     ``superseded_material_text``) is replaced by its stored original during
-    recovery: its current wording is bound only by the receipt's
-    ``after_record_sha256``, and no check compares it with the reviewed text
-    (``scripts/apply_record_text.py --verify`` checks the stored originals,
-    not the current wording). Other content is returned unchanged.
+    recovery, so the comparison is with the reviewed text, not the current
+    wording. The current wording is the tool-written rewording that the text
+    ledger ``docs/data/text-revisions.json`` binds
+    (``scripts/text_revisions.py``; checked by
+    ``scripts/split_eosmat_audits.py --verify`` and the text tools'
+    ``--verify``), so a hand edit of it fails there; nothing re-reviews a
+    rewording for rights. Other content is returned unchanged.
     """
     path = root / name
     if digest(content) == pinned or not path.is_file() or path.read_bytes() != content:
