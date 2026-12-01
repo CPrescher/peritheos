@@ -237,6 +237,10 @@ rewritten in historical model-volume units unless
 format_version=3 or 4, include_audit=False)` reads only the `range_evidence`
 blocks of the sidecar to write the same legacy fields.
 
+Converting a v3 or v4 file to v5 keeps its legacy range fields as they are:
+the library does not move them into the single `validity` form, which only
+the repository migration tool `scripts/migrate_single_range.py` does.
+
 ## Parameters
 
 **An error uses the same unit as its parameter value. A covariance entry uses

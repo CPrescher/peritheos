@@ -644,7 +644,11 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
             set_request("t-find", material, changes), root, derived=False
         )
         _PLANS[key] = True
-    except tool.Refused:
+    except tool.Refused as refusal:
+        # A staged library or validator run that fails is a broken tool, not
+        # a record that cannot take the change (it hid a Python 3.9 crash).
+        if refusal.reason in ("not_loadable", "refit_ledger"):
+            raise
         _PLANS[key] = False
     if shared is not None:
         partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")

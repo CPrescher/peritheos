@@ -154,9 +154,12 @@ def test_profile_partitions_match_exports_and_local_finite_difference():
             diagnostic["efficient_information"], stored["efficient_information"]
         )
         selected = [x for x in exported if x["normalization"] == normalization]
+        # The fractions sum to 1. Rows with fractions near 1e-7 differ by
+        # ~3e-13 between BLAS builds (rel. 2e-7); bound that roundoff absolutely.
         np.testing.assert_allclose(
             [float(x["information_fraction"]) for x in selected],
             [x["information_fraction"] for x in rows],
+            atol=1e-11,
         )
         # Row exports partition the fixed-weight curve costs exactly.
         for g in groups:

@@ -2110,8 +2110,12 @@ def active_bound_mask(parameters, lower, upper, *, rel_tol: float = 1e-8) -> lis
     the optimizer stops: V0 = 300 - 1.5e-9 and V0 = 300 - 6e-14 against the
     300 A^3 bound gave different flags on different numerical builds.
     """
+    parameters, lower, upper = list(parameters), list(lower), list(upper)
+    if not len(parameters) == len(lower) == len(upper):
+        raise ValueError("parameters and bounds must have the same length")
     mask = []
-    for value, low, high in zip(parameters, lower, upper, strict=True):
+    # zip(strict=True) needs Python 3.10; the package supports 3.9.
+    for value, low, high in zip(parameters, lower, upper):
         if math.isclose(value, high, rel_tol=rel_tol):
             mask.append(1)
         elif math.isclose(value, low, rel_tol=rel_tol):

@@ -7,6 +7,7 @@ uv sync --all-groups
 uv run ruff check .
 uv run ruff format --check .
 uv run --python 3.9 mypy
+uv run --python 3.9 python scripts/check_minimum_python_api.py
 uv run pytest -q -W error --cov --cov-report=term-missing
 ```
 
@@ -113,7 +114,11 @@ Routine pushes to `main` and pull requests run four Linux jobs:
 - the core compatibility suite on Python 3.13;
 - workspace tests, formatting and Clippy on stable Rust;
 - Python lint and formatting on Python 3.13;
-- typing on Python 3.9, the minimum supported Python version.
+- typing on Python 3.9, the minimum supported Python version, and a check
+  that `scripts`, `tests` and `benchmarks` call no standard-library API that
+  Python 3.9 lacks (`scripts/check_minimum_python_api.py`, which compares mypy
+  runs for Python 3.9 and 3.13). Those files otherwise run on 3.9 only in the
+  full matrix.
 
 The full matrix runs 21 jobs. It runs the complete Python suite on versions
 3.9 through 3.14, with the Python 3.13 run enforcing the 90% coverage floor.

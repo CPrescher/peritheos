@@ -18,6 +18,7 @@ from peritheos import (
     load_eosmat,
     save_eosmat,
 )
+from peritheos._eosmat_audit import restore_legacy_ranges
 from scripts.hu_2019_fe3c import (
     DATASET,
     IDENTIFIER,
@@ -232,7 +233,37 @@ def test_native_and_compatibility_roundtrip_preserve_porosity_rows_and_scope(
             check = original["check"]
             assert check_block(reconstructed, restored, audit=check["audit"]) == check
             reconstructed["check"] = check
+    expected = d["eos_records"]
     if version != 5:
+        # v3/v4 know only the legacy range fields: the export writes
+        # validity.pressure_basis as pressure_range_status and the audit
+        # range_evidence as the experimental_* ranges, and reading the export
+        # back keeps that form (docs/eosmat-reference.md, "Legacy range
+        # fields"). The single-range layout is not restored; what the record
+        # enforces and its data span are.
+        expected = copy.deepcopy(expected)
+        for record in expected:
+            restore_legacy_ranges(record)
+        before_records = Material.from_eosmat(d).eos_records
+        after_records = Material.from_eosmat(restored).eos_records
+        assert len(after_records) == len(before_records) == len(d["eos_records"])
+        for before_record, after_record in zip(before_records, after_records):
+            ranges, back = (
+                before_record.overview()["ranges"],
+                after_record.overview()["ranges"],
+            )
+            assert back["experimental"] == ranges["experimental"]
+            enforced, read_back = ranges["effective"], back["effective"]
+            for key in ("pressure_gpa", "volume_ratio", "particle_velocity_km_s"):
+                assert read_back[key] == enforced[key]
+            accepted = enforced["accepted_temperature_k"]
+            assert read_back["accepted_temperature_k"] == accepted
+            if accepted is None:
+                assert read_back["temperature_k"] == enforced["temperature_k"]
+            # An isothermal or Hugoniot record accepts only its reference
+            # temperature; the legacy form may restate it as a bound.
+            else:
+                assert read_back["temperature_k"] in (None, [accepted, accepted])
         # v3/v4 carry the default selection as per-record flags; the v5 file
         # names it once in default_records.
         for record in restored["eos_records"]:
@@ -249,7 +280,7 @@ def test_native_and_compatibility_roundtrip_preserve_porosity_rows_and_scope(
                     else "equilibrium"
                 )
             )
-    assert restored["eos_records"] == d["eos_records"]
+    assert restored["eos_records"] == expected
     assert restored["datasets"] == d["datasets"]
     chosen = Material.from_eosmat(out, record_identifiers=[IDENTIFIER])
     assert len(chosen.get_dataset(DATASET)) == 6
