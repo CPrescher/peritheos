@@ -40,6 +40,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from peritheos._plain_copy import deep_copy
 from peritheos.errors import EosmatError
 
 AUDIT_PACKAGE = "peritheos.data.audits"
@@ -1734,7 +1735,7 @@ def merge_audit(
     material = str(document.get("identifier"))
     validate_sidecar(sidecar, material)
     entries = sidecar["records"]
-    result = copy.deepcopy(dict(document))
+    result = deep_copy(dict(document))
     if MATERIAL_AUDIT_KEY in sidecar:
         if MATERIAL_AUDIT_KEY in result:
             raise EosmatError(

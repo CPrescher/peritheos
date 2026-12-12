@@ -7,7 +7,7 @@ Dioptas 0.10.0 can read the format-2 document shape directly.
 
 from __future__ import annotations
 
-import copy
+import copy  # noqa: F401  (peritheos.eosmat.copy stays importable)
 import difflib
 import json
 import math
@@ -17,6 +17,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from peritheos import _plain_copy
 from peritheos._eosmat_audit import audit_is_external
 from peritheos.catalog_families import _valid_family_id
 from peritheos.errors import EosmatError, MaterialLookupError
@@ -1493,7 +1494,7 @@ def _listed_material_document(
             document, version=format_version, legacy_uncertainty_units=False
         )
     validate_eosmat_document(document)
-    return copy.deepcopy(document)
+    return _plain_copy.deep_copy(document)
 
 
 def list_eos_record_documents() -> tuple[str, ...]:
@@ -1532,7 +1533,7 @@ def get_eos_record_document(
                 f"{list_eos_record_documents()}"
             )
         raise EosmatError(f"Duplicate EOS record identifier {identifier!r}")
-    return copy.deepcopy(matches[0])
+    return _plain_copy.deep_copy(matches[0])
 
 
 def validate_pressure_calibration_references() -> None:
@@ -1700,7 +1701,7 @@ def _convert_eosmat(
     current = document.get("format_version")
     if current not in (3, 4, 5):
         raise EosmatError("Read legacy v2 with Material.from_eosmat before exporting")
-    result = copy.deepcopy(dict(document))
+    result = _plain_copy.deep_copy(dict(document))
     if version in (3, 4) and current != version:
         # Older readers know a record's range as the legacy fields; restored
         # in the native layout, before the historical one is built. A

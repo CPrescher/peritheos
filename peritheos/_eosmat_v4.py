@@ -10,6 +10,7 @@ import copy
 from collections.abc import Mapping
 from typing import Any
 
+from peritheos._plain_copy import deep_copy
 from peritheos.errors import EosmatError
 
 UNITS = {
@@ -76,7 +77,7 @@ EVIDENCE_RESERVED = frozenset(
 def _object(value: Any, location: str) -> dict[str, Any]:
     if not isinstance(value, Mapping):
         raise EosmatError(f"{location} must be an object")
-    return copy.deepcopy(dict(value))
+    return deep_copy(dict(value))
 
 
 def _models(thermal: bool = False) -> Mapping[str, str]:

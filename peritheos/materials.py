@@ -21,6 +21,7 @@ import numpy as np
 from scipy.constants import Avogadro, electron_volt
 from scipy.special import ndtri
 
+from peritheos import _plain_copy
 from peritheos.catalog_families import _valid_family_id
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.eos.maltby2024 import Maltby2024
@@ -1215,7 +1216,7 @@ class _BundledAuditSource:
     """Loads one bundled material's audit sidecar once, when first needed."""
 
     def __init__(self, document: Mapping[str, Any]) -> None:
-        self._document = copy.deepcopy(dict(document))
+        self._document = _plain_copy.deep_copy(dict(document))
         self._material = str(document["identifier"])
         self._fields: dict[str, Mapping[str, Any]] | None = None
         self._records: dict[str, Mapping[str, Any]] | None = None
