@@ -336,7 +336,19 @@ def to_v3(
             raise EosmatError("EOSMAT v4 record mixes native and historical v3 fields")
         model = record.pop("model", None)
         if not isinstance(model, str) or model not in _models():
-            raise EosmatError(f"Unknown EOSMAT v4 model {model!r}")
+            from peritheos.eosmat import _model_choices
+
+            location = record.get("identifier", "an EOS record")
+            if model is None:
+                raise EosmatError(
+                    f"EOSMAT v{native_version} record {location!r} needs a "
+                    f"model. {_model_choices(None, _models())}"
+                )
+            raise EosmatError(
+                f"Unknown EOSMAT v{native_version} model {model!r} in record "
+                f"{location!r}; model names are case-sensitive. "
+                f"{_model_choices(model, _models())}"
+            )
         parameters, errors, fixed = _unpack_parameters(record.pop("parameters", None))
         options = _object(record.pop("equation_options", {}), "equation_options")
         if set(options) & {"type", "model", "parameters"}:

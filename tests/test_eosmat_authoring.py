@@ -219,7 +219,7 @@ def test_command_refuses_to_overwrite_existing_files(tmp_path, capsys):
         main(command(path))
     assert error.value.code == 2
     assert path.read_text(encoding="utf-8") == "original file"
-    assert "File exists" in capsys.readouterr().err
+    assert "already exists and is kept" in capsys.readouterr().err
 
 
 def test_command_names_missing_coefficients_without_a_traceback(tmp_path, capsys):

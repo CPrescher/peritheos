@@ -21,6 +21,15 @@ from .. import (
 
 
 class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
+    """Multi-oscillator Gruneisen thermal pressure on a chosen reference isotherm.
+
+    Two Einstein oscillators, optional Bose modes, intrinsic anharmonicity and
+    free-electron terms add a thermal pressure to ``rt_eos``. Volumes are
+    molar, in J bar^-1 mol^-1 (cm^3/mol divided by ten), pressures in GPa and
+    temperatures in K. The constructor documents each coefficient;
+    ``Sokolova2016`` is a compatibility alias of this class.
+    """
+
     def __init__(
         self,
         rt_eos: EosBase,

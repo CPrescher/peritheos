@@ -602,7 +602,22 @@ def resolve_dataset_observations(
         document, eos_record, dataset_identifier, registry=registry
     )
     if plan["status"] != "ready":
-        raise DatasetError(f"Unresolved observation view: {plan['reason']}")
+        message = f"Unresolved observation view: {plan['reason']}"
+        if registry is None:
+            from peritheos._optional_data import data_package
+
+            try:
+                not_installed = data_package() is None
+            except DatasetError:
+                not_installed = False
+            if not_installed:
+                # The reviewed views ship with the optional data distribution.
+                message += (
+                    "; the reviewed observation views are part of the optional "
+                    "datasets. Install them with "
+                    '`python -m pip install "peritheos[datasets]"`'
+                )
+        raise DatasetError(message)
     metadata = next(
         d for d in document["datasets"] if d["identifier"] == dataset_identifier
     )

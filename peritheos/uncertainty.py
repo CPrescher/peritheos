@@ -320,7 +320,15 @@ class EOSUncertainty:
         quantity_kwargs: Mapping[str, Any],
     ) -> NDArray[np.float64]:
         if not hasattr(eos, quantity) or quantity.startswith("_"):
-            raise ValidationError(f"Unknown public EOS quantity: {quantity}")
+            available = sorted(
+                name
+                for name in dir(eos)
+                if not name.startswith("_") and callable(getattr(eos, name, None))
+            )
+            raise ValidationError(
+                f"Unknown public EOS quantity: {quantity}. "
+                f"{type(eos).__name__} provides: {', '.join(available)}"
+            )
         values = np.asarray(
             getattr(eos, quantity)(*arguments, **quantity_kwargs), dtype=float
         )
@@ -445,7 +453,10 @@ class EOSUncertainty:
         confidence = float(confidence)
         relative_step = float(relative_step)
         if not np.isfinite(confidence) or not 0.0 < confidence < 1.0:
-            raise ValidationError("confidence must lie between zero and one")
+            raise ValidationError(
+                "confidence must lie between zero and one, as a fraction such "
+                f"as 0.95 for a 95 % interval; got {confidence:g}"
+            )
         if not np.isfinite(relative_step) or relative_step <= 0.0:
             raise ValidationError("relative_step must be finite and greater than zero")
         return confidence, relative_step
