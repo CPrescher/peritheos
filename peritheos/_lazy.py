@@ -10,16 +10,29 @@ First imports run one at a time. Concurrent first imports of different SciPy
 subpackages from several threads can otherwise stop with a ``_DeadlockError``
 on free-threaded Python, as the subpackages import each other's compiled
 modules while they initialise.
+
+That lock cannot cover code outside Peritheos that imports SciPy at the same
+moment, so on a free-threaded interpreter running without the GIL nothing is
+deferred: :func:`defer_attributes` imports its targets when the module that
+calls it is imported, as ``import peritheos`` always did before. The deferred
+path is used only while the GIL is enabled.
 """
 
 from __future__ import annotations
 
+import sys
 import threading
 from importlib import import_module
 from typing import Any, Mapping, MutableMapping
 
 _lock = threading.RLock()
 _imported: set[str] = set()
+
+
+def _gil_disabled() -> bool:
+    """Whether this is a free-threaded interpreter running without the GIL."""
+    is_gil_enabled = getattr(sys, "_is_gil_enabled", None)
+    return is_gil_enabled is not None and not is_gil_enabled()
 
 
 def load(target: str) -> Any:
@@ -44,10 +57,14 @@ def defer_attributes(
 
     Call it as ``defer_attributes(globals(), {...})`` with targets in the form
     :func:`load` takes. Nothing is stored in the module namespace, so every
-    access returns what :func:`load` returns.
+    access returns what :func:`load` returns. Without the GIL every target is
+    imported here, before the calling module finishes importing.
     """
     module_name = namespace["__name__"]
     targets = dict(targets)
+    if _gil_disabled():
+        for target in targets.values():
+            load(target)
 
     def __getattr__(name: str) -> Any:
         try:

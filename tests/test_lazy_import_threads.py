@@ -1,11 +1,14 @@
 """Concurrent first use of the deferred SciPy imports.
 
-Each run starts a fresh interpreter, so every thread hits a lazy path while
-nothing behind it has been imported yet. On a free-threaded build the threads
-really run in parallel. A thread must only ever see a complete module or
-function, and every result must equal the one computed afterwards in order.
-Without the import lock in ``peritheos._lazy`` the free-threaded build stops
-with SciPy's subpackages in a ``_DeadlockError``.
+Each run starts a fresh interpreter, so every thread makes its first call
+while nothing has been called before. A thread must only ever see a complete
+module or function, and every result must equal the one computed afterwards
+in order. With the GIL the SciPy subpackages are not imported yet and each
+thread hits a lazy path behind the import lock in ``peritheos._lazy``.
+Without the GIL (a free-threaded build) ``import peritheos`` imports them, as
+it did before they were deferred, because the lock cannot serialise imports
+made by code outside Peritheos; without that, the second test stops with
+SciPy's subpackages in a ``_DeadlockError`` on most runs.
 """
 
 from __future__ import annotations
@@ -29,7 +32,9 @@ from peritheos.eos.thermal.mie_gruneisen import _debye_function_3
 from peritheos.uncertainty import EOSUncertainty
 
 lazy = ("scipy.optimize", "scipy.integrate", "scipy.stats", "scipy.special")
-assert not [name for name in lazy if name in sys.modules]
+loaded = [name for name in lazy if name in sys.modules]
+gil = getattr(sys, "_is_gil_enabled", lambda: True)()
+assert loaded == ([] if gil else list(lazy)), (gil, loaded)
 
 published = Maltby2024Published(12)
 uncertainty = EOSUncertainty(
@@ -79,3 +84,70 @@ def test_concurrent_first_use_of_deferred_imports():
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout.startswith("ok"), result.stdout
+
+
+# Seven threads make their first Peritheos call while one more thread, standing
+# for user code, imports SciPy subpackages itself; a barrier releases them
+# together. The lock in ``peritheos._lazy`` does not cover the user import.
+USER_IMPORT_SCRIPT = r"""
+import threading
+
+import numpy as np
+
+import peritheos
+import peritheos.eos
+import peritheos.eos.thermal.mie_gruneisen as mie_gruneisen
+from peritheos.eos.rt import BM3
+from peritheos.uncertainty import EOSUncertainty
+
+uncertainty = EOSUncertainty(
+    BM3(74.7, 160.2, 4.03), parameter_errors={"V0": 0.1, "K0": 2.0, "K0_prime": 0.1}
+)
+calls = [
+    lambda: uncertainty.pressure(np.array([60.0, 70.0]), confidence=0.9),
+    lambda: peritheos.eos.solve_volume(lambda v: 160.2 * (74.7 / v - 1.0), 20.0, 74.7),
+    lambda: mie_gruneisen.quad(lambda x: x, 0.0, 1.0),
+]
+barrier = threading.Barrier(8)
+errors = []
+
+
+def first_call(call):
+    barrier.wait()
+    try:
+        call()
+    except BaseException as error:
+        errors.append(repr(error))
+
+
+def user_import():
+    barrier.wait()
+    try:
+        import scipy.integrate
+        import scipy.optimize
+        import scipy.stats
+    except BaseException as error:
+        errors.append(repr(error))
+
+
+threads = [threading.Thread(target=first_call, args=(calls[i % 3],)) for i in range(7)]
+threads.append(threading.Thread(target=user_import))
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+assert not errors, errors
+print("ok")
+"""
+
+
+def test_first_use_while_user_code_imports_scipy():
+    for _ in range(5):
+        result = subprocess.run(
+            [sys.executable, "-c", USER_IMPORT_SCRIPT],
+            capture_output=True,
+            encoding="utf-8",
+            timeout=300,
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "ok\n", result.stdout
