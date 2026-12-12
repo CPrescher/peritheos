@@ -30,6 +30,7 @@ from scripts.split_eosmat_audits import (
     verify_catalog,
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -379,11 +380,13 @@ def test_check_record_text_counts_notes_and_reasons(root):
 
 
 def _tree(root):
-    return {
-        path.relative_to(root): path.read_bytes()
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
+    return TreeSnapshot(
+        {
+            path.relative_to(root): path.read_bytes()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        }
+    )
 
 
 def test_a_failure_on_a_later_material_writes_nothing(root):
@@ -557,7 +560,7 @@ def _usage_tree(root):
         for kind, suffix in (("materials", ".eosmat"), ("audits", ".audit.json"))
     ]
     names += [str(RECEIPT.relative_to(ROOT)), LEDGER, LEDGER_MARKDOWN, REVISIONS]
-    return {name: (root / name).read_bytes() for name in names}
+    return TreeSnapshot({name: (root / name).read_bytes() for name in names})
 
 
 def _merged(root, material):

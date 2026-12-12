@@ -52,6 +52,7 @@ from scripts.split_eosmat_audits import (
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
 from scripts.text_revisions import verify as verify_text_revisions
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPT_PATH = RECEIPT.relative_to(ROOT).as_posix()
@@ -89,7 +90,7 @@ def pristine(tmp_path_factory):
 
 
 def _tree(root: Path) -> dict[str, bytes]:
-    return {k: v.read_bytes() for k, v in tool._tree(root).items()}
+    return TreeSnapshot({k: v.read_bytes() for k, v in tool._tree(root).items()})
 
 
 def assert_tree_but_text_ledger(
@@ -104,7 +105,9 @@ def assert_tree_but_text_ledger(
     current = _tree(root)
     old = json.loads(original[TEXT_LEDGER])["revisions"]
     new = json.loads(current.pop(TEXT_LEDGER))["revisions"]
-    assert current == {k: v for k, v in original.items() if k != TEXT_LEDGER}
+    assert current == TreeSnapshot(
+        {k: v for k, v in original.items() if k != TEXT_LEDGER}
+    )
     assert new[: len(old)] == old
     assert sorted(entry["material"] for entry in new[len(old) :]) == sorted(materials)
     assert verify_text_revisions(root) == []

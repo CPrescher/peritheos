@@ -39,6 +39,7 @@ from scripts.split_eosmat_audits import (
     verify_catalog,
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -613,11 +614,13 @@ def test_a_rewrite_rounds_nothing_and_keeps_signs(tmp_path):
 
 
 def _tree(root):
-    return {
-        path.relative_to(root): path.read_bytes()
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
+    return TreeSnapshot(
+        {
+            path.relative_to(root): path.read_bytes()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        }
+    )
 
 
 def test_a_failure_on_a_later_material_writes_nothing(tmp_path):
