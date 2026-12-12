@@ -620,8 +620,7 @@ All notable changes to Peritheos are documented here. The project follows
   the model cannot evaluate before the other brackets the root (for example
   `aragonite_martinez_1996_bm2_2` at V0 and 14.9 K). For a target below the
   minimum, the search stops refining the minimum as soon as it is clearly
-  above the target, and stops bisecting towards an unevaluable boundary as
-  soon as the target is clearly out of reach before it. The 5 % expansion
+  above the target. The 5 % expansion
   steps can still step over a very shallow pressure minimum; the equation
   reference describes this limitation.
 - `MultiOscillatorGruneisenThermalEOS` (the `*_sokolova_2013_holzapfel_*`
@@ -633,23 +632,30 @@ All notable changes to Peritheos are documented here. The project follows
   (`gold_sokolova_2013_holzapfel_4` at 1.4 V0 and 300 K gave -20.30 GPa).
   The check runs, in Python and Rust, on the state and on every quadrature
   node between V0 and V, so it costs no extra evaluation. Before the pole
-  nothing changes: within a few percent of it the finite-difference `K'` in
-  the integrand is noisier than the Rust quadrature tolerance, and the Rust
-  integral keeps its depth-limited estimate as before (accurate to about
-  3e-8 relative there); a single evaluation in that band takes up to about
-  5 s (`gold_sokolova_2013_holzapfel_4` within 1e-9 of the pole at
-  1500 K). Python's QUADPACK integral converges there, so Python and Rust
-  differ by up to about 3e-8 relative in that band. Other users of the
-  Rust adaptive Simpson quadrature (the Debye function, the integrated
-  Gruneisen exponent of the q-compromise model and the cold energy of the
-  Debye anharmonic model) report a panel that has not converged after 24
-  halvings as `ConvergenceFailed` instead of returning the estimate. No
-  result of these records changes between 0.5 and 1.25 V0 at 298-4000 K or
-  anywhere before the pole, nor any result of another model inside its
-  record's validity range. Volume inversion for a target below an isotherm's
-  minimum that the model cannot reach before the pole fails in
-  milliseconds: the search towards an unevaluable boundary stops once a
-  secant bound shows the target out of reach.
+  nothing changes. Close to it the native evaluation is slow, as it was: the
+  Rust integral's integrand uses a finite-difference `K'` that is noisier
+  than the adaptive Simpson tolerance, so it is halved to the depth limit
+  and keeps that estimate (accurate to about 3e-8 relative). A single
+  evaluation within about 1e-5 of the pole takes up to about 10 s
+  (`bulk_modulus` of `gold_sokolova_2013_holzapfel_4`); a volume inversion
+  whose root lies within a few hundredths of V0 of the pole takes from
+  seconds to over a minute (gold at 298.15 K: -20.15 GPa gives 1.34628 V0
+  in about 9 s, -20.195 GPa gives 1.36474 V0 in about 78 s, where the old
+  search stepped past the pole and failed after about 27 s), and so does a
+  tensile target below the reachable range, which now fails with "outside
+  the invertible expansion range" after up to about a minute. Python's
+  QUADPACK integrates the same function in milliseconds, so Python and Rust
+  differ by up to about 3e-8 relative there. Changed result: `bulk_modulus`
+  within about 1e-5 of the pole raises `EosValidationError`, because its
+  finite difference reaches the pole, where it returned values of order
+  1e12 GPa (aluminum and tantalum records). Other users of the Rust adaptive
+  Simpson quadrature (the Debye function, the integrated Gruneisen exponent
+  of the q-compromise model and the cold energy of the Debye anharmonic
+  model) report a panel that has not converged after 24 halvings as
+  `ConvergenceFailed` instead of returning the estimate. No result of these
+  records changes between 0.5 and 1.25 V0 at 298-4000 K or anywhere before
+  the pole, nor any result of another model inside its record's validity
+  range.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0

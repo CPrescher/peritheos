@@ -28,6 +28,18 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
     molar, in J bar^-1 mol^-1 (cm^3/mol divided by ten), pressures in GPa and
     temperatures in K. The constructor documents each coefficient;
     ``Sokolova2016`` is a compatibility alias of this class.
+
+    On expansion the Gruneisen parameter has a pole where the reference bulk
+    modulus or ``3K - 2Pt`` stops being positive; a volume at or beyond that
+    point raises ``EosValidationError``. Close to it the native (Rust)
+    integral of the Gruneisen parameter is slow, because its integrand uses a
+    finite-difference ``K'`` that is noisier than the quadrature tolerance:
+    a single evaluation within about 1e-5 of the pole can take up to about
+    10 s, and a volume inversion whose root lies within a few hundredths of
+    V0 of the pole, or that fails because the target is below the reachable
+    range, can take tens of seconds. The Python implementation (QUADPACK)
+    integrates the same function in milliseconds; the two differ there by up
+    to about 3e-8 relative.
     """
 
     def __init__(

@@ -3296,6 +3296,16 @@ impl SokolovaParameters {
 }
 
 /// Generic multi-oscillator Gruneisen thermal-pressure equation.
+///
+/// On expansion the Gruneisen parameter has a pole where the reference bulk
+/// modulus or `3K - 2Pt` stops being positive; a volume at or beyond that
+/// point is an [`EosError::InvalidState`]. Close to it evaluation is slow: the
+/// integrand of [`Self::gruneisen_integral`] uses a finite-difference `K'`
+/// that is noisier than the adaptive Simpson tolerance, so panels are halved
+/// to the depth limit. A single evaluation within about 1e-5 of the pole can
+/// take up to about 10 s, and a volume inversion whose root lies within a few
+/// hundredths of `V0` of the pole, or that fails because the target is out of
+/// reach, can take tens of seconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MultiOscillatorGruneisen<R> {
     /// Freely chosen reference isotherm.
