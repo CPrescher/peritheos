@@ -813,6 +813,29 @@ fn debye_function_matches_known_limits_and_reference_values() {
 }
 
 #[test]
+#[allow(clippy::float_cmp)]
+fn debye_function_large_argument_limit_does_not_overflow() {
+    // pi^4 / (5 x^3), where 5 x^3 overflows above about 3.3e102. The limit is
+    // a normal float up to about 9.6e102 and underflows to zero only above
+    // about 2e108. The Python implementation divides in the same order.
+    let limit = |x: f64| ((std::f64::consts::PI.powi(4) / 5.0).ln() - 3.0 * x.ln()).exp();
+    for x in [4.0e102, 6.0e102, 9.0e102] {
+        let value = debye_function_3(x).unwrap();
+        assert!(
+            (value - limit(x)).abs() <= 1.0e-12 * limit(x),
+            "{x}: {value:e}"
+        );
+    }
+    let pi_squared = std::f64::consts::PI * std::f64::consts::PI;
+    assert_eq!(
+        debye_function_3(6.0e102).unwrap(),
+        pi_squared * pi_squared / 5.0 / 6.0e102 / 6.0e102 / 6.0e102
+    );
+    assert!(debye_function_3(1.0e105).unwrap() > 0.0);
+    assert_eq!(debye_function_3(1.0e109).unwrap(), 0.0);
+}
+
+#[test]
 fn thermal_models_round_trip_volume_and_temperature() {
     let reference = BM3::new(1.0, 160.0, 4.0).unwrap();
     let debye = MieGruneisenDebye::new(reference, 300.0, 800.0, 1.5, 1.0, 2.0).unwrap();

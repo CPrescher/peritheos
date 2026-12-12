@@ -68,7 +68,16 @@ pub fn debye_function_3(argument: f64) -> EosResult<f64> {
         return Ok(1.0 - 3.0 * argument / 8.0 + argument.powi(2) / 20.0 - argument.powi(4) / 1680.0);
     }
     if argument > 150.0 {
-        return Ok(std::f64::consts::PI.powi(4) / (5.0 * argument.powi(3)));
+        let denominator = 5.0 * argument.powi(3);
+        if denominator.is_finite() {
+            return Ok(std::f64::consts::PI.powi(4) / denominator);
+        }
+        // 5 x^3 overflows above about 3.3e102, but the limit pi^4/(5 x^3) is
+        // a normal float up to x of about 9.6e102 and a subnormal one up to
+        // about 2e108. Divide step by step, in the same order as the Python
+        // implementation.
+        let pi_squared = std::f64::consts::PI * std::f64::consts::PI;
+        return Ok(pi_squared * pi_squared / 5.0 / argument / argument / argument);
     }
     let integral = integrate(
         |value| {

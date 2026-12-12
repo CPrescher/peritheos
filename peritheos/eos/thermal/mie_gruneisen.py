@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -884,11 +885,16 @@ def _debye_function_3(x: NumericType) -> NumericType:
             return 1.0 - 3.0 * value / 8.0 + value**2 / 20.0 - value**4 / 1680.0
         if value > 150.0:
             try:
-                return np.pi**4 / (5.0 * value**3)
+                denominator = 5.0 * value**3
             except OverflowError:
-                # value**3 exceeds the float range above about 5.6e102, where
-                # the limit is below the smallest float (as in the Rust kernel).
-                return 0.0
+                denominator = math.inf
+            if math.isfinite(denominator):
+                return np.pi**4 / denominator
+            # 5 x^3 overflows above about 3.3e102, but the limit pi^4/(5 x^3)
+            # is a normal float up to x of about 9.6e102 and a subnormal one up
+            # to about 2e108. Divide step by step, in the same order as the
+            # Rust kernel.
+            return math.pi * math.pi * (math.pi * math.pi) / 5.0 / value / value / value
         integral = quad(lambda y: y**3 / np.expm1(y), 0.0, value)[0]
         return 3.0 * integral / value**3
 
