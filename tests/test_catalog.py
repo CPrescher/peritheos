@@ -1,3 +1,4 @@
+import os
 from collections import Counter
 
 import numpy as np
@@ -379,3 +380,67 @@ def test_build_once_runs_one_build_for_concurrent_callers():
     assert cached.__wrapped__ is build
     cached.cache_clear()
     assert cached() is not results[0] and len(builds) == 3
+
+
+# A thread is building the catalog when the main thread forks. The fork must
+# wait for that build, so the child can list materials instead of waiting
+# forever on the build lock held by a thread that does not exist there.
+FORK_DURING_BUILD_SCRIPT = r"""
+import os
+import sys
+import threading
+import time
+import warnings
+
+from peritheos import catalog
+
+# Python 3.12+ warns that forking a multi-threaded process may deadlock.
+warnings.simplefilter("ignore", DeprecationWarning)
+started = threading.Event()
+bundled_documents = catalog.list_material_documents
+
+
+def slow_documents():
+    started.set()
+    time.sleep(0.5)
+    return bundled_documents()
+
+
+catalog.list_material_documents = slow_documents
+listed = []
+builder = threading.Thread(target=lambda: listed.append(catalog.list_materials()))
+builder.start()
+assert started.wait(60)
+pid = os.fork()
+if pid == 0:
+    try:
+        os._exit(0 if len(catalog.list_materials()) > 0 else 1)
+    except BaseException:
+        os._exit(2)
+builder.join()
+deadline = time.monotonic() + 30
+while time.monotonic() < deadline:
+    done, status = os.waitpid(pid, os.WNOHANG)
+    if done:
+        print("child", os.waitstatus_to_exitcode(status), len(listed[0]) > 0)
+        break
+    time.sleep(0.05)
+else:
+    os.kill(pid, 9)
+    print("child hung")
+"""
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
+def test_fork_during_a_catalog_build_leaves_the_child_a_usable_catalog():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-c", FORK_DURING_BUILD_SCRIPT],
+        capture_output=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "child 0 True\n", result.stdout
