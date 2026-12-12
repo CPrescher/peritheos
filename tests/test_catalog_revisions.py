@@ -639,9 +639,10 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
     shared = None
     if _SHARED_PLANS:
         shared = _SHARED_PLANS[0] / f"{_sha(json.dumps(key).encode())}.json"
-        if shared.exists():
-            _PLANS[key] = json.loads(shared.read_bytes())
-            return _PLANS[key]
+        known = _read_shared_plan(shared)
+        if known is not None:
+            _PLANS[key] = known
+            return known
     try:
         tool.plan_revision(
             set_request("t-find", material, changes), root, derived=False
@@ -654,10 +655,81 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
             raise
         _PLANS[key] = False
     if shared is not None:
-        partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")
-        partial.write_bytes(json.dumps(_PLANS[key]).encode())
-        os.replace(partial, shared)
+        _publish_shared_plan(shared, _PLANS[key])
     return _PLANS[key]
+
+
+def _while_another_worker_holds_it(action, attempts=5, pause=0.02):
+    """``action()``, retried briefly while Windows refuses a file another
+    worker has open (PermissionError); that error again after the last try."""
+    for attempt in range(attempts):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(pause * (attempt + 1))
+
+
+def _read_shared_plan(shared: Path) -> bool | None:
+    """Another worker's answer, or None to compute it here.
+
+    The file appears by an atomic replace, so what is read is a whole answer.
+    A file that stays unreadable is treated as absent, never as an answer.
+    """
+    try:
+        return json.loads(_while_another_worker_holds_it(shared.read_bytes))
+    except (FileNotFoundError, PermissionError):
+        return None
+
+
+def _publish_shared_plan(shared: Path, answer: bool) -> None:
+    """Share ``answer``; give up quietly if another worker holds the file
+    (that worker computed the same answer from the same content)."""
+    partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")
+    partial.write_bytes(json.dumps(answer).encode())
+    try:
+        _while_another_worker_holds_it(lambda: os.replace(partial, shared))
+    except PermissionError:
+        partial.unlink(missing_ok=True)
+
+
+def test_a_shared_plan_file_another_worker_holds_is_retried_then_skipped(
+    tmp_path, monkeypatch
+):
+    shared = tmp_path / "plan.json"
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    assert _read_shared_plan(shared) is None
+    _publish_shared_plan(shared, False)
+    assert _read_shared_plan(shared) is False and list(tmp_path.iterdir()) == [shared]
+    replace, read_bytes, calls = os.replace, Path.read_bytes, []
+
+    def held(times, real):
+        def action(*arguments):
+            calls.append(real.__name__)
+            if len(calls) <= times:
+                raise PermissionError(13, "held by another process")
+            return real(*arguments)
+
+        return action
+
+    # Held twice, then free: the read and the replace both succeed.
+    monkeypatch.setattr(Path, "read_bytes", held(2, read_bytes))
+    assert _read_shared_plan(shared) is False and len(calls) == 3
+    calls.clear()
+    monkeypatch.setattr(os, "replace", held(2, replace))
+    _publish_shared_plan(shared, True)
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    assert _read_shared_plan(shared) is True and len(calls) == 3
+    # Held throughout: no answer is taken from the file and none is written.
+    calls.clear()
+    monkeypatch.setattr(Path, "read_bytes", held(99, read_bytes))
+    assert _read_shared_plan(shared) is None and len(calls) == 5
+    calls.clear()
+    monkeypatch.setattr(os, "replace", held(99, replace))
+    _publish_shared_plan(shared, False)
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    assert _read_shared_plan(shared) is True and list(tmp_path.iterdir()) == [shared]
 
 
 def bare_parameter(
