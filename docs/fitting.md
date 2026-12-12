@@ -333,13 +333,14 @@ See [atom count and molar-volume basis](units.md#atom-count-and-molar-volume-bas
 and the [Miozzi whole-cell fit experiment](literature-reproductions/miozzi-2020-iron.md#whole-hcp-cell-refit-with-peritheos-2026-10-03).
 
 The thermal examples use this synthetic P-V-T table of a fictional material,
-with molar volumes in J/bar/mol and two atoms per formula unit:
+with molar volumes in J/bar/mol (1.1 J/bar/mol is 11 cm³/mol, typical of a
+two-atom oxide) and two atoms per formula unit:
 
 ```python
 from peritheos.eos.thermal import MieGruneisenEinstein
 
-reference_eos = BM3(V0=10.0, K0=120.0, K0_prime=4.2)
-volumes = np.tile(np.linspace(8.6, 10.0, 6), 4)
+reference_eos = BM3(V0=1.1, K0=120.0, K0_prime=4.2)
+volumes = np.tile(np.linspace(0.95, 1.1, 6), 4)
 temperatures = np.repeat([300.0, 900.0, 1500.0, 2100.0], 6)
 scatter = 0.02 * np.cos(np.arange(volumes.size))  # stands in for measurement noise
 pressures = (
@@ -349,7 +350,7 @@ pressures = (
     + scatter
 )
 pressure_uncertainties = np.full(volumes.shape, 0.02)  # GPa
-volume_uncertainties = np.full(volumes.shape, 0.002)  # J/bar/mol
+volume_uncertainties = np.full(volumes.shape, 0.0002)  # J/bar/mol
 temperature_uncertainties = np.full(volumes.shape, 20.0)  # K
 ```
 
@@ -418,7 +419,7 @@ result = fit_joint_eos(
     temperature=temperatures,
     pressure=pressures,
     initial={
-        "rt_eos.V0": 10.0,
+        "rt_eos.V0": 1.1,
         "rt_eos.K0": 120.0,
         "rt_eos.K0_prime": 4.0,
         "gamma0": 1.5,
