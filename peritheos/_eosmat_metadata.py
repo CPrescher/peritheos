@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
+from peritheos._plain_copy import deep_copy
 from peritheos.errors import EosmatError
 
 METADATA_FIELDS = ("reference", "evidence", "pressure_calibration")
@@ -112,7 +113,7 @@ def validate_assessment(evidence: Any) -> None:
 
 def expand_metadata(document: Mapping[str, Any]) -> dict[str, Any]:
     """Return an inline v4 copy; resolve local metadata only, with no overrides."""
-    return expand_owned_metadata(copy.deepcopy(dict(document)))
+    return expand_owned_metadata(deep_copy(dict(document)))
 
 
 def expand_owned_metadata(result: dict[str, Any]) -> dict[str, Any]:
