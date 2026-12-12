@@ -15,11 +15,17 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, fields
+from functools import cached_property as _cached_property
 from functools import lru_cache
 
 import numpy as np
-from scipy.integrate import quad
-from scipy.optimize import brentq
+
+from peritheos import _lazy
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(
+    globals(), {"quad": "scipy.integrate:quad", "brentq": "scipy.optimize:brentq"}
+)
 
 R = 8.314462618
 N_A_ANGSTROM = 0.602214076  # number density in A^-3 for v=1 cm^3/mol
@@ -136,6 +142,8 @@ def _debye_integral(x: float) -> float:
         return (1 - 3 * x / 8 + x * x / 20 - x**4 / 1680) / 3
     if x > 150:
         return np.pi**4 / (15 * x**3)
+    quad = _lazy.load("scipy.integrate:quad")
+
     return quad(lambda u: u**3 / np.expm1(u), 0, x, epsabs=1e-10)[0] / x**3
 
 
@@ -156,17 +164,32 @@ class Maltby2024Published:
     def __init__(self, shell_cutoff_squared: int):
         self.shell_cutoff_squared = shell_cutoff_squared
         self._shells, self._populations = fcc_shells(shell_cutoff_squared)
-        # Outer physical zero of Eq. (15); the Buckingham catastrophe's inner
-        # zero is excluded. This is a derived quantity, not a fitted coefficient.
+
+    @_cached_property
+    def sigma_angstrom(self) -> float:
+        """Outer physical zero of Eq. (15), solved on first use and then kept.
+
+        The Buckingham catastrophe's inner zero is excluded. This is a derived
+        quantity, not a fitted coefficient. Building the bundled catalog
+        constructs this model without evaluating it, so the root solver is
+        not loaded for a listing.
+        """
         p = self.parameters
         # The maximum of log(repulsion/attraction) is at x=6/alpha.
         # This bracket isolates the outer zero for every allowed alpha.
-        self.sigma_angstrom = p.rmin_a * brentq(
+        brentq = _lazy.load("scipy.optimize:brentq")
+
+        return p.rmin_a * brentq(
             lambda x: np.log(6 / p.alpha_r) + p.alpha_r * (1 - x) + 6 * np.log(x),
             6 / p.alpha_r,
             1.0,
             xtol=1e-14,
         )
+
+    def __getstate__(self) -> dict:
+        # A pickle or copy carries the solved root, as when __init__ solved it.
+        _ = self.sigma_angstrom
+        return self.__dict__
 
     @staticmethod
     def _state(volume: float, temperature: float) -> tuple[float, float]:
@@ -285,6 +308,8 @@ class Maltby2024Published:
         self._state(1.0, temperature)
         grid = np.linspace(0.8, 2.6, 181)
         residual = [self.pressure(v, temperature) - pressure for v in grid]
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         roots = []
         for lo, hi, flo, fhi in zip(grid[:-1], grid[1:], residual[:-1], residual[1:]):
             if flo >= 0 and fhi <= 0:
@@ -317,3 +342,5 @@ class Maltby2024Trial(Maltby2024Published):
             raise TypeError("parameters must be Maltby2024Parameters")
         self._parameters = parameters
         super().__init__(shell_cutoff_squared)
+        # Trial coefficients are checked at construction, as they always were.
+        _ = self.sigma_angstrom

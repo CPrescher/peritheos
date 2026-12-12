@@ -10,13 +10,17 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import Avogadro, R
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
+from peritheos import _lazy
 from peritheos.eos import EquationOfState
 from peritheos.errors import EosValidationError
 
 CELL_TO_MOLAR = Avogadro * 1e-24 / 4  # A^3/cell -> cm^3/mol of Ar
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(
+    globals(), {"quad": "scipy.integrate:quad", "brentq": "scipy.optimize:brentq"}
+)
 
 
 def _scalar_or_array(value):
@@ -90,6 +94,8 @@ class Finger1981Argon(EquationOfState):
         gamma = 0.5 + self.gamma1 * x
         theta = self.theta0 / np.sqrt(x) * np.exp(self.gamma1 * (1 - x))
         zero_point = 9 / 8 * gamma * R * theta / vm * 1e-3
+        quad = _lazy.load("scipy.integrate:quad")
+
         d3 = np.zeros_like(t)
         for index in np.ndindex(t.shape):
             if t[index] > 0:
@@ -130,6 +136,8 @@ class Finger1981Argon(EquationOfState):
             raise EosValidationError("P and T must broadcast") from error
         if np.any(~np.isfinite(p)):
             raise EosValidationError("Pressure must be finite")
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         result = np.empty_like(p)
         for index in np.ndindex(p.shape):
             try:

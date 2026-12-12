@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import R
-from scipy.optimize import brentq
 
+from peritheos import _lazy
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -16,6 +16,9 @@ from peritheos.eos import (
 from peritheos.errors import EosValidationError
 
 from .mie_gruneisen import _debye_function_3
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"brentq": "scipy.optimize:brentq"})
 
 
 class AsymptoticDebyeTabulatedPressure(ThermalEOS):
@@ -225,6 +228,8 @@ class AsymptoticDebyeTabulatedPressure(ThermalEOS):
             return upper
         if left * right > 0:
             raise EosValidationError("No root within the reconstruction domain")
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         return brentq(function, lower, upper, xtol=1e-12, rtol=1e-12)
 
     def _volume_roots(self, P, T, f_dac=0):

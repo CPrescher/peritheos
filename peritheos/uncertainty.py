@@ -8,12 +8,14 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.stats import norm
 
-from peritheos import _rust
+from peritheos import _lazy, _rust
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.errors import ConfigurationError, NumericalError, ValidationError
 from peritheos.hugoniot import HugoniotBase
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"norm": "scipy.stats:norm"})
 
 DeterministicEos = EquationOfState
 
@@ -492,6 +494,8 @@ class EOSUncertainty:
         variance = np.asarray(propagation.variance, dtype=float)
         standard_error = np.sqrt(variance).reshape(nominal.shape)
         output_covariance = propagation.covariance
+        norm = _lazy.load("scipy.stats:norm")
+
         quantile = float(norm.ppf((1.0 + confidence) / 2.0))
         assumptions = self.parameter_uncertainty.assumptions + (
             "local linear (delta-method) uncertainty propagation",

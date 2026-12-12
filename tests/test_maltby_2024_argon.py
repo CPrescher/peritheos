@@ -161,3 +161,38 @@ def test_legacy_snapshot_does_not_upgrade_unvalidated_record():
     snapshot["eos_records"] = [row]
     with pytest.raises(ValueError, match="argon_fcc_maltby_2024_published"):
         Material.from_dict(snapshot)
+
+
+def test_derived_sigma_is_solved_on_first_use_with_unchanged_object_semantics():
+    import copy
+    import pickle
+
+    from scipy.optimize import brentq
+
+    p = Maltby2024Published._parameters
+    expected = p.rmin_a * brentq(
+        lambda x: np.log(6 / p.alpha_r) + p.alpha_r * (1 - x) + 6 * np.log(x),
+        6 / p.alpha_r,
+        1.0,
+        xtol=1e-14,
+    )
+    first, second = Maltby2024Published(12), Maltby2024Published(12)
+    # Identity equality, hashing and the default repr do not read the root.
+    assert first != second and first == first
+    assert hash(first) == object.__hash__(first)
+    assert repr(first) == object.__repr__(first)
+    # Copies and pickles carry the root, in the attribute order of an eager solve.
+    for clone in (
+        copy.copy(first),
+        copy.deepcopy(first),
+        pickle.loads(pickle.dumps(first)),
+    ):
+        assert list(vars(clone)) == [
+            "shell_cutoff_squared",
+            "_shells",
+            "_populations",
+            "sigma_angstrom",
+        ]
+        assert clone.sigma_angstrom == expected
+    assert first.sigma_angstrom == second.sigma_angstrom == expected
+    assert vars(second)["sigma_angstrom"] == expected

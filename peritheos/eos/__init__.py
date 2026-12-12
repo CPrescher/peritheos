@@ -8,8 +8,8 @@ from typing import Any, Callable, Union
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy import optimize
 
+from peritheos import _lazy
 from peritheos import _rust as _rust
 from peritheos.errors import (
     ConfigurationError,
@@ -17,6 +17,9 @@ from peritheos.errors import (
     EosValidationError,
     UnsupportedOperationError,
 )
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"optimize": "scipy.optimize"})
 
 # Type alias for numeric values (scalar or array)
 NumericType = Union[float, NDArray[np.float64]]
@@ -255,6 +258,8 @@ def solve_volume(
                 f"Pressure {target} is outside the invertible expansion range"
             )
 
+    optimize = _lazy.load("scipy.optimize")
+
     result = optimize.brentq(
         lambda volume: _scalar_pressure(pressure_function, volume) - target,
         lower,
@@ -330,6 +335,8 @@ def solve_temperature(
         raise EosValidationError(
             f"Pressure {target} is outside the invertible temperature range"
         )
+
+    optimize = _lazy.load("scipy.optimize")
 
     roots = [
         optimize.brentq(

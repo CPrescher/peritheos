@@ -6,9 +6,8 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 from scipy.constants import R
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
+from peritheos import _lazy
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -23,6 +22,11 @@ from peritheos.errors import (
     ConfigurationError,
     EosNumericalError,
     EosValidationError,
+)
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(
+    globals(), {"quad": "scipy.integrate:quad", "brentq": "scipy.optimize:brentq"}
 )
 
 
@@ -533,6 +537,8 @@ class Tange2009Debye(MieGruneisenDebye):
                 4.0 * float(_debye_function_3(x)) - 3.0 * occupation_term
             )
 
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         theta0 = brentq(
             lambda theta: debye_heat_capacity(theta) - cv0,
             1.0e-9 * temperature,
@@ -880,6 +886,8 @@ def _debye_function_3(x: NumericType) -> NumericType:
             return 1.0 - 3.0 * value / 8.0 + value**2 / 20.0 - value**4 / 1680.0
         if value > 150.0:
             return np.pi**4 / (5.0 * value**3)
+        quad = _lazy.load("scipy.integrate:quad")
+
         integral = quad(lambda y: y**3 / np.expm1(y), 0.0, value)[0]
         return 3.0 * integral / value**3
 

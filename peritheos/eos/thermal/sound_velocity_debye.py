@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import Avogadro, Boltzmann, R, hbar
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
+from peritheos import _lazy
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -17,6 +16,11 @@ from peritheos.eos import (
 )
 from peritheos.eos.thermal.mie_gruneisen import _debye_function_3
 from peritheos.errors import ConfigurationError, EosNumericalError, EosValidationError
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(
+    globals(), {"quad": "scipy.integrate:quad", "brentq": "scipy.optimize:brentq"}
+)
 
 
 class SoundVelocityDebyeHelmholtz(ThermalEOS):
@@ -244,6 +248,8 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
 
     def cold_energy(self, V: NumericType) -> NumericType:
         """Return cold compression energy relative to ``rt_eos.V0`` in J/mol."""
+        quad = _lazy.load("scipy.integrate:quad")
+
         volumes = np.asarray(validate_volume(V), dtype=float)
 
         def one(volume: float) -> float:
@@ -303,4 +309,6 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             upper *= 2.0
         if residual(lower) * residual(upper) > 0.0:
             raise EosValidationError("Could not bracket the Hugoniot temperature")
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         return float(brentq(residual, lower, upper, xtol=1.0e-8, rtol=1.0e-12))

@@ -19,8 +19,8 @@ from typing import TYPE_CHECKING, Any, Mapping
 
 import numpy as np
 from scipy.constants import Avogadro, electron_volt
-from scipy.special import ndtri
 
+from peritheos import _lazy
 from peritheos.catalog_families import _valid_family_id
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.eos.maltby2024 import Maltby2024
@@ -88,6 +88,9 @@ from peritheos.uncertainty import (
 if TYPE_CHECKING:
     from peritheos.datasets import Dataset
     from peritheos.pressure_calibrations import PressureScaledEOS
+
+# SciPy helpers load where they are called; the name still resolves here.
+_lazy.defer_attributes(globals(), {"ndtri": "scipy.special:ndtri"})
 
 
 def _validated_aliases(
@@ -1015,6 +1018,8 @@ class EOSRecord:
         if self.parameter_errors is not None:
             errors = self.parameter_errors
             if self.parameter_error_confidence is not None:
+                ndtri = _lazy.load("scipy.special:ndtri")
+
                 normal_half_width = ndtri(0.5 * (1.0 + self.parameter_error_confidence))
                 errors = {
                     name: value / normal_half_width

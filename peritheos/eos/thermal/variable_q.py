@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import quad
 
+from peritheos import _lazy
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -15,6 +15,9 @@ from peritheos.eos import (
 from peritheos.errors import EosNumericalError
 
 from .mie_gruneisen import MieGruneisenDebye
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"quad": "scipy.integrate:quad"})
 
 
 class VariableQMieGruneisenDebye(MieGruneisenDebye):
@@ -100,6 +103,8 @@ class VariableQMieGruneisenDebye(MieGruneisenDebye):
         elif self.q1 == 0.0:
             exponent = -self.gamma0 * np.expm1(self.q0 * log_ratios) / self.q0
         else:
+            quad = _lazy.load("scipy.integrate:quad")
+
             unique, inverse = np.unique(log_ratios, return_inverse=True)
             integrals = np.array(
                 [

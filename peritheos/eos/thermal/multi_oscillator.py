@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import R
-from scipy.integrate import quad
 
+from peritheos import _lazy
 from peritheos.errors import EosValidationError
 
 from .. import (
@@ -18,6 +18,9 @@ from .. import (
     validate_positive_scalar,
     validate_volume,
 )
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"quad": "scipy.integrate:quad"})
 
 
 class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
@@ -342,6 +345,8 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
     x_values = np.asarray(x, dtype=float)
     if not np.all(np.isfinite(x_values)) or np.any(x_values <= 0):
         raise EosValidationError("Volume ratio must be finite and greater than zero")
+    quad = _lazy.load("scipy.integrate:quad")
+
     integrals = np.array(
         [
             0.0

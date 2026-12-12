@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import quad
 
+from peritheos import _lazy
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -16,6 +16,9 @@ from peritheos.eos import (
 from peritheos.errors import EosValidationError
 
 from .mie_gruneisen import MieGruneisenDebye
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"quad": "scipy.integrate:quad"})
 
 
 class DebyeAnharmonicHelmholtz(ThermalEOS):
@@ -111,6 +114,8 @@ class DebyeAnharmonicHelmholtz(ThermalEOS):
         elif quantity == "thermal_helmholtz_free_energy":
             result = self._debye.thermal_helmholtz_free_energy(v, t) + a
         elif quantity == "helmholtz_free_energy":
+            quad = _lazy.load("scipy.integrate:quad")
+
             cold = np.vectorize(
                 lambda volume: (
                     -1e4 * quad(self.rt_eos.pressure, self.rt_eos.V0, volume)[0]

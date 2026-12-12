@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import brentq
 
+from peritheos import _lazy
 from peritheos.eos import EosBase, NumericType, ThermalEOS, validate_volume
 from peritheos.errors import EosValidationError
 
 from .mie_gruneisen import MieGruneisenDebye
+
+# SciPy helpers load where they are called; the names still resolve here.
+_lazy.defer_attributes(globals(), {"brentq": "scipy.optimize:brentq"})
 
 
 class DebyeTabulatedThermalPressure(ThermalEOS):
@@ -109,6 +112,8 @@ class DebyeTabulatedThermalPressure(ThermalEOS):
         # positive T; this small lower bound avoids underflow in Debye kernels.
         lower = max(1e-8, self.electronic_temperature_k[0])
         upper = self.electronic_temperature_k[-1]
+        brentq = _lazy.load("scipy.optimize:brentq")
+
         result = []
         for pressure, volume in zip(pressures.flat, volumes.flat):
 
