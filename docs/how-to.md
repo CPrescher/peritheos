@@ -6,8 +6,9 @@ bottom, with `pip install peritheos` and nothing else.
 
 Catalog records take and return **volume in Å³ per conventional unit cell,
 pressure in GPa and temperature in K**. Equation classes used directly
-(`BM3`, `MieGruneisenDebye`, ...) do no unit conversion; thermal ones need
-molar volume. See [the last section](#convert-between-cell-and-molar-volume).
+(`BM3`, `MieGruneisenDebye`, ...) do no unit conversion; energy-based thermal
+models need molar volume. See
+[the last section](#convert-between-cell-and-molar-volume).
 
 ## Find a material
 
@@ -142,7 +143,8 @@ From a shell: `python -m peritheos convert mgo.eosmat mgo-v3.eosmat --format-ver
 
 A file needs an identifier, a formula, the fixed units and one record with its
 model, reference temperature and coefficients. `"record_kind": "diagnostic"`
-marks a record nobody has reviewed. This is a complete file (fictional
+marks an inspection, teaching or exploratory record, not a recommendation
+([EOS labels](eos-labels.md)). This is a complete file (fictional
 coefficients); save it as `my_oxide.eosmat`:
 
 ```json
@@ -237,8 +239,9 @@ bounds, robust losses and the diagnostics.
 
 ## Fit a P-V-T dataset
 
-Thermal models need **molar volume in J/bar/mol** (cm³/mol divided by ten), so
-convert cell volumes first. The data are synthetic.
+Energy-based thermal models such as `MieGruneisenDebye` need **molar volume in
+J/bar/mol** (cm³/mol divided by ten), so convert cell volumes first. The data
+are synthetic.
 
 ```python
 from peritheos.eos.thermal import MieGruneisenDebye
@@ -337,3 +340,18 @@ cell = molar_volume_to_cell_volume(molar, formula_units_per_cell=4)  # 74.7 Å³
 `formula_units_per_cell` is the crystallographic Z. A thermal model's `n` is
 the number of atoms in the formula unit those moles count (2 for MgO). See
 [Units and reference states](units.md).
+
+Which thermal models need molar volume:
+
+- **Molar volume in J/bar/mol:** the Mie-Grüneisen Debye and Einstein
+  families (including the q-compromise, variable-q, tabulated,
+  anharmonic, double-Debye and sound-velocity Debye forms), `Dewaele2006`,
+  Dorogokupets-Oganov, Holland-Powell, the multi-oscillator model, the thermal
+  Modified Tait and `Maltby2024`.
+- **The reference isotherm's volume:** `LinearThermalPressure`,
+  `LogVolumeThermalPressure`, `SecondOrderTaylorThermalPressure` and
+  `ThermalReferenceStateEOS`, which are written in cell volume in the catalog.
+
+A catalog record converts for you: `record.volume_scale` is the factor from its
+public Å³ per cell to the volume its equation uses, `1.0` when the equation
+works in cell volume.

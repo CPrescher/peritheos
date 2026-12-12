@@ -204,8 +204,9 @@ room-temperature equations of state:
 from peritheos.eos.rt import BM3
 from peritheos.eos.thermal import MieGruneisenDebye
 
-# Thermal models require molar volume in J bar^-1 mol^-1 (cm^3/mol divided by
-# ten); peritheos.units.cell_volume_to_molar_volume converts a cell volume.
+# Energy-based thermal models such as this one require molar volume in
+# J bar^-1 mol^-1 (cm^3/mol divided by ten);
+# peritheos.units.cell_volume_to_molar_volume converts a cell volume.
 rt_eos = BM3(V0=1.0, K0=160.0, K0_prime=4.0)
 eos = MieGruneisenDebye(
     rt_eos=rt_eos,
