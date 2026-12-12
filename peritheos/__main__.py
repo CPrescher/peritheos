@@ -329,8 +329,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     except (ValueError, TypeError, OSError) as error:
         cause: BaseException = error
-        while cause.__cause__ is not None:
+        seen = {id(error)}
+        while cause.__cause__ is not None and id(cause.__cause__) not in seen:
             cause = cause.__cause__
+            seen.add(id(cause))
         message = str(error)
         # Append the root cause only when the message does not already say it.
         repeated = str(cause) in message or str(cause).split(":")[0] in message

@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import inspect
 import re
+import warnings
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from types import MappingProxyType
@@ -237,6 +238,37 @@ _HUGONIOT_MASS_BASIS_RTOL = 1.0e-3
 # ``repr`` reads only the executable objects and the record-file metadata; it
 # never loads an audit sidecar. Overviews and summaries live in
 # :mod:`peritheos._overview`.
+
+
+def _describe_values(values: Any) -> str:
+    """Describe evaluation input for an error message without warning.
+
+    Non-finite entries are named rather than dropped, so the message points at
+    a NaN or infinite input instead of hiding it behind the finite range.
+    """
+    array = np.asarray(values, dtype=float).reshape(-1)
+    if array.size == 0:
+        return "(empty array)"
+    if array.size == 1:
+        return f"{float(array[0]):g}"
+    finite = array[np.isfinite(array)]
+    kinds = []
+    if np.isnan(array).any():
+        kinds.append("NaN")
+    if np.isinf(array).any():
+        kinds.append("inf")
+    missing = array.size - finite.size
+    note = (
+        f"{missing} non-finite value{'s' if missing != 1 else ''} "
+        f"({' and '.join(kinds)})"
+        if missing
+        else ""
+    )
+    if finite.size == 0:
+        return f"an array of only {note}"
+    low, high = float(np.min(finite)), float(np.max(finite))
+    text = f"{low:g}" if low == high else f"{low:g} to {high:g}"
+    return f"{text} plus {note}" if note else text
 
 
 def _single_line(text: str, limit: int | None = None) -> str:
@@ -758,41 +790,46 @@ class EOSRecord:
             else:
                 result = self.eos.pressure(internal_volume)
         except EosError as error:
-            raise self._with_state(error, temperatures, volume=volume) from error
+            described = self._with_state(error, temperatures, volume=volume)
+            if described is None:
+                raise
+            raise described from error
         if check_validity:
             self._validate_range(result, temperatures, volume)
         return result
 
-    def _with_state(self, error: EosError, temperatures: Any, **state: Any) -> EosError:
-        """Return ``error`` with the record and the offending state appended."""
+    def _with_state(
+        self, error: EosError, temperatures: Any, **state: Any
+    ) -> EosError | None:
+        """Return a copy of ``error`` naming the record and the offending state.
 
-        def span(values: Any) -> str:
-            array = np.asarray(values, dtype=float)
-            if array.size == 1:
-                return f"{float(array.reshape(-1)[0]):g}"
-            return f"{np.nanmin(array):g} to {np.nanmax(array):g}"
-
-        parts = []
+        Returns ``None`` when the state cannot be described; the caller then
+        re-raises the original error unchanged. Describing the state never
+        warns or raises, so the original exception type always escapes.
+        """
         try:
-            for name, values in state.items():
-                if name == "volume":
-                    ratio = np.asarray(values, dtype=float) / self.reference_volume
-                    parts.append(
-                        f"volume {span(values)} {self.volume_unit} "
-                        f"(V/V0 = {span(ratio)})"
-                    )
-                else:
-                    parts.append(f"pressure {span(values)} GPa")
-            parts.append(f"temperature {span(temperatures)} K")
-            return type(error)(
-                f"{error}; {self.identifier} was evaluated at {', '.join(parts)}",
-                code=error.code,
-                operation=error.operation,
-                field=error.field,
-                context=error.context,
-            )
-        except (TypeError, ValueError):
-            return error
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                parts = []
+                for name, values in state.items():
+                    if name == "volume":
+                        ratio = np.asarray(values, dtype=float) / self.reference_volume
+                        parts.append(
+                            f"volume {_describe_values(values)} {self.volume_unit} "
+                            f"(V/V0 = {_describe_values(ratio)})"
+                        )
+                    else:
+                        parts.append(f"pressure {_describe_values(values)} GPa")
+                parts.append(f"temperature {_describe_values(temperatures)} K")
+                return type(error)(
+                    f"{error}; {self.identifier} was evaluated at {', '.join(parts)}",
+                    code=error.code,
+                    operation=error.operation,
+                    field=error.field,
+                    context=error.context,
+                )
+        except Exception:
+            return None
 
     def volume(
         self,
@@ -814,7 +851,10 @@ class EOSRecord:
             else:
                 internal_volume = self.eos.volume(pressure)
         except EosError as error:
-            raise self._with_state(error, temperatures, pressure=pressure) from error
+            described = self._with_state(error, temperatures, pressure=pressure)
+            if described is None:
+                raise
+            raise described from error
         result = np.asarray(internal_volume, dtype=float) / self.volume_scale
         if check_validity:
             self._validate_range(pressure, temperatures, result)

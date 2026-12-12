@@ -1,6 +1,7 @@
 """Mistakes a first-time user makes must be answered with the value and the choices."""
 
 import copy
+import warnings
 
 import numpy as np
 import pytest
@@ -377,3 +378,80 @@ def test_unresolved_observation_view_names_the_missing_optional_datasets(
     message = str(caught.value)
     assert message.startswith("Unresolved observation view: ")
     assert 'pip install "peritheos[datasets]"' in message
+
+
+NONFINITE_INPUTS = [
+    (np.array([np.nan, np.nan]), "only 2 non-finite values (NaN)"),
+    (np.array([np.nan, 70.0]), "70 plus 1 non-finite value (NaN)"),
+    (np.array([np.inf, 70.0]), "70 plus 1 non-finite value (inf)"),
+    (np.nan, "nan"),
+    (np.array([[np.nan, 70.0], [71.0, 72.0]]), "70 to 72 plus 1 non-finite value"),
+]
+
+
+@pytest.mark.parametrize(
+    "identifier", ["mgo_duffy_1995_bm3_1", "mgo_speziale_2001_bm3_2"]
+)
+@pytest.mark.parametrize("method", ["pressure", "volume"])
+@pytest.mark.parametrize(("values", "described"), NONFINITE_INPUTS)
+def test_non_finite_evaluation_input_is_named_without_a_warning(
+    identifier, method, values, described
+):
+    record = get_eos_record(identifier)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(EosValidationError, match="must be finite") as caught:
+            getattr(record, method)(values)
+
+    message = str(caught.value)
+    assert f"{identifier} was evaluated at" in message
+    assert described in message
+    assert caught.value.__cause__ is not caught.value
+
+
+@pytest.mark.parametrize("method", ["pressure", "volume"])
+def test_empty_and_scalar_evaluation_input_does_not_warn(method):
+    record = get_eos_record("mgo_speziale_2001_bm3_2")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert getattr(record, method)(np.array([])).size == 0
+        with pytest.raises(EosValidationError) as caught:
+            record.pressure(-1.0, np.array([]))
+    assert "temperature (empty array) K" in str(caught.value)
+    assert caught.value.__cause__ is not caught.value
+
+
+def test_an_undescribable_state_reraises_the_original_error(monkeypatch):
+    from peritheos import materials
+
+    def fail(values):
+        raise ValueError("cannot describe")
+
+    monkeypatch.setattr(materials, "_describe_values", fail)
+    record = get_eos_record("mgo_speziale_2001_bm3_2")
+
+    for call in (lambda: record.pressure(-1.0), lambda: record.volume(np.nan)):
+        with pytest.raises(EosValidationError) as caught:
+            call()
+        assert "was evaluated at" not in str(caught.value)
+        assert caught.value.__cause__ is not caught.value
+
+
+def test_command_line_cause_walk_stops_at_a_cycle(tmp_path, capsys, monkeypatch):
+    from peritheos import __main__ as cli
+
+    def cyclic(*args, **kwargs):
+        first = ValueError("outer problem")
+        second = ValueError("inner problem")
+        first.__cause__ = second
+        second.__cause__ = first
+        raise first
+
+    monkeypatch.setattr(cli, "load_eosmat", cyclic)
+    path = tmp_path / "x.eosmat"
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main(["validate", str(path)])
+    assert "outer problem" in capsys.readouterr().err
