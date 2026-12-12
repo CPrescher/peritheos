@@ -303,3 +303,79 @@ def test_catalog_rejects_a_corrupted_bundled_document(tmp_path, monkeypatch):
     with pytest.raises(EosmatError) as error:
         catalog._catalog_index.__wrapped__()
     assert str(error.value) == str(rejected.value)
+
+
+def test_concurrent_first_catalog_calls_build_one_catalog():
+    # functools.cache would run the build in every thread that missed it and
+    # leave all but one thread with objects the cache does not hold.
+    import subprocess
+    import sys
+
+    script = """
+import threading
+
+import peritheos
+from peritheos import catalog
+
+barrier = threading.Barrier(8)
+listed = []
+
+
+def first_call():
+    barrier.wait()
+    listed.append(peritheos.list_materials())
+
+
+threads = [threading.Thread(target=first_call) for _ in range(8)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+held = tuple(catalog._catalog_index().materials[key] for key in sorted(
+    catalog._catalog_index().materials))
+assert len(listed) == 8 and held
+assert all(a is b for materials in listed for a, b in zip(materials, held))
+print("ok")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, encoding="utf-8"
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "ok\n", result.stdout
+
+
+def test_build_once_runs_one_build_for_concurrent_callers():
+    import threading
+    import time
+
+    import peritheos.catalog as catalog
+
+    builds = []
+
+    def build():
+        builds.append(None)
+        time.sleep(0.2)
+        if len(builds) == 1:
+            raise RuntimeError("first build fails")
+        return object()
+
+    cached = catalog._build_once(build)
+    with pytest.raises(RuntimeError):
+        cached()  # a failed build is not kept
+    barrier = threading.Barrier(8)
+    results = []
+
+    def call():
+        barrier.wait()
+        results.append(cached())
+
+    threads = [threading.Thread(target=call) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(builds) == 2
+    assert len(results) == 8 and all(result is cached() for result in results)
+    assert cached.__wrapped__ is build
+    cached.cache_clear()
+    assert cached() is not results[0] and len(builds) == 3

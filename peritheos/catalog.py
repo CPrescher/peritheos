@@ -9,10 +9,11 @@ indexing, and discovery can evolve independently.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
+import threading
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from difflib import SequenceMatcher, get_close_matches
-from functools import cache
+from functools import cache, wraps
 from os import PathLike
 from pathlib import Path
 from types import MappingProxyType
@@ -40,6 +41,7 @@ from peritheos.materials import (
 )
 
 _CatalogObject = TypeVar("_CatalogObject", Material, EOSRecord)
+_Built = TypeVar("_Built")
 
 
 @dataclass(frozen=True)
@@ -95,7 +97,36 @@ def _uses_bundled_loader() -> bool:
     return here == there == _BUNDLED_LOADER
 
 
-@cache
+def _build_once(build: Callable[[], _Built]) -> Callable[[], _Built]:
+    """Cache ``build()`` like :func:`functools.cache`, building it only once.
+
+    ``functools.cache`` calls the function in every thread that misses the
+    cache, so threads asking at the same time each build an object and keep
+    one the cache does not hold. Here they wait for the first build and all
+    get its result. ``__wrapped__`` is ``build``, called fresh each time; a
+    failed build is not cached; ``cache_clear()`` drops the result.
+    """
+    lock = threading.RLock()
+    built: list[_Built] = []
+
+    @wraps(build)
+    def cached() -> _Built:
+        if built:
+            return built[0]
+        with lock:
+            if not built:
+                built.append(build())
+            return built[0]
+
+    def cache_clear() -> None:
+        with lock:
+            built.clear()
+
+    cached.cache_clear = cache_clear
+    return cached
+
+
+@_build_once
 def _catalog_index() -> _CatalogIndex:
     materials: dict[str, Material] = {}
     records: dict[str, EOSRecord] = {}
