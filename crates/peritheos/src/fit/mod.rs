@@ -889,6 +889,8 @@ pub fn propagate_linear_uncertainty(
 /// Summarize row-major Monte Carlo samples using sample variance (`ddof=1`).
 ///
 /// Quantiles use the same linear interpolation convention as `NumPy`'s default.
+/// An output whose samples are all equal has a standard error and covariance
+/// of exactly zero.
 ///
 /// # Errors
 ///
@@ -916,10 +918,15 @@ pub fn summarize_monte_carlo(
     let denominator = f64::from(u32::try_from(sample_count - 1).unwrap_or(u32::MAX));
     let means: Vec<_> = (0..output_count)
         .map(|output| {
-            (0..sample_count)
-                .map(|sample| samples[sample * output_count + output])
-                .sum::<f64>()
-                / sample_count_f64
+            // Average the differences from the first sample. A mean of the
+            // values themselves is rounded at every addition, which gives
+            // identical samples a spread of a few ulp instead of zero.
+            let first = samples[output];
+            first
+                + (1..sample_count)
+                    .map(|sample| samples[sample * output_count + output] - first)
+                    .sum::<f64>()
+                    / sample_count_f64
         })
         .collect();
     let mut standard_error = vec![0.0; output_count];
@@ -2483,6 +2490,31 @@ mod tests {
             summary.covariance.unwrap(),
             vec![5.0 / 3.0, 50.0 / 3.0, 50.0 / 3.0, 500.0 / 3.0]
         );
+    }
+
+    #[test]
+    fn monte_carlo_summary_of_identical_samples_has_exactly_zero_spread() {
+        // No input was sampled, so every sample is the same value. A rounded
+        // mean of the values would leave a spread of a few ulp for most of
+        // these, such as 0.1 repeated ten times.
+        for value in [0.1, 1.0 / 3.0, 123.456_789_012_345_67, -7.3e-12, 6.02e23] {
+            for sample_count in [2_usize, 3, 7, 10, 49, 1000] {
+                let mut samples = Vec::with_capacity(2 * sample_count);
+                for sample in 0..sample_count {
+                    samples.push(value);
+                    samples.push(f64::from(u32::try_from(sample).unwrap()));
+                }
+                let summary = summarize_monte_carlo(&samples, sample_count, 2, 0.95, true).unwrap();
+                let covariance = summary.covariance.unwrap();
+                assert_eq!(summary.standard_error[0], 0.0, "{value} x {sample_count}");
+                assert_eq!(summary.lower[0], value);
+                assert_eq!(summary.upper[0], value);
+                assert_eq!(covariance[0], 0.0);
+                assert_eq!(covariance[1], 0.0);
+                assert_eq!(covariance[2], 0.0);
+                assert!(summary.standard_error[1] > 0.0);
+            }
+        }
     }
 
     #[test]

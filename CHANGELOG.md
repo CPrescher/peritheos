@@ -549,6 +549,10 @@ All notable changes to Peritheos are documented here. The project follows
   demonstrates. On the datasets page the FeS example no longer replaces the
   coesite `dataset` that the column-access examples use. The API reference and
   Dioptas page no longer repeat stale catalog counts.
+- The Monte Carlo summary averages deviations from the first sample, so an
+  output whose samples are all equal (nothing sampled) has a standard error,
+  covariance and interval width of exactly zero. The rounded mean of the
+  values left a spread of a few ulp. Other results change only at roundoff.
 - Volume inversion stays on the expansion branch connected to `V0`, in Python
   and Rust. The search stepped past the isotherm's pressure minimum: a target
   just above the minimum, reached between two search steps, was reported as
