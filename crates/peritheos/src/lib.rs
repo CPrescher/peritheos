@@ -152,10 +152,13 @@
 //!   energies in `J mol^-1` of that formula unit.
 //! - An [`EosRecord`] always takes and returns the conventional-cell volume in
 //!   `angstrom^3` and applies this conversion itself.
-//! - A model's reference state is its reference volume `V0` at zero pressure
-//!   and, for thermal models, at [`ThermalEos::reference_temperature`]. Models
-//!   with another convention (a finite reference pressure, a 0 K cold curve)
-//!   say so in their own documentation.
+//! - `V0` is the reference volume of a model's reference curve. For most
+//!   isothermal models it is the zero-pressure volume, and a thermal model
+//!   built on its reference-temperature isotherm has zero pressure at `V0`
+//!   and [`ThermalEos::reference_temperature`]. Models with an explicit
+//!   reference pressure, a `V0` that only normalises the volume, or a 0 K cold
+//!   curve differ; [`EosRecord`] names them. Evaluating the pressure at `V0`
+//!   and the reference temperature tells the cases apart.
 //! - Inversion returns the supported branch nearest the reference state.
 //!
 //! # Errors and panics

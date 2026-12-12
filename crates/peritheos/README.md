@@ -138,8 +138,11 @@ cargo run -p peritheos --example propagate_uncertainty
   formula units converts as `V_cell * 0.0602214076 / Z`.
 - `EosRecord`: conventional-cell volume in `angstrom^3`, converted internally.
 - Molar energy and heat capacity: `J mol^-1` and `J mol^-1 K^-1`.
-- Reference state: `V0` at zero pressure and the model's reference
-  temperature, unless the model documents another convention.
+- Reference state: `V0` and `temperature_ref`. The pressure there is zero
+  for most records, but not for a model with a reference pressure or one
+  built on a 0 K cold curve (0.77 GPa for the Dewaele et al. (2021) argon
+  record); `record.pressure(record.reference_volume(),
+  record.reference_temperature)` tells.
 - Batch operations preserve order and stop at the first scalar error.
 - Inversion returns the supported branch nearest the reference state.
 - Invalid input is an `Err`, never a panic; messages name the argument.

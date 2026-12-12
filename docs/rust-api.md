@@ -328,6 +328,17 @@ record's formula units per cell, so one cell volume applies to every record of
 a material. Concrete thermal-energy models constructed directly need the molar
 volume instead: `V_cell * 0.0602214076 / Z` in `J bar^-1 mol^-1`.
 
+`record.reference_volume()` is the `V0` of the record's reference curve and
+`record.reference_temperature` its `temperature_ref`. The pressure there is
+zero for most isothermal records and for thermal records built on the
+`temperature_ref` isotherm. It is not zero for a reference curve with an
+explicit reference pressure (`BM2Reference`, `SecondOrderMurnaghan`) or a `V0`
+that only normalises the volume, nor for a thermal model built on a 0 K cold
+curve, whose `V0` is the cold-curve volume (0.77 GPa at 296 K for the
+Dewaele et al. (2021) argon record). `EosRecord` documents every case;
+`record.pressure(record.reference_volume(), record.reference_temperature)`
+tells them apart.
+
 A record's `validity` object (`pressure_gpa`, `temperature_k`, `volume_ratio`,
 `notes`) is the calibration or data range its source states. The Rust reader
 keeps it in `record.document["validity"]` and does not enforce it during

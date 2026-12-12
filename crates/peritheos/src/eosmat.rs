@@ -933,9 +933,24 @@ impl LoadedEos {
 /// unit cell in `angstrom^3`, pressure in `GPa` and temperature in kelvin.
 /// A thermal model that works in molar volume is converted internally with
 /// the record's formula units per cell, so the same cell volume applies to
-/// every record of a material. The reference state is
-/// [`Self::reference_volume`] at [`Self::reference_temperature`] and zero
-/// pressure, unless the record's model defines another reference pressure.
+/// every record of a material.
+///
+/// [`Self::reference_volume`] is the `V0` of the record's reference curve and
+/// [`Self::reference_temperature`] its `temperature_ref`. Isothermal records,
+/// and thermal records whose thermal pressure vanishes at `temperature_ref`,
+/// are built on the `temperature_ref` isotherm, so `V0` is its zero-pressure
+/// volume. The exceptions are reference curves with an explicit reference
+/// pressure (`BM2Reference`, `SecondOrderMurnaghan`) and those whose `V0` only
+/// normalises the volume (`DensityPolynomial3`, `OddInversePower`). Thermal
+/// models built on a 0 K cold curve or with an absolute thermal pressure use
+/// the cold-curve volume as `V0`, and the pressure at `V0` and
+/// `temperature_ref` is their thermal pressure there, for example 0.77 GPa for
+/// the Dewaele et al. (2021) argon record; `temperature_ref` then only sets the
+/// zero of [`Self::thermal_pressure_increment`]. For the Maltby (2024) model
+/// `V0` is a characteristic volume. For a Hugoniot `V0` is the initial-state
+/// volume, which can lie outside the record's declared branch domain. To tell
+/// the cases apart, evaluate
+/// `record.pressure(record.reference_volume(), record.reference_temperature)`.
 ///
 /// The record's source, parameters, stated `validity` range and every
 /// extension field are available from [`Self::document`]. The `validity`
