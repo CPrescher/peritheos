@@ -54,7 +54,7 @@ def test_only_sata_pressure_coordinates_change_and_li_points_stay_original(repor
             assert row["run"] is None and row["measurement_id"] is None
         else:
             assert -0.353 < row["pressure_shift_gpa"] < 0
-    with INPUTS.open(newline="") as stream:
+    with INPUTS.open(newline="", encoding="utf-8") as stream:
         archived = list(csv.DictReader(stream))
     assert [float(r["fit_pressure_gpa"]) for r in archived[9:]] == [27.2, 30.3, 30.5]
     assert all(r["run"] == r["measurement_id"] == "" for r in archived[9:])
@@ -120,7 +120,7 @@ def test_both_pressure_coordinates_and_reference_form_are_compared_without_promo
         == 9
     )
     assert len(report["residuals"]) == 12
-    archived = json.loads(REPORT.read_text())
+    archived = json.loads(REPORT.read_text(encoding="utf-8"))
     assert_pressure_refit_report_close(report, archived)
 
 

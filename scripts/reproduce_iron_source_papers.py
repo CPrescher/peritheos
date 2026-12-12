@@ -35,7 +35,7 @@ def belongs(identifier):
 
 
 def rows(stem):
-    with (DATA / (stem + ".csv")).open() as f:
+    with (DATA / (stem + ".csv")).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -445,7 +445,7 @@ if __name__ == "__main__":
         if REPORT.read_text(encoding="utf-8") != text:
             raise SystemExit("Iron source reproduction report is stale")
     else:
-        REPORT.write_text(text)
+        REPORT.write_bytes(text.encode("utf-8"))
     print(
         json.dumps(
             {

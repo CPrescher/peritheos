@@ -27,7 +27,7 @@ from scripts.run_grossular_angel_2022_eosfit import check_output
 
 
 def test_original_tokens_missing_errors_and_nominal_inventory_are_preserved():
-    manifest = json.loads((DATA / "input-recovery.json").read_text())
+    manifest = json.loads((DATA / "input-recovery.json").read_text(encoding="utf-8"))
     for item in manifest["sources"]:
         path = DATA / item["transcription"]
         assert (
@@ -61,9 +61,13 @@ def test_grossular_source_and_equation_checks_remain_independent_of_subset_fit()
         hashlib.sha256(source_path.read_bytes()).hexdigest()
         == "279139b3835582e97e5419283271151a9b10491f7eef89e986ce4e84e9d3dca5"
     )
-    receipt = json.loads((DATA / "eosfit-properties/checks.json").read_text())
+    receipt = json.loads(
+        (DATA / "eosfit-properties/checks.json").read_text(encoding="utf-8")
+    )
     assert receipt["all_within_tolerances"]
-    replay = check_output((DATA / "eosfit-properties/stdout.txt").read_text())
+    replay = check_output(
+        (DATA / "eosfit-properties/stdout.txt").read_text(encoding="utf-8")
+    )
     assert len(replay["states"]) == len(receipt["states"]) == 9
     for actual, expected in zip(replay["states"], receipt["states"]):
         assert actual.keys() == expected.keys()
@@ -90,7 +94,7 @@ def test_grossular_source_and_equation_checks_remain_independent_of_subset_fit()
 def test_fast_refit_equation_and_ks_inversion_match_independent_quadrature():
     p, _ = source("grossular")
     source_c = [p[2], p[3], p[11], p[18], 1, 1, 1]
-    report = json.loads((DATA / "subset-refits.json").read_text())
+    report = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))
     assert (
         hashlib.sha256((DATA / "refit-plan.json").read_bytes()).hexdigest()
         == report["plan_sha256"]
@@ -146,7 +150,7 @@ def test_conditional_fit_selection_convergence_and_scope():
         for r in rows
         if r["dataset"] in {"kono_ks", "isaak_ks", "bass_ks"}
     )
-    report = json.loads((DATA / "subset-refits.json").read_text())
+    report = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))
     assert report["channels"] == 95
     assert not report["author_workflow_reproduced"]
     assert not report["source_coefficients_changed"]

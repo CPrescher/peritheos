@@ -315,7 +315,7 @@ def main() -> None:
         if args.output.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"stale reconstruction: {args.output}")
     else:
-        args.output.write_text(rendered, encoding="utf-8")
+        args.output.write_bytes(rendered.encode("utf-8"))
         print(f"wrote {args.output}")
 
 

@@ -165,7 +165,7 @@ def test_all_three_axial_source_coefficients_at_printed_precision():
 
 
 def test_preserved_source_hashes_when_local_sources_are_available():
-    manifest = json.loads((DATA / "source-manifest.json").read_text())
+    manifest = json.loads((DATA / "source-manifest.json").read_text(encoding="utf-8"))
     assert manifest["li_publication"]["doi"] == "10.1007/s00269-001-0224-4"
     for source in manifest["preserved_files"]:
         path = ROOT / source["path"]
@@ -176,7 +176,9 @@ def test_preserved_source_hashes_when_local_sources_are_available():
 
 
 def test_stored_reproduction_retains_original_tokens_and_current_arrays():
-    stored = json.loads((ROOT / "docs/data/li-2002-fe3c-reproduction.json").read_text())
+    stored = json.loads(
+        (ROOT / "docs/data/li-2002-fe3c-reproduction.json").read_text(encoding="utf-8")
+    )
     for path, expected in stored["input_sha256"].items():
         assert sha256(ROOT / path) == expected
     assert stored["normalized_rows"] == rows()[1]

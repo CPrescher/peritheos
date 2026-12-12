@@ -280,7 +280,7 @@ def replay():
     import scipy
 
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
-    vectors = json.loads(VECTORS.read_text())
+    vectors = json.loads(VECTORS.read_text(encoding="utf-8"))
     points = vectors["markers"]
     fp = np.array([r["pressure_gpa"] for r in points])
     fv = np.array([r["volume_a3"] for r in points])
@@ -443,11 +443,15 @@ if __name__ == "__main__":
     parser.add_argument("--plot", action="store_true")
     args = parser.parse_args()
     if args.extract_pdf:
-        VECTORS.write_text(json.dumps(extract_pdf(args.extract_pdf), indent=2) + "\n")
+        VECTORS.write_bytes(
+            (json.dumps(extract_pdf(args.extract_pdf), indent=2) + "\n").encode("utf-8")
+        )
         print(VECTORS)
     else:
         report = replay()
-        REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        REPORT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        )
         if args.plot:
             plot(report)
         print(REPORT)

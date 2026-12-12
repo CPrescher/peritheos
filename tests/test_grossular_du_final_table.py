@@ -20,7 +20,7 @@ from scripts.refit_grossular_du_bosenick import cases, prepare
 
 def test_final_table_tokens_widths_and_frozen_source_hashes():
     result = report()
-    assert result == json.loads((DATA / OUTPUT).read_text())
+    assert result == json.loads((DATA / OUTPUT).read_text(encoding="utf-8"))
     assert result["comparison"]["rows"] == 13
     assert result["comparison"]["identical"]
     assert set(result["comparison"]["maximum_absolute_differences"].values()) == {0}
@@ -29,7 +29,9 @@ def test_final_table_tokens_widths_and_frozen_source_hashes():
     )
     assert not result["author_workflow_reproduced"]
     # The preceding fit's evidence is a dated receipt, not retroactively rewritten.
-    manifest = json.loads((DATA / "du-bosenick-artifact-manifest.json").read_text())
+    manifest = json.loads(
+        (DATA / "du-bosenick-artifact-manifest.json").read_text(encoding="utf-8")
+    )
     for item in manifest["files"]:
         assert (
             hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
@@ -39,7 +41,7 @@ def test_final_table_tokens_widths_and_frozen_source_hashes():
 
 def test_changed_temperature_or_printed_uncertainty_is_detected():
     old, new = observations(PREPRINT), observations(FINAL)
-    alpha = json.loads((DATA / EVIDENCE).read_text())[
+    alpha = json.loads((DATA / EVIDENCE).read_text(encoding="utf-8"))[
         "preprint_alpha_tokens_visually_transcribed"
     ]
     new[1]["temperature_k"] = "393.8"

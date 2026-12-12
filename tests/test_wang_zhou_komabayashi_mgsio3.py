@@ -41,7 +41,7 @@ def test_explicit_source_masks_and_original_pressure_coordinates():
 
 def test_refits_recover_published_coefficients_without_claiming_exact_parity():
     report = reproduce()
-    stored = json.loads(REPORT.read_text())
+    stored = json.loads(REPORT.read_text(encoding="utf-8"))
     for filename, digest in report["source_sha256"].items():
         assert hashlib.sha256((DATA / filename).read_bytes()).hexdigest() == digest
     expected = [
@@ -85,7 +85,7 @@ def test_published_records_validate_and_preserve_coefficients(identifier):
     document = get_material_document(material_id)
     validate_eosmat_document(document)
     record = next(r for r in document["eos_records"] if r["identifier"] == identifier)
-    fit = json.loads(REPORT.read_text())["fits"][identifier]
+    fit = json.loads(REPORT.read_text(encoding="utf-8"))["fits"][identifier]
     params = {
         **record["eos"]["parameters"],
         **record.get("thermal", {}).get("parameters", {}),
@@ -133,7 +133,9 @@ def test_thermal_constraint_and_equation_are_not_constant_alpha_or_berman():
 
 
 def test_common_ledger_has_four_independent_records_with_source_constraints():
-    ledger = json.loads((REPORT.parent / "primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (REPORT.parent / "primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     by_id = {r["record_identifier"]: r for r in ledger["records"]}
     assert all(by_id[k]["status"] == "parity" for k in IDS)
     assert by_id[IDS[3]]["stages"][1]["dependent_parameters"] == {
@@ -195,7 +197,9 @@ def test_t0150_uncertainty_assessment_round_trips_without_replacing_source(
     from scripts.validate_primary_eos_refits import _mgsio3_primary_outcome
 
     fit = reproduce()["fits"][IDS[1]]
-    ledger = json.loads((REPORT.parent / "primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (REPORT.parent / "primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     row = next(r for r in ledger["records"] if r["record_identifier"] == IDS[1])
     native = load_eosmat(DATA.parent / "materials/akimotoite.eosmat")
     record = next(r for r in native["eos_records"] if r["identifier"] == IDS[1])

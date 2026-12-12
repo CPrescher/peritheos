@@ -157,7 +157,7 @@ def test_campbell_independent_published_buffer_checkpoints_and_refit_limits():
     assert len(checks) == 5
     assert all(abs(row["difference_cm3_mol"]) < 0.02 for row in checks)
     assert max(abs(row["difference_cm3_mol"]) for row in checks) < 0.0072
-    report = json.loads(OUTPUT.read_text())
+    report = json.loads(OUTPUT.read_text(encoding="utf-8"))
     for row in report["record_refits"].values():
         assert row["solver_success"]
         assert row["rmse_gpa"] < row["published_rmse_gpa"]
@@ -199,7 +199,7 @@ def test_seagle_reconstruction_preserves_missing_pressures_and_phase_selection()
     )
     assert seagle_reconstructed_data().shape == (6, 65)
     assert seagle_reconstructed_data(include_nominal=True).shape == (6, 81)
-    report = json.loads(OUTPUT.read_text())
+    report = json.loads(OUTPUT.read_text(encoding="utf-8"))
     fits = report["record_refits"][RECORDS["feo"]]["sensitivity"]
     assert fits["seagle_hcp_density_text"]["observations"] == 90
     combined = fits["seagle_hcp_density_text_plus_nominal"]

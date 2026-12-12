@@ -67,7 +67,7 @@ def test_complete_table2_and_source_specific_selection():
     )
     assert dataset["reference"]["doi"] == DOI
     assert dataset["used_by_eos_records"] == [RECORD, *LS_RECORDS]
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 29
     assert Counter(r["spin_region"] for r in rows) == dict(
@@ -178,7 +178,7 @@ def test_supplement_tables_complete_checksummed_and_not_pv_inputs():
             == "78c3a49a41795450b2ae39e97882268fab7da08cc89630ae0eaaded026160f04"
         )
         assert len(d["source_document"]["source_filenames"]) == 2
-        with resource.open(newline="") as stream:
+        with resource.open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         assert len(rows) == count
         if suffix.startswith("s1"):

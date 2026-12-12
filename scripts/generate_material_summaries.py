@@ -691,7 +691,7 @@ def main() -> int:
         return int(bool(stale or obsolete))
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for path in stale:
-        path.write_text(pages[path.name], encoding="utf-8")
+        path.write_bytes(pages[path.name].encode("utf-8"))
     for path in obsolete:
         path.unlink()
     print(f"Generated {len(pages) - 1} material summaries and their index.")

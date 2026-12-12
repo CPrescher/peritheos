@@ -39,13 +39,15 @@ def linear_fixed_volume_check(p, v, v0, sigma):
 
 
 def replay(requested_fixed_v0=None):
-    cell = json.loads(CELL.read_text())
-    previous = json.loads(PREVIOUS.read_text())
+    cell = json.loads(CELL.read_text(encoding="utf-8"))
+    previous = json.loads(PREVIOUS.read_text(encoding="utf-8"))
     v0 = cell["cell"]["volume_a3"]
     width = cell["stored_cell_errors"]["volume_a3"]
     old_v0 = previous["source_drawn_curve_reconstruction"]["parameters"]["V0"]
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
-    working = np.array([r["volume_a3"] for r in json.loads(OWN.read_text())["rows"]])
+    working = np.array(
+        [r["volume_a3"] for r in json.loads(OWN.read_text(encoding="utf-8"))["rows"]]
+    )
     p, v = table["pressure_gpa"], table["volume_a3"]
     definitions = [
         (
@@ -184,7 +186,9 @@ if __name__ == "__main__":
     if args.v0 is not None and output.resolve() == REPORT.resolve():
         parser.error("Use a separate --output to preserve the previous diagnostic")
     report = replay(args.v0)
-    output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    output.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(output)
     for case in report["cases"]:
         c = case["comparisons"]["input_widths_as_absolute_1sigma"]

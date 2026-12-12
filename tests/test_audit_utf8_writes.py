@@ -1,8 +1,11 @@
 """Research commands must round-trip UTF-8 evidence on an ANSI Windows locale."""
 
+import ast
 import copy
+import hashlib
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -139,3 +142,147 @@ def test_diagnostic_write_then_check_uses_utf8(
     monkeypatch.setattr(sys, "argv", ["audit", "--check"])
     audit.main()
     capsys.readouterr()
+
+
+# Module-level ``X.open(...)`` that is not a text file: images, archives, PDFs.
+_NOT_TEXT_FILES = {"Image", "fitz", "os", "pdfplumber", "tarfile", "webbrowser"}
+_MODE = re.compile(r"[rwaxbt+]+")
+_SUBPROCESS = {"run", "Popen", "check_output", "check_call", "call"}
+
+
+def _has(call, name):
+    return any(k.arg in (name, None) for k in call.keywords)
+
+
+def _text_mode(call, position):
+    """The literal text mode of an ``open`` call, or None for a binary mode or
+    a first argument that is not a mode (``Image.open(path)``)."""
+    mode = call.args[position] if len(call.args) > position else None
+    for keyword in call.keywords:
+        if keyword.arg == "mode":
+            mode = keyword.value
+    if mode is None:
+        return "r"
+    if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)):
+        return None
+    if not _MODE.fullmatch(mode.value) or "b" in mode.value:
+        return None
+    return mode.value
+
+
+def text_io_findings(source: str) -> list[tuple[int, str]]:
+    """(line, problem) of every text read, write or pipe in Python ``source``
+    that takes the platform's encoding, line ends or path separator.
+
+    On Windows the default encoding is the ANSI code page and a text-mode
+    write turns ``\\n`` into ``\\r\\n``; both change bytes this repository pins.
+    A relative path written into a report or compared with a repository path
+    is ``as_posix()``.
+    """
+    findings = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Call):
+            continue
+        function = node.func
+        method = isinstance(function, ast.Attribute)
+        name = function.attr if method else getattr(function, "id", None)
+        owner = getattr(getattr(function, "value", None), "id", None)
+        problem = None
+        if name == "read_text" and method:
+            if not _has(node, "encoding") and not node.args:
+                problem = "read_text() without encoding"
+        elif name == "write_text" and method:
+            # Path.write_text takes newline only from Python 3.10.
+            problem = "write_text() translates line ends; write encoded bytes"
+        elif name == "open" and owner not in _NOT_TEXT_FILES:
+            mode = _text_mode(node, 0 if method else 1)
+            if mode is not None and not _has(node, "encoding"):
+                problem = "text open() without encoding"
+            elif mode is not None and set(mode) & set("wax+"):
+                if not _has(node, "newline"):
+                    problem = "text open() for writing without newline"
+        elif name in _SUBPROCESS and owner == "subprocess":
+            text = _has(node, "text") or _has(node, "universal_newlines")
+            if text and not _has(node, "encoding"):
+                problem = "subprocess text pipe without encoding"
+        elif name == "str" and not method and len(node.args) == 1:
+            inner = node.args[0]
+            if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute):
+                if inner.func.attr == "relative_to":
+                    problem = "str(path.relative_to()) has backslashes on Windows"
+        if problem:
+            findings.append((node.lineno, problem))
+    return sorted(findings)
+
+
+def test_the_text_io_guard_sees_each_platform_dependent_call():
+    source = """
+p.read_text()
+p.read_text(encoding="utf-8")
+p.write_text(s, encoding="utf-8")
+p.write_bytes(s.encode("utf-8"))
+p.open()
+p.open("w", encoding="utf-8")
+p.open("w", encoding="utf-8", newline="")
+open(p, "rb")
+open(p)
+Image.open(p)
+archive.open(member)
+subprocess.run(c, text=True)
+subprocess.run(c, text=True, encoding="utf-8")
+subprocess.run(c, capture_output=True)
+str(p.relative_to(root))
+p.relative_to(root).as_posix()
+"""
+    assert text_io_findings(source) == [
+        (2, "read_text() without encoding"),
+        (4, "write_text() translates line ends; write encoded bytes"),
+        (6, "text open() without encoding"),
+        (7, "text open() for writing without newline"),
+        (10, "text open() without encoding"),
+        (13, "subprocess text pipe without encoding"),
+        (16, "str(path.relative_to()) has backslashes on Windows"),
+    ]
+
+
+# Python files a receipt fingerprints byte for byte, with one such receipt:
+# they stay as archived until that receipt is regenerated with its inputs.
+_FINGERPRINTED_SOURCES = {
+    "scripts/audit_gold_speziale_reduction.py": "docs/data/gold-speziale-reduction-audit.json",
+    "scripts/audit_speziale_2001_trapezoidal.py": "docs/data/speziale-2001-trapezoidal-integration.json",
+    "scripts/brown_nacl_1999_recover.py": "output/material-candidates/brown-nacl-1999/verification.json",
+    "scripts/diagnose_campbell_2009_mismatch.py": "docs/data/campbell-2009-source-manifest.json",
+    "scripts/ferrous_ringwoodite_brown_hypotheses.py": "output/material-candidates/ferrous-ringwoodite/ferrous-ringwoodite-validation.json",
+    "scripts/ferrous_ringwoodite_brown_replay.py": "output/material-candidates/ferrous-ringwoodite/ferrous-ringwoodite-validation.json",
+    "scripts/ferrous_ringwoodite_recover.py": "output/material-candidates/ferrous-ringwoodite/ferrous-ringwoodite-validation.json",
+    "scripts/reconstruct_dewaele_2008_ruby_construction.py": "output/dewaele-2008-ruby-construction/bundle-manifest.json",
+    "scripts/reconstruct_miozzi_2020_iron.py": "docs/data/miozzi-2020-cell-basis/report.json",
+    "scripts/refit_miozzi_2020_cell_basis.py": "docs/data/miozzi-2020-cell-basis/report.json",
+    "scripts/refit_miozzi_2020_speziale.py": "docs/data/miozzi-2020-speziale-refit.json",
+    "scripts/refit_miozzi_2020_tange.py": "docs/data/miozzi-2020-cell-basis/report.json",
+    "scripts/reproduce_dorfman_2012_cocompression.py": "docs/data/dorfman-2012-au-k0-constraint-check-2026-10-12.json",
+    "scripts/reproduce_fei_2007_gold.py": "docs/data/gold-speziale-reduction-audit.json",
+    "scripts/reproduce_hirose_2008_gold.py": "docs/data/gold-speziale-reduction-audit.json",
+    "scripts/reproduce_sakai_2025_gold.py": "peritheos/data/datasets/sakai-2025-au-source.json",
+    "scripts/reproduce_speziale_2001_mgo.py": "docs/data/gold-speziale-reduction-audit.json",
+    "tests/test_brown_nacl_1999_independent_eos.py": "output/material-candidates/brown-nacl-1999/verification.json",
+}
+
+
+def test_python_text_io_names_utf8_and_does_not_translate_line_ends():
+    """Tools, tests and the library read and write the same bytes on every
+    platform: the full Windows job otherwise fails on cp1252 and CRLF."""
+    root = Path(__file__).resolve().parents[1]
+    findings = [
+        f"{name}:{line}: {problem}"
+        for folder in ("peritheos", "scripts", "tests", "benchmarks")
+        for path in sorted((root / folder).rglob("*.py"))
+        for name in [path.relative_to(root).as_posix()]
+        if name not in _FINGERPRINTED_SOURCES
+        for line, problem in text_io_findings(path.read_bytes().decode("utf-8"))
+    ]
+    assert findings == []
+    # An exemption lasts only while the receipt still names the file's bytes.
+    for name, receipt in _FINGERPRINTED_SOURCES.items():
+        fingerprint = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        assert fingerprint in (root / receipt).read_bytes().decode("utf-8"), name

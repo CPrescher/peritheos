@@ -82,7 +82,9 @@ def test_predeclared_grid_shapes_convergence_and_parameter_envelopes():
         itertools.product([0.5, 1, 2], repeat=3)
     )
     assert {c["isaak_profile"] for c in cases[27:]} == {"constant_low", "constant_high"}
-    report = json.loads((DATA / "full-sensitivity-refits.json").read_text())
+    report = json.loads(
+        (DATA / "full-sensitivity-refits.json").read_text(encoding="utf-8")
+    )
     assert report["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert report["scientific_cases"] == 29 and report["fitted_rows"] == 219
     assert report["all_starts_converged"] and not report["any_start_at_bound"]
@@ -110,8 +112,10 @@ def test_predeclared_grid_shapes_convergence_and_parameter_envelopes():
 
 
 def test_baseline_and_grid_corner_replay_and_independent_forward_properties():
-    plan = json.loads(PLAN.read_text())
-    report = json.loads((DATA / "full-sensitivity-refits.json").read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    report = json.loads(
+        (DATA / "full-sensitivity-refits.json").read_text(encoding="utf-8")
+    )
     for case in [report["cases"][0], report["cases"][1]]:
         replay = solve(
             prepared_rows(case),
@@ -146,7 +150,9 @@ def test_baseline_and_grid_corner_replay_and_independent_forward_properties():
 
 
 def test_case_artifacts_and_historical_evidence_are_preserved():
-    report = json.loads((DATA / "full-sensitivity-refits.json").read_text())
+    report = json.loads(
+        (DATA / "full-sensitivity-refits.json").read_text(encoding="utf-8")
+    )
     for name, digest in report["input_sha256"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest
     for name in [
@@ -155,12 +161,14 @@ def test_case_artifacts_and_historical_evidence_are_preserved():
         "expanded-artifact-manifest.json",
         "normalized-artifact-manifest.json",
     ]:
-        for item in json.loads((DATA / name).read_text())["files"]:
+        for item in json.loads((DATA / name).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
                 == item["sha256"]
             )
-    with (DATA / "full-sensitivity-residuals.csv").open(newline="") as stream:
+    with (DATA / "full-sensitivity-residuals.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         residuals = list(csv.DictReader(stream))
     assert Counter(r["case"] for r in residuals) == {c["id"]: 219 for c in scenarios()}
     by_id = {c["id"]: c for c in report["cases"]}
@@ -173,7 +181,9 @@ def test_case_artifacts_and_historical_evidence_are_preserved():
         np.testing.assert_allclose(
             objective, by_id[name]["fits"][0]["objective_sum_squares"]
         )
-    with (DATA / "full-baseline-native-comparisons.csv").open(newline="") as stream:
+    with (DATA / "full-baseline-native-comparisons.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         native = list(csv.DictReader(stream))
     assert len(native) == 219
     for name, summary in report["baseline_native_residuals"].items():

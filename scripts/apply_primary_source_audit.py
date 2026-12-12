@@ -3855,9 +3855,10 @@ def main() -> None:
         "summary": {"records": len(entries), **dict(sorted(counts.items()))},
         "records": entries,
     }
-    REPORT.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    REPORT.write_bytes(
+        (
+            json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
 
     manifest_path = MATERIALS / "manifest.json"
@@ -3874,9 +3875,10 @@ def main() -> None:
             "is retained; deferred records remain available for lossless interchange."
         ),
     }
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    manifest_path.write_bytes(
+        (
+            json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
     print(json.dumps(report["summary"], sort_keys=True))
 
@@ -3983,9 +3985,10 @@ def aggregate_existing_audits() -> None:
         "summary": {"records": len(entries), **dict(sorted(counts.items()))},
         "records": entries,
     }
-    REPORT.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    REPORT.write_bytes(
+        (
+            json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
 
     manifest_path = MATERIALS / "manifest.json"
@@ -4036,9 +4039,10 @@ def aggregate_existing_audits() -> None:
             "never replaced by an approximate pressure scale."
         ),
     }
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    manifest_path.write_bytes(
+        (
+            json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
     print(json.dumps(report["summary"], sort_keys=True))
 

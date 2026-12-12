@@ -41,7 +41,7 @@ PARAMETER_AGREEMENT_QUALIFICATIONS = {
 
 
 def table(filename):
-    with (DATA / filename).open(newline="") as stream:
+    with (DATA / filename).open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 

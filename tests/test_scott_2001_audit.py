@@ -99,8 +99,8 @@ def test_visible_width_weighting_effect_is_separate_from_subset_effect():
 
 
 def test_separate_graph_extraction_replays_conditional_agreement():
-    extraction = json.loads(EXTRACTION.read_text())
-    report = json.loads(REPORT.read_text())
+    extraction = json.loads(EXTRACTION.read_text(encoding="utf-8"))
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
     assert (
         extraction["original_csv_sha256"]
         == hashlib.sha256(CSV.read_bytes()).hexdigest()

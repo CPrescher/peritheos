@@ -94,7 +94,7 @@ def paper_zero_pressure_bulk_modulus(model, temperature):
 
 
 def load_digitized_rows():
-    with DATA_PATH.open(newline="") as handle:
+    with DATA_PATH.open(newline="", encoding="utf-8") as handle:
         return [
             {key: float(value) for key, value in row.items()}
             for row in csv.DictReader(handle)
@@ -231,9 +231,8 @@ def main():
     )
     plt.close(figure)
     svg = OUTPUT_PATH.read_text(encoding="utf-8")
-    OUTPUT_PATH.write_text(
-        "\n".join(line.rstrip() for line in svg.splitlines()) + "\n",
-        encoding="utf-8",
+    OUTPUT_PATH.write_bytes(
+        ("\n".join(line.rstrip() for line in svg.splitlines()) + "\n").encode("utf-8")
     )
 
 

@@ -159,7 +159,9 @@ def test_refit_and_unresolved_source_differences(reproduce_once):
     document = get_material_document("siderite_fe095mn005")
     assert ledger_outcome(document["eos_records"][0])["status"] == "similar"
     audit = json.loads(
-        (ROOT / "docs/data/litasov-2013-siderite-source-audit.json").read_text()
+        (ROOT / "docs/data/litasov-2013-siderite-source-audit.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert audit["accepted_record_identifiers"] == [RECORD, THERMAL_RECORD]
     assert (

@@ -19,7 +19,9 @@ from scripts.refit_grossular_angel_2022_subset import arrays, pressure, solve
 
 
 def test_all_73_channels_have_an_evidence_based_disposition():
-    audit = json.loads((DATA / "remaining-channel-audit.json").read_text())
+    audit = json.loads(
+        (DATA / "remaining-channel-audit.json").read_text(encoding="utf-8")
+    )
     assert sum(g["nominal_channels"] for g in audit["groups"]) == 73
     outcome = audit["outcome"]
     assert outcome["newly_usable_diagnostic_rows"] == 46
@@ -32,7 +34,7 @@ def test_all_73_channels_have_an_evidence_based_disposition():
         "followup-artifact-manifest.json",
         "expanded-artifact-manifest.json",
     ]:
-        for item in json.loads((DATA / filename).read_text())["files"]:
+        for item in json.loads((DATA / filename).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
                 == item["sha256"]
@@ -40,8 +42,10 @@ def test_all_73_channels_have_an_evidence_based_disposition():
 
 
 def test_plot_normalization_is_traceable_and_does_not_repair_primary_values():
-    receipt = json.loads((DATA / "normalization-recovery.json").read_text())
-    with (DATA / receipt["csv"]).open(newline="") as stream:
+    receipt = json.loads(
+        (DATA / "normalization-recovery.json").read_text(encoding="utf-8")
+    )
+    with (DATA / receipt["csv"]).open(newline="", encoding="utf-8") as stream:
         points = list(csv.DictReader(stream))
     assert len(points) == 77
     for name, summary in receipt["groups"].items():
@@ -124,8 +128,8 @@ def test_new_selection_widths_and_conrad_covariance_bounds():
 
 
 def test_normalized_fit_replay_independent_properties_and_scope():
-    plan = json.loads(PLAN.read_text())
-    report = json.loads((DATA / "normalized-refits.json").read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    report = json.loads((DATA / "normalized-refits.json").read_text(encoding="utf-8"))
     assert report["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert not report["author_workflow_reproduced"]
     assert not report["full_220_channel_fit"] and not report["physical_validation"]
@@ -167,7 +171,9 @@ def test_normalized_fit_replay_independent_properties_and_scope():
         np.testing.assert_allclose(
             pressure(coefficients, arrays(cases)), [r["P"] for r in cases], atol=1e-8
         )
-    with (DATA / report["native_comparison_csv"]).open(newline="") as stream:
+    with (DATA / report["native_comparison_csv"]).open(
+        newline="", encoding="utf-8"
+    ) as stream:
         native = list(csv.DictReader(stream))
     assert len(native) == 193
     for name, summary in report["native_residuals"].items():

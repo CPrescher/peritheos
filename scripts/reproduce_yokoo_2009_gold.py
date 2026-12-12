@@ -67,7 +67,7 @@ def phonon_pressure(ratio, temperature):
 
 
 def table_rows():
-    with (DATA / TABLE).open() as stream:
+    with (DATA / TABLE).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -134,7 +134,7 @@ def reproduce():
             ),
             "pressure_at_volume_ratio_0p6_gpa": float(equation(0.6)),
         }
-    with (DATA / ELECTRONIC).open() as stream:
+    with (DATA / ELECTRONIC).open(encoding="utf-8") as stream:
         electronic = list(csv.DictReader(stream))
     electronic_by_t = {
         float(row["temperature_k"]): float(
@@ -248,8 +248,8 @@ def main():
     if args.check:
         check_saved(json.loads(OUTPUT.read_text(encoding="utf-8")), result)
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     print(
         json.dumps(

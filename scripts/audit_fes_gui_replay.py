@@ -306,7 +306,7 @@ def write_report(report, check=False):
         if PAGE.read_text(encoding="utf-8") != content:
             raise ValueError("Stale GUI audit page")
     else:
-        PAGE.write_text(content, encoding="utf-8")
+        PAGE.write_bytes(content.encode("utf-8"))
 
 
 if __name__ == "__main__":
@@ -321,7 +321,7 @@ if __name__ == "__main__":
         if not same_inputs(json.loads(path.read_text(encoding="utf-8")), report):
             raise ValueError("Stale GUI replay manifest")
     else:
-        path.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        path.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     write_report(report, check=args.check)

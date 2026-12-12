@@ -40,7 +40,7 @@ def test_standalone_file_is_small_valid_and_numerically_usable(tmp_path, model):
     Draft202012Validator(eosmat_schema(5)).validate(document)
     path = tmp_path / "my_material.eosmat"
     save_eosmat(path, document)
-    assert len(path.read_text().splitlines()) <= 25
+    assert len(path.read_text(encoding="utf-8").splitlines()) <= 25
     assert load_eosmat(path) == document
     assert "datasets" not in document and "source" not in document
     assert "formula_units_per_cell" not in document
@@ -205,6 +205,7 @@ def test_module_command_creates_an_independent_file(tmp_path):
         env={**os.environ, "PYTHONPATH": str(ROOT)},
         text=True,
         capture_output=True,
+        encoding="utf-8",
     )
     assert result.returncode == 0, result.stderr
     assert "EOSMAT v5" in result.stdout
@@ -213,11 +214,11 @@ def test_module_command_creates_an_independent_file(tmp_path):
 
 def test_command_refuses_to_overwrite_existing_files(tmp_path, capsys):
     path = tmp_path / "my_material.eosmat"
-    path.write_text("original file")
+    path.write_bytes(("original file").encode("utf-8"))
     with pytest.raises(SystemExit) as error:
         main(command(path))
     assert error.value.code == 2
-    assert path.read_text() == "original file"
+    assert path.read_text(encoding="utf-8") == "original file"
     assert "File exists" in capsys.readouterr().err
 
 
@@ -316,4 +317,7 @@ def test_full_v3_metadata_can_be_added_without_a_second_format(tmp_path):
     path = tmp_path / "full.eosmat"
     save_eosmat(path, document)
     assert load_eosmat(path) == document == before
-    assert json.loads(path.read_text())["datasets"][0]["rows"][1][1] is None
+    assert (
+        json.loads(path.read_text(encoding="utf-8"))["datasets"][0]["rows"][1][1]
+        is None
+    )

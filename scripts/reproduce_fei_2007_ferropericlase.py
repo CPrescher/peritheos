@@ -45,7 +45,7 @@ def normalized_csv(material: str) -> str:
     output = io.StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(COLUMNS)
-    for index, line in enumerate(raw.read_text().splitlines()[1:], 1):
+    for index, line in enumerate(raw.read_text(encoding="utf-8").splitlines()[1:], 1):
         fields = line.split()
         if not fields:
             continue
@@ -203,7 +203,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.write:
         for material, (table, _) in TABLES.items():
-            (DATA / f"{material}-fei-2007-table-s{table}-pv.csv").write_text(
-                normalized_csv(material)
+            (DATA / f"{material}-fei-2007-table-s{table}-pv.csv").write_bytes(
+                normalized_csv(material).encode("utf-8")
             )
     print(json.dumps(refit_fp20_ls() if args.refit_fp20_ls else reproduce(), indent=2))

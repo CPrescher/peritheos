@@ -29,7 +29,7 @@ def test_native_practical_information_precedes_long_citations_and_evidence(tmp_p
     before = copy.deepcopy(document)
     path = tmp_path / "native.eosmat"
     save_eosmat(path, document)
-    result = json.loads(path.read_text())
+    result = json.loads(path.read_text(encoding="utf-8"))
     keys = list(result["eos_records"][0])
     assert keys[:6] == [
         "identifier",
@@ -73,7 +73,7 @@ def test_native_practical_information_precedes_long_citations_and_evidence(tmp_p
     assert canonical(convert_eosmat(before, version=3)) == canonical(
         convert_eosmat(result, version=3)
     )
-    assert path.read_text() == format_eosmat(result)
+    assert path.read_text(encoding="utf-8") == format_eosmat(result)
 
 
 def test_hold_selection_scope_and_covariance_are_visible_without_changing_meaning():

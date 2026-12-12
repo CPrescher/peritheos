@@ -607,12 +607,14 @@ def _run(stage: Path, arguments: list[str], what: str) -> str:
         "MPLBACKEND": "Agg",
     }
     result = subprocess.run(
-        [sys.executable, *arguments],
+        # UTF-8 standard streams whatever the locale: the pipes are read as UTF-8.
+        [sys.executable, "-X", "utf8", *arguments],
         cwd=stage,
         env=environment,
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
     if result.returncode != 0:
         lines = (result.stderr or result.stdout).strip().splitlines()
@@ -3342,9 +3344,10 @@ def _bind_text(
         ledger, material, date, before, after, binding
     )
     if entry is not None:
-        (stage / TEXT_LEDGER).write_text(
-            text_revisions.ledger_text(text_revisions.appended(ledger, [entry])),
-            encoding="utf-8",
+        (stage / TEXT_LEDGER).write_bytes(
+            text_revisions.ledger_text(text_revisions.appended(ledger, [entry])).encode(
+                "utf-8"
+            )
         )
 
 

@@ -15,7 +15,7 @@ def plot():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    report = json.loads((DATA / "subset-refits.json").read_text())
+    report = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))
     cases = report["cases"]
     with plt.rc_context({"svg.hashsalt": "pyrope-subset-refits", "font.size": 10}):
         fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.1))

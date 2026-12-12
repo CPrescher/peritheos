@@ -31,7 +31,7 @@ def fingerprint(body):
 def audit():
     p, _ = source("grossular")
     file = DATA / "gwanmesia-2014-table-1.csv"
-    body = "\n".join(file.read_text().splitlines()[1:]) + "\n"
+    body = "\n".join(file.read_text(encoding="utf-8").splitlines()[1:]) + "\n"
     if fingerprint(body) != "c93742ca":
         raise ValueError("Gwanmesia transport fingerprint differs from publisher table")
     rows = []
@@ -57,7 +57,7 @@ def audit():
                 ),
             }
         )
-    figure = json.loads((DATA / "figure4-recovery.json").read_text())
+    figure = json.loads((DATA / "figure4-recovery.json").read_text(encoding="utf-8"))
     original = observations("isaak-1992-table-2.csv")
     plotted = observations("figure4-isaak.csv")
     comparisons = {}
@@ -146,6 +146,6 @@ def audit():
 
 
 if __name__ == "__main__":
-    (DATA / "followup-recovery.json").write_text(
-        json.dumps(audit(), indent=2, allow_nan=False) + "\n"
+    (DATA / "followup-recovery.json").write_bytes(
+        (json.dumps(audit(), indent=2, allow_nan=False) + "\n").encode("utf-8")
     )

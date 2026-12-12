@@ -409,7 +409,7 @@ def main():
     args = parser.parse_args()
     result = json.dumps(reproduce(), indent=2) + "\n"
     if args.output:
-        args.output.write_text(result, encoding="utf-8")
+        args.output.write_bytes(result.encode("utf-8"))
     else:
         print(result)
 

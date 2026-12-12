@@ -78,7 +78,7 @@ def metrics(residual):
 
 
 def measured_comparison(filename, *, cold=False):
-    with (DATA / filename).open() as stream:
+    with (DATA / filename).open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     volume = np.array(
         [
@@ -276,8 +276,8 @@ def main():
     if args.check:
         check_saved(json.loads(OUTPUT.read_text(encoding="utf-8")), result)
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     print(
         json.dumps(

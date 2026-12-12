@@ -24,7 +24,7 @@ from scripts.validate_primary_eos_refits import render_markdown
 
 def integrate():
     ledger_path = ROOT / "docs/data/primary-eos-refits.json"
-    ledger = json.loads(ledger_path.read_text())
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     by_material = {}
     for row in ledger["records"]:
         if row["record_identifier"] not in saved_followup():
@@ -66,7 +66,7 @@ def integrate():
     for material, document in by_material.items():
         validate_eosmat_document(document)
         path = ROOT / "peritheos/data/materials" / (material + ".eosmat")
-        original, formatted = path.read_text(), format_eosmat(document)
+        original, formatted = path.read_text(encoding="utf-8"), format_eosmat(document)
         for r in document["eos_records"]:
             if r["identifier"] not in saved_followup():
                 continue
@@ -81,15 +81,19 @@ def integrate():
             a, b = bounds(original)
             c, d = bounds(formatted)
             original = original[:a] + formatted[c:d] + original[b:]
-        path.write_text(original)
-    ledger_path.write_text(
-        json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        path.write_bytes(original.encode("utf-8"))
+    ledger_path.write_bytes(
+        (json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n").encode(
+            "utf-8"
+        )
     )
-    (ROOT / "docs/primary-eos-refits.md").write_text(render_markdown(ledger))
+    (ROOT / "docs/primary-eos-refits.md").write_bytes(
+        render_markdown(ledger).encode("utf-8")
+    )
     from scripts.report_numbers import value_error
 
     report = ROOT / "docs/literature-reproductions/uncertainty-reconstruction.md"
-    text = report.read_text()
+    text = report.read_text(encoding="utf-8")
     table = [
         "| Record | Outcome | Reconstructed free coefficients ± conditional standard error |",
         "| --- | --- | --- |",
@@ -109,7 +113,9 @@ def integrate():
         "<!-- /uncertainty-followup-table -->",
     )
     a, b = text.index(start) + len(start), text.index(end)
-    report.write_text(text[:a] + "\n\n" + "\n".join(table) + "\n\n" + text[b:])
+    report.write_bytes(
+        (text[:a] + "\n\n" + "\n".join(table) + "\n\n" + text[b:]).encode("utf-8")
+    )
     print(json.dumps(ledger["summary"], sort_keys=True))
 
 

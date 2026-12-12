@@ -51,7 +51,7 @@ def main() -> None:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != payload:
             raise SystemExit("Pressure-scale variant inventory is stale")
     else:
-        OUTPUT.write_text(payload)
+        OUTPUT.write_bytes(payload.encode("utf-8"))
 
 
 if __name__ == "__main__":

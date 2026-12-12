@@ -65,7 +65,9 @@ def source_pressure(
 
 def load_rows(material):
     table = 1 if material == "gold" else 2
-    with (DATA / f"{material}-fei-2004-table{table}.csv").open() as stream:
+    with (DATA / f"{material}-fei-2004-table{table}.csv").open(
+        encoding="utf-8"
+    ) as stream:
         return list(csv.DictReader(stream))
 
 

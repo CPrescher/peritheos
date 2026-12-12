@@ -47,8 +47,10 @@ def relocate_record_links(record):
 
 
 def write_json(path, document):
-    path.write_text(
-        json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    path.write_bytes(
+        (
+            json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
 
 
@@ -95,7 +97,9 @@ def render_research_report():
         "",
     ]
     for material in Z:
-        document = json.loads((COLLECTION / f"{material}.eosmat").read_text())
+        document = json.loads(
+            (COLLECTION / f"{material}.eosmat").read_text(encoding="utf-8")
+        )
         z = document["formula_units_per_cell"]
         lines += [
             f"## {document['name']}",
@@ -124,7 +128,7 @@ def render_research_report():
                 *[f"- {x}" for x in assessment["qualifications"]],
                 "",
             ]
-    RESEARCH_REPORT.write_text("\n".join(lines).rstrip() + "\n")
+    RESEARCH_REPORT.write_bytes(("\n".join(lines).rstrip() + "\n").encode("utf-8"))
 
 
 def move():
@@ -133,7 +137,7 @@ def move():
     moved = []
     for material in Z:
         path = ROOT / f"peritheos/data/materials/{material}.eosmat"
-        document = json.loads(path.read_text())
+        document = json.loads(path.read_text(encoding="utf-8"))
         records = [r for r in document["eos_records"] if is_paw(r["identifier"])]
         if not records:
             continue
@@ -161,7 +165,7 @@ def move():
         for record in research["eos_records"]:
             relocate_record_links(record)
         validate_eosmat_document(research)
-        research_path.write_text(format_eosmat(research))
+        research_path.write_bytes(format_eosmat(research).encode("utf-8"))
         document["eos_records"] = [
             r for r in document["eos_records"] if r["identifier"] not in ids
         ]
@@ -176,12 +180,12 @@ def move():
             remaining.append(dataset)
         document["datasets"] = remaining
         validate_eosmat_document(document)
-        path.write_text(format_eosmat(document))
+        path.write_bytes(format_eosmat(document).encode("utf-8"))
         moved.extend(sorted(ids))
     archive_ids = {
         r["identifier"]
         for p in COLLECTION.glob("*.eosmat")
-        for r in json.loads(p.read_text())["eos_records"]
+        for r in json.loads(p.read_text(encoding="utf-8"))["eos_records"]
     }
     assert len(archive_ids) == 54
     for source, target, key in [
@@ -196,7 +200,7 @@ def move():
             "record",
         ),
     ]:
-        ledger = json.loads(source.read_text())
+        ledger = json.loads(source.read_text(encoding="utf-8"))
         selected = [r for r in ledger["records"] if r[key] in archive_ids]
         if selected:
             assert len(selected) == 54
@@ -218,8 +222,8 @@ def move():
             ledger["summary"] = {total_key: len(ledger["records"]), **counts}
             write_json(source, ledger)
             if key == "record_identifier":
-                (ROOT / "docs/primary-eos-refits.md").write_text(
-                    render_markdown(ledger)
+                (ROOT / "docs/primary-eos-refits.md").write_bytes(
+                    render_markdown(ledger).encode("utf-8")
                 )
         assert target.exists()
     shutil.copy2(
@@ -237,7 +241,7 @@ def move():
         "reproduction_report": "reproduction.json",
         "source_audit": "source-audit.json",
         "source_pdf_sha256": json.loads(
-            (DATA / "dewaele-2008-source.json").read_text()
+            (DATA / "dewaele-2008-source.json").read_text(encoding="utf-8")
         )["source_pdf_sha256"],
         "files": {
             p.relative_to(COLLECTION).as_posix(): hashlib.sha256(
@@ -248,24 +252,26 @@ def move():
         },
     }
     write_json(COLLECTION / "manifest.json", manifest)
-    (COLLECTION / "README.md").write_text(
-        "# Dewaele 2008 PAW research collection\n\n"
-        "54 published Table VI PAW parameterizations in nine native EOSMAT files.\n"
-        "Research only: excluded from the main material database and catalog APIs.\n"
-        "The 13 experimental Table IV EOS remain in the main catalog.\n\n"
-        "All original coefficients, errors, source and validation findings are retained.\n"
-        "Figure 4 graphical checkpoints are in datasets/; complete checks are in\n"
-        "reproduction.json, primary-source findings in source-audit.json, and the\n"
-        "publication transcription in publication-source.json. Fifty sets have\n"
-        "source-equation parity; two bcc-Fe LDA sets are deferred and two hcp-Fe\n"
-        "LDA sets retain their unresolved semicore-identity finding.\n\n"
-        "Open an EOSMAT file explicitly with load_eosmat and Material.from_eosmat.\n"
-        "Load its dataset metadata with Dataset.from_mapping(metadata,\n"
-        "resource_root=collection_directory). The companion documentation is\n"
-        "docs/research/dewaele-2008-paw.md in the repository.\n\n"
-        "Primary source: https://doi.org/10.1103/PhysRevB.78.104102\n"
-        "Source numerical facts retain attribution; the publisher PDF is not\n"
-        "redistributed and no licence over third-party content is asserted.\n"
+    (COLLECTION / "README.md").write_bytes(
+        (
+            "# Dewaele 2008 PAW research collection\n\n"
+            "54 published Table VI PAW parameterizations in nine native EOSMAT files.\n"
+            "Research only: excluded from the main material database and catalog APIs.\n"
+            "The 13 experimental Table IV EOS remain in the main catalog.\n\n"
+            "All original coefficients, errors, source and validation findings are retained.\n"
+            "Figure 4 graphical checkpoints are in datasets/; complete checks are in\n"
+            "reproduction.json, primary-source findings in source-audit.json, and the\n"
+            "publication transcription in publication-source.json. Fifty sets have\n"
+            "source-equation parity; two bcc-Fe LDA sets are deferred and two hcp-Fe\n"
+            "LDA sets retain their unresolved semicore-identity finding.\n\n"
+            "Open an EOSMAT file explicitly with load_eosmat and Material.from_eosmat.\n"
+            "Load its dataset metadata with Dataset.from_mapping(metadata,\n"
+            "resource_root=collection_directory). The companion documentation is\n"
+            "docs/research/dewaele-2008-paw.md in the repository.\n\n"
+            "Primary source: https://doi.org/10.1103/PhysRevB.78.104102\n"
+            "Source numerical facts retain attribution; the publisher PDF is not\n"
+            "redistributed and no licence over third-party content is asserted.\n"
+        ).encode("utf-8")
     )
     render_research_report()
     print(

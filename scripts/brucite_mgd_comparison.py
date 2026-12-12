@@ -614,7 +614,7 @@ def main():
         if REPORT.read_text(encoding="utf-8") != payload:
             raise SystemExit("Brucite MGD comparison is stale")
     else:
-        REPORT.write_text(payload, encoding="utf-8")
+        REPORT.write_bytes(payload.encode("utf-8"))
     if args.plot:
         write_plot(report)
     print("Brucite MGD comparison is current.")

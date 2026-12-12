@@ -28,7 +28,7 @@ LABELS = {
 
 
 def plot(dark=False, preview=None):
-    r = json.loads((DATA / "conrad-processing-refits.json").read_text())
+    r = json.loads((DATA / "conrad-processing-refits.json").read_text(encoding="utf-8"))
     values = {c["id"]: c["fits"][0]["parameters"]["K0_prime"] for c in r["cases"]}
     bg, fg = ("#20242c", "#f1f3f5") if dark else ("white", "#20242c")
     with plt.rc_context(

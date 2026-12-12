@@ -34,7 +34,7 @@ PLAN = DATA / "conrad-processing-plan.json"
 
 
 def plan():
-    return json.loads(PLAN.read_text())
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 def cases():
@@ -352,8 +352,8 @@ def run():
     write_csv("conrad-processing-residuals.csv", residuals)
     write_csv("conrad-processing-inputs.csv", inputs)
     write_csv("conrad-processing-density-controls.csv", density_controls())
-    (DATA / "conrad-processing-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "conrad-processing-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

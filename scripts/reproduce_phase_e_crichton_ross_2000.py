@@ -166,7 +166,7 @@ def diagnostic_fit(observations, mode, include_ambient=True):
 
 def reproduce(card_path=CARD):
     document = read_material(Path(card_path))
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     rows = load_observations()
     embedded = np.asarray(document["datasets"][0]["rows"], dtype=float)
     if not np.allclose(rows, embedded, rtol=0, atol=1e-14, equal_nan=True):
@@ -536,8 +536,8 @@ def main():
         print("Phase E source checks, fit diagnostics and bundled card verified")
     else:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        args.output.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
         print(args.output.relative_to(ROOT))
 

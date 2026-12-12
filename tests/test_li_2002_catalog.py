@@ -141,7 +141,9 @@ def test_ledger_and_both_curves_replay_the_same_twelve_observations(
     d = get_material_document("cementite")
     r = record(d)
     outcome = ledger_outcome(r)
-    stored = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    stored = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     saved = next(x for x in stored["records"] if x["record_identifier"] == IDENTIFIER)
     assert_parameter_replay_close(saved["parameters"], outcome["parameters"])
     assert saved["author_workflow_reproduced"] is False

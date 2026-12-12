@@ -84,7 +84,9 @@ def test_native_research_files_preserve_source_coefficients_and_evidence():
 
 def test_collection_is_packaged_self_contained_and_explicitly_loadable():
     collection = files("peritheos.data").joinpath("research/dewaele-2008-paw")
-    manifest = json.loads(collection.joinpath("manifest.json").read_text())
+    manifest = json.loads(
+        collection.joinpath("manifest.json").read_text(encoding="utf-8")
+    )
     assert manifest["catalog_scope"] == "research_only"
     assert manifest["eos_records"] == 54
     assert len(manifest["material_files"]) == 9
@@ -112,11 +114,13 @@ def test_collection_is_packaged_self_contained_and_explicitly_loadable():
 
 def test_archived_audits_and_all_research_report_anchors_are_retained():
     ids = {rid for _, rid, _, _, _ in table6_specs()}
-    reconstruction = json.loads((COLLECTION / "reproduction.json").read_text())
-    source = json.loads((COLLECTION / "source-audit.json").read_text())
+    reconstruction = json.loads(
+        (COLLECTION / "reproduction.json").read_text(encoding="utf-8")
+    )
+    source = json.loads((COLLECTION / "source-audit.json").read_text(encoding="utf-8"))
     assert {r["record_identifier"] for r in reconstruction["records"]} == ids
     assert {r["record"] for r in source["records"]} == ids
-    page = (ROOT / "docs/research/dewaele-2008-paw.md").read_text()
+    page = (ROOT / "docs/research/dewaele-2008-paw.md").read_text(encoding="utf-8")
     for rid in ids:
         assert f'<a id="record-{rid}"></a>' in page
     assert sum(r["status"] == "parity" for r in reconstruction["records"]) == 50

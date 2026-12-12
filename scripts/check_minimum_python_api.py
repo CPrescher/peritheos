@@ -57,6 +57,8 @@ def _errors(version: str, cache: Path) -> list[tuple[str, int, str, str]]:
     """(path, line, code, message) of every mypy error for one version."""
     command = [
         sys.executable,
+        "-X",
+        "utf8",
         "-m",
         "mypy",
         # Not the package configuration: it disables attr-defined, the code
@@ -74,7 +76,9 @@ def _errors(version: str, cache: Path) -> list[tuple[str, int, str, str]]:
     ]
     for package in PACKAGES:
         command += ["-p", package]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(
+        command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
     errors = []
     for line in result.stdout.splitlines():
         match = _ERROR.match(line)

@@ -31,7 +31,9 @@ REPORT = ROOT / "docs/data/prescher-2012-free-volume-split-check.json"
 def replay():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
     p, v = table["pressure_gpa"], table["volume_a3"]
-    working = np.array([r["volume_a3"] for r in json.loads(OWN.read_text())["rows"]])
+    working = np.array(
+        [r["volume_a3"] for r in json.loads(OWN.read_text(encoding="utf-8"))["rows"]]
+    )
     definitions = [
         ("low_below_22_with_ambient", "low", p < 22, v, "primary"),
         ("high_22_up_final_table", "high", p >= 22, v, "primary"),
@@ -124,7 +126,9 @@ def replay():
 
 if __name__ == "__main__":
     report = replay()
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(REPORT)
     for case in report["cases"]:
         print(

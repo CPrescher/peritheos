@@ -28,7 +28,7 @@ IDS = (
 
 
 def rows(filename):
-    with (ROOT / "peritheos/data/datasets" / filename).open() as stream:
+    with (ROOT / "peritheos/data/datasets" / filename).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -312,9 +312,10 @@ def main():
 
         check(result, saved)
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
-            encoding="utf-8",
+        OUTPUT.write_bytes(
+            (
+                json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            ).encode("utf-8")
         )
     print(json.dumps({i: result[i]["refit"] for i in IDS}, indent=2))
 

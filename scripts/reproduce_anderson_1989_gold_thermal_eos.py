@@ -298,7 +298,7 @@ def main() -> None:
     report = reproduce()
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.write:
-        DEFAULT_REPORT.write_text(rendered, encoding="utf-8")
+        DEFAULT_REPORT.write_bytes(rendered.encode("utf-8"))
     elif args.check:
         if DEFAULT_REPORT.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"stale report: run {Path(__file__).name} --write")

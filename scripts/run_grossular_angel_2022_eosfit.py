@@ -84,7 +84,7 @@ def run(executable, output):
         + [f"{p} {t}" for p, t in STATES]
         + ["", "exit", ""]
     )
-    (output / "commands.txt").write_text(macro)
+    (output / "commands.txt").write_bytes(macro.encode("utf-8"))
     process = subprocess.run(
         [str(executable)],
         input=macro,
@@ -92,16 +92,19 @@ def run(executable, output):
         capture_output=True,
         cwd=output,
         timeout=45,
+        encoding="utf-8",
     )
-    (output / "stdout.txt").write_text(process.stdout)
-    (output / "stderr.txt").write_text(process.stderr)
+    (output / "stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+    (output / "stderr.txt").write_bytes(process.stderr.encode("utf-8"))
     if process.returncode:
         raise ValueError("Official EosFit returned failure")
     report = check_output(process.stdout) | {
         "executable_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
         "source_eos_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
-    (output / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "checks.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     return report
 
 

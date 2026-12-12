@@ -229,7 +229,7 @@ def main():
 
         check_saved(json.loads(OUTPUT.read_text(encoding="utf-8")), report)
     else:
-        OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        OUTPUT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     if args.plot:
         plot(report)
     print(json.dumps(report["numerical"], indent=2))

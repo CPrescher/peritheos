@@ -115,9 +115,9 @@ def main() -> None:
     writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
-    (DATA / f"{PREFIX}-table1.csv").write_text(out.getvalue(), encoding="utf-8")
-    (DATA / f"{PREFIX}-source.json").write_text(
-        json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+    (DATA / f"{PREFIX}-table1.csv").write_bytes(out.getvalue().encode("utf-8"))
+    (DATA / f"{PREFIX}-source.json").write_bytes(
+        (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
     )
     print(json.dumps(metadata, indent=2))
 

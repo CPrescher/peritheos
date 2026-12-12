@@ -12,12 +12,12 @@ from scripts.refit_pyrope_angel_2022_subset import solve
 
 
 def audit():
-    return json.loads((DATA / (PREFIX + "-audit.json")).read_text())
+    return json.loads((DATA / (PREFIX + "-audit.json")).read_text(encoding="utf-8"))
 
 
 def test_all194_exported_inputs_and_explicit_scale_assignment():
     report = audit()
-    with (DATA / (PREFIX + "-inputs.csv")).open() as f:
+    with (DATA / (PREFIX + "-inputs.csv")).open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 194
     assert Counter(row["dataset"] for row in rows) == report["counts"]
@@ -35,7 +35,7 @@ def test_all194_exported_inputs_and_explicit_scale_assignment():
         if row["dataset"] == "milani_vt":
             assert float(row["sT"]) == 7
     # Old conditional reconstruction sources remain byte-identical.
-    old = json.loads((DATA / "expanded-refits.json").read_text())
+    old = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     for name, digest in old["input_sha256"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest
 
@@ -87,7 +87,7 @@ def test_fit_replay_covariance_and_residual_rescaling():
 
 
 def test_native_snapshot_comparison_and_property_checks():
-    report = json.loads((DATA / (PREFIX + "-eosfit.json")).read_text())
+    report = json.loads((DATA / (PREFIX + "-eosfit.json")).read_text(encoding="utf-8"))
     assert report["eosfit_version"] == "7.60"
     assert report["eosfit_replay"]["converged"]
     assert report["final194_observation_error_and_group_tokens_match_author_log"]

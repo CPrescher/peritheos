@@ -65,14 +65,16 @@ def update():
                 updated[rid] = record
             documents[path] = (original, document)
     assert set(updated) == set(outcomes)
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
 
     canonical_rows = {}
     for path in (
         ROOT / "docs/data/primary-eos-refits.json",
         COLLECTION / "reproduction.json",
     ):
-        ledger = json.loads(path.read_text())
+        ledger = json.loads(path.read_text(encoding="utf-8"))
         for row in ledger["records"]:
             rid = row["record_identifier"]
             if rid not in outcomes:
@@ -103,14 +105,21 @@ def update():
         ledger["summary"] = {"total": len(ledger["records"]), **counts}
         if PARITY_POLICY not in ledger["policy"]["parity"]:
             ledger["policy"]["parity"] += " " + PARITY_POLICY
-        path.write_text(
-            json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        path.write_bytes(
+            (
+                json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            ).encode("utf-8")
         )
         canonical_rows.update(
-            {r["record_identifier"]: r for r in json.loads(path.read_text())["records"]}
+            {
+                r["record_identifier"]: r
+                for r in json.loads(path.read_text(encoding="utf-8"))["records"]
+            }
         )
         if path.parent != COLLECTION:
-            (ROOT / "docs/primary-eos-refits.md").write_text(render_markdown(ledger))
+            (ROOT / "docs/primary-eos-refits.md").write_bytes(
+                render_markdown(ledger).encode("utf-8")
+            )
     for path, (original, document) in documents.items():
         for record in document["eos_records"]:
             if record["identifier"] not in updated:
@@ -131,7 +140,7 @@ def update():
         ROOT / "peritheos/data/primary-source-audit.json",
         COLLECTION / "source-audit.json",
     ):
-        source_audit = json.loads(path.read_text())
+        source_audit = json.loads(path.read_text(encoding="utf-8"))
         for row in source_audit["records"]:
             if row["record"] not in updated:
                 continue

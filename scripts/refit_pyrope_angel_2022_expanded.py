@@ -113,7 +113,7 @@ def expanded_rows(include_temperature=False):
             )
         )
     path = ROOT / "peritheos/data/datasets/pyrope-milani-2015-table-a2-compression.csv"
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         milani = list(csv.DictReader(f))
     for i, r in enumerate(milani[1:], 2):
         p, sp, quartz_v = recalibrate(
@@ -252,7 +252,9 @@ def run():
         ).hexdigest(),
         "cases": cases,
     }
-    (DATA / "expanded-refits.json").write_text(json.dumps(report, indent=2) + "\n")
+    (DATA / "expanded-refits.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     return report
 
 

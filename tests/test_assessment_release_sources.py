@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_sources_match_frozen_release_or_reviewed_merge_fingerprints():
     proof = json.loads(
-        (ROOT / "docs/data/assessment-release-source-bindings.json").read_text()
+        (ROOT / "docs/data/assessment-release-source-bindings.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert proof["base_commit"] == "239b47be50e1d65064b118d5cae76e055a3e7ae6"
     assert len(proof["source_documents"]) == 233

@@ -84,9 +84,9 @@ def test_poor_bm2_agreement_is_separate_from_coefficient_parity():
 
 def test_saved_fedotenko_assessments_match_the_corrected_audit():
     root = Path(__file__).resolve().parents[1]
-    rows = json.loads((root / "docs/data/primary-eos-refits.json").read_text())[
-        "records"
-    ]
+    rows = json.loads(
+        (root / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )["records"]
     saved = {r["record_identifier"]: r for r in rows}
     for identifier in RECORDS:
         r = record(identifier)
@@ -131,7 +131,9 @@ def test_bm2_remains_available_only_by_explicit_diagnostic_selection():
     report = (
         Path(__file__).resolve().parents[1] / "docs/reconstruction-reports/palladium.md"
     )
-    section = report.read_text().split(f'<a id="record-{rid}"></a>', 1)[1]
+    section = report.read_text(encoding="utf-8").split(f'<a id="record-{rid}"></a>', 1)[
+        1
+    ]
     assert f"**reproduced**, poor data agreement · `{rid}`" in section
     assert "**Warning:** Not recommended for quantitative use." in section
     assert "**Warning (source review):** Do not use" in section

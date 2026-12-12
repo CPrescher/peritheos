@@ -78,9 +78,9 @@ def test_published_observations_equation_inversion_and_interchange(order):
 
 def test_independent_refits_preserve_published_parameters():
     results = reproduce()
-    saved = json.loads((ROOT / "docs/data/lv-2016-qandilite.json").read_text())[
-        "results"
-    ]
+    saved = json.loads(
+        (ROOT / "docs/data/lv-2016-qandilite.json").read_text(encoding="utf-8")
+    )["results"]
     for order in [2, 3]:
         key = f"bm{order}"
         result = results[key]

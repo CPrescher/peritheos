@@ -85,15 +85,15 @@ def test_official_tables_transcribe_every_row_and_preserve_checksums():
                 == resource["sha256"]
             )
         text = normalized_csv(doc["identifier"])
-        assert (
-            text == (ROOT / "peritheos/data" / dataset["resource"]["path"]).read_text()
-        )
+        assert text == (
+            ROOT / "peritheos/data" / dataset["resource"]["path"]
+        ).read_text(encoding="utf-8")
         rows = list(csv.DictReader(io.StringIO(text)))
         assert len(rows) == count
         assert [int(row["source_order"]) for row in rows] == list(range(1, count + 1))
         raw = (
             ROOT / "peritheos/data" / dataset["original_resource"]["path"]
-        ).read_text()
+        ).read_text(encoding="utf-8")
         fields = [line.split() for line in raw.splitlines()[1:] if line.strip()]
         for row, original in zip(rows, fields):
             assert [

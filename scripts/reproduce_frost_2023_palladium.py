@@ -87,12 +87,12 @@ def verify_source(text_path):
         "rows": rows,
         "ambient_separate_from_tables": {"a": "3.89088", "delta_a": "0.00002"},
     }
-    SOURCE_ROWS.write_text(json.dumps(evidence, indent=2) + "\n")
+    SOURCE_ROWS.write_bytes((json.dumps(evidence, indent=2) + "\n").encode("utf-8"))
 
 
 def observations():
     assert hashlib.sha256(DATA.read_bytes()).hexdigest() == DATA_HASH
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     source = json.loads(SOURCE_ROWS.read_text(encoding="utf-8"))["rows"]
     assert len(rows) == len(source) == 93
@@ -305,7 +305,7 @@ def plot_report(report, destination):
     import matplotlib.pyplot as plt
 
     p, v, sp, sv = observations()
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         loadings = np.array([r["loading"] for r in csv.DictReader(stream)])
     grid = np.linspace(0, 185, 700)
     fig, axes = plt.subplots(
@@ -422,7 +422,9 @@ def main():
     if args.source_text:
         verify_source(args.source_text)
     report = replay()
-    OUTPUT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     if args.plot_dir:
         plot_report(report, args.plot_dir)
     for kind, row in report["models"].items():

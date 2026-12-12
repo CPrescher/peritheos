@@ -476,8 +476,8 @@ def _write(root: Path, changed: Mapping[str, tuple[dict, dict]]) -> list[str]:
         (root / path).write_bytes(audit_bytes)
         written.append(path)
     if new_receipt is not None:
-        (root / RECEIPT.relative_to(ROOT)).write_text(
-            receipt_text(new_receipt), encoding="utf-8"
+        (root / RECEIPT.relative_to(ROOT)).write_bytes(
+            receipt_text(new_receipt).encode("utf-8")
         )
         written.append(RECEIPT.relative_to(ROOT).as_posix())
     return written

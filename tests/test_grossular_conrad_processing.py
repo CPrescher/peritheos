@@ -23,7 +23,9 @@ from scripts.refit_grossular_angel_2022_subset import arrays, pressure, solve
 
 
 def report():
-    return json.loads((DATA / "conrad-processing-refits.json").read_text())
+    return json.loads(
+        (DATA / "conrad-processing-refits.json").read_text(encoding="utf-8")
+    )
 
 
 def test_all_cases_retain_three_conrad_rows_and_unchanged_other_data():
@@ -142,7 +144,9 @@ def test_fits_replay_and_all_conditional_covariances_match_free_dimensions():
     assert r["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert r["all_starts_converged"] and not r["any_start_at_bound"]
     assert r["all_three_conrad_rows_retained"] and not r["author_workflow_reproduced"]
-    old = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    old = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     for case in r["cases"]:
         a, b = case["fits"]
         np.testing.assert_allclose(
@@ -178,10 +182,10 @@ def test_fits_replay_and_all_conditional_covariances_match_free_dimensions():
 
 def test_exported_whitened_costs_inputs_and_all_previous_artifacts():
     r = report()
-    with (DATA / "conrad-processing-residuals.csv").open() as f:
+    with (DATA / "conrad-processing-residuals.csv").open(encoding="utf-8") as f:
         exported = list(csv.DictReader(f))
     assert len(exported) == 26 * 219
-    with (DATA / "conrad-processing-inputs.csv").open() as f:
+    with (DATA / "conrad-processing-inputs.csv").open(encoding="utf-8") as f:
         inputs = list(csv.DictReader(f))
     assert len(inputs) == 26 * 3
     for case in r["cases"]:
@@ -218,7 +222,7 @@ def test_exported_whitened_costs_inputs_and_all_previous_artifacts():
         "normalization-specimen-artifact-manifest.json",
         "dataset-influence-artifact-manifest.json",
     ]:
-        for entry in json.loads((DATA / name).read_text())["files"]:
+        for entry in json.loads((DATA / name).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / entry["file"]).read_bytes()).hexdigest()
                 == entry["sha256"]

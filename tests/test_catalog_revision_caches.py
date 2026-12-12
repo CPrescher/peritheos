@@ -121,7 +121,7 @@ def test_a_changed_ledger_head_is_seen_after_a_cached_lookup(catalog):
     ledger = read_ledger(catalog)
     head = [r for r in ledger["revisions"] if r["material"] == material][-1]
     head["reason"] = head["reason"][:-1] + ("?" if head["reason"][-1] != "?" else "!")
-    (catalog / LEDGER).write_text(ledger_text(ledger))
+    (catalog / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
     with pytest.raises(ValueError, match="does not match the revision"):
         split.pre_split_bytes(material, root=catalog)
     assert material_revisions(material, catalog)[-1]["reason"] == head["reason"]
@@ -141,7 +141,7 @@ def test_a_rewritten_earlier_revision_is_walked_again(catalog):
     else:
         operation["after_present"], operation["after"] = True, 0.5
     first["content_sha256"] = content_sha256(first)
-    (catalog / LEDGER).write_text(ledger_text(ledger))
+    (catalog / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
     reference = split.pre_split_bytes(material, root=catalog)
     with pytest.raises(ValueError):
         prior_revision_bytes(reference, material, catalog)
@@ -170,7 +170,7 @@ def test_an_earlier_revision_off_its_digest_is_refused_after_a_cached_walk(
     first["reason"] = first["reason"][:-1] + (
         "?" if first["reason"][-1] != "?" else "!"
     )
-    (catalog / LEDGER).write_text(ledger_text(ledger))
+    (catalog / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
     with pytest.raises(ValueError, match="differs from its content digest"):
         prior_revision_bytes(reference, material, catalog)
 
@@ -181,7 +181,7 @@ def test_a_changed_receipt_binding_is_seen_after_a_cached_recovery(catalog, revi
     receipt = json.loads((catalog / RECEIPT).read_bytes())
     binding = receipt["materials"][material]
     binding["before_sha256"] = _flip_last_hex(binding["before_sha256"])
-    (catalog / RECEIPT).write_text(split.receipt_text(receipt))
+    (catalog / RECEIPT).write_bytes(split.receipt_text(receipt).encode("utf-8"))
     with pytest.raises(ValueError):
         _original(material, catalog)
     with pytest.raises(ValueError):
@@ -194,8 +194,8 @@ def test_a_changed_text_ledger_is_seen_after_cached_recoveries(catalog):
     # binds is checked separately.
     ledger = json.loads((catalog / TEXT_LEDGER).read_bytes())
     removed = ledger["revisions"].pop()
-    (catalog / TEXT_LEDGER).write_text(
-        json.dumps(ledger, indent=2, ensure_ascii=False) + "\n"
+    (catalog / TEXT_LEDGER).write_bytes(
+        (json.dumps(ledger, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     _original(removed["material"], catalog)
     with pytest.raises(ValueError, match=removed["material"]):

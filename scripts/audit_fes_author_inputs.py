@@ -95,8 +95,8 @@ def initial_rows(stdout, n):
 def run_macro(executable, folder, commands):
     folder.mkdir()
     path = folder / "run.mcr"
-    path.write_text(
-        "\n".join([f"log {folder / 'run.log'}", *commands]) + "\n", encoding="utf-8"
+    path.write_bytes(
+        ("\n".join([f"log {folder / 'run.log'}", *commands]) + "\n").encode("utf-8")
     )
     result = subprocess.run(
         [str(executable)],
@@ -105,9 +105,10 @@ def run_macro(executable, folder, commands):
         capture_output=True,
         cwd=folder,
         timeout=120,
+        encoding="utf-8",
     )
-    (folder / "stdout.txt").write_text(result.stdout, encoding="utf-8")
-    (folder / "stderr.txt").write_text(result.stderr, encoding="utf-8")
+    (folder / "stdout.txt").write_bytes(result.stdout.encode("utf-8"))
+    (folder / "stderr.txt").write_bytes(result.stderr.encode("utf-8"))
     if result.returncode:
         raise RuntimeError(f"EosFit failed: {folder}")
     return result.stdout
@@ -392,8 +393,8 @@ def replay(executable, output, eos_path, input_paths):
         for path in sorted(output.rglob("*"))
         if path.is_file()
     }
-    (output / "manifest.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    (output / "manifest.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

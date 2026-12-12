@@ -28,8 +28,8 @@ def test_audit_uses_temporary_legacy_file_and_restores_native_state(tmp_path, ou
         if outcome == "check":
             return
         document["audit_extension"] = {"ordered": [3, 1, 2]}
-        module.MATERIAL.write_text(
-            json.dumps(document, ensure_ascii=False), encoding="utf-8"
+        module.MATERIAL.write_bytes(
+            json.dumps(document, ensure_ascii=False).encode("utf-8")
         )
         if outcome == "failure":
             raise RuntimeError("Audit failed")

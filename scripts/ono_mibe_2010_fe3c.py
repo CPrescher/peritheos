@@ -405,7 +405,7 @@ def catalog_record():
 
 
 def integrate():
-    original = json.loads(CARD.read_text())
+    original = json.loads(CARD.read_text(encoding="utf-8"))
     document = copy.deepcopy(original)
     if any(r["identifier"] == IDENTIFIER for r in document["eos_records"]):
         raise ValueError(
@@ -424,15 +424,15 @@ def integrate():
         for k, v in original.items()
         if k not in {"eos_records", "datasets"}
     )
-    CARD.write_text(rendered)
+    CARD.write_bytes(rendered.encode("utf-8"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--integrate", action="store_true")
     args = parser.parse_args()
-    (ROOT / NUMERICAL).write_text(
-        json.dumps(reproduce(), indent=2, allow_nan=False) + "\n"
+    (ROOT / NUMERICAL).write_bytes(
+        (json.dumps(reproduce(), indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     if args.integrate:
         integrate()

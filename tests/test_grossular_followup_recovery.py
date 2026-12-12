@@ -13,7 +13,8 @@ from scripts.audit_grossular_angel_2022_recovery import audit, fingerprint
 def test_primary_gwanmesia_tokens_units_and_missing_error_semantics():
     file = DATA / "gwanmesia-2014-table-1.csv"
     assert (
-        fingerprint("\n".join(file.read_text().splitlines()[1:]) + "\n") == "c93742ca"
+        fingerprint("\n".join(file.read_text(encoding="utf-8").splitlines()[1:]) + "\n")
+        == "c93742ca"
     )
     rows = observations(file.name)
     assert len(rows) == 52
@@ -29,7 +30,9 @@ def test_primary_gwanmesia_tokens_units_and_missing_error_semantics():
     assert result["gwanmesia"]["rows"][0]["temperature_k"] == 303.15
     assert result["gwanmesia"]["rows"][-1]["temperature_k"] == 1000.15
     assert not result["gwanmesia"]["xrd_volume_constraints_added"]
-    metadata = json.loads((DATA / "gwanmesia-2014-source.json").read_text())
+    metadata = json.loads(
+        (DATA / "gwanmesia-2014-source.json").read_text(encoding="utf-8")
+    )
     assert metadata["reported_error_estimates_percent"]["ks"] == 0.8
     assert (
         "not reconstructed per-row standard deviations"
@@ -47,7 +50,7 @@ def test_primary_gwanmesia_tokens_units_and_missing_error_semantics():
 
 
 def test_figure_evidence_and_isaak_identity_are_qualified_at_plot_resolution():
-    receipt = json.loads((DATA / "figure4-recovery.json").read_text())
+    receipt = json.loads((DATA / "figure4-recovery.json").read_text(encoding="utf-8"))
     for item in receipt["groups"].values():
         assert (
             hashlib.sha256((DATA / item["transcription"]).read_bytes()).hexdigest()
@@ -85,13 +88,13 @@ def test_figure_evidence_and_isaak_identity_are_qualified_at_plot_resolution():
 def test_followup_preserves_historical_receipts_and_does_not_claim_full_fit(
     assert_audit_close,
 ):
-    old = json.loads((DATA / "artifact-manifest.json").read_text())
+    old = json.loads((DATA / "artifact-manifest.json").read_text(encoding="utf-8"))
     for item in old["files"]:
         assert (
             hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
             == item["sha256"]
         )
-    saved = json.loads((DATA / "followup-recovery.json").read_text())
+    saved = json.loads((DATA / "followup-recovery.json").read_text(encoding="utf-8"))
     result = audit()
     # Exact, except what derives from the calculated moduli. Each one follows a
     # brentq volume root (xtol 1e-12 cm3/mol, so up to K K'/V * xtol, about

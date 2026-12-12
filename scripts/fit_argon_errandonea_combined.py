@@ -26,7 +26,7 @@ def observations():
     own_path = (
         ROOT / "peritheos/data/datasets/argon-fcc-errandonea-2006-figure5-digitized.csv"
     )
-    with own_path.open() as stream:
+    with own_path.open(encoding="utf-8") as stream:
         own = list(csv.DictReader(stream))
     result = [
         dict(
@@ -269,7 +269,7 @@ def plot(report):
 
 if __name__ == "__main__":
     report = calculate()
-    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    REPORT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     plot(report)
     print(REPORT)
     for name, fits in report["fits"].items():

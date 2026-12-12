@@ -102,7 +102,7 @@ def main(*, write_report=False, output=OUTPUT):
         zip(("V0", "K0", "K0_prime", "gamma0", "q", "theta0"), PARAMETERS["platinum"])
     )
     if write_report:
-        INPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        INPUT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
 
     plt.rcParams.update(
         {"font.size": 11, "axes.spines.top": False, "axes.spines.right": False}

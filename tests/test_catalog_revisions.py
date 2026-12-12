@@ -357,21 +357,21 @@ def test_the_bundled_ledger_verifies():
 
 
 def test_zero_revisions_change_no_check(repo):
-    (repo / LEDGER).write_text(
-        catalog_revisions.ledger_text(catalog_revisions.empty_ledger())
+    (repo / LEDGER).write_bytes(
+        catalog_revisions.ledger_text(catalog_revisions.empty_ledger()).encode("utf-8")
     )
     receipt = json.loads((repo / RECEIPT_PATH).read_bytes())
     for binding in receipt["materials"].values():
         binding.pop("catalog_revision_sha256", None)
         binding.pop(catalog_revisions.HEAD_KEY, None)
     receipt.pop(catalog_revisions.SPLIT_RECEIPT_STATEMENT[0], None)
-    (repo / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (repo / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     policy = json.loads((repo / tool.POLICY).read_bytes())
     policy.pop("catalog_revisions", None)
-    (repo / tool.POLICY).write_text(
-        json.dumps(policy, indent=2, ensure_ascii=False) + "\n"
+    (repo / tool.POLICY).write_bytes(
+        (json.dumps(policy, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     data = b"any reference"
     assert prior_revision_bytes(data, SIDERITE, repo) is data
@@ -434,7 +434,7 @@ def test_add_record_derives_its_content_and_undoes_exactly(repo):
 
     path = repo / f"peritheos/data/materials/{SIDERITE}.eosmat"
     split = path.read_bytes()
-    path.write_text(format_eosmat(merged), encoding="utf-8")
+    path.write_bytes(format_eosmat(merged).encode("utf-8"))
     with pytest.raises(ValueError, match="only for new materials"):
         split_added_materials([SIDERITE], root=repo, check_snapshot=False)
     path.write_bytes(split)
@@ -985,7 +985,7 @@ def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys)
     low, high = record["range_evidence"]["data_temperature_k"]
     widened = [min(low, record["temperature_ref"]) - 10.0, high + 10.0]
     path = tmp_path / "request.json"
-    path.write_text(
+    path.write_bytes(
         json.dumps(
             set_request(
                 "t",
@@ -999,7 +999,7 @@ def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys)
                     )
                 ],
             )
-        )
+        ).encode("utf-8")
     )
     assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
     output = capsys.readouterr().out
@@ -1160,7 +1160,7 @@ def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
 @LEGACY_FORM
 def test_a_new_validity_object_shows_the_widened_range(pristine, tmp_path, capsys):
     path = tmp_path / "request.json"
-    path.write_text(json.dumps(validity_request(pristine)))
+    path.write_bytes(json.dumps(validity_request(pristine)).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
     output = capsys.readouterr().out
     assert "validity: absent -> {" in output
@@ -1684,7 +1684,7 @@ def test_a_tampered_ledger_is_detected_everywhere(revised, tmp_path, monkeypatch
             )
         else:
             node[last] = "0" * 64
-    (root / LEDGER).write_text(catalog_revisions.ledger_text(ledger))
+    (root / LEDGER).write_bytes(catalog_revisions.ledger_text(ledger).encode("utf-8"))
     assert verify_ledger(root)
     assert tool.main(["--verify"], root=root) == 1
     with pytest.raises(ValueError):
@@ -1720,7 +1720,7 @@ def test_a_binding_without_its_ledger_fails_every_verify(
         if content is None:
             (root / LEDGER).unlink()
         else:
-            (root / LEDGER).write_text(content)
+            (root / LEDGER).write_bytes(content.encode("utf-8"))
         message = "names a catalog revision"
         with pytest.raises(ValueError, match=message):
             verify_catalog(root)
@@ -1776,8 +1776,8 @@ def test_a_hand_edited_added_record_text_is_caught(revised, tmp_path, monkeypatc
     )
     receipt = json.loads((root / RECEIPT_PATH).read_bytes())
     receipt["materials"][SIDERITE]["after_record_sha256"] = _sha(path.read_bytes())
-    (root / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (root / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     if HAS_TEXT_BASE:
         failures = record_text_failures(root)
@@ -2717,7 +2717,7 @@ def test_an_unusable_record_is_refused_without_a_traceback(
     with pytest.raises(tool.Refused):
         tool.plan_revision(request, pristine, derived=False)
     path = tmp_path / "request.json"
-    path.write_text(json.dumps(request))
+    path.write_bytes(json.dumps(request).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=pristine) == 1
     assert capsys.readouterr().out.startswith("REFUSED ")
 
@@ -2732,6 +2732,7 @@ def test_add_on_a_bundled_material_is_a_clean_refusal():
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
     assert result.returncode == 1
     assert result.stdout.startswith("REFUSED ")
@@ -2766,8 +2767,8 @@ def test_a_stale_refit_row_is_refused_with_its_difference(repo):
     entry = next(e for e in row["parameters"] if isinstance(e.get("refit"), float))
     entry["refit"] *= 1.001
     (repo / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (repo / tool.REFITS_PAGE).write_text(
-        render_markdown(ledger, root=repo), encoding="utf-8"
+    (repo / tool.REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=repo).encode("utf-8")
     )
     with pytest.raises(tool.Refused, match="refit_ledger_stale") as refusal:
         tool.plan_revision(request, repo, derived=False)
@@ -2796,8 +2797,8 @@ def _stale_row(root: Path) -> tuple[str, str, float]:
     original = entry["refit"]
     entry["refit"] *= 1.001
     (root / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (root / tool.REFITS_PAGE).write_text(
-        render_markdown(ledger, root=root), encoding="utf-8"
+    (root / tool.REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=root).encode("utf-8")
     )
     return request["material"], identifier, original
 
@@ -2977,7 +2978,7 @@ def _hand_edit_qualifications(root: Path, material: str, identifier: str) -> Non
         "assessment"
     ]
     assessment["qualifications"] = [*assessment["qualifications"], "Edited by hand."]
-    path.write_text(format_audit(sidecar), encoding="utf-8")
+    path.write_bytes(format_audit(sidecar).encode("utf-8"))
 
 
 def test_a_revision_and_its_undo_refuse_a_hand_edited_bound_field(repo, monkeypatch):
@@ -3325,6 +3326,7 @@ def _run_in(root: Path, arguments: list[str]):
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
 
 
@@ -3391,8 +3393,8 @@ def test_a_hand_edited_default_is_caught_by_the_split_verify(repo):
     path.write_bytes(data)
     receipt = json.loads((repo / RECEIPT_PATH).read_bytes())
     receipt["materials"][material]["after_record_sha256"] = _sha(data)
-    (repo / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (repo / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     # The recovered reference is unchanged: only the map check sees it.
     assert pre_split_bytes(material, root=repo) == pre_split_bytes(material)
@@ -3527,7 +3529,7 @@ def test_command_line_check_apply_verify_and_undo(repo, tmp_path, capsys):
     before = _tree(repo)
     path = tmp_path / "request.json"
     request = confidence_request(repo)
-    path.write_text(json.dumps(request))
+    path.write_bytes(json.dumps(request).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=repo, derived=False) == 0
     output = capsys.readouterr().out
     assert "parameter_error_confidence: absent -> 0.6826894921370859" in output
@@ -3544,13 +3546,13 @@ def test_command_line_check_apply_verify_and_undo(repo, tmp_path, capsys):
 def test_bad_input_is_refused_without_a_traceback(repo, tmp_path, capsys):
     assert tool.main([str(tmp_path / "missing.json")], root=repo) == 1
     assert "REFUSED request: cannot read" in capsys.readouterr().out
-    (tmp_path / "bad.json").write_text("{")
+    (tmp_path / "bad.json").write_bytes(("{").encode("utf-8"))
     assert tool.main([str(tmp_path / "bad.json")], root=repo) == 1
     assert "not valid JSON" in capsys.readouterr().out
     request = confidence_request(repo)
-    (tmp_path / "ok.json").write_text(json.dumps(request))
+    (tmp_path / "ok.json").write_bytes(json.dumps(request).encode("utf-8"))
     ledger = (repo / LEDGER).read_bytes()
-    (repo / LEDGER).write_text("[]")
+    (repo / LEDGER).write_bytes(("[]").encode("utf-8"))
     assert tool.main([str(tmp_path / "ok.json")], root=repo, derived=False) == 1
     assert "REFUSED" in capsys.readouterr().out
     (repo / LEDGER).write_bytes(ledger)

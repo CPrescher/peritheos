@@ -24,7 +24,7 @@ def reproduce():
     path = (
         ROOT / "peritheos/data/datasets/argon-fcc-errandonea-2006-figure5-digitized.csv"
     )
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     volume = np.array([float(r["volume_a3"]) for r in rows])
     pressure = np.array([float(r["pressure_gpa"]) for r in rows])
@@ -81,5 +81,5 @@ def reproduce():
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(reproduce(), indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(reproduce(), indent=2) + "\n").encode("utf-8"))
     print(REPORT)

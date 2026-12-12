@@ -415,8 +415,8 @@ def migrate(
             )
             _fixtures(stage, root, material)
         if revised_receipt is not None:
-            (stage / RECEIPT.relative_to(ROOT)).write_text(
-                receipt_text(revised_receipt), encoding="utf-8"
+            (stage / RECEIPT.relative_to(ROOT)).write_bytes(
+                receipt_text(revised_receipt).encode("utf-8")
             )
         _verify(root, stage, report)
         if generators and files:

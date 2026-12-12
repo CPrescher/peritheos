@@ -205,7 +205,7 @@ def test_bundled_noguchi_table_matches_audited_inputs_and_all_four_refits():
         hashlib.sha256(SOURCE_TABLE_PATH.read_bytes()).hexdigest()
         == dataset["resource"]["sha256"]
     )
-    with SOURCE_TABLE_PATH.open() as stream:
+    with SOURCE_TABLE_PATH.open(encoding="utf-8") as stream:
         cells = list(csv.DictReader(stream))
     assert len(cells) == 54
     assert [int(r["source_order"]) for r in cells if r["fit_included"] == "0"] == [

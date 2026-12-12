@@ -248,7 +248,9 @@ if __name__ == "__main__":
         if args.without_ambient
         else REPORT
     )
-    output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    output.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(output)
     for case in report["cases"]:
         print(

@@ -31,9 +31,9 @@ def conrad_width_interval(s11, s12):
 
 def prepared_rows():
     rows = earlier_rows()
-    normalization = json.loads((DATA / "normalization-recovery.json").read_text())[
-        "groups"
-    ]
+    normalization = json.loads(
+        (DATA / "normalization-recovery.json").read_text(encoding="utf-8")
+    )["groups"]
     for dataset, filename, group in [
         ("milani_vt", "milani-2017-table-2.csv", "milani"),
         ("du_vt", "du-2015-preprint-table-2.csv", "du"),
@@ -104,7 +104,7 @@ def prepared_rows():
 
 
 def run():
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     rows = prepared_rows()
     fits = [
         solve(
@@ -122,9 +122,9 @@ def run():
     published = dict(
         zip(plan["free_parameters"], [p[2], p[3], p[11], p[18], p[53], p[54]])
     )
-    previous = json.loads((DATA / "expanded-refits.json").read_text())["fits"][0][
-        "parameters"
-    ]
+    previous = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))[
+        "fits"
+    ][0]["parameters"]
     report = dict(
         audit_date="2026-11-12",
         scope="conditional_193_row_source_processing_diagnostic",
@@ -188,8 +188,8 @@ def run():
         writer = csv.DictWriter(stream, fieldnames=native[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(native)
-    (DATA / "normalized-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "normalized-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

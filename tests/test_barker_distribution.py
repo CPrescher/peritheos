@@ -210,6 +210,6 @@ def test_study_export_rejects_borrowed_material_approval(tmp_path):
     policy["study_datasets"][0]["material"] = "argon_fcc"
     destination = root / "packages/peritheos-datasets/datasets.json"
     destination.parent.mkdir(parents=True)
-    destination.write_text(json.dumps(policy))
+    destination.write_bytes(json.dumps(policy).encode("utf-8"))
     with pytest.raises(ValueError, match="Unapproved supporting-study scope"):
         stage_datasets(tmp_path / "rejected", root=root)

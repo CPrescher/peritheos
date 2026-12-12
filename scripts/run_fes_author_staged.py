@@ -165,8 +165,8 @@ def run(executable, output):
                 # an adjacent directory so its no-overwrite guard remains useful.
                 input_folder = output / (name + "-inputs")
                 input_folder.mkdir()
-                (input_folder / "cold.dat").write_text(cold_text, encoding="utf-8")
-                (input_folder / "thermal.dat").write_text(hot_text, encoding="utf-8")
+                (input_folder / "cold.dat").write_bytes(cold_text.encode("utf-8"))
+                (input_folder / "thermal.dat").write_bytes(hot_text.encode("utf-8"))
                 commands = macro(folder, cold_source, weighted, tref)
                 commands = [
                     c.replace(
@@ -232,8 +232,8 @@ def run(executable, output):
                     flush=True,
                 )
     verify_native(report)
-    (output / "manifest.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    (output / "manifest.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     return report
 

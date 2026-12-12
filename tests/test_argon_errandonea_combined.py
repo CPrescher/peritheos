@@ -47,7 +47,7 @@ def test_registered_refit_preserves_defaults_and_selected_observations():
     assert (
         hashlib.sha256(path.read_bytes()).hexdigest() == dataset["resource"]["sha256"]
     )
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 49
     assert sum(r["source"] == "ross_1986" for r in rows) == 41

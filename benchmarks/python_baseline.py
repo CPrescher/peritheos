@@ -223,7 +223,7 @@ def main() -> None:
     serialized = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
-        options.output.write_text(serialized, encoding="utf-8")
+        options.output.write_bytes(serialized.encode("utf-8"))
     print(serialized, end="")
 
 

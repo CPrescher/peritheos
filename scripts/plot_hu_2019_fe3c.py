@@ -38,11 +38,11 @@ def specific_volume(pressure, coefficients):
 
 
 def plot(output_dir: Path):
-    report = json.loads((ROOT / NUMERICAL).read_text())
+    report = json.loads((ROOT / NUMERICAL).read_text(encoding="utf-8"))
     refit = report["independent_diagnostic_refit"]["parameters_c0_s"]
     source = next(
         r
-        for r in json.loads(CARD.read_text())["eos_records"]
+        for r in json.loads(CARD.read_text(encoding="utf-8"))["eos_records"]
         if r["identifier"] == IDENTIFIER
     )
     assert [source["parameters"][k]["value"] for k in ("c0", "s")] == PUBLISHED.tolist()

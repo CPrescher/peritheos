@@ -31,7 +31,7 @@ def test_primary_tables_preserve_full_observations_markers_and_missing_errors():
         (2, 180, {"B20": 27, "B20+B2": 39, "B2": 114}),
     ):
         path = ROOT / f"peritheos/data/datasets/fischer-2014-table-s{table}-pvt.csv"
-        rows = list(csv.DictReader(path.read_text().splitlines()))
+        rows = list(csv.DictReader(path.read_text(encoding="utf-8").splitlines()))
         assert len(rows) == expected
         assert Counter(row["phase"] for row in rows) == counts
         assert rows[0]["pressure_uncertainty_gpa"] == "0.0"
@@ -50,7 +50,7 @@ def test_primary_tables_preserve_full_observations_markers_and_missing_errors():
     rows = list(
         csv.DictReader(
             (ROOT / "peritheos/data/datasets/fischer-2012-table-s2-pvt.csv")
-            .read_text()
+            .read_text(encoding="utf-8")
             .splitlines()
         )
     )
@@ -203,5 +203,7 @@ def test_primary_observational_reproduction_and_b2_normalization_hold():
         "fesi_b2_fischer_2014_bm3_refit",
         "fesi_b2_fischer_2014_vinet_refit",
     }
-    audit = json.loads((ROOT / "docs/data/fischer-2014-source-audit.json").read_text())
+    audit = json.loads(
+        (ROOT / "docs/data/fischer-2014-source-audit.json").read_text(encoding="utf-8")
+    )
     assert len(audit["supplement_workbooks"]) == 7

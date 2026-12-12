@@ -53,7 +53,9 @@ def test_all_source_rows_absolute_error_tokens_and_quantity_origins():
     assert all(r["initial_density_g_cm3_error_width"] == 0.010 for r in rows)
     assert all(r["impact_velocity_km_s_error_width"] is None for r in rows)
     manifest = json.loads(
-        (ROOT / "peritheos/data/datasets/cementite-hu-2019-source.json").read_text()
+        (ROOT / "peritheos/data/datasets/cementite-hu-2019-source.json").read_text(
+            encoding="utf-8"
+        )
     )
     for resource_key, hash_key in (
         ("source_workbook", "source_workbook_sha256"),
@@ -125,9 +127,9 @@ def test_saved_record_assessment_matches_ledger_and_existing_default(
     assert_record_replay_close(restored, catalog_record())
     entry = next(
         x
-        for x in json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())[
-            "records"
-        ]
+        for x in json.loads(
+            (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+        )["records"]
         if x["record_identifier"] == IDENTIFIER
     )
     assert entry["observations"] == 6

@@ -163,7 +163,7 @@ def test_historical_recovery_rejects_changes_to_reviewed_source_numbers(
     document["eos_records"][0]["parameters"]["V0"] = 123
     path = tmp_path / relative
     path.parent.mkdir(parents=True)
-    path.write_text(json.dumps(document))
+    path.write_bytes(json.dumps(document).encode("utf-8"))
     monkeypatch.setattr(review, "ROOT", tmp_path)
     with pytest.raises(ValueError, match="source changed"):
         review.prior_material_bytes("mgo")
@@ -171,7 +171,9 @@ def test_historical_recovery_rejects_changes_to_reviewed_source_numbers(
 
 def test_catalog_volume_unit_annotations_preserve_every_original_source_value():
     receipt = json.loads(
-        (ROOT / "docs/data/uncertainty-volume-basis-review.json").read_text()
+        (ROOT / "docs/data/uncertainty-volume-basis-review.json").read_text(
+            encoding="utf-8"
+        )
     )
     for relative, binding in receipt["materials"].items():
         from scripts.migrate_eosmat_v5 import prior_material_bytes

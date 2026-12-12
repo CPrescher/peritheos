@@ -15,8 +15,8 @@ def plot():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    report = json.loads((DATA / "expanded-refits.json").read_text())
-    old = json.loads((DATA / "subset-refits.json").read_text())
+    report = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
+    old = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))
     fits = [old["cases"]["joint_recovered"]["refit"]] + [
         report["cases"][n]["refit"] for n in ("182", "191")
     ]

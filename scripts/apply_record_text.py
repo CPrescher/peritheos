@@ -1373,16 +1373,16 @@ def apply_plan(plan: Plan, date: str, root: Path = ROOT) -> None:
         (root / f"peritheos/data/materials/{material}.eosmat").write_bytes(record_bytes)
         (root / f"peritheos/data/audits/{material}.audit.json").write_bytes(audit_bytes)
     if new_receipt is not None:
-        (root / RECEIPT.relative_to(ROOT)).write_text(
-            receipt_text(new_receipt), encoding="utf-8"
+        (root / RECEIPT.relative_to(ROOT)).write_bytes(
+            receipt_text(new_receipt).encode("utf-8")
         )
     for path, text in ledger.items():
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
     for relative, data in rebound.items():
         (root / relative).write_bytes(data)
     if len(text_ledger["revisions"]) != bound_entries:
-        (root / text_revisions.LEDGER).write_text(
-            text_revisions.ledger_text(text_ledger), encoding="utf-8"
+        (root / text_revisions.LEDGER).write_bytes(
+            text_revisions.ledger_text(text_ledger).encode("utf-8")
         )
 
 
@@ -1416,7 +1416,7 @@ def ledger_files(
 def sync_ledger(copies: Mapping[str, Mapping[str, Any]], root: Path = ROOT) -> None:
     """Copy revised labels and notes into the registered refit ledger."""
     for path, text in ledger_files(copies, root).items():
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
 
 
 def _git_file(revision: str, relative: str, root: Path) -> bytes | None:
@@ -1737,20 +1737,21 @@ def main(argv: list[str] | None = None) -> int:
         + (f" Label CSV flags: {counts}." if counts else "")
     )
     if arguments.report:
-        arguments.report.write_text(
-            json.dumps(
-                {
-                    "changes": plan.changes,
-                    "refusals": [r.__dict__ for r in plan.refusals],
-                    "allowed": plan.allowed,
-                    "notices": plan.notices,
-                    "label_flags": counts,
-                },
-                indent=2,
-                ensure_ascii=False,
-            )
-            + "\n",
-            encoding="utf-8",
+        arguments.report.write_bytes(
+            (
+                json.dumps(
+                    {
+                        "changes": plan.changes,
+                        "refusals": [r.__dict__ for r in plan.refusals],
+                        "allowed": plan.allowed,
+                        "notices": plan.notices,
+                        "label_flags": counts,
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            ).encode("utf-8")
         )
     return 1 if plan.refusals else 0
 

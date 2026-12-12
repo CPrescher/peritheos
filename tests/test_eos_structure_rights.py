@@ -123,7 +123,7 @@ def test_scientific_or_provenance_changes_require_review_not_automatic_approval(
             document["eos_records"][0]["parameters"]["K0"]["value"] += 1
         else:
             document["notes"] += " Unverified claim of open permission."
-        path.write_text(json.dumps(document))
+        path.write_bytes(json.dumps(document).encode("utf-8"))
         with pytest.raises(ValueError, match="Reviewed material changed"):
             build_review(tmp_path)
 

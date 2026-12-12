@@ -35,7 +35,7 @@ def test_error_bar_overlap_is_not_exact_printed_digit_recovery():
 
 
 def test_strain_inset_has_19_rows_and_pressure_widths_near_point_two():
-    evidence = json.loads(STRAIN.read_text())
+    evidence = json.loads(STRAIN.read_text(encoding="utf-8"))
     assert (
         evidence["kind"]
         == "digitized_graphic_coordinates_and_error_bars_not_original_inputs"
@@ -54,7 +54,9 @@ def test_strain_inset_has_19_rows_and_pressure_widths_near_point_two():
 def test_including_22_point_six_recovers_low_central_pair_but_not_errors():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
     previous = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
     v0 = previous["source_drawn_curve_reconstruction"]["parameters"]["V0"]
     mask = table["pressure_gpa"] < 24
@@ -88,7 +90,9 @@ def test_including_22_point_six_recovers_low_central_pair_but_not_errors():
 def test_optimistic_input_rounding_does_not_resolve_low_error_in_this_protocol():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
     previous = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
     v0 = previous["source_drawn_curve_reconstruction"]["parameters"]["V0"]
     mask = table["pressure_gpa"] < 24
@@ -108,7 +112,7 @@ def test_archived_high_pressure_candidate_matches_four_digits_conditionally():
         (
             ROOT
             / "peritheos/data/research/cementite/prescher-2012-own-shelx-cells.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )["rows"]
     assert [row["source_row"] for row in cells] == list(range(1, 20))
     # Retain the working-version discrepancy that matters to this candidate.
@@ -116,7 +120,9 @@ def test_archived_high_pressure_candidate_matches_four_digits_conditionally():
     assert table["volume_a3"][15] == 133.25
     volume = np.array([row["volume_a3"] for row in cells])
     previous = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
     v0 = previous["source_drawn_curve_reconstruction"]["parameters"]["V0"]
     mask = table["pressure_gpa"] >= 22
@@ -140,7 +146,9 @@ def test_archived_high_pressure_candidate_matches_four_digits_conditionally():
 
 def test_parameter_parity_keeps_the_unreproduced_uncertainty_separate():
     report = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-split-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-split-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
     assessments = parameter_assessments(report["cases"])
     for side in ("low", "high"):

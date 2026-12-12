@@ -151,8 +151,8 @@ def extract(pdf_path: Path, output_dir: Path):
             ).hexdigest(),
             "limitations": "Coordinates are quantized by the source plot, not exact observations. The nine-square selection is visibly attributed to Kuznetsov (legend says 2003; reference 18 is 2002). Curve vertices are a diagnostic and must never enter an observation fit. Pressure-scale identity is checked independently against Table 2 and Table 1.",
         }
-        (output_dir / "lead-dewaele-2019-figure2-vector-source.json").write_text(
-            json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+        (output_dir / "lead-dewaele-2019-figure2-vector-source.json").write_bytes(
+            (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
         )
 
 

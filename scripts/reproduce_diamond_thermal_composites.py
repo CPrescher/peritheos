@@ -220,7 +220,7 @@ def main() -> None:
         ):
             raise SystemExit(f"stale generated file: {args.output}")
     else:
-        args.output.write_text(rendered, encoding="utf-8")
+        args.output.write_bytes(rendered.encode("utf-8"))
 
 
 if __name__ == "__main__":

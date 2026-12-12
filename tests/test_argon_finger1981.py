@@ -25,7 +25,11 @@ def test_source_transcription_and_reproduction(assert_audit_close):
     doc = get_material_document("argon_fcc")
     assert not list(
         Draft202012Validator(
-            json.loads((ROOT / "peritheos/data/eosmat-v3.schema.json").read_text())
+            json.loads(
+                (ROOT / "peritheos/data/eosmat-v3.schema.json").read_text(
+                    encoding="utf-8"
+                )
+            )
         ).iter_errors(doc)
     )
     ds = next(
@@ -33,7 +37,7 @@ def test_source_transcription_and_reproduction(assert_audit_close):
     )
     path = ROOT / "peritheos/data" / ds["resource"]["path"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == ds["resource"]["sha256"]
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 19
     for row in rows:
@@ -45,7 +49,7 @@ def test_source_transcription_and_reproduction(assert_audit_close):
             abs=1e-11,
         )
     audit = reproduce()
-    assert_audit_close(audit, json.loads(REPORT.read_text()))
+    assert_audit_close(audit, json.loads(REPORT.read_text(encoding="utf-8")))
     assert audit["parameter_reproduction"]["both_within_reported_uncertainties"]
     assert (
         audit["fit_reproduction_status"]

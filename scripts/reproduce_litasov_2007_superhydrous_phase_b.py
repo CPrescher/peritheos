@@ -317,4 +317,6 @@ def ledger_outcome(record):
 
 
 if __name__ == "__main__":
-    OUTPUT.write_text(json.dumps(reproduce(), indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(reproduce(), indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )

@@ -66,7 +66,7 @@ def fcc_pressure(cell_volume, temperature, delta=6.5):
 
 
 def read_csv(path):
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -171,10 +171,10 @@ def main():
     }
     for path, text in outputs.items():
         if args.check:
-            if not path.exists() or path.read_text() != text:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
                 raise SystemExit(f"Stale fcc reconstruction: {path.name}")
         else:
-            path.write_text(text)
+            path.write_bytes(text.encode("utf-8"))
     print("79 reconstructed pressures; two missing iron volumes")
 
 

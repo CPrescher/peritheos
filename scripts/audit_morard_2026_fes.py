@@ -353,7 +353,7 @@ def main():
         if json.loads(OUTPUT.read_text(encoding="utf-8")) != report:
             raise SystemExit("Morard FeS audit is stale")
     else:
-        OUTPUT.write_text(encoded, encoding="utf-8")
+        OUTPUT.write_bytes(encoded.encode("utf-8"))
     print(
         json.dumps(
             {

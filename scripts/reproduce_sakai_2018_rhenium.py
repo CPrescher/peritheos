@@ -25,11 +25,13 @@ DATA = ROOT / "peritheos/data/datasets/rhenium-sakai-2018-figure10.csv"
 
 def load_points() -> list[dict]:
     provenance = json.loads(
-        DATA.with_name("rhenium-sakai-2018-figure10-source.json").read_text()
+        DATA.with_name("rhenium-sakai-2018-figure10-source.json").read_text(
+            encoding="utf-8"
+        )
     )
     if hashlib.sha256(DATA.read_bytes()).hexdigest() != provenance["csv_sha256"]:
         raise ValueError("Sakai Figure 10 CSV checksum mismatch")
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -95,7 +97,9 @@ def refit_figure10() -> dict:
                 p, v, objective="volume"
             )
             source = json.loads(
-                DATA.with_name("rhenium-sakai-2018-figure10-source.json").read_text()
+                DATA.with_name("rhenium-sakai-2018-figure10-source.json").read_text(
+                    encoding="utf-8"
+                )
             )
             # Deliberately larger than vector/tick rounding: systematic +/-0.1 pt
             # center offsets. This is a sensitivity exercise, not a measured sigma.
@@ -235,8 +239,8 @@ def main() -> int:
     assert result["catalog_matches_independent_expression"]
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.check:
-        return int(not OUTPUT.exists() or OUTPUT.read_text() != text)
-    OUTPUT.write_text(text)
+        return int(not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text)
+    OUTPUT.write_bytes(text.encode("utf-8"))
     print(text, end="")
     return 0
 

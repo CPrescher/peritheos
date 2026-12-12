@@ -484,8 +484,8 @@ def main() -> None:
     if RECONSTRUCTION.exists():
         result["reconstruction_sha256"] = sha256(RECONSTRUCTION)
     if args.write_report:
-        REPORT.write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        REPORT.write_bytes(
+            (json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )
     print(json.dumps(result, indent=2, sort_keys=True))
 

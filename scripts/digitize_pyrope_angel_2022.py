@@ -60,7 +60,9 @@ def extract(pdf: Path, output: Path):
             }
         )
     output.mkdir(parents=True, exist_ok=True)
-    with (output / "sinogeikin-2000-digitized-angel-figure-8.csv").open("w") as f:
+    with (output / "sinogeikin-2000-digitized-angel-figure-8.csv").open(
+        "w", encoding="utf-8", newline="\n"
+    ) as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -82,8 +84,8 @@ def extract(pdf: Path, output: Path):
         "errors": "Vertical half error-bar spans digitized from original open-square series. No horizontal pressure bars identified. Confidence convention and original covariance not recovered.",
         "scaling_evidence": "All 17 markers, including both ambient-pressure points, also appear scaled in Fig. 8. This resolves the displayed mask only; S2 describes high-pressure scaling and original fit groups remain unavailable.",
     }
-    (output / "sinogeikin-2000-digitization.json").write_text(
-        json.dumps(report, indent=2) + "\n"
+    (output / "sinogeikin-2000-digitization.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     compare_plotted_inputs(drawings, output)
     return report
@@ -129,8 +131,8 @@ def compare_plotted_inputs(drawings, output):
         "normalization_limit": "Chantel common ambient-density normalization differs from plotted V by about 0.045 cm3/mol. Milani normalized volumes differ by up to 0.008 cm3/mol and recalibrated pressures by up to 0.042 GPa. Retained as unresolved original normalization/calibration details; no values/anchors tuned to fit the figure or the published coefficients.",
         "points": checked,
     }
-    (output / "expanded-figure-crosschecks.json").write_text(
-        json.dumps(result, indent=2) + "\n"
+    (output / "expanded-figure-crosschecks.json").write_bytes(
+        (json.dumps(result, indent=2) + "\n").encode("utf-8")
     )
 
 

@@ -73,7 +73,7 @@ def test_partial_inputs_and_effective_variances_are_explicit():
 
 
 def test_joint_irls_replays_and_agrees_with_official_constructed_subset_fit():
-    saved = json.loads((DATA / "subset-refits.json").read_text())
+    saved = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))
     expected = saved["cases"]["joint_recovered"]["refit"]
     seed = saved["cases"]["joint_recovered"]["source_eos_scales_only"]["parameters"]
     result = solve(prepared_rows(), [seed[n] for n in NAMES], list(range(6)))
@@ -86,7 +86,9 @@ def test_joint_irls_replays_and_agrees_with_official_constructed_subset_fit():
         atol=1e-4,
         rtol=1e-7,
     )
-    oracle = json.loads((DATA / "subset-eosfit/checks.json").read_text())
+    oracle = json.loads(
+        (DATA / "subset-eosfit/checks.json").read_text(encoding="utf-8")
+    )
     assert oracle["within_declared_comparison_tolerances"]
     assert oracle["n_channels"] == 92
     for n in NAMES:

@@ -14,7 +14,9 @@ def plot():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    report = json.loads((DATA / "hartwig-weight-sensitivity.json").read_text())
+    report = json.loads(
+        (DATA / "hartwig-weight-sensitivity.json").read_text(encoding="utf-8")
+    )
     with plt.rc_context({"svg.hashsalt": "pyrope-hartwig-weight", "font.size": 10}):
         fig, axes = plt.subplots(2, 2, figsize=(10, 7.6))
         for ax, key, label in zip(

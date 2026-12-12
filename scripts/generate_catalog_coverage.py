@@ -296,7 +296,7 @@ def main() -> int:
                     f"{path.relative_to(ROOT)} is stale; regenerate catalog coverage"
                 )
         else:
-            path.write_text(expected, encoding="utf-8")
+            path.write_bytes(expected.encode("utf-8"))
     return 0
 
 

@@ -23,10 +23,12 @@ DATASETS = ["nacl_b2_sakai_2011_table1", "nacl_b2_sata_2002_table1_sakai_input"]
 
 
 def load_rows(filename):
-    source = json.loads((DATA / "nacl-b2-sakai-2011-source.json").read_text())
+    source = json.loads(
+        (DATA / "nacl-b2-sakai-2011-source.json").read_text(encoding="utf-8")
+    )
     payload = (DATA / filename).read_bytes()
     assert hashlib.sha256(payload).hexdigest() == source["datasets"][filename]["sha256"]
-    with (DATA / filename).open() as stream:
+    with (DATA / filename).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -305,8 +307,8 @@ def main():
 
     text = json.dumps(rounded(result), indent=2, sort_keys=True) + "\n"
     if args.check:
-        return int(not OUTPUT.exists() or OUTPUT.read_text() != text)
-    OUTPUT.write_text(text)
+        return int(not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text)
+    OUTPUT.write_bytes(text.encode("utf-8"))
     print(text, end="")
     return 0
 

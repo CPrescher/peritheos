@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{TARGET.relative_to(ROOT)} is current.")
         return 0
     if current != text:
-        TARGET.write_text(text, encoding="utf-8")
+        TARGET.write_bytes(text.encode("utf-8"))
         print(f"Wrote {TARGET.relative_to(ROOT)}.")
     return 0
 

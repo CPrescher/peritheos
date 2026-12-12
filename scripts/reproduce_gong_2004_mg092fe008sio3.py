@@ -27,7 +27,7 @@ def bm3_pressure(volume):
 
 
 def reproduce():
-    with DATA.open(newline="") as handle:
+    with DATA.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     particle_velocity = np.array([float(row["particle_velocity_km_s"]) for row in rows])
     shock_velocity = np.array([float(row["shock_velocity_km_s"]) for row in rows])

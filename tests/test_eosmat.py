@@ -2965,7 +2965,7 @@ def test_importer_corrects_only_primary_identified_fei_thermal_records(
         ],
     }
     path = tmp_path / "example.json"
-    path.write_text(json.dumps(source), encoding="utf-8")
+    path.write_bytes(json.dumps(source).encode("utf-8"))
 
     record = migrate_document(path)["eos_records"][0]
 

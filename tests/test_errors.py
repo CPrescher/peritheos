@@ -73,7 +73,7 @@ def test_pure_python_domains_raise_specific_errors() -> None:
 
 def test_invalid_eosmat_json_retains_decoder_as_cause(tmp_path: Path) -> None:
     path = tmp_path / "invalid.eosmat"
-    path.write_text('{"format_version":', encoding="utf-8")
+    path.write_bytes(('{"format_version":').encode("utf-8"))
 
     with pytest.raises(EosmatError) as captured:
         load_eosmat(path)

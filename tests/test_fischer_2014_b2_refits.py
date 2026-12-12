@@ -21,7 +21,7 @@ def refit_evidence():
 def test_independent_refit_covariance_and_sensitivities_are_reproducible(
     model, refit_evidence, assert_audit_close
 ):
-    saved = json.loads(REPORT_PATH.read_text())
+    saved = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
     assert_audit_close(refit_evidence, saved, rel=2e-4, abs=2e-6)
     evidence = refit_evidence["models"][model]
     fit = evidence["fit"]

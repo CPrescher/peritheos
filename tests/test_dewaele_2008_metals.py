@@ -28,7 +28,7 @@ RESEARCH = ROOT / "peritheos/data/research/dewaele-2008-paw"
 
 
 def test_source_table_rows_tokens_and_mixed_gauges_survive():
-    with (DATA / "dewaele-2008-table2-complete.csv").open() as stream:
+    with (DATA / "dewaele-2008-table2-complete.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert Counter(r["material"] for r in rows) == {
         "silver": 34,
@@ -48,7 +48,7 @@ def test_source_table_rows_tokens_and_mixed_gauges_survive():
     assert len(he) == 13
     assert he[0]["pressure_mao_token"] == "(63.2)"
     assert float(he[0]["ruby_pressure_dewaele_gpa"]) == 65
-    with (DATA / "dewaele-2008-table3-fe.csv").open() as stream:
+    with (DATA / "dewaele-2008-table3-fe.csv").open(encoding="utf-8") as stream:
         fe = list(csv.DictReader(stream))
     assert len(fe) == 45
     tungsten = [r for r in fe if r["pressure_w_gpa"]]
@@ -123,9 +123,9 @@ def test_paw_states_and_source_figure_limits_remain_explicit():
     for material, rid, _, _, state in table6_specs():
         raw = next(
             r
-            for r in json.loads((RESEARCH / f"{material}.eosmat").read_text())[
-                "eos_records"
-            ]
+            for r in json.loads(
+                (RESEARCH / f"{material}.eosmat").read_text(encoding="utf-8")
+            )["eos_records"]
             if r["identifier"] == rid
         )
         assert raw["temperature_ref"] == (0 if state == "static" else 298)
@@ -163,7 +163,7 @@ def test_paw_states_and_source_figure_limits_remain_explicit():
 
 
 def test_ruby_2008_derivation_does_not_become_table4_input_scale():
-    source = json.loads((DATA / "dewaele-2008-source.json").read_text())
+    source = json.loads((DATA / "dewaele-2008-source.json").read_text(encoding="utf-8"))
     assert source["calibration_lineage"]["table4_input"] == "ruby_dewaele_2004"
     assert (
         source["calibration_lineage"]["new_calibration_output"] == "ruby_dewaele_2008"
@@ -177,8 +177,10 @@ def test_common_ledger_retains_the_dedicated_source_outcomes():
     from scripts.standardize_reconstruction_metadata import assessment_for_record
     from scripts.validate_primary_eos_refits import check_ledger_values
 
-    common = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
-    research = json.loads((RESEARCH / "reproduction.json").read_text())
+    common = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
+    research = json.loads((RESEARCH / "reproduction.json").read_text(encoding="utf-8"))
     rows = {r["record_identifier"]: r for r in common["records"] + research["records"]}
     for rid, expected in reproduce()["records"].items():
         # Preserve source facts and verdicts exactly. Successful SciPy stop
@@ -239,7 +241,9 @@ def test_historical_compatibility_views_use_the_published_mao_coordinates(materi
     parent = resolve_dataset_observations(
         document, f"{material}_dewaele_2019_mao_vinet", dataset
     )
-    with (DATA / f"{material}-dewaele-2008-table2-compression.csv").open() as stream:
+    with (DATA / f"{material}-dewaele-2008-table2-compression.csv").open(
+        encoding="utf-8"
+    ) as stream:
         source = list(csv.DictReader(stream))
     assert compatibility.pressure_gpa == pytest.approx(
         [float(row["ruby_pressure_mao_gpa"]) for row in source]

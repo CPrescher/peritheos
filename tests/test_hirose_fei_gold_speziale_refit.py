@@ -59,7 +59,7 @@ def test_exact_source_inputs_and_recalculated_pressure_coordinate(result):
             hashlib.sha256(path.read_bytes()).hexdigest()
             == report["source_hashes"][name]
         )
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             originals[source] = list(csv.DictReader(stream))
     for row in rows:
         original = originals[row["source"]][int(row["source_row"]) - 1]
@@ -120,7 +120,7 @@ def test_registered_native_fallback_and_interchange_match_staged_fit(result):
     if raw["parameter_covariance"] is None:
         assert all(value is None for value in thermal_errors.values())
     else:
-        stage = json.loads(REPORT.read_text())["thermal_stage"]
+        stage = json.loads(REPORT.read_text(encoding="utf-8"))["thermal_stage"]
         archived = np.array(stage["conditional_covariance"])
         assert raw["parameter_covariance"]["parameter_order"] == NAMES
         np.testing.assert_allclose(
@@ -154,7 +154,7 @@ def test_dataset_load_schema_archives_and_ledger_dispatch(result):
     assert pv.pressure_uncertainty is None
     doc = get_material_document("gold")
     Draft202012Validator(eosmat_schema()).validate(doc)
-    check_archives(json.loads(REPORT.read_text()), report, table)
+    check_archives(json.loads(REPORT.read_text(encoding="utf-8")), report, table)
     raw = get_eos_record_document(RECORD_ID)
     outcome = ledger_outcome(raw)
     assert outcome["observations"] == 47
@@ -178,7 +178,7 @@ def test_targeted_registration_preserves_other_json_members_byte_for_byte():
 
 def test_archive_checks_tolerate_pressure_roundoff_and_reject_source_changes(result):
     report, table = result
-    saved = json.loads(REPORT.read_text())
+    saved = json.loads(REPORT.read_text(encoding="utf-8"))
     rows = list(csv.DictReader(io.StringIO(table)))
     rows[0]["pressure_gpa"] = str(float(rows[0]["pressure_gpa"]) + 1e-10)
     stream = io.StringIO()
@@ -212,7 +212,7 @@ def test_ledger_row_takes_the_errors_the_record_stores():
     raw = get_eos_record_document(RECORD_ID)
     saved = next(
         row
-        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        for row in json.loads(DEFAULT_JSON.read_text(encoding="utf-8"))["records"]
         if row["record_identifier"] == RECORD_ID
     )
     # The bundled record's row is the saved row, whatever errors it stores;

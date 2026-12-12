@@ -35,7 +35,7 @@ def test_original_declarations_resources_and_scientific_kinds_remain_exact(
         hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
         == PROOF["resource_bindings"][relative]
     )
-    with (ROOT / relative).open() as stream:
+    with (ROOT / relative).open(encoding="utf-8") as stream:
         reader = csv.DictReader(stream)
         profile = PROOF["cases"][key]["profile"]
         assert reader.fieldnames == profile["columns"]

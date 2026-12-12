@@ -54,9 +54,9 @@ def equal_weight_diagnostic(rho, reported, source_rows):
 def reproduce():
     doc = get_material_document("argon_fcc")
     eos = Material.from_eosmat(doc).get_eos_record(RECORD)
-    with (
-        ROOT / "peritheos/data/datasets/argon-grimsditch-1986-table1.csv"
-    ).open() as stream:
+    with (ROOT / "peritheos/data/datasets/argon-grimsditch-1986-table1.csv").open(
+        encoding="utf-8"
+    ) as stream:
         table = list(csv.DictReader(stream))
     solid = [r for r in table if r["phase"] == "fcc"]
     rho = np.array([float(r["density_g_cm3"]) for r in solid])
@@ -83,9 +83,9 @@ def reproduce():
     modulus = np.array([float(r["effective_longitudinal_modulus_gpa"]) for r in table])
     nv_calculated = shift * 514.5e-7 * 299792.458 / 2
     modulus_calculated = density * (nv / index) ** 2
-    with (
-        ROOT / "peritheos/data/datasets/argon-fcc-grimsditch-1986-table2.csv"
-    ).open() as stream:
+    with (ROOT / "peritheos/data/datasets/argon-fcc-grimsditch-1986-table2.csv").open(
+        encoding="utf-8"
+    ) as stream:
         elastic = list(csv.DictReader(stream))
     checks = []
     for r in elastic:
@@ -142,5 +142,5 @@ def reproduce():
 if __name__ == "__main__":
     result = reproduce()
     target = ROOT / "docs/data/argon-grimsditch-1986-reproduction.json"
-    target.write_text(json.dumps(result, indent=2) + "\n")
+    target.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     print(json.dumps(result, indent=2))

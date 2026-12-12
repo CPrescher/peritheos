@@ -775,7 +775,9 @@ def _split_catalog_copy(tmp_path, materials):
         )
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, tmp_path / TEXT_LEDGER)
     return target
@@ -787,14 +789,16 @@ def _forget_text_ledger(root, materials):
     ledger["revisions"] = [
         e for e in ledger["revisions"] if e["material"] not in set(materials)
     ]
-    (root / TEXT_LEDGER).write_text(text_ledger_text(ledger), encoding="utf-8")
+    (root / TEXT_LEDGER).write_bytes(text_ledger_text(ledger).encode("utf-8"))
 
 
 def _forget_binding(receipt_path, material):
     """Drop a material's binding, so the copy treats it as a new material."""
     receipt = json.loads(receipt_path.read_bytes())
     del receipt["materials"][material]
-    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    receipt_path.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
 
 
 def test_added_inline_file_is_split_deterministically_and_recovers(tmp_path):
@@ -873,10 +877,10 @@ def test_added_split_rejects_mixed_and_noncanonical_files(tmp_path):
         {**complete["eos_records"][0], "identifier": "larnite_inline_copy"}
     )
     mixed["eos_records"][-1].pop("check")
-    path.write_text(json.dumps(mixed))
+    path.write_bytes(json.dumps(mixed).encode("utf-8"))
     with pytest.raises(ValueError, match="inline audit blocks while"):
         split_added_materials(root=tmp_path, check_snapshot=False)
-    path.write_text(json.dumps(complete))
+    path.write_bytes(json.dumps(complete).encode("utf-8"))
     with pytest.raises(ValueError, match="canonical"):
         split_added_materials(root=tmp_path, check_snapshot=False)
 

@@ -48,7 +48,10 @@ def test_complete_primary_data_uncertainties_and_peak_assignments():
             hashlib.sha256(resource.read_bytes()).hexdigest()
             == dataset["resource"]["sha256"]
         )
-        assert len(resource.read_text().splitlines()) - 1 == dataset["row_count"]
+        assert (
+            len(resource.read_text(encoding="utf-8").splitlines()) - 1
+            == dataset["row_count"]
+        )
     material = Material.from_eosmat(doc)
     assert len(material.get_dataset(DATASET)["temperature_k"]) == 69
     peaks = material.get_dataset(PREFIX + "table3")
@@ -90,7 +93,7 @@ def test_published_models_reproduce_primary_observations_and_invert(suffix):
 
 def test_independent_refits_and_sign_controls_are_current(assert_audit_close):
     result = reproduce()
-    saved = json.loads(OUTPUT.read_text())
+    saved = json.loads(OUTPUT.read_text(encoding="utf-8"))
 
     # Compare fitted coefficients rather than magnifying their numerical drift
     # by dividing through small published-minus-refitted differences. Check those
@@ -200,7 +203,7 @@ def test_incomplete_and_axial_alternatives_remain_outside_production():
     audit = json.loads(
         (
             ROOT / "docs/data/litasov-2007-superhydrous-phase-b-source-audit.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     doc = get_material_document("superhydrous_phase_b_lt")
     assert audit["accepted_records"] == [r["identifier"] for r in doc["eos_records"]]

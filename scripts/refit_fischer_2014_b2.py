@@ -180,7 +180,7 @@ def main():
     args = parser.parse_args()
     text = json.dumps(reproduce(), indent=2, allow_nan=False) + "\n"
     if args.output:
-        args.output.write_text(text, encoding="utf-8")
+        args.output.write_bytes(text.encode("utf-8"))
     else:
         print(text, end="")
 

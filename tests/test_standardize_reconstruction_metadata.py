@@ -42,7 +42,7 @@ def test_a_missing_sidecar_assessment_is_reported_and_never_written(
     assert _run(monkeypatch, "--check", record) == 0
     document = json.loads(sidecar.read_bytes())
     del document["records"][RECORD]["evidence"]["reproduction"]["assessment"]
-    sidecar.write_text(json.dumps(document), encoding="utf-8")
+    sidecar.write_bytes(json.dumps(document).encode("utf-8"))
     before = record.read_bytes(), sidecar.read_bytes()
     capsys.readouterr()
     assert _run(monkeypatch, "--check", record) == 1

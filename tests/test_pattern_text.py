@@ -122,7 +122,9 @@ def _set_input(root, material, text):
     path = root / tool.PATTERN_INPUTS
     inputs = json.loads(path.read_bytes())
     inputs["materials"][material]["qualification"] = text
-    path.write_text(json.dumps(inputs, indent=2, ensure_ascii=False) + "\n")
+    path.write_bytes(
+        (json.dumps(inputs, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
 
 
 def _request(root, material, text):
@@ -342,7 +344,9 @@ def test_manifest_revision_reissues_every_pin_and_walks_back(manifest_copy):
     # A hand edit of the manifest is reported.
     manifest = json.loads((root / inputs_tool.INPUTS).read_bytes())
     manifest["materials"][material]["qualification"] += " Hand edit."
-    (root / inputs_tool.INPUTS).write_text(json.dumps(manifest, indent=2) + "\n")
+    (root / inputs_tool.INPUTS).write_bytes(
+        (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    )
     assert any("inputs_sha256" in f for f in inputs_tool.verify(root, records=False))
 
 

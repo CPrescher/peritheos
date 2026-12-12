@@ -146,8 +146,8 @@ def extract(path: Path = SOURCE) -> dict[str, list[list]]:
             writer.writerows(table)
     # Keep all text, comparison parameters, blank-layout information and notes
     # recoverable from the original workbook; no subset overwrites the source.
-    (SOURCE.parent / "cached-cells.json").write_text(
-        json.dumps(sheets, indent=2) + "\n", encoding="utf-8"
+    (SOURCE.parent / "cached-cells.json").write_bytes(
+        (json.dumps(sheets, indent=2) + "\n").encode("utf-8")
     )
     return rows
 
@@ -339,7 +339,9 @@ def walker_input_check():
     then use Walker's alphaKT to bring KCl pressure to 300 K. This explicit
     diagnostic does not silently replace Ma's deposited reduced input.
     """
-    with (DATA / "kcl-walker-2002-table2-pvt.csv").open(newline="") as stream:
+    with (DATA / "kcl-walker-2002-table2-pvt.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         raw = [
             r for r in csv.DictReader(stream) if float(r["temperature_celsius"]) <= 24.0
         ]
@@ -710,8 +712,8 @@ def main():
     if args.extract_source:
         extract(args.extract_source)
     report = reproduce()
-    args.output.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    args.output.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     print(
         json.dumps(

@@ -24,7 +24,9 @@ def test_reproduction_is_current_and_recovers_source_coefficients(
     assert_audit_close, reproduce_once
 ):
     result = reproduce_once(reproduce)
-    assert_audit_close(result, json.loads(OUTPUT.read_text()), rel=1e-10, abs=1e-12)
+    assert_audit_close(
+        result, json.loads(OUTPUT.read_text(encoding="utf-8")), rel=1e-10, abs=1e-12
+    )
     fit = result["zha_isochore_refit"]
     assert fit["observations"] == 8
     assert fit["parameters"]["alpha_KT_ref"] == pytest.approx(0.00776, abs=0.000005)
@@ -95,7 +97,10 @@ def test_zha_primary_rows_markers_and_derived_branches_are_preserved():
             hashlib.sha256(path.read_bytes()).hexdigest()
             == dataset["resource"]["sha256"]
         )
-        assert len(path.read_text().splitlines()) - 1 == dataset["row_count"]
+        assert (
+            len(path.read_text(encoding="utf-8").splitlines()) - 1
+            == dataset["row_count"]
+        )
     primary = rows("table2-paired-pvt")
     assert float(primary[1]["volume_a3"]) == 29.482
     assert float(primary[1]["au_volume_a3"]) == 67.8225
@@ -108,7 +113,9 @@ def test_zha_primary_rows_markers_and_derived_branches_are_preserved():
 
 def test_xian_unresolved_equations_are_not_promoted_or_sign_corrected(reproduce_once):
     source = json.loads(
-        (ROOT / "docs/data/xian-2022-rhenium-source-audit.json").read_text()
+        (ROOT / "docs/data/xian-2022-rhenium-source-audit.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert source["outcome"] == "deferred_incomplete_model"
     assert source["printed_surrogate"]["specific_volume_cm3_g_coefficients"] == [

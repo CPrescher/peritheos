@@ -89,6 +89,7 @@ def test_migration_check_and_repeat_are_read_only_and_maintenance_keeps_v4(tmp_p
         cwd=ROOT,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     assert result.returncode == 0, result.stderr
 

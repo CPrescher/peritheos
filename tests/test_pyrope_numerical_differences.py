@@ -38,7 +38,7 @@ def test_native_capture_closes_covariance_and_gauss_newton_step():
         np.array(evidence["errors59_after_step"])[ix],
         rtol=1e-7,
     )
-    report = json.loads((DATA / (STEM + "-analysis.json")).read_text())
+    report = json.loads((DATA / (STEM + "-analysis.json")).read_text(encoding="utf-8"))
     assert (
         report["native_step_reconstruction"]["maximum_difference_in_float32_ulps"] < 2
     )

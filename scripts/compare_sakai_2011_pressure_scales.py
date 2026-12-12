@@ -175,8 +175,8 @@ def main():
 
     text = json.dumps(rounded(reproduce()), indent=2, sort_keys=True) + "\n"
     if args.check:
-        return int(not OUTPUT.exists() or OUTPUT.read_text() != text)
-    OUTPUT.write_text(text)
+        return int(not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text)
+    OUTPUT.write_bytes(text.encode("utf-8"))
     return 0
 
 

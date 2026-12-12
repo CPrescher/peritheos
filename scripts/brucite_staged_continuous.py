@@ -381,7 +381,7 @@ def main():
         check_report(report, json.loads(REPORT.read_text(encoding="utf-8")))
 
     else:
-        REPORT.write_text(payload, encoding="utf-8")
+        REPORT.write_bytes(payload.encode("utf-8"))
     if args.plot:
         write_plots(report)
     print("Brucite staged continuous comparison is current.")

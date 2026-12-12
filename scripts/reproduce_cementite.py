@@ -136,9 +136,9 @@ def reproduce_takahashi() -> dict[str, Any]:
     pressure weights is an explicit diagnostic assumption. See the separate
     audit_takahashi_2019 replay for source-coordinate-width sensitivities.
     """
-    with (
-        ROOT / "peritheos/data/datasets/cementite-takahashi-2019-table-s1.csv"
-    ).open() as stream:
+    with (ROOT / "peritheos/data/datasets/cementite-takahashi-2019-table-s1.csv").open(
+        encoding="utf-8"
+    ) as stream:
         rows = list(csv.DictReader(stream))
     volume = np.array([float(r["volume_a3"]) for r in rows])
     temperature = np.array([float(r["temperature_k"]) for r in rows])
@@ -268,9 +268,9 @@ def takahashi_equal_pressure_ledger_outcome(record: dict[str, Any]) -> dict[str,
             }
         )
     all_widths = all(row["within_printed_source_error_width"] for row in parameters)
-    with (
-        ROOT / "peritheos/data/datasets/cementite-takahashi-2019-table-s1.csv"
-    ).open() as stream:
+    with (ROOT / "peritheos/data/datasets/cementite-takahashi-2019-table-s1.csv").open(
+        encoding="utf-8"
+    ) as stream:
         rows = list(csv.DictReader(stream))
     pressure = [
         float(row[f"pressure_{scale}_gpa"] or row["pressure_sio2_gpa"]) for row in rows
@@ -328,7 +328,9 @@ def takahashi_ledger_outcome(record: dict[str, Any]) -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = reproduce()
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(
         "Replayed Scott and both Takahashi source models; no source coefficients replaced."
     )

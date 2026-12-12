@@ -15,7 +15,7 @@ FACTOR = 4e24 / 6.02214076e23
 
 
 def rows(name):
-    with (ROOT / "peritheos/data/datasets" / name).open() as stream:
+    with (ROOT / "peritheos/data/datasets" / name).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -120,5 +120,5 @@ def reproduce():
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(reproduce(), indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(reproduce(), indent=2) + "\n").encode("utf-8"))
     print(REPORT)

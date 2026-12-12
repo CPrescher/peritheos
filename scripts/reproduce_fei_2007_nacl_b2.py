@@ -194,7 +194,7 @@ def recover(pdf):
         "observations": observations,
         "calculated_curves": calculated_curves,
     }
-    SOURCE.write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
+    SOURCE.write_bytes((json.dumps(source, indent=2) + "\n").encode("utf-8"))
     write_csv(source)
     return source
 
@@ -707,7 +707,7 @@ def main():
         else json.loads(SOURCE.read_text(encoding="utf-8"))
     )
     report = reproduce(source)
-    OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     if args.write_refit:
         register_refit(source, report)
     plot(source, report)

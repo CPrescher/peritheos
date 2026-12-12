@@ -405,7 +405,7 @@ def test_fit_result_summary_and_json_export(tmp_path):
     serialized = result.to_json(output_path, indent=2)
     decoded = json.loads(serialized)
     assert decoded == payload
-    assert json.loads(output_path.read_text()) == payload
+    assert json.loads(output_path.read_text(encoding="utf-8")) == payload
 
     with pytest.raises(ValueError, match="precision"):
         result.summary(precision=True)

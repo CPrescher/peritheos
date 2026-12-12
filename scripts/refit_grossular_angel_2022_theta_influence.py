@@ -30,7 +30,7 @@ PLAN = DATA / "theta-influence-plan.json"
 
 
 def plan():
-    return json.loads(PLAN.read_text())
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 def cases():
@@ -430,8 +430,8 @@ def run():
     write_csv(
         "theta-influence-normalization-interactions.csv", normalization_effects(by_id)
     )
-    (DATA / "theta-influence-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "theta-influence-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

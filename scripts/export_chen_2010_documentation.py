@@ -86,17 +86,18 @@ a{color:#195ca5}code{font-size:.85em;overflow-wrap:anywhere}strong{color:#792c25
         + body
         + "</main></body></html>\n"
     )
-    (target / "index.html").write_text(html, encoding="utf-8")
-    (target / "source-manifest.json").write_text(
-        json.dumps(
-            {
-                "source_files_sha256": hashes,
-                "generator": "scripts/export_chen_2010_documentation.py",
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
+    (target / "index.html").write_bytes(html.encode("utf-8"))
+    (target / "source-manifest.json").write_bytes(
+        (
+            json.dumps(
+                {
+                    "source_files_sha256": hashes,
+                    "generator": "scripts/export_chen_2010_documentation.py",
+                },
+                indent=2,
+            )
+            + "\n"
+        ).encode("utf-8")
     )
 
 

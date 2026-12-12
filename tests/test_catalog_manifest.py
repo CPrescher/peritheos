@@ -61,13 +61,17 @@ def test_a_record_lost_or_duplicated_without_a_revision_is_caught(tmp_path):
     document = json.loads(path.read_bytes())
     manifest_path = tmp_path / "peritheos/data/materials/manifest.json"
     # Lost, with the manifest rewritten to count what is left.
-    path.write_text(json.dumps(dict(document, eos_records=document["eos_records"][1:])))
+    path.write_bytes(
+        json.dumps(dict(document, eos_records=document["eos_records"][1:])).encode(
+            "utf-8"
+        )
+    )
     rewritten = manifest(tmp_path)
     rewritten["eos_records"] = catalog_counts(tmp_path)["records"]
-    manifest_path.write_text(json.dumps(rewritten))
+    manifest_path.write_bytes(json.dumps(rewritten).encode("utf-8"))
     assert "records" in mismatches(tmp_path)
     # Duplicated: the same record twice.
     records = [*document["eos_records"], document["eos_records"][0]]
-    path.write_text(json.dumps(dict(document, eos_records=records)))
+    path.write_bytes(json.dumps(dict(document, eos_records=records)).encode("utf-8"))
     found = mismatches(tmp_path)
     assert "records" in found and "duplicate identifiers" in found

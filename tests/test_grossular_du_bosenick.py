@@ -25,7 +25,7 @@ from scripts.refit_grossular_du_bosenick import (
 
 
 def report():
-    return json.loads((DATA / "du-bosenick-refits.json").read_text())
+    return json.loads((DATA / "du-bosenick-refits.json").read_text(encoding="utf-8"))
 
 
 def test_all219rows_conrad_widths_and_background_are_preserved():
@@ -173,8 +173,10 @@ def test_baseline_parity_replays_covariance_and_all_costs():
     r = report()
     assert r["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert r["all_starts_converged"] and not r["any_start_at_bound"]
-    prior = json.loads((DATA / "theta-influence-refits.json").read_text())
-    with (DATA / "du-bosenick-residuals.csv").open() as f:
+    prior = json.loads(
+        (DATA / "theta-influence-refits.json").read_text(encoding="utf-8")
+    )
+    with (DATA / "du-bosenick-residuals.csv").open(encoding="utf-8") as f:
         residuals = list(csv.DictReader(f))
     assert len(residuals) == 32 * 219
     for case in r["cases"]:
@@ -225,7 +227,7 @@ def test_baseline_parity_replays_covariance_and_all_costs():
 
 
 def test_previous_artifacts_untouched_and_inputs_exported():
-    with (DATA / "du-bosenick-inputs.csv").open() as f:
+    with (DATA / "du-bosenick-inputs.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 32 * (19 + 13 + 3)
     assert sum(r["dataset"] == "conrad_ks" for r in rows) == 32 * 3
@@ -240,7 +242,7 @@ def test_previous_artifacts_untouched_and_inputs_exported():
         "conrad-processing-artifact-manifest.json",
         "theta-influence-artifact-manifest.json",
     ]:
-        for item in json.loads((DATA / name).read_text())["files"]:
+        for item in json.loads((DATA / name).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
                 == item["sha256"]

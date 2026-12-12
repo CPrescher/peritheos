@@ -70,7 +70,7 @@ def test_failed_save_does_not_truncate_an_existing_file(tmp_path):
     document = convert_eosmat(load_eosmat(TEMPLATE), version=3)
     document["extension"] = {"nonfinite": float("nan")}
     path = tmp_path / "existing.eosmat"
-    path.write_text("previous contents", encoding="utf-8")
+    path.write_bytes(("previous contents").encode("utf-8"))
     with pytest.raises(ValueError):
         save_eosmat(path, document)
     assert path.read_text(encoding="utf-8") == "previous contents"

@@ -60,7 +60,7 @@ def prepare(output, include_temperature, *, rows=None):
             for r in group
         ]
         path = output / f"group-{i}.dat"
-        path.write_text("\n".join(lines) + "\n")
+        path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
         commands += [f"read {path}"]
         if i > 1:
             commands += ["a"]
@@ -79,7 +79,7 @@ def prepare(output, include_temperature, *, rows=None):
         "y",
         "exit",
     ]
-    text = (DATA.parent / "sources/pyrope-official.eos").read_text()
+    text = (DATA.parent / "sources/pyrope-official.eos").read_text(encoding="utf-8")
     text = re.sub(
         r"(?m)^Title =.*",
         f"Title =DIAGNOSTIC expanded {len(rows)} channels; not author project",
@@ -92,15 +92,17 @@ def prepare(output, include_temperature, *, rows=None):
             lambda m: m[1] + f"{value:<16.7f}(Conditional group scale)",
             text,
         )
-    (output / "initial.eos").write_text(text)
-    (output / "row-map.json").write_text(json.dumps(ordered, indent=2) + "\n")
+    (output / "initial.eos").write_bytes(text.encode("utf-8"))
+    (output / "row-map.json").write_bytes(
+        (json.dumps(ordered, indent=2) + "\n").encode("utf-8")
+    )
     macro = "\n".join(commands) + "\n"
-    (output / "commands.txt").write_text(macro)
+    (output / "commands.txt").write_bytes(macro.encode("utf-8"))
     return macro
 
 
 def run(executable, output):
-    reference = json.loads((DATA / "expanded-refits.json").read_text())
+    reference = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     reports = {}
     for include_t in (False, True):
         count = 191 if include_t else 182
@@ -117,12 +119,13 @@ def run(executable, output):
             capture_output=True,
             cwd=target,
             timeout=60,
+            encoding="utf-8",
         )
-        (target / "stdout.txt").write_text(process.stdout)
-        (target / "stderr.txt").write_text(process.stderr)
+        (target / "stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+        (target / "stderr.txt").write_bytes(process.stderr.encode("utf-8"))
         if process.returncode or not (target / "joint-fitted.eos").exists():
             raise ValueError("Expanded EosFit replay did not save a fresh result")
-        fitted = (target / "joint-fitted.eos").read_text()
+        fitted = (target / "joint-fitted.eos").read_text(encoding="utf-8")
         tokens = {
             int(i): v for i, v in re.findall(r"^Param =\s*(\d+)\s+(\S+)", fitted, re.M)
         }
@@ -165,7 +168,9 @@ def run(executable, output):
             },
             "numerical_limit": "Strict prior comparison threshold retained and not passed. Available CFML EoS source Get_Pressure_K uses modulus residual stopping tolerance 0.001*target modulus; native residual/weight comparisons show small differences. Attribution to this stopping rule is plausible, not isolated proof.",
         }
-        (target / "checks.json").write_text(json.dumps(checked, indent=2) + "\n")
+        (target / "checks.json").write_bytes(
+            (json.dumps(checked, indent=2) + "\n").encode("utf-8")
+        )
         reports[str(count)] = checked
         print(count, actual, checked["within_declared_tolerances"], flush=True)
     return reports
@@ -184,7 +189,7 @@ def calibration_check(executable, source_dir, output):
         commands += [""]
     commands += ["exit"]
     macro = "\n".join(commands) + "\n"
-    (output / "commands.txt").write_text(macro)
+    (output / "commands.txt").write_bytes(macro.encode("utf-8"))
     process = subprocess.run(
         [str(executable)],
         input=macro,
@@ -192,9 +197,10 @@ def calibration_check(executable, source_dir, output):
         capture_output=True,
         cwd=output,
         timeout=30,
+        encoding="utf-8",
     )
-    (output / "stdout.txt").write_text(process.stdout)
-    (output / "stderr.txt").write_text(process.stderr)
+    (output / "stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+    (output / "stderr.txt").write_bytes(process.stderr.encode("utf-8"))
     parsed = re.findall(r"PRESSURE AT volume=\s*(\S+) IS\s*(\S+)", process.stdout)
     if len(parsed) != 22:
         raise ValueError(f"Unexpected quartz PCAL output: {len(parsed)}")
@@ -221,7 +227,9 @@ def calibration_check(executable, source_dir, output):
         "all_within_tolerance": all(abs(r["difference_gpa"]) < 0.0006 for r in checks),
         "checks": checks,
     }
-    (output / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "checks.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     return report
 
 

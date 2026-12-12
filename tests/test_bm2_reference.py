@@ -121,7 +121,7 @@ def test_published_record_preserves_coefficients_scope_data_and_errors():
         hashlib.sha256(audit.TABLE.read_bytes()).hexdigest()
         == "b750673a49ef8c2d56241bd810a4d8f0b0ada801c65df850573ae579089f57de"
     )
-    with audit.TABLE.open(newline="") as f:
+    with audit.TABLE.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 16
     assert rows[12]["pressure_token"] == "44.5(5)"
@@ -149,4 +149,4 @@ def test_vector_curve_and_observations_have_separate_validation_claims():
     assert result["diagnostic_refit"]["adopted_as_replacement"] is False
     from scripts.bykova_replay_checks import check_report
 
-    check_report(json.loads(audit.RESULT.read_text()), result)
+    check_report(json.loads(audit.RESULT.read_text(encoding="utf-8")), result)

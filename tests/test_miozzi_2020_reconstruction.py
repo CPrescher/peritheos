@@ -177,7 +177,7 @@ def test_reconstruction_artifacts_covariance_and_original_inputs():
                 for stage in fitted["initial_thermal_stage"]:
                     assert len(stage["standard_errors"]) == 2
                     assert np.all(np.linalg.eigvalsh(stage["covariance"]) > 0)
-    with (OUT / "pressures.csv").open(newline="") as stream:
+    with (OUT / "pressures.csv").open(newline="", encoding="utf-8") as stream:
         check_rows(
             list(csv.DictReader(stream)),
             derived,

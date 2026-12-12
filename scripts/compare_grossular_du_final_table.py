@@ -51,7 +51,7 @@ def compare(before, after, alpha):
 
 
 def report():
-    evidence = json.loads((DATA / EVIDENCE).read_text())
+    evidence = json.loads((DATA / EVIDENCE).read_text(encoding="utf-8"))
     return dict(
         checked_on="2026-11-13",
         scope="Grossular Table2 and associated definitions only, not whole-paper identity",
@@ -74,5 +74,5 @@ def report():
 
 if __name__ == "__main__":
     result = report()
-    (DATA / OUTPUT).write_text(json.dumps(result, indent=2) + "\n")
+    (DATA / OUTPUT).write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     print(json.dumps(result["comparison"], indent=2))

@@ -214,6 +214,7 @@ def source_audit():
     text = subprocess.check_output(
         ["pdftotext", "-f", "3", "-l", "4", "-layout", str(PDF), "-"],
         text=True,
+        encoding="utf-8",
     )
     recovered = []
     run = None
@@ -234,7 +235,7 @@ def source_audit():
             if len(tokens) == 6:
                 tokens.insert(1, None)
             recovered.append({"row": len(recovered) + 1, "run": run, "tokens": tokens})
-    preserved = json.loads(TOKENS.read_text())
+    preserved = json.loads(TOKENS.read_text(encoding="utf-8"))
     assert recovered == preserved, "PDF and preserved Table 1 tokens differ"
 
     def number(token):
@@ -1208,7 +1209,9 @@ def main():
             "k_Kunc": 2,
         },
     }
-    OUTPUT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     plot_report(report)
     print(
         f"Wrote {OUTPUT.relative_to(ROOT)}: {len(fits)} fits, 25 thermodynamic + 72 volume checkpoints"

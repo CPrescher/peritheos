@@ -176,7 +176,7 @@ def test_marquardt_printed_precision_does_not_become_a_source_standard_error():
     with (
         ROOT
         / "peritheos/data/datasets/mg090fe010o-marquardt-2009-table-s1-ls-models.csv"
-    ).open() as stream:
+    ).open(encoding="utf-8") as stream:
         tokens = {
             int(r["source_row"]): r["k0_gpa"]
             for r in csv.DictReader(stream)

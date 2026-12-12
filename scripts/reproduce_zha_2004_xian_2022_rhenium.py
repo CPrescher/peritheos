@@ -21,7 +21,9 @@ DATASET = "rhenium_zha_2004_table2_paired_pvt"
 
 
 def rows(table: str) -> list[dict[str, str]]:
-    with (DATA / f"rhenium-zha-2004-{table}.csv").open(newline="") as stream:
+    with (DATA / f"rhenium-zha-2004-{table}.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         return list(csv.DictReader(stream))
 
 
@@ -171,7 +173,9 @@ def reproduce() -> dict:
         grid_errors.append(float(predicted - p))
         continuous_errors.append(float(pressure(v, t) - p))
     source_xian = json.loads(
-        (ROOT / "docs/data/xian-2022-rhenium-source-audit.json").read_text()
+        (ROOT / "docs/data/xian-2022-rhenium-source-audit.json").read_text(
+            encoding="utf-8"
+        )
     )
     polynomial = source_xian["printed_surrogate"]
     xian_checks = []
@@ -263,4 +267,6 @@ def ledger_outcome(record: dict) -> dict:
 
 
 if __name__ == "__main__":
-    OUTPUT.write_text(json.dumps(reproduce(), indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(reproduce(), indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )

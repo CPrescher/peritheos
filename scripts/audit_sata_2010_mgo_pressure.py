@@ -243,10 +243,12 @@ def main():
     args = parser.parse_args()
     report = reproduce()
     if args.write:
-        REPORT.write_text(json.dumps(report, indent=2) + "\n")
-        POINTS.write_text(points_csv(report["recalculated_fe3c_coordinates"]["rows"]))
+        REPORT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
+        POINTS.write_bytes(
+            points_csv(report["recalculated_fe3c_coordinates"]["rows"]).encode("utf-8")
+        )
     elif args.check:
-        archived = json.loads(REPORT.read_text())
+        archived = json.loads(REPORT.read_text(encoding="utf-8"))
 
         # Optimizer last digits may vary between BLAS/SciPy builds.
         def close(a, b):
@@ -260,7 +262,7 @@ def main():
 
         if not close(report, archived):
             raise SystemExit("Sata MgO pressure-check report needs regeneration")
-        if POINTS.read_text() != points_csv(
+        if POINTS.read_text(encoding="utf-8") != points_csv(
             report["recalculated_fe3c_coordinates"]["rows"]
         ):
             raise SystemExit("Sata recalculated-coordinate CSV needs regeneration")

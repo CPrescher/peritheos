@@ -22,7 +22,9 @@ from scripts.audit_maltby_2024_refit import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = json.loads((ROOT / "docs/data/argon-maltby-2024-refit.json").read_text())
+REPORT = json.loads(
+    (ROOT / "docs/data/argon-maltby-2024-refit.json").read_text(encoding="utf-8")
+)
 
 
 def test_full_si_table_comparison_records_real_geometric_discrepancy():

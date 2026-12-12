@@ -55,7 +55,7 @@ def polynomial_pressure(density, coefficients, density_ref=2.18):
 
 def read_points(suffix):
     path = ROOT / f"peritheos/data/datasets/argon-fcc-chen-2010-{suffix}.csv"
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -160,5 +160,5 @@ def reproduce():
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(reproduce(), indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(reproduce(), indent=2) + "\n").encode("utf-8"))
     print(REPORT)

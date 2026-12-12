@@ -248,6 +248,7 @@ def current_payloads(released):
         ],
         cwd=ROOT,
         text=True,
+        encoding="utf-8",
     ).splitlines()
     for name in paths:
         path = ROOT / name

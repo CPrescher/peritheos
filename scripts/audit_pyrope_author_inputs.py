@@ -54,7 +54,9 @@ GROUPS = [
 
 def read_dat(path, kind):
     result, dataset, index = [], None, 0
-    for line_number, line in enumerate(path.read_text().splitlines(), 1):
+    for line_number, line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), 1
+    ):
         if line.startswith("#"):
             matches = [name for prefix, name in GROUPS if line[1:].startswith(prefix)]
             if matches:
@@ -80,7 +82,7 @@ def read_dat(path, kind):
 
 
 def read_log(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     result = []
     for line in text.splitlines():
         if not re.match(r"^\s*\d+\s+[01]\s+\d+\s+(V|KS)\s", line):
@@ -179,7 +181,7 @@ def comparison(rows):
 
 
 def write_csv(name, rows):
-    with (DATA / name).open("w", newline="") as f:
+    with (DATA / name).open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -256,7 +258,7 @@ def check_covariance(rows, fit):
 def run(directory):
     rows, log = author_rows(directory)
     p, covariance = source("pyrope")
-    eos = (directory / ATTACHMENTS[0]).read_text()
+    eos = (directory / ATTACHMENTS[0]).read_text(encoding="utf-8")
     supplied = {
         int(k): float(v) for k, v in re.findall(r"^Param =\s*(\d+)\s+(\S+)", eos, re.M)
     }
@@ -326,7 +328,9 @@ def run(directory):
         author_contacted=False,
         catalog_changed=False,
     )
-    (DATA / (PREFIX + "-audit.json")).write_text(json.dumps(report, indent=2) + "\n")
+    (DATA / (PREFIX + "-audit.json")).write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     print(
         json.dumps(
             {

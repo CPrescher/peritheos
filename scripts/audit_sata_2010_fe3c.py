@@ -406,7 +406,9 @@ def reproduce():
 
 
 def check_manuscript(path):
-    text = subprocess.check_output(["pdftotext", "-layout", str(path), "-"], text=True)
+    text = subprocess.check_output(
+        ["pdftotext", "-layout", str(path), "-"], text=True, encoding="utf-8"
+    )
     section = text[text.index("Fe3C #1") :]
     section = section[: section.index("Fe0.95O")]
     actual, run = [], None
@@ -537,13 +539,13 @@ def main():
     }
     if args.check:
         for path, payload in outputs.items():
-            if not path.is_file() or path.read_text() != payload:
+            if not path.is_file() or path.read_text(encoding="utf-8") != payload:
                 raise SystemExit(f"Stale Sata Fe3C audit artifact: {path}")
         print("Sata (2010) Fe3C source/selection/fit audit checks passed")
     elif args.write:
         for path, payload in outputs.items():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload, encoding="utf-8")
+            path.write_bytes(payload.encode("utf-8"))
     else:
         print(outputs[REPORT], end="")
 

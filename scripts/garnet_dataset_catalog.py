@@ -136,7 +136,7 @@ def declaration(
 
 def author_tables():
     path = AUDIT / "pyrope/author-2026-11-14-inputs.csv"
-    rows = list(csv.DictReader(io.StringIO(path.read_text())))
+    rows = list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8"))))
     result = []
     for kind, identifier, quantity, value, unit in [
         ("V", PYROPE_IDS[0], "molar_volume", "molar_volume_cm3_mol", "cm^3/mol"),
@@ -542,7 +542,7 @@ def source_tables():
     rows = [
         [r["temperature_k"], r["molar_volume_cm3_mol"], selection, r["drawing_index"]]
         for source, selection in zip(sources, ["selected", "excluded_visible"])
-        for r in csv.DictReader(io.StringIO(source.read_text()))
+        for r in csv.DictReader(io.StringIO(source.read_text(encoding="utf-8")))
     ]
     payload = csv_bytes([c["name"] for c in cols], rows)
     identifier = "grossular_thieblot_1998_angel_2022_figure4"

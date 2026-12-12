@@ -121,7 +121,7 @@ def main():
     payload = generate()
     if args.check:
         # Numerical computation can differ in final floating-point bits across builds.
-        actual = list(csv.DictReader(io.StringIO(OUTPUT.read_text())))
+        actual = list(csv.DictReader(io.StringIO(OUTPUT.read_text(encoding="utf-8"))))
         expected = list(csv.DictReader(io.StringIO(payload.decode())))
         if len(actual) != len(expected) or any(
             a["temperature_k"] != e["temperature_k"]

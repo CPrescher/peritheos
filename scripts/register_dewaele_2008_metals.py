@@ -82,7 +82,7 @@ def experimental_observation_view(material, records):
 
 def dataset(identifier, filename, records, description, location, note):
     path = DATA / filename
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         names = next(csv.reader(stream))
     columns = []
     for name in names:
@@ -406,9 +406,13 @@ def main():
             "the 13 catalog and 54 research records separately."
         )
     report = reproduce()
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     documents = {
-        m: json.loads((ROOT / f"peritheos/data/materials/{m}.eosmat").read_text())
+        m: json.loads(
+            (ROOT / f"peritheos/data/materials/{m}.eosmat").read_text(encoding="utf-8")
+        )
         for m in Z
     }
     additions = {m: [] for m in Z}
@@ -418,7 +422,7 @@ def main():
         )
     for m, rid, p, f, state in table6_specs():
         additions[m].append(theory_record(m, rid, p, f, state, report["records"][rid]))
-    with (DATA / "dewaele-2008-table2-complete.csv").open() as stream:
+    with (DATA / "dewaele-2008-table2-complete.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     for m, document in documents.items():
         correct_legacy(document, m)
@@ -437,7 +441,9 @@ def main():
                 else f"{m}-dewaele-2008-source-table2.csv"
             )
             if m != "fe":
-                with (DATA / filename).open("w", newline="") as stream:
+                with (DATA / filename).open(
+                    "w", newline="", encoding="utf-8"
+                ) as stream:
                     writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
                     writer.writeheader()
                     writer.writerows(r for r in rows if r["material"] == m)
@@ -470,8 +476,8 @@ def main():
             d for d in document.get("datasets", []) if d["identifier"] not in dsids
         ] + datasets
         validate_eosmat_document(document)
-        (ROOT / f"peritheos/data/materials/{m}.eosmat").write_text(
-            format_eosmat(document)
+        (ROOT / f"peritheos/data/materials/{m}.eosmat").write_bytes(
+            format_eosmat(document).encode("utf-8")
         )
     print(
         f"Integrated {sum(map(len, additions.values()))} source records; retained historical Ag/Ni coefficients."

@@ -363,7 +363,7 @@ def main():
     args = parser.parse_args()
     serialized = json.dumps(reproduce(), indent=2) + "\n"
     if args.output:
-        args.output.write_text(serialized, encoding="utf-8")
+        args.output.write_bytes(serialized.encode("utf-8"))
     else:
         print(serialized)
 

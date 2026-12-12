@@ -152,14 +152,16 @@ def lock_checksums(content):
 
 
 def compiler_identity():
-    raw = subprocess.check_output(["rustc", "-Vv"], text=True)
+    raw = subprocess.check_output(["rustc", "-Vv"], text=True, encoding="utf-8")
     fields = dict(line.split(": ", 1) for line in raw.splitlines() if ": " in line)
     return {"version": fields["release"], "commit": fields["commit-hash"]}
 
 
 def refresh_stdlib():
     sysroot = Path(
-        subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()
+        subprocess.check_output(
+            ["rustc", "--print", "sysroot"], text=True, encoding="utf-8"
+        ).strip()
     )
     source = sysroot / "share/doc/rust/COPYRIGHT-library.html"
     if not source.is_file():
@@ -302,7 +304,9 @@ def main():
         )
     workflow = ROOT / ".github/workflows/publish.yml"
     if args.check and workflow.is_file():
-        pin = re.search(r'RELEASE_RUST_TOOLCHAIN:\s*"([^"]+)"', workflow.read_text())
+        pin = re.search(
+            r'RELEASE_RUST_TOOLCHAIN:\s*"([^"]+)"', workflow.read_text(encoding="utf-8")
+        )
         if not pin or pin[1] != manifest["stdlib"]["version"]:
             raise SystemExit(
                 "Publication toolchain pin differs from the audited Rust notices"

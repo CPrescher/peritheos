@@ -263,9 +263,10 @@ def main():
             result, json.loads(OUTPUT.read_text(encoding="utf-8"))
         )
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
-            encoding="utf-8",
+        OUTPUT.write_bytes(
+            (
+                json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            ).encode("utf-8")
         )
     print("Campbell calibration resolved; exact source regressions remain conditional.")
     print(

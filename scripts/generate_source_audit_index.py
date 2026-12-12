@@ -71,7 +71,7 @@ def main() -> int:
                 "python scripts/generate_source_audit_index.py"
             )
         return 0
-    OUTPUT_PATH.write_text(expected, encoding="utf-8")
+    OUTPUT_PATH.write_bytes(expected.encode("utf-8"))
     return 0
 
 

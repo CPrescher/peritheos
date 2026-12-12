@@ -90,7 +90,7 @@ def main():
         ("figure5-curve", curve_header, curve_rows),
     ]:
         path = ROOT / f"peritheos/data/datasets/argon-fcc-chen-2010-{name}.csv"
-        with path.open("w", newline="") as stream:
+        with path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(columns)
             for row in data:

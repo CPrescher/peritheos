@@ -92,7 +92,7 @@ def prepare(directory, output):
         "exit",
     ]
     macro = "\n".join(commands) + "\n"
-    (output / "commands.txt").write_text(macro)
+    (output / "commands.txt").write_bytes(macro.encode("utf-8"))
     return macro
 
 
@@ -104,18 +104,19 @@ def execute(executable, output, macro):
         capture_output=True,
         cwd=output,
         timeout=45,
+        encoding="utf-8",
     )
-    (output / "stdout.txt").write_text(result.stdout)
-    (output / "stderr.txt").write_text(result.stderr)
+    (output / "stdout.txt").write_bytes(result.stdout.encode("utf-8"))
+    (output / "stderr.txt").write_bytes(result.stderr.encode("utf-8"))
     if result.returncode:
         raise ValueError(f"EosFit exited with {result.returncode}")
     return result.stdout
 
 
 def compare(directory, output, executable):
-    stdout = (output / "stdout.txt").read_text()
+    stdout = (output / "stdout.txt").read_text(encoding="utf-8")
     native = final_refinement(stdout)
-    eos_text = (output / "fitted.eos").read_text()
+    eos_text = (output / "fitted.eos").read_text(encoding="utf-8")
     covariance_rows = [
         re.findall(r"[-+]?\d\.\d+E[-+]\d+", line)
         for line in eos_text.split("Variance-Covariance matrix=")[1].splitlines()
@@ -157,7 +158,7 @@ def compare(directory, output, executable):
         a[:10] != b[:10] for a, b in zip(actual_rows, author_rows)
     ):
         raise ValueError("Final native observed rows/groups differ from author's log")
-    audit = json.loads((DATA / (PREFIX + "-audit.json")).read_text())
+    audit = json.loads((DATA / (PREFIX + "-audit.json")).read_text(encoding="utf-8"))
     ours = audit["independent_fits"][0]
     rows = []
     for name in NAMES:
@@ -225,7 +226,7 @@ def compare(directory, output, executable):
 def fixed_properties(directory, output, executable):
     target = output / "fixed-properties"
     target.mkdir(exist_ok=True)
-    text = (directory / "pyrope_qcompMGD_March2023.eos").read_text()
+    text = (directory / "pyrope_qcompMGD_March2023.eos").read_text(encoding="utf-8")
     p, _ = source("pyrope")
     # These coefficients are exactly representable in binary; this is a local
     # proposal for Ross's suggested comparison, not a set already agreed with him.
@@ -238,7 +239,7 @@ def fixed_properties(directory, output, executable):
         )
         p[index] = value
     eos = target / "proposed.eos"
-    eos.write_text(text)
+    eos.write_bytes(text.encode("utf-8"))
     states = [
         (pressure, temperature)
         for pressure in [0.0, 10.0, 30.0]
@@ -249,7 +250,7 @@ def fixed_properties(directory, output, executable):
         + [f"{a} {b}" for a, b in states]
         + ["", "exit", ""]
     )
-    (target / "commands.txt").write_text(macro)
+    (target / "commands.txt").write_bytes(macro.encode("utf-8"))
     stdout = execute(executable, target, macro)
     chunks = re.split(r"At\s+P\s*=.*?The parameter values are:", stdout)[1:]
     if len(chunks) != len(states):
@@ -316,7 +317,9 @@ if __name__ == "__main__":
     result["fixed_parameter_property_check"] = fixed_properties(
         directory, output, executable
     )
-    (DATA / (PREFIX + "-eosfit.json")).write_text(json.dumps(result, indent=2) + "\n")
+    (DATA / (PREFIX + "-eosfit.json")).write_bytes(
+        (json.dumps(result, indent=2) + "\n").encode("utf-8")
+    )
     print(json.dumps(result["comparison"], indent=2))
     print(
         "Fixed property check",

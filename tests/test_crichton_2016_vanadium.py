@@ -85,7 +85,7 @@ def test_digitized_observations_are_separate_from_curve_and_cited_data():
         assert hashlib.sha256(payload).hexdigest() == resource["sha256"]
         loaded = material.get_dataset(dataset["identifier"])
         assert loaded.checksum_verified
-    with POINTS.open() as stream:
+    with POINTS.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert Counter(r["series"] for r in rows) == {
         "filled": 29,
@@ -103,7 +103,7 @@ def test_digitized_observations_are_separate_from_curve_and_cited_data():
     assert all(float(r["temperature_selection_half_width_k"]) == 20 for r in filled)
     assert float(filled[0]["pressure_gpa"]) == pytest.approx(80 * 12 / 690)
     assert float(filled[0]["relative_volume"]) == pytest.approx(0.94 + 489 * 0.08 / 693)
-    with CURVES.open() as stream:
+    with CURVES.open(encoding="utf-8") as stream:
         curves = list(csv.DictReader(stream))
     assert len(curves) == 24
     assert max(float(r["pressure_gpa"]) for r in curves) == pytest.approx(11.35652174)
@@ -130,8 +130,10 @@ def test_independent_curve_reproduction_and_proxy_does_not_claim_parity():
     assert proxy["published_rmse_gpa"] == pytest.approx(0.24263848)
     assert proxy["refit_rmse_gpa"] == pytest.approx(0.18247682)
     assert proxy["jacobian_rank"] == 6
-    saved = json.loads(OUTPUT.read_text())["nominal_temperature_proxy_fit"]
-    with POINTS.open() as stream:
+    saved = json.loads(OUTPUT.read_text(encoding="utf-8"))[
+        "nominal_temperature_proxy_fit"
+    ]
+    with POINTS.open(encoding="utf-8") as stream:
         points = [row for row in csv.DictReader(stream) if row["series"] == "filled"]
     volume = (
         np.array([float(row["relative_volume"]) for row in points]) * PLOT_DENOMINATOR
@@ -159,7 +161,9 @@ def test_independent_curve_reproduction_and_proxy_does_not_claim_parity():
 
 def test_report_freshness_bounds_modulus_difference_drift():
     saved = json.loads(
-        (ROOT / "docs/data/crichton-2016-vanadium-reproduction.json").read_text()
+        (ROOT / "docs/data/crichton-2016-vanadium-reproduction.json").read_text(
+            encoding="utf-8"
+        )
     )
     actual = copy.deepcopy(saved)
     modulus = actual["nominal_temperature_proxy_fit"]["parameters"][1]
@@ -222,14 +226,18 @@ def test_native_fallback_derivatives_roundtrip_and_validity():
 
 
 def test_investigation_and_refit_ledgers_keep_incomplete_alternatives():
-    audit = json.loads((ROOT / "peritheos/data/primary-source-audit.json").read_text())
+    audit = json.loads(
+        (ROOT / "peritheos/data/primary-source-audit.json").read_text(encoding="utf-8")
+    )
     entry = next(r for r in audit["records"] if r["record"] == RECORD)
     assert len(entry["withheld_candidates"]) == 2
     assert {r["parameters"]["K0_prime"] for r in entry["withheld_candidates"]} == {
         3.5,
         4,
     }
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     row = next(r for r in ledger["records"] if r["record_identifier"] == RECORD)
     assert row["status"] == "not_refittable"
     assert row["partial_validation"]["original_fit_reproduced"] is False

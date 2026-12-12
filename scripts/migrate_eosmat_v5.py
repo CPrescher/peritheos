@@ -207,7 +207,9 @@ def migrate_catalog() -> None:
     for path, _, rendered in prepared:
         path.write_bytes(rendered)
     proof["after_scientific_sha256"] = scientific_sha256()
-    RECEIPT.write_text(json.dumps(proof, indent=2, ensure_ascii=False) + "\n")
+    RECEIPT.write_bytes(
+        (json.dumps(proof, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     for path, _, _ in prepared:
         prior_material_bytes(path.stem)
         validate_eosmat_document(json.loads(path.read_bytes()))

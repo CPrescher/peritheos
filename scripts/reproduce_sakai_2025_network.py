@@ -329,8 +329,8 @@ def main():
             )
             writer.writeheader()
             writer.writerows(workbook_pairs())
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     for mode, stages in result["modes"].items():
         print(mode)

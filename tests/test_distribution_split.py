@@ -83,7 +83,9 @@ def test_core_export_contains_no_observation_resources_or_research(tmp_path):
         complete = source_document(path, stage)
         validate_eosmat_document(complete)
         assert all("evidence" in r for r in complete["eos_records"])
-    assert 'build-backend = "maturin"' in (stage / "pyproject.toml").read_text()
+    assert 'build-backend = "maturin"' in (stage / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_optional_export_is_exactly_allowlisted_and_source_preserving(tmp_path):
@@ -267,7 +269,9 @@ def test_optional_install_hydrates_inline_and_csv_data_without_changing_models(
         for d in get_material_document("mgo")["datasets"]
         if d["identifier"] == "zhu_2025_mgo_pvt"
     )
-    (data / "data" / declaration["resource"]["path"]).write_text("corrupt")
+    (data / "data" / declaration["resource"]["path"]).write_bytes(
+        ("corrupt").encode("utf-8")
+    )
     with pytest.raises(DatasetError) as error:
         peritheos.datasets.Dataset.from_mapping(declaration)
     assert error.value.code == "dataset.checksum_mismatch"
@@ -288,11 +292,12 @@ def test_mismatched_optional_version_does_not_block_eos_document_loading(monkeyp
 
 def test_optional_dependency_and_data_project_versions_are_release_consistent():
     release = version()
-    assert (
-        f'datasets = ["peritheos-datasets=={release}"]'
-        in (ROOT / "pyproject.toml").read_text()
+    assert f'datasets = ["peritheos-datasets=={release}"]' in (
+        ROOT / "pyproject.toml"
+    ).read_text(encoding="utf-8")
+    project = (ROOT / "packages/peritheos-datasets/pyproject.toml").read_text(
+        encoding="utf-8"
     )
-    project = (ROOT / "packages/peritheos-datasets/pyproject.toml").read_text()
     assert f'version = "{release}"' in project
     assert f'dependencies = ["peritheos=={release}"]' in project
 
@@ -309,11 +314,15 @@ def test_optional_dependency_and_data_project_versions_are_release_consistent():
 def test_optional_export_refuses_an_unreviewed_source_scope(tmp_path, status):
     root = tmp_path / "source"
     (root / "peritheos").mkdir(parents=True)
-    (root / "peritheos/__init__.py").write_text('__version__ = "0.17.4"\n')
+    (root / "peritheos/__init__.py").write_bytes(
+        ('__version__ = "0.17.4"\n').encode("utf-8")
+    )
     policy = root / "packages/peritheos-datasets/datasets.json"
     policy.parent.mkdir(parents=True)
-    policy.write_text(
-        json.dumps({"datasets": [{"source_status": status, "dataset": "blocked"}]})
+    policy.write_bytes(
+        json.dumps(
+            {"datasets": [{"source_status": status, "dataset": "blocked"}]}
+        ).encode("utf-8")
     )
     with pytest.raises(ValueError, match="unapproved source scope"):
         stage_datasets(tmp_path / "optional", root=root)
@@ -326,7 +335,9 @@ def test_optional_export_refuses_an_unreviewed_source_scope(tmp_path, status):
 def test_numerical_admission_requires_exact_review_binding(tmp_path, change):
     root = tmp_path / "source"
     (root / "peritheos").mkdir(parents=True)
-    (root / "peritheos/__init__.py").write_text('__version__ = "0.17.4"\n')
+    (root / "peritheos/__init__.py").write_bytes(
+        ('__version__ = "0.17.4"\n').encode("utf-8")
+    )
     policy = json.loads(
         (ROOT / "packages/peritheos-datasets/datasets.json").read_bytes()
     )
@@ -366,7 +377,7 @@ def test_numerical_admission_requires_exact_review_binding(tmp_path, change):
         review_path.write_bytes(payload + b" ")
     policy_path = root / "packages/peritheos-datasets/datasets.json"
     policy_path.parent.mkdir(parents=True)
-    policy_path.write_text(json.dumps(policy))
+    policy_path.write_bytes(json.dumps(policy).encode("utf-8"))
     message = {
         "review_bytes": "review changed",
         "wrong_resource": "resource binding changed",

@@ -27,7 +27,9 @@ from scripts.refit_grossular_angel_2022_subset import (
 
 
 def report():
-    return json.loads((DATA / "dataset-influence-refits.json").read_text())
+    return json.loads(
+        (DATA / "dataset-influence-refits.json").read_text(encoding="utf-8")
+    )
 
 
 def test_deletions_preserve_all_retained_values_and_remove_unused_scales():
@@ -71,7 +73,9 @@ def test_all_fits_and_baselines_and_covariance_have_declared_scope():
     assert r["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert r["all_starts_converged"] and not r["any_start_at_bound"]
     assert not r["author_workflow_reproduced"] and not r["catalog_changes"]
-    prior = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    prior = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     for case in r["cases"]:
         a, b = case["fits"]
         assert case["maximum_scaled_start_difference"] < 1e-6
@@ -134,7 +138,7 @@ def test_constrained_fit_and_remapped_scale_deletion_replay():
 def test_profile_partitions_match_exports_and_local_finite_difference():
     r = report()
     by_id = {c["id"]: c for c in r["cases"]}
-    with (DATA / "dataset-influence-profile-rows.csv").open() as f:
+    with (DATA / "dataset-influence-profile-rows.csv").open(encoding="utf-8") as f:
         exported = list(csv.DictReader(f))
     for normalization in plan()["normalizations"]:
         diagnostic, rows, groups = profile_diagnostics(normalization, by_id)
@@ -169,7 +173,7 @@ def test_profile_partitions_match_exports_and_local_finite_difference():
                     float(x[f"{curve}_standardized_residual"]) ** 2 for x in subset
                 )
                 np.testing.assert_allclose(cost, g[f"{curve}_sum_squares"])
-    with (DATA / "dataset-influence-residuals.csv").open() as f:
+    with (DATA / "dataset-influence-residuals.csv").open(encoding="utf-8") as f:
         residuals = list(csv.DictReader(f))
     assert len(residuals) == sum(c["rows"] for c in r["cases"])
     for case in r["cases"]:
@@ -220,7 +224,7 @@ def test_conrad_derived_moduli_and_forward_residuals_and_preservation():
         "full-sensitivity-artifact-manifest.json",
         "normalization-specimen-artifact-manifest.json",
     ]:
-        for entry in json.loads((DATA / filename).read_text())["files"]:
+        for entry in json.loads((DATA / filename).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / entry["file"]).read_bytes()).hexdigest()
                 == entry["sha256"]

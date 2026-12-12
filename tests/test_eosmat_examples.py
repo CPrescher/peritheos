@@ -54,9 +54,9 @@ def test_documented_record_file_and_audit_sidecar_load_as_described(tmp_path):
     (tmp_path / "materials").mkdir()
     (tmp_path / "audits").mkdir()
     path = tmp_path / "materials/example_oxide.eosmat"
-    path.write_text(json.dumps(record_file), encoding="utf-8")
-    (tmp_path / "audits/example_oxide.audit.json").write_text(
-        json.dumps(sidecar), encoding="utf-8"
+    path.write_bytes(json.dumps(record_file).encode("utf-8"))
+    (tmp_path / "audits/example_oxide.audit.json").write_bytes(
+        json.dumps(sidecar).encode("utf-8")
     )
     for document in (record_file, load_eosmat(path)):
         Draft202012Validator(eosmat_schema(5)).validate(document)
@@ -93,7 +93,7 @@ def test_documented_record_file_and_audit_sidecar_load_as_described(tmp_path):
 
 
 def test_label_guide_covers_supported_assessment_terms_and_actual_generic_thresholds():
-    guide = (ROOT / "docs/eos-labels.md").read_text()
+    guide = (ROOT / "docs/eos-labels.md").read_text(encoding="utf-8")
     for value in [
         *STATUSES,
         *SCOPES,

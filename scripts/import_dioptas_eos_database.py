@@ -190,9 +190,8 @@ def main() -> None:
             "Peritheos primary-source validation."
         ),
     }
-    (args.destination / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    (args.destination / "manifest.json").write_bytes(
+        (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
 
 

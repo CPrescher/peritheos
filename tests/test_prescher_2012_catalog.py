@@ -54,7 +54,9 @@ def test_published_parameters_and_explicit_adoption_survive_public_loading(
     assert "confidence" in json.dumps(assessment).lower()
     # Exact serialization checks use the saved audit, not a fresh regression:
     # supported NumPy/SciPy builds can differ in insignificant optimizer bits.
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     outcome = next(
         row
         for row in ledger["records"]
@@ -130,7 +132,7 @@ def test_complete_datasets_stay_public_and_split_fits_stay_in_the_audit():
     archived = json.loads(
         (
             ROOT / "peritheos/data/research/cementite/prescher-2012-retired-splits.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     assert {r["identifier"] for r in archived["eos_records"]} == RETIRED_IDS
     assert archived["datasets"][0]["rows"][15][2] == 133.58
@@ -161,7 +163,9 @@ def test_native_and_compatibility_round_trips_preserve_coefficients_and_evidence
 
 def test_adopted_v0_is_the_saved_drawn_curve_recovery_not_an_ambient_measurement():
     recovery = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert V0 == recovery["source_drawn_curve_reconstruction"]["parameters"]["V0"]
     # Check the catalog full-range rounded pair on independent graphic vertices,
@@ -170,7 +174,7 @@ def test_adopted_v0_is_the_saved_drawn_curve_recovery_not_an_ambient_measurement
         (
             ROOT
             / "peritheos/data/research/cementite/prescher-2012-figure1-vectors.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     from scripts.recover_prescher_2012_fe3c import bm3
 
@@ -207,7 +211,9 @@ def test_numbered_primary_fit_replays_the_preserved_ledger_at_recorded_precision
         for r in get_material_document("cementite", format_version=4)["eos_records"]
         if r["identifier"] == IDS["full"]
     )
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     stored = next(
         row for row in ledger["records"] if row["record_identifier"] == IDS["full"]
     )

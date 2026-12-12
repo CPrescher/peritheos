@@ -119,7 +119,7 @@ def write_csv(name, rows):
 
 
 def run():
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     results, residual_rows, summary_rows = [], [], []
     baseline_native = None
     for case in scenarios():
@@ -181,9 +181,9 @@ def run():
     baseline = results[0]["fits"][0]["parameters"]
     p, _ = source("grossular")
     published = dict(zip(names, [p[2], p[3], p[11], p[18], p[53], p[54]]))
-    previous = json.loads((DATA / "normalized-refits.json").read_text())["fits"][0][
-        "parameters"
-    ]
+    previous = json.loads(
+        (DATA / "normalized-refits.json").read_text(encoding="utf-8")
+    )["fits"][0]["parameters"]
 
     def envelope(selected):
         return {
@@ -292,8 +292,8 @@ def run():
             ]
         },
     )
-    (DATA / "full-sensitivity-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "full-sensitivity-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

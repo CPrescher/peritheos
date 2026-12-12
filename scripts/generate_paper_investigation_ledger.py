@@ -772,7 +772,7 @@ def main() -> None:
         if current != rendered:
             raise SystemExit(f"stale generated file: {OUTPUT_PATH.relative_to(ROOT)}")
         return
-    OUTPUT_PATH.write_text(rendered, encoding="utf-8")
+    OUTPUT_PATH.write_bytes(rendered.encode("utf-8"))
 
 
 if __name__ == "__main__":

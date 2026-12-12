@@ -27,7 +27,9 @@ from scripts.audit_takahashi_2019 import (
 def observations(scale):
     rows = list(
         csv.DictReader(
-            (DATA / "cementite-takahashi-2019-table-s1.csv").read_text().splitlines()
+            (DATA / "cementite-takahashi-2019-table-s1.csv")
+            .read_text(encoding="utf-8")
+            .splitlines()
         )
     )
     arrays = [
@@ -133,7 +135,9 @@ def test_catalog_and_ledger_parity_keep_uncertainty_and_workflow_separate(scale)
     document = get_material_document("cementite_nonmagnetic", format_version=4)
     identifier = f"cementite_nonmagnetic_takahashi_2019_{scale}_bm3_mgd"
     record = next(r for r in document["eos_records"] if r["identifier"] == identifier)
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     row = next(r for r in ledger["records"] if r["record_identifier"] == identifier)
     replay = takahashi_ledger_outcome(record)
     assessment = record["evidence"]["reproduction"]["assessment"]

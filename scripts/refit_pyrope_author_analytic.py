@@ -176,7 +176,7 @@ def fit(rows, initial):
 
 
 def run():
-    original = json.loads((DATA / (PREFIX + "-audit.json")).read_text())
+    original = json.loads((DATA / (PREFIX + "-audit.json")).read_text(encoding="utf-8"))
     keys = ["dataset", "row", "kind", "P", "T", "Y", "sP", "sT", "sY", "scale_index"]
     rows = [{k: r[k] for k in keys} for r in original["independent_fits"][0]["rows"]]
     starts = [[169.339, 4.55314, 771.096, 1.1847, 0.97828], [170, 4.5, 800, 1.2, 0.98]]
@@ -210,8 +210,8 @@ def run():
         library_default_changed=False,
         source_observations_changed=False,
     )
-    (DATA / "numerics-2026-11-14-analytic-fit.json").write_text(
-        json.dumps(report, indent=2) + "\n"
+    (DATA / "numerics-2026-11-14-analytic-fit.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     print(json.dumps(fits[0], indent=2))
     print(

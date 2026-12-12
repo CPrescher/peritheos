@@ -56,7 +56,7 @@ def molar_to_cell(volume_cm3_mol):
 
 
 def audit():
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     errors = []
     for row in rows:
@@ -75,7 +75,7 @@ def audit():
         (3, 16, "published_calculated_solid_isotherm"),
     ):
         path = DATA.parent / f"argon-ross-1986-table{number}.csv"
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             points = list(csv.DictReader(stream))
         assert len(points) == count
         conversion_error = max(
@@ -145,5 +145,5 @@ def audit():
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(audit(), indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(audit(), indent=2) + "\n").encode("utf-8"))
     print(REPORT)

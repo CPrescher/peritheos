@@ -329,7 +329,9 @@ def run():
             fitted["conditional_reduced_chi_square"],
             flush=True,
         )
-    (DATA / "subset-refits.json").write_text(json.dumps(report, indent=2) + "\n")
+    (DATA / "subset-refits.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     return report
 
 

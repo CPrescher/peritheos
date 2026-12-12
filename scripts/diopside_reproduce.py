@@ -258,7 +258,7 @@ def main():
         assert result["resources"] == stored["resources"]
         print("Diopside source resources and published-curve checks pass")
     else:
-        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        args.output.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
         print(args.output)
 
 

@@ -137,7 +137,9 @@ def _catalog_copy(root, materials):
         shutil.copy2(AUDITS / f"{material}.audit.json", root / "peritheos/data/audits")
     target = root / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     # Notes and dataset text already revised in the bundled catalog go back to
@@ -224,7 +226,7 @@ def test_rewrite_keeps_original_recovers_pre_split_and_reverts_exactly(tmp_path)
         "peritheos/data/materials/akimotoite.eosmat",
         "peritheos/data/audits/akimotoite.audit.json",
     ):
-        text = (root / path).read_text()
+        text = (root / path).read_text(encoding="utf-8")
         formatter = format_audit if "audits" in path else format_eosmat
         assert formatter(json.loads(text)) == text
     # The receipt binds the block; the pre-split file recovers byte for byte.
@@ -253,8 +255,8 @@ def test_rewrite_keeps_original_recovers_pre_split_and_reverts_exactly(tmp_path)
     # An edit without a stored original is reported.
     document = _document(root, "larnite")
     document["notes"] = "Edited by hand."
-    (root / "peritheos/data/materials/larnite.eosmat").write_text(
-        format_eosmat(document)
+    (root / "peritheos/data/materials/larnite.eosmat").write_bytes(
+        format_eosmat(document).encode("utf-8")
     )
     if HAS_TEXT_BASE:
         _, failures = tool.verify(root=root, read=_read_at_revision)
@@ -319,10 +321,10 @@ def test_material_input_is_checked_against_the_file(tmp_path):
     refusals, plan = _refusals(root, batches)
     assert refusals == {(KEY, "before_mismatch")} and not plan.changes
     path = tmp_path / "batch.json"
-    path.write_text(
+    path.write_bytes(
         json.dumps(
             {"akimotoite": {KEY: {"before": {"label": "x"}, "after": {"label": "y"}}}}
-        )
+        ).encode("utf-8")
     )
     with pytest.raises(ValueError, match="notes only"):
         tool.read_batches([path], tool.Plan())
@@ -333,8 +335,8 @@ def test_material_input_is_checked_against_the_file(tmp_path):
         MATERIAL_AUDIT_KEY: BLOCK,
         "records": sidecar["records"],
     }
-    (root / "peritheos/data/audits/akimotoite.audit.json").write_text(
-        format_audit(sidecar)
+    (root / "peritheos/data/audits/akimotoite.audit.json").write_bytes(
+        format_audit(sidecar).encode("utf-8")
     )
     refusals, _ = _refusals(root, _change(root, "akimotoite", "Ilmenite-type."))
     # Its wording is not the one the text ledger binds either.

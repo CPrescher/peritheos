@@ -66,7 +66,7 @@ def inverse(pressure, parameters):
 
 
 def source():
-    return json.loads((DATA / "dewaele-2008-source.json").read_text())
+    return json.loads((DATA / "dewaele-2008-source.json").read_text(encoding="utf-8"))
 
 
 def table4_specs():
@@ -113,7 +113,7 @@ def experiment_rows(material):
         if material == "fe"
         else "dewaele-2008-table2-complete.csv"
     )
-    with (DATA / name).open() as stream:
+    with (DATA / name).open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     if material == "fe":
         return [r for r in rows if r["phase"] == "bcc"]
@@ -204,7 +204,7 @@ def table4_outcome(material, rid, parameters, errors, fixed):
 
 
 def table6_outcome(material, rid, parameters, functional, state):
-    with (DATA / "dewaele-2008-figure4-vector.csv").open() as stream:
+    with (DATA / "dewaele-2008-figure4-vector.csv").open(encoding="utf-8") as stream:
         rows = [
             r
             for r in csv.DictReader(stream)
@@ -306,7 +306,9 @@ def ledger_outcome(record):
 
 if __name__ == "__main__":
     report = reproduce()
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     from collections import Counter
 
     print(dict(Counter(r["status"] for r in report["records"].values())))

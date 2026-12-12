@@ -46,7 +46,7 @@ QUALIFICATION = (
 
 
 def rows(key):
-    with (DATA / FILES[key]).open() as stream:
+    with (DATA / FILES[key]).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -317,7 +317,7 @@ def main():
                 "Matsui audit is stale; run python -m scripts.audit_matsui_2009_platinum"
             )
     else:
-        OUTPUT.write_text(payload, encoding="utf-8")
+        OUTPUT.write_bytes(payload.encode("utf-8"))
 
 
 if __name__ == "__main__":

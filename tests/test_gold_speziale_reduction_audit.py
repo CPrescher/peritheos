@@ -123,7 +123,7 @@ def test_source_hashes_archive_and_parenthetical_widths_are_preserved(result):
         )["reported_pressure_width_gpa"]
         is None
     )
-    saved = json.loads(REPORT.read_text())
+    saved = json.loads(REPORT.read_text(encoding="utf-8"))
     check_saved(saved, report)
     for name, refit in report["diagnostic_au_refits"].items():
         for target, fit in refit["fits"].items():
@@ -133,4 +133,4 @@ def test_source_hashes_archive_and_parenthetical_widths_are_preserved(result):
                 ][parameter]
                 assert np.isclose(expected, value, rtol=1e-4, atol=1e-16)
     numerical = {f"{name}_pressure_gpa" for name in report["conventions"]}
-    check_csv(RESIDUALS.read_text(), residuals, numerical, atol=1e-8)
+    check_csv(RESIDUALS.read_text(encoding="utf-8"), residuals, numerical, atol=1e-8)

@@ -29,7 +29,9 @@ from peritheos.observations import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads(
-    (ROOT / "peritheos/data/observation-view-v1.schema.json").read_text()
+    (ROOT / "peritheos/data/observation-view-v1.schema.json").read_text(
+        encoding="utf-8"
+    )
 )
 EMPTY_REGISTRY = {"datasets": []}
 
@@ -372,16 +374,16 @@ def test_immutable_export_includes_embedded_views_without_a_registry_entry(
     document, _, _, _ = fixture()
     material = tmp_path / "peritheos/data/materials/coesite.eosmat"
     material.parent.mkdir(parents=True)
-    material.write_text(json.dumps(document))
+    material.write_bytes(json.dumps(document).encode("utf-8"))
     registry = tmp_path / "peritheos/data/observation-views.json"
-    registry.write_text(
+    registry.write_bytes(
         json.dumps(
             {
                 "format": "peritheos.observation-views",
                 "format_version": 1,
                 "datasets": [],
             }
-        )
+        ).encode("utf-8")
     )
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
