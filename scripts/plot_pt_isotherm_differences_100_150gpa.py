@@ -74,7 +74,7 @@ def main():
     OUTPUT.with_suffix(".json").write_bytes(
         (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
-    with OUTPUT.with_suffix(".csv").open("w", encoding="utf-8", newline="\n") as stream:
+    with OUTPUT.with_suffix(".csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

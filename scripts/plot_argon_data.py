@@ -840,9 +840,7 @@ def main():
     )
     (out / "argon-data-atlas.html").write_bytes(page.encode("utf-8"))
     fields = [k for k in records[0] if k != "original"]
-    with (out / "argon-normalized-pv.csv").open(
-        "w", encoding="utf-8", newline="\n"
-    ) as f:
+    with (out / "argon-normalized-pv.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows({k: r[k] for k in fields} for r in records)

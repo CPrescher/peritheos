@@ -61,7 +61,7 @@ def extract(pdf: Path, output: Path):
         )
     output.mkdir(parents=True, exist_ok=True)
     with (output / "sinogeikin-2000-digitized-angel-figure-8.csv").open(
-        "w", encoding="utf-8", newline="\n"
+        "w", encoding="utf-8", newline=""
     ) as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
