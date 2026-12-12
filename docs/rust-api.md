@@ -340,12 +340,17 @@ Dewaele et al. (2021) argon record). `EosRecord` documents every case;
 tells them apart.
 
 A record's `validity` object (`pressure_gpa`, `temperature_k`, `volume_ratio`,
-`notes`) is the calibration or data range its source states. The Rust reader
+`notes`) is the record's stated range, defined in the
+[EOSMAT reference](eosmat-reference.md#the-stated-range). The Rust reader
 keeps it in `record.document["validity"]` and does not enforce it during
-evaluation; older files may state `experimental_pressure_range_gpa` and
-`experimental_temperature_range_k` instead. The `eosmat_file` example reads a file
-from disk, evaluates pressure, volume, bulk modulus and thermal pressure,
-checks the state against the stated range and writes a format-3 copy.
+evaluation. The `eosmat_file` example checks a state against it as the Python
+package does: closed bounds on pressure in GPa, temperature in K and
+`volume_ratio` as `V / record.reference_volume()`; an unstated bound is no
+restriction; an isothermal or Hugoniot record accepts only its
+`temperature_ref`; a record without `validity` falls back to the legacy
+`experimental_pressure_range_gpa` and `experimental_temperature_range_k`. The
+example also reads a file from disk, evaluates pressure, volume, bulk modulus
+and thermal pressure and writes a format-3 copy.
 
 ## What the Rust crate does not include
 
@@ -356,7 +361,7 @@ read the data files directly.
 | Python feature | Rust crate |
 | --- | --- |
 | Bundled catalog: `get_material`, `list_materials`, `search_materials`, families | Not bundled. `load_eosmat(path)` reads a material file of the repository or the installed Python package, with its audit sidecars |
-| Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check |
+| Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check (the `eosmat_file` example shows one) |
 | `fit_rt_eos`, `fit_thermal_eos`, `fit_joint_eos` with parameters fixed by name and a `FitResult` | `fit::fit_isothermal_eos`, `fit_thermal_eos`, `fit_joint_eos` with a model factory; a parameter is fixed inside the factory |
 | `fit_linear_us_up`, `fit_acoustic_finite_strain`, finite-strain diagnostics | Not available; `fit::least_squares` accepts custom residuals |
 | `EOSUncertainty`, `ParameterUncertainty`, `PredictionUncertainty` objects | `fit::propagate_model_uncertainty` and `monte_carlo_model_uncertainty` on flat row-major covariance |
