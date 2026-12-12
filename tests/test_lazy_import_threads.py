@@ -3,12 +3,14 @@
 Each run starts a fresh interpreter, so every thread makes its first call
 while nothing has been called before. A thread must only ever see a complete
 module or function, and every result must equal the one computed afterwards
-in order. With the GIL the SciPy subpackages are not imported yet and each
-thread hits a lazy path behind the import lock in ``peritheos._lazy``.
-Without the GIL (a free-threaded build) ``import peritheos`` imports them, as
-it did before they were deferred, because the lock cannot serialise imports
-made by code outside Peritheos; without that, the second test stops with
-SciPy's subpackages in a ``_DeadlockError`` on most runs.
+in order. On a regular (GIL) build the SciPy subpackages are not imported yet
+and each thread hits a lazy path behind the import lock in
+``peritheos._lazy``. On a free-threaded build ``import peritheos`` imports
+them, as it did before they were deferred, because the lock cannot serialise
+imports made by code outside Peritheos; without that, the second test stops
+with SciPy's subpackages in a ``_DeadlockError`` on most runs. That holds with
+the GIL re-enabled on such a build too, so there the tests also run with
+``PYTHON_GIL=1``.
 """
 
 from __future__ import annotations
@@ -16,12 +18,30 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import sysconfig
 
 import pytest
+
+FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+# Environments for each run: a free-threaded build also runs with the GIL
+# re-enabled, which must not bring back the deferred path.
+GIL_MODES = [{}] + ([{"PYTHON_GIL": "1"}] if FREE_THREADED else [])
+
+
+def run_script(script, *args, gil_mode=None):
+    return subprocess.run(
+        [sys.executable, "-c", script, *args],
+        capture_output=True,
+        encoding="utf-8",
+        env={**os.environ, **(gil_mode or {})},
+        timeout=300,
+    )
+
 
 SCRIPT = r"""
 import importlib
 import sys
+import sysconfig
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -36,8 +56,8 @@ from peritheos.uncertainty import EOSUncertainty
 
 lazy = ("scipy.optimize", "scipy.integrate", "scipy.stats", "scipy.special")
 loaded = [name for name in lazy if name in sys.modules]
-gil = getattr(sys, "_is_gil_enabled", lambda: True)()
-assert loaded == ([] if gil else list(lazy)), (gil, loaded)
+free_threaded = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+assert loaded == (list(lazy) if free_threaded else []), (free_threaded, loaded)
 
 published = Maltby2024Published(12)
 uncertainty = EOSUncertainty(
@@ -80,11 +100,10 @@ print("ok", getattr(sys, "_is_gil_enabled", lambda: True)())
 """
 
 
-def test_concurrent_first_use_of_deferred_imports():
+@pytest.mark.parametrize("gil_mode", GIL_MODES, ids=str)
+def test_concurrent_first_use_of_deferred_imports(gil_mode):
     for _ in range(3):
-        result = subprocess.run(
-            [sys.executable, "-c", SCRIPT], capture_output=True, encoding="utf-8"
-        )
+        result = run_script(SCRIPT, gil_mode=gil_mode)
         assert result.returncode == 0, result.stderr
         assert result.stdout.startswith("ok"), result.stdout
 
@@ -144,14 +163,10 @@ print("ok")
 """
 
 
-def test_first_use_while_user_code_imports_scipy():
+@pytest.mark.parametrize("gil_mode", GIL_MODES, ids=str)
+def test_first_use_while_user_code_imports_scipy(gil_mode):
     for _ in range(5):
-        result = subprocess.run(
-            [sys.executable, "-c", USER_IMPORT_SCRIPT],
-            capture_output=True,
-            encoding="utf-8",
-            timeout=300,
-        )
+        result = run_script(USER_IMPORT_SCRIPT, gil_mode=gil_mode)
         assert result.returncode == 0, result.stderr
         assert result.stdout == "ok\n", result.stdout
 
@@ -209,11 +224,6 @@ value = 42
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
 def test_fork_waits_for_a_first_import_in_progress(tmp_path):
     (tmp_path / "slow_first_import.py").write_bytes(SLOW_MODULE.encode("utf-8"))
-    result = subprocess.run(
-        [sys.executable, "-c", FORK_SCRIPT, str(tmp_path)],
-        capture_output=True,
-        encoding="utf-8",
-        timeout=300,
-    )
+    result = run_script(FORK_SCRIPT, str(tmp_path))
     assert result.returncode == 0, result.stderr
     assert result.stdout == "child 0\n", result.stdout

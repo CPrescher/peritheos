@@ -12,10 +12,13 @@ on free-threaded Python, as the subpackages import each other's compiled
 modules while they initialise.
 
 That lock cannot cover code outside Peritheos that imports SciPy at the same
-moment, so on a free-threaded interpreter running without the GIL nothing is
-deferred: :func:`defer_attributes` imports its targets when the module that
-calls it is imported, as ``import peritheos`` always did before. The deferred
-path is used only while the GIL is enabled.
+moment, so on a free-threaded build nothing is deferred: :func:`defer_attributes`
+imports its targets when the module that calls it is imported, as
+``import peritheos`` always did before. This depends on the build, not on
+whether the GIL is enabled at the moment: a free-threaded build running with
+the GIL re-enabled (``PYTHON_GIL=1``, or after importing an extension without
+free-threading support) still deadlocks inside SciPy. The deferred path is
+used only on regular builds, which always have the GIL.
 
 ``os.fork`` waits for a first import in progress here to finish, so a forked
 child never inherits the lock held or a SciPy subpackage half-imported through
@@ -47,10 +50,18 @@ if hasattr(os, "register_at_fork"):
     )
 
 
-def _gil_disabled() -> bool:
-    """Whether this is a free-threaded interpreter running without the GIL."""
-    is_gil_enabled = getattr(sys, "_is_gil_enabled", None)
-    return is_gil_enabled is not None and not is_gil_enabled()
+def _free_threaded_build() -> bool:
+    """Whether this interpreter was built free-threaded, GIL enabled or not."""
+    abiflags = getattr(sys, "abiflags", None)
+    if abiflags is not None:
+        return "t" in abiflags
+    # Windows has no sys.abiflags before Python 3.14, and no free-threaded
+    # build before 3.13, the first version with sys._is_gil_enabled.
+    if not hasattr(sys, "_is_gil_enabled"):
+        return False
+    import sysconfig
+
+    return bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 
 def load(target: str) -> Any:
@@ -75,12 +86,12 @@ def defer_attributes(
 
     Call it as ``defer_attributes(globals(), {...})`` with targets in the form
     :func:`load` takes. Nothing is stored in the module namespace, so every
-    access returns what :func:`load` returns. Without the GIL every target is
-    imported here, before the calling module finishes importing.
+    access returns what :func:`load` returns. On a free-threaded build every
+    target is imported here, before the calling module finishes importing.
     """
     module_name = namespace["__name__"]
     targets = dict(targets)
-    if _gil_disabled():
+    if _free_threaded_build():
         for target in targets.values():
             load(target)
 

@@ -608,14 +608,15 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
-- Start faster: with the GIL enabled, `import peritheos` no longer loads
-  `scipy.stats`, `scipy.optimize`, `scipy.integrate` or `scipy.special`;
-  each is imported where a calculation first needs it. Free-threaded Python
-  running without the GIL still imports them with `import peritheos`, because
-  a first calculation racing user code that imports SciPy could deadlock
-  inside SciPy. Building the catalog validates each bundled record file once
-  instead of three times, copies documents with a plain-data deep copy, and
-  `get_eos_record_document` loads only the material that holds the record.
+- Start faster: on regular (GIL) Python builds, `import peritheos` no longer
+  loads `scipy.stats`, `scipy.optimize`, `scipy.integrate` or `scipy.special`;
+  each is imported where a calculation first needs it. Free-threaded builds
+  still import them with `import peritheos`, also when running with the GIL
+  re-enabled, because a first calculation racing user code that imports SciPy
+  could deadlock inside SciPy. Building the catalog validates each bundled
+  record file once instead of three times, copies documents with a plain-data
+  deep copy, and `get_eos_record_document` loads only the material that holds
+  the record.
   On one machine `import peritheos`, `python -m peritheos list`, the first
   `list_materials()` and `get_eos_record_document` each take a fraction of
   their former time (see `benchmarks/user_paths.py`). Results and documents
