@@ -581,6 +581,9 @@ def test_empty_native_outputs_are_numpy_allocated_and_safe_in_ufuncs(shape):
         thermal.thermal_pressure(volumes, 1000.0),
     ]
     for output in outputs:
+        # NumPy owns the memory; an array wrapping Rust's empty vector does not.
+        assert output.flags.owndata
+        assert output.base is None
         assert output.shape == shape
         assert output.dtype == np.float64
         assert output.flags.c_contiguous
