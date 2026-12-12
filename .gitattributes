@@ -1,3 +1,38 @@
+# Line ends are part of the bytes this repository pins: generators write "\n",
+# their --check modes and the whole-tree comparisons of the revision tools
+# compare bytes, and receipts fingerprint sources. A Windows checkout with
+# core.autocrlf would otherwise give every unlisted text file CRLF. The classes
+# below are project-written or generated and stored with LF throughout; a rule
+# further down wins for the paths it names. A third-party text file stored
+# with CRLF needs its own "-text" rule, or "git add" would rewrite it.
+*.md text eol=lf
+*.txt text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ini text eol=lf
+*.cff text eol=lf
+*.in text eol=lf
+*.lock text eol=lf
+*.rs text eol=lf
+*.sh text eol=lf
+*.ipynb text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.bib text eol=lf
+*.ris text eol=lf
+*.tex text eol=lf
+*.typed text eol=lf
+LICENSE text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+# Generated figures are compared and fingerprinted as exact bytes (all LF).
+*.svg -text
+# Author files kept with their source CRLF line ends.
+peritheos/data/datasets/iron-carbide-fe7c3-prescher-2015-author-fit-export.txt -text
+peritheos/data/datasets/iron-carbide-fe7c3-prescher-2015-author-input.txt -text
+docs/data/forsterite-katsura-2022-sources/*.m -text
+
 *.csv text eol=lf
 *.eosmat text eol=lf
 # Audit reports also fingerprint their Python source bytes.
