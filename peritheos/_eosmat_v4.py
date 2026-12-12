@@ -288,9 +288,10 @@ def to_v3(
         validate_superseded_material_text,
         validate_superseded_record_text,
     )
-    from peritheos._eosmat_metadata import expand_metadata
+    from peritheos._eosmat_metadata import expand_owned_metadata
 
-    result = expand_metadata(_object(document, "document"))
+    # _object returns a private deep copy, so it is expanded without another.
+    result = expand_owned_metadata(_object(document, "document"))
     if "superseded_material_text" in result:
         validate_superseded_material_text(result["superseded_material_text"])
     native_version = result.get("format_version")

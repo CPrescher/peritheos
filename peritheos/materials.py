@@ -1220,19 +1220,26 @@ class _BundledAuditSource:
     """Loads one bundled material's audit sidecar once, when first needed."""
 
     def __init__(self, document: Mapping[str, Any]) -> None:
-        from peritheos._eosmat_v4 import to_v3
-
         self._document = copy.deepcopy(dict(document))
         self._material = str(document["identifier"])
-        self._fields = {
-            str(record["identifier"]): MappingProxyType(record)
-            for record in to_v3(self._document)["eos_records"]
-        }
+        self._fields: dict[str, Mapping[str, Any]] | None = None
         self._records: dict[str, Mapping[str, Any]] | None = None
         self._entries: dict[str, Mapping[str, Any]] = {}
 
+    def stored_fields(self) -> Mapping[str, Mapping[str, Any]]:
+        """Every record of the file, executable or not, in the v3 layout."""
+        # Expanded on first use from the private copy taken at construction.
+        if self._fields is None:
+            from peritheos._eosmat_v4 import to_v3
+
+            self._fields = {
+                str(record["identifier"]): MappingProxyType(record)
+                for record in to_v3(self._document)["eos_records"]
+            }
+        return self._fields
+
     def record_fields(self, identifier: str) -> Mapping[str, Any]:
-        return self._fields[identifier]
+        return self.stored_fields()[identifier]
 
     def _load(self) -> dict[str, Mapping[str, Any]]:
         if self._records is None:
@@ -1528,7 +1535,7 @@ def _unloaded_record_error(
         source = record.__dict__.get("_audit_source")
         if source is None:
             continue
-        stored = source._fields.get(identifier)
+        stored = source.stored_fields().get(identifier)
         if stored is None:
             return None
         status = str(stored["scientific_validation"]["status"])
