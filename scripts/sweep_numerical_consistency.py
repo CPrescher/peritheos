@@ -23,9 +23,16 @@ a verdict: a published parameterisation may itself break an identity (for
 example the Fei et al. 2007 ``variable_exponent`` Debye law is not
 thermodynamically integrated).
 
+With ``--unreachable`` it instead lists, for every record, the states of its
+stated validity grid (``--points`` pressures and temperatures per axis) whose
+isotherm has no root on the branch connected to ``V0``: the target pressure
+is below the isotherm's pressure minimum, or beyond where the model can be
+evaluated. Such a stated range includes states the model cannot reach.
+
 Usage::
 
     python scripts/sweep_numerical_consistency.py [--record ID] [--json PATH]
+    python scripts/sweep_numerical_consistency.py --unreachable [--points N]
 """
 
 from __future__ import annotations
@@ -351,12 +358,12 @@ class _Sweep:
             self.flag(record, "empty array", tag, None, str(np.shape(empty)))
 
 
-def _temperatures(record) -> list[float]:
+def _temperatures(record, points: int = 4) -> list[float]:
     reference = float(record.reference_temperature)
     low, high = record.validity.temperature_k
     values = [reference]
     if math.isfinite(high) and high > low:
-        values += list(np.linspace(max(low, 1.0), high, 4))
+        values += list(np.linspace(max(low, 1.0), high, points))
     else:
         values += [2 * reference, 5 * reference]
     unique: list[float] = []
@@ -366,11 +373,11 @@ def _temperatures(record) -> list[float]:
     return unique
 
 
-def _pressures(record) -> list[float]:
+def _pressures(record, points: int = 7) -> list[float]:
     low, high = record.validity.pressure_gpa
     if not (math.isfinite(low) and math.isfinite(high)):
         return [0.0]
-    grid = set(np.linspace(low, high, 7).tolist())
+    grid = set(np.linspace(low, high, points).tolist())
     if low <= 0.0 <= high:
         grid.add(0.0)
     return sorted(grid)
@@ -393,6 +400,48 @@ def sweep(records: Iterable) -> SweepResult:
     return SweepResult(count, dict(state.largest), state.findings)
 
 
+@dataclass
+class UnreachableState:
+    """A state of a record's validity grid with no root on the V0 branch."""
+
+    record: str
+    pressure_gpa: float
+    temperature_k: float | None
+    detail: str
+
+
+def unreachable_states(records: Iterable, points: int = 13) -> list[UnreachableState]:
+    """Return validity-grid states whose volume inversion has no V0-branch root.
+
+    A state counts when the inversion reports the target as outside the
+    invertible range: the isotherm's branch from ``V0`` ends (at its pressure
+    minimum or where the model can no longer be evaluated) before reaching the
+    target pressure. Other errors are not counted here; the sweep flags them.
+    """
+    states = []
+    for record in records:
+        eos = record.eos
+        if record.is_hugoniot or not hasattr(eos, "volume"):
+            continue
+        thermal = isinstance(eos, ThermalEOS)
+        if not hasattr(eos.rt_eos if thermal else eos, "V0"):
+            continue
+        temperatures = _temperatures(record, points) if thermal else [None]
+        for temperature in temperatures:
+            args = () if temperature is None else (temperature,)
+            for pressure in _pressures(record, points):
+                try:
+                    eos.volume(pressure, *args)
+                except PeritheosError as error:
+                    if "invertible" in str(error):
+                        states.append(
+                            UnreachableState(
+                                record.identifier, pressure, temperature, str(error)
+                            )
+                        )
+    return states
+
+
 def bundled_records(identifier: str | None = None) -> list:
     """Return every bundled EOS record, or the one named ``identifier``."""
     records = [
@@ -407,7 +456,36 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--record", help="sweep one record identifier only")
     parser.add_argument("--json", help="write the full result to this JSON file")
+    parser.add_argument(
+        "--unreachable",
+        action="store_true",
+        help="list validity-grid states with no root on the V0 branch instead",
+    )
+    parser.add_argument(
+        "--points",
+        type=int,
+        default=13,
+        help="pressures and temperatures per axis for --unreachable (default 13)",
+    )
     arguments = parser.parse_args(argv)
+    if arguments.unreachable:
+        states = unreachable_states(bundled_records(arguments.record), arguments.points)
+        by_record = collections.defaultdict(list)
+        for state in states:
+            by_record[state.record].append(state)
+        print(f"{len(by_record)} records with unreachable validity-grid states")
+        for record, items in sorted(by_record.items()):
+            listed = ", ".join(
+                f"{item.pressure_gpa:g} GPa"
+                + ("" if item.temperature_k is None else f" {item.temperature_k:g} K")
+                for item in items
+            )
+            print(f"{record} ({len(items)}): {listed}")
+        if arguments.json:
+            with open(arguments.json, "w", encoding="utf-8", newline="\n") as handle:
+                json.dump([asdict(item) for item in states], handle, indent=1)
+                handle.write("\n")
+        return 0
     result = sweep(bundled_records(arguments.record))
     print(f"{result.records} records, {len(result.findings)} flagged items")
     for check, models in sorted(result.largest.items()):
