@@ -112,7 +112,17 @@ def validate_assessment(evidence: Any) -> None:
 
 def expand_metadata(document: Mapping[str, Any]) -> dict[str, Any]:
     """Return an inline v4 copy; resolve local metadata only, with no overrides."""
-    result = copy.deepcopy(dict(document))
+    return expand_owned_metadata(copy.deepcopy(dict(document)))
+
+
+def expand_owned_metadata(result: dict[str, Any]) -> dict[str, Any]:
+    """Expand ``result`` in place; the caller owns it and nothing else refers to it.
+
+    :func:`expand_metadata` without its deep copy, for a caller that has just
+    made one.
+    """
+    shared_metadata = result.get("shared_metadata")
+    had_registry = "shared_metadata" in result
     datasets = result.get("datasets", [])
     for dataset in datasets if isinstance(datasets, list) else []:
         if isinstance(dataset, Mapping):
@@ -120,13 +130,12 @@ def expand_metadata(document: Mapping[str, Any]) -> dict[str, Any]:
             if (
                 isinstance(citation, Mapping)
                 and "shared_ref" in citation
-                and (document.get("shared_metadata") or len(citation) == 1)
+                and (shared_metadata or len(citation) == 1)
             ):
                 raise EosmatError(
                     "Dataset references must remain inline; shared_ref is metadata-only"
                 )
     registry = result.pop("shared_metadata", {})
-    had_registry = "shared_metadata" in document
     if not isinstance(registry, Mapping):
         raise EosmatError("shared_metadata must be an object")
     for name, value in registry.items():
