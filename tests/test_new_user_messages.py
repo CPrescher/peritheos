@@ -366,18 +366,28 @@ def test_unresolved_observation_view_names_the_missing_optional_datasets(
     )
     from peritheos.observations import resolve_dataset_observations
 
-    # A base installation: no data package, so no reviewed migration views.
+    # A base installation: no data package, so no reviewed migration views,
+    # and the distributed material file marks its datasets as optional.
     monkeypatch.setattr(_optional_data, "data_package", lambda: None)
     monkeypatch.setattr(observations, "observation_registry", lambda: {"datasets": []})
+    dataset = "shen_smith_2026_table_s1_simultaneous_volumes"
+    document = get_material_document("nacl_b2")
+    own = copy.deepcopy(document)
+    document["data_availability"] = {
+        "package": "peritheos-datasets",
+        "dataset_identifiers": [d["identifier"] for d in document["datasets"]],
+    }
     with pytest.raises(DatasetError) as caught:
-        resolve_dataset_observations(
-            get_material_document("nacl_b2"),
-            "nacl_b2_shen_2026_vinet_2",
-            "shen_smith_2026_table_s1_simultaneous_volumes",
-        )
+        resolve_dataset_observations(document, "nacl_b2_shen_2026_vinet_2", dataset)
     message = str(caught.value)
     assert message.startswith("Unresolved observation view: ")
     assert 'pip install "peritheos[datasets]"' in message
+
+    # A user's own document has no optional-package reference: no install hint.
+    with pytest.raises(DatasetError) as caught:
+        resolve_dataset_observations(own, "nacl_b2_shen_2026_vinet_2", dataset)
+    assert str(caught.value).startswith("Unresolved observation view: ")
+    assert "peritheos[datasets]" not in str(caught.value)
 
 
 NONFINITE_INPUTS = [
