@@ -1401,9 +1401,6 @@ def fit_rt_eos(
     ``observation_covariance`` accepts one or per-point 2-by-2 covariance
     matrices ordered as pressure, volume and cannot be combined with sigmas.
     """
-    _check_model_parameters(
-        "fit_rt_eos", "eos_class", eos_class, (*initial, *(fixed or {}))
-    )
     volumes, observed = np.broadcast_arrays(
         np.asarray(volume, dtype=float), np.asarray(pressure, dtype=float)
     )
@@ -1421,6 +1418,10 @@ def fit_rt_eos(
     )
     pressure_uncertainties, volume_uncertainties = uncertainties
     assert pressure_uncertainties is not None
+    # Data are validated first; parameter names are checked before any fit.
+    _check_model_parameters(
+        "fit_rt_eos", "eos_class", eos_class, (*initial, *(fixed or {}))
+    )
     return _fit_model(
         lambda parameters: eos_class(**parameters),
         lambda model, coordinates: np.asarray(
@@ -1536,6 +1537,22 @@ def fit_linear_us_up(
         **{name: float(value) for name, value in supplied_fixed.items()},
     }
     _validate_bound_names(configured_bounds, tuple(free_initial), supplied_fixed)
+    for name, start in free_initial.items():
+        if name in supplied_initial or name not in configured_bounds:
+            continue
+        interval = tuple(configured_bounds[name])
+        if len(interval) != 2 or not float(interval[0]) < float(interval[1]):
+            continue  # _fit_model reports malformed bounds.
+        lower, upper = float(interval[0]), float(interval[1])
+        if lower <= start <= upper:
+            continue
+        side = "below its lower" if start < lower else "above its upper"
+        raise FitValidationError(
+            f"The starting value {name}={start:g} was derived from a straight-"
+            f"line fit to the data (no initial {name} was given) and lies {side} "
+            f"bound in bounds {name}=({lower:g}, {upper:g}); pass "
+            f"initial={{{name!r}: ...}} inside the bounds or widen them"
+        )
     positive_bounds: dict[str, Sequence[float]] = {
         **{name: (float(np.finfo(float).tiny), float(np.inf)) for name in free_initial},
         **configured_bounds,
@@ -1652,12 +1669,6 @@ def fit_thermal_eos(
             "Configuration choices must not also be supplied as fit parameters: "
             f"{sorted(overlap)}"
         )
-    _check_model_parameters(
-        "fit_thermal_eos",
-        "eos_class",
-        eos_class,
-        ("rt_eos", *initial, *(fixed or {}), *configuration),
-    )
     volumes, temperatures, observed = np.broadcast_arrays(
         np.asarray(volume, dtype=float),
         np.asarray(temperature, dtype=float),
@@ -1683,6 +1694,12 @@ def fit_thermal_eos(
         temperature_uncertainties,
     ) = uncertainties
     assert pressure_uncertainties is not None
+    _check_model_parameters(
+        "fit_thermal_eos",
+        "eos_class",
+        eos_class,
+        ("rt_eos", *initial, *(fixed or {}), *configuration),
+    )
     return _fit_model(
         lambda parameters: eos_class(rt_eos=rt_eos, **parameters, **configuration),
         lambda model, coordinates: np.asarray(
@@ -1752,29 +1769,6 @@ def fit_joint_eos(
             "Configuration choices must not also be supplied as fit parameters: "
             f"{sorted(overlap)}"
         )
-    supplied_names = (*initial, *(fixed or {}))
-    _check_model_parameters(
-        "fit_joint_eos",
-        "eos_class",
-        eos_class,
-        (
-            "rt_eos",
-            *(name for name in supplied_names if not name.startswith("rt_eos.")),
-            *configuration,
-        ),
-    )
-    if any(name.startswith("rt_eos.") for name in supplied_names):
-        _check_model_parameters(
-            "fit_joint_eos",
-            "rt_eos_class",
-            rt_eos_class,
-            tuple(
-                name.removeprefix("rt_eos.")
-                for name in supplied_names
-                if name.startswith("rt_eos.")
-            ),
-            prefix="rt_eos.",
-        )
 
     def factory(parameters: Mapping[str, float]) -> ThermalEOS:
         reference_parameters = {
@@ -1823,6 +1817,29 @@ def fit_joint_eos(
         temperature_uncertainties,
     ) = uncertainties
     assert pressure_uncertainties is not None
+    supplied_names = (*initial, *(fixed or {}))
+    _check_model_parameters(
+        "fit_joint_eos",
+        "eos_class",
+        eos_class,
+        (
+            "rt_eos",
+            *(name for name in supplied_names if not name.startswith("rt_eos.")),
+            *configuration,
+        ),
+    )
+    if any(name.startswith("rt_eos.") for name in supplied_names):
+        _check_model_parameters(
+            "fit_joint_eos",
+            "rt_eos_class",
+            rt_eos_class,
+            tuple(
+                name.removeprefix("rt_eos.")
+                for name in supplied_names
+                if name.startswith("rt_eos.")
+            ),
+            prefix="rt_eos.",
+        )
 
     return _fit_model(
         factory,

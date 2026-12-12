@@ -455,3 +455,29 @@ def test_command_line_cause_walk_stops_at_a_cycle(tmp_path, capsys, monkeypatch)
     with pytest.raises(SystemExit):
         main(["validate", str(path)])
     assert "outer problem" in capsys.readouterr().err
+
+
+def test_rt_fit_reports_invalid_data_before_parameter_names():
+    volumes = VOLUMES.copy()
+    volumes[2] = np.nan
+
+    with pytest.raises(FitValidationError, match="Volume must be finite"):
+        fit_rt_eos(BM3, volumes, PRESSURES, initial={"V0": 75.0, "K0": 150.0, "Kp": 4})
+
+
+@pytest.mark.parametrize(
+    ("bounds", "expected"),
+    [
+        ({"c0": (4.0, 5.0)}, r"c0=3\.66 .*below its lower bound in bounds c0=\(4, 5\)"),
+        ({"s": (0.1, 1.0)}, r"s=1\.53 .*above its upper bound in bounds s=\(0\.1, 1\)"),
+    ],
+)
+def test_derived_hugoniot_start_outside_bounds_says_it_was_derived(bounds, expected):
+    from peritheos.fitting import fit_linear_us_up
+
+    particle = np.linspace(0.5, 2.0, 6)
+    shock = 3.66 + 1.53 * particle
+
+    with pytest.raises(FitValidationError, match=expected) as caught:
+        fit_linear_us_up(particle, shock, V0=10.0, rho0=5.0, bounds=bounds)
+    assert "derived from a straight-line fit to the data" in str(caught.value)
