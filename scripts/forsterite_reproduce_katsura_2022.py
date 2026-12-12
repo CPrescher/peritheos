@@ -147,7 +147,7 @@ def rerun_reconstructed_input() -> dict:
         return model.pressure(v0 * ratio[mask], temperature[mask])
 
     report = {
-        "input": str(FIT_INPUT.relative_to(ROOT)),
+        "input": FIT_INPUT.relative_to(ROOT).as_posix(),
         "input_sha256": hashlib.sha256(FIT_INPUT.read_bytes()).hexdigest(),
         "objective": "Unweighted squared pressure residuals, as in author ChisqPressure; errors are not weights in that optimizer.",
         "fixed": {

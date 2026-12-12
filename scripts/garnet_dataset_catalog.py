@@ -249,7 +249,7 @@ def author_tables():
             }
             for label in dict.fromkeys(r["dataset"] for r in rows if r["kind"] == kind)
         ]
-        result.append((ds, payload, [str(path.relative_to(ROOT))]))
+        result.append((ds, payload, [path.relative_to(ROOT).as_posix()]))
     return result
 
 
@@ -527,7 +527,7 @@ def source_tables():
                 "vs_km_s": "source-derived from length/transit time",
                 "ks_gpa": "source-derived acoustic modulus; correlated inputs",
             }
-        result.append((ds, payload, [str(source.relative_to(ROOT))]))
+        result.append((ds, payload, [source.relative_to(ROOT).as_posix()]))
     # Numerical figure coordinates only: omit PDF-space geometry and artwork.
     sources = [
         AUDIT / "grossular" / f"figure4-thieblot-{suffix}.csv"
@@ -566,7 +566,7 @@ def source_tables():
             "covariance": "not_recovered",
         },
     )
-    result.append((ds, payload, [str(s.relative_to(ROOT)) for s in sources]))
+    result.append((ds, payload, [s.relative_to(ROOT).as_posix() for s in sources]))
     return result
 
 

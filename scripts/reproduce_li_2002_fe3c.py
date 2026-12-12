@@ -338,7 +338,7 @@ def reproduce():
         },
         "normalized_rows": norm,
         "input_sha256": {
-            str(x.relative_to(ROOT)): sha256(x)
+            x.relative_to(ROOT).as_posix(): sha256(x)
             for x in sorted(DATA.glob("*"))
             if x.is_file()
         },

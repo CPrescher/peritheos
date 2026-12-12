@@ -209,7 +209,9 @@ def replay(full_without_ambient=False):
         "numpy_version": np.__version__,
         "scipy_version": scipy.__version__,
         "input_sha256": {
-            str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
             for path in ((TABLE,) if full_without_ambient else (TABLE, AMBIENT))
         },
         "protocol": {

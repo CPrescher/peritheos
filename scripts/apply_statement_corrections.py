@@ -472,14 +472,14 @@ def _write(root: Path, changed: Mapping[str, tuple[dict, dict]]) -> list[str]:
         fixture = root / f"{FIXTURE_AUDITS}/{material}.audit.json"
         if fixture.is_file() and fixture.read_bytes() == (root / path).read_bytes():
             fixture.write_bytes(audit_bytes)
-            written.append(str(fixture.relative_to(root)))
+            written.append(fixture.relative_to(root).as_posix())
         (root / path).write_bytes(audit_bytes)
         written.append(path)
     if new_receipt is not None:
         (root / RECEIPT.relative_to(ROOT)).write_text(
             receipt_text(new_receipt), encoding="utf-8"
         )
-        written.append(str(RECEIPT.relative_to(ROOT)))
+        written.append(RECEIPT.relative_to(ROOT).as_posix())
     return written
 
 

@@ -384,7 +384,7 @@ def main():
         },
         "workbook": workbook_audit(rows),
         "input_sha256": {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [
                 DATA / "cementite-takahashi-2019-table-s1.csv",
                 DATA / "cementite-takahashi-2019-table-s1-cells.json",

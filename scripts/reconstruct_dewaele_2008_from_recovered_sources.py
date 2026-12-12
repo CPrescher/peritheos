@@ -438,7 +438,7 @@ def run():
         ),
         "dense_grid_fit": dense_fit,
         "source_hashes": {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [
                 BASE / f
                 for f in (

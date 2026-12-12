@@ -293,7 +293,7 @@ def reproduce():
         "residual_sign": "Pmodel(Vtarget) - Pcalibrant(Vcalibrant)",
         "temperature_k": 300,
         "workbook_measured_pairs": len(pairs),
-        "source_hashes": {str(p.relative_to(ROOT)): digest(p) for p in sources},
+        "source_hashes": {p.relative_to(ROOT).as_posix(): digest(p) for p in sources},
         "scope": "Eight conditional subset calibration stages; published Cu anchor held fixed. No S9 output is fitted. Historical inputs outside the named pairs are omitted, so coefficient mismatch here is not a failure of the full published fit.",
         "missing_original_workflow": [
             "Original weighting, covariance and unrounded regression state",

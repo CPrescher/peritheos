@@ -596,7 +596,7 @@ def main():
     if correspondence.exists():
         evidence = json.loads(correspondence.read_text(encoding="utf-8"))
         report["author_correspondence"] = {
-            "source": str(correspondence.relative_to(ROOT)),
+            "source": correspondence.relative_to(ROOT).as_posix(),
             "source_type": evidence["source_type"],
             "author_acknowledges_published_calculation_bug": True,
             "reported_cause": "Omitted factor of three in an energy term for three vibrational modes per ion, across versions of Debye code",

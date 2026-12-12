@@ -514,7 +514,7 @@ def refit_record(published, datasets, source, report):
         "reproduction": {
             "script": "scripts/reproduce_fei_2007_nacl_b2.py",
             "command": "python -m scripts.reproduce_fei_2007_nacl_b2 --write-refit",
-            "report": str(OUTPUT.relative_to(ROOT)),
+            "report": OUTPUT.relative_to(ROOT).as_posix(),
             "source_sha256": report["source_sha256"],
             "dataset_sha256": {
                 dataset["identifier"]: dataset["resource"]["sha256"]

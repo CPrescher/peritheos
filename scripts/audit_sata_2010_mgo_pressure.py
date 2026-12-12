@@ -211,7 +211,7 @@ def reproduce():
             "kind": "recalculated_pressure_coordinates",
             "scope": "Nine Sata Fe3C points only, using measured paired MgO volumes, fixed published Speziale BM3 coefficients and unchanged Fe3C volumes at 300 K. Li points are not recalculated.",
             "qualification": "Shown alongside original observations. Recalculated pressures are derived quantities, not independently measured pressures or established corrections to the publication. No total recalculated-pressure uncertainties are inferred; source widths remain identified with their original quantities. No Fe3C refit, coefficient replacement or change to catalog recommendation/parity.",
-            "csv": str(POINTS.relative_to(ROOT)),
+            "csv": POINTS.relative_to(ROOT).as_posix(),
             "rows": recalculated_sample_points(),
             "published_curve_on_original_nine": statistics(
                 pressure(np.array([r["volume_a3"] for r in rows])) - p

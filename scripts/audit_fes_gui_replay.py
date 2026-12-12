@@ -99,8 +99,8 @@ def reproduce():
             raise ValueError(f"Saved/native and GUI-displayed residual differ: {name}")
         cases[name] = {
             "rows": len(data),
-            "source_initial_eos": str(initial.relative_to(ROOT)),
-            "fitted_eos": str((FOLDER / (name + ".eos")).relative_to(ROOT)),
+            "source_initial_eos": initial.relative_to(ROOT).as_posix(),
+            "fitted_eos": (FOLDER / (name + ".eos")).relative_to(ROOT).as_posix(),
             "refined_parameters": {
                 str(k): {"value": params[k], "error": float(e)}
                 for k, e in zip(keys, esds)
@@ -150,7 +150,7 @@ def reproduce():
         "limitation": "The author's exact 20210609 executable is unavailable. This 20211014 GUI comparison supports the tested controls only; original exact GUI selections/controls and saved-vs-printed source-output differences remain unresolved.",
         "cases": cases,
         "artifact_sha256": {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in paths
         },
         "published_residual_envelope_reproduced": False,

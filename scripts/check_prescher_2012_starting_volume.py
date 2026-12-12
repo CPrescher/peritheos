@@ -145,7 +145,9 @@ def replay(requested_fixed_v0=None):
         "scipy_version": scipy.__version__,
         "purpose": "Requested diagnostic of the recovered starting-cell volume; no catalog or Studio changes",
         "input_sha256": {
-            str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
             for path in (TABLE, OWN, CELL, PREVIOUS)
         },
         "archived_starting_volume_a3": v0,

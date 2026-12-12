@@ -133,7 +133,7 @@ def build():
         ]
     ]
     sources = {
-        str(p.relative_to(base.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+        p.relative_to(base.ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in files
     }
     record = dict(
