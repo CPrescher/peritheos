@@ -19,6 +19,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, TypeVar
 
+from peritheos import _lazy
 from peritheos import eosmat as _eosmat
 from peritheos.catalog_families import (
     MaterialFamily,
@@ -105,9 +106,13 @@ def _build_once(build: Callable[[], _Built]) -> Callable[[], _Built]:
     one the cache does not hold. Here they wait for the first build and all
     get its result. ``__wrapped__`` is ``build``, called fresh each time; a
     failed build is not cached; ``cache_clear()`` drops the result.
+
+    ``os.fork`` waits for a build in progress, so a forked child never finds
+    the lock held by a thread that does not exist there.
     """
     lock = threading.RLock()
     built: list[_Built] = []
+    _lazy.hold_across_fork(f"{__name__}.{build.__qualname__}", lock)
 
     @wraps(build)
     def cached() -> _Built:

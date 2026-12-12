@@ -22,8 +22,11 @@ used only on regular builds, which always have the GIL.
 
 ``os.fork`` waits for a first import in progress here to finish, so a forked
 child never inherits the lock held or a SciPy subpackage half-imported through
-this module. A thread that forks while it is itself importing a module such a
-first import needs would wait forever; forking during an import is unsafe in
+this module. Other locks that must not be held across a fork, such as the one
+building the material catalog, are registered with :func:`hold_across_fork`
+and taken by the same hook before the import lock, the order in which a thread
+may nest them. A thread that forks while it is itself importing a module such
+a first import needs would wait forever; forking during an import is unsafe in
 general and Peritheos does not do it.
 """
 
@@ -37,17 +40,50 @@ from typing import Any, Mapping, MutableMapping
 
 _lock = threading.RLock()
 _imported: set[str] = set()
+# Kept through ``importlib.reload``, which re-runs this file in the same
+# namespace, so locks registered by other modules stay registered.
+_outer_fork_locks: dict[str, Any] = globals().get("_outer_fork_locks", {})
+_held_across_fork: list[Any] = []
 
-if hasattr(os, "register_at_fork"):
+
+def hold_across_fork(name: str, lock: Any) -> None:
+    """Hold ``lock`` across ``os.fork``, taking it before the import lock.
+
+    A child forked while another thread held ``lock`` would find it held by a
+    thread that does not exist there and wait forever. ``lock`` must be
+    reentrant, and a thread holding the import lock here must never wait for
+    it. Registering again under the same ``name`` replaces the earlier lock.
+    """
+    _outer_fork_locks[name] = lock
+
+
+def _before_fork() -> None:
+    held = list(_outer_fork_locks.values())
+    for lock in held:
+        lock.acquire()
+    _lock.acquire()
+    _held_across_fork[:] = held
+
+
+def _after_fork() -> None:
+    _lock.release()
+    for lock in reversed(_held_across_fork):
+        lock.release()
+    _held_across_fork.clear()
+
+
+if hasattr(os, "register_at_fork") and not globals().get("_fork_hooks_registered"):
     # A child forked while another thread held the lock would find it held by
     # a thread that does not exist there, and the module that thread was
     # importing half-initialised. Holding the lock across the fork means no
-    # first import here is in progress when it happens.
+    # first import here is in progress when it happens. The hooks look up the
+    # locks when they run, so a reloaded module keeps the registration.
     os.register_at_fork(
-        before=_lock.acquire,
-        after_in_parent=_lock.release,
-        after_in_child=_lock.release,
+        before=_before_fork,
+        after_in_parent=_after_fork,
+        after_in_child=_after_fork,
     )
+    _fork_hooks_registered = True
 
 
 def _free_threaded_build() -> bool:
