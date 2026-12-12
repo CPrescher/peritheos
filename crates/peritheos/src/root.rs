@@ -198,12 +198,9 @@ where
 /// boundary. When the model stops being evaluable before the branch reaches
 /// the target, returns `end_error`.
 ///
-/// The search stops early once the target is clearly out of reach: on an
-/// isotherm that is convex where it falls towards the boundary, pressure
-/// beyond the current volume falls no faster than the secant from the
-/// previous one, so the target counts as unreachable when the current
-/// residual exceeds four times the drop that secant allows up to the
-/// boundary. This only shortens searches that end without a root.
+/// The bisection always runs to the boundary: pressure may fall steeply just
+/// before it (towards a pole, for example), so no bound from earlier points
+/// can rule out a root there.
 fn expansion_to_boundary<F>(
     pressure_function: &mut F,
     target: f64,
@@ -221,12 +218,6 @@ where
     for _ in 0..MAX_BOUNDARY_ITERATIONS {
         if (end - current.0).abs() <= 1.0e-12 * current.0.abs() {
             break;
-        }
-        if current.0 > previous.0 {
-            let slope = (previous.1 - current.1) / (current.0 - previous.0);
-            if current.1 > 4.0 * slope.max(0.0) * (end - current.0) {
-                break;
-            }
         }
         let trial = current.0 + 0.5 * (end - current.0);
         match evaluable(pressure_function(trial))? {
@@ -616,6 +607,26 @@ mod tests {
         };
         let volume = solve_volume_function(pressure, -0.99, 1.0).unwrap();
         assert!((volume - 1.99).abs() < 1.0e-12, "{volume}");
+    }
+
+    #[test]
+    fn expansion_root_where_pressure_falls_steeply_towards_the_boundary_is_found() {
+        // P = -0.01 / (1.2 - V) cannot be evaluated from 1.2 on and falls ever
+        // faster towards it, so no secant from earlier points bounds it.
+        let pressure = |volume: f64| {
+            if volume >= 1.2 {
+                Err(EosError::InvalidState {
+                    name: "volume",
+                    reason: "outside the model",
+                })
+            } else {
+                Ok(-0.01 / (1.2 - volume))
+            }
+        };
+        for (target, expected) in [(-0.9, 1.2 - 0.01 / 0.9), (-2.0, 1.195), (-10.0, 1.199)] {
+            let volume = solve_volume_function(pressure, target, 1.0).unwrap();
+            assert!((volume - expected).abs() < 1.0e-9, "{target}: {volume}");
+        }
     }
 
     #[test]

@@ -216,6 +216,30 @@ def test_volume_root_just_before_an_unevaluable_state_is_found():
     assert solve_volume(_ends_at_two, -0.99, 1.0) == pytest.approx(1.99, abs=1e-12)
 
 
+@pytest.mark.parametrize(
+    "target,expected", [(-0.9, 1.2 - 0.01 / 0.9), (-2.0, 1.195), (-10.0, 1.199)]
+)
+def test_volume_root_where_pressure_falls_steeply_towards_the_boundary(
+    target, expected
+):
+    # P = -0.01 / (1.2 - V) cannot be evaluated from 1.2 on and falls ever
+    # faster towards it, so no secant from earlier points bounds it.
+    def pressure(volume):
+        if volume >= 1.2:
+            raise EosValidationError("outside the model")
+        return -0.01 / (1.2 - volume)
+
+    assert solve_volume(pressure, target, 1.0) == pytest.approx(expected, abs=1e-9)
+
+    class SteepModel(EosBase):
+        V0 = 1.0
+
+        def pressure(self, V):
+            return pressure(V)
+
+    assert SteepModel().volume(target) == pytest.approx(expected, abs=1e-9)
+
+
 def test_non_finite_end_of_a_search_stays_a_numerical_error():
     def volume_pressure(volume):
         return _ends_at_two(volume, EosNumericalError)

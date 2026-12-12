@@ -333,22 +333,15 @@ def _expansion_to_boundary(
     boundary. When the model stops being evaluable before the branch reaches
     the target, raises the error of ``_unevaluable_error``.
 
-    The search stops early once the target is clearly out of reach: on an
-    isotherm that is convex where it falls towards the boundary, pressure
-    beyond the current volume falls no faster than the secant from the
-    previous one, so the target counts as unreachable when the current
-    residual exceeds four times the drop that secant allows up to the
-    boundary. This only shortens searches that end without a root.
+    The bisection always runs to the boundary: pressure may fall steeply just
+    before it (towards a pole, for example), so no bound from earlier points
+    can rule out a root there.
     """
     (left, f_left), (point, f_point) = previous, upper
     end = unevaluable
     for _ in range(64):
         if abs(end - point) <= 1.0e-12 * abs(point):
             break
-        if point > left:
-            slope = (f_left - f_point) / (point - left)
-            if f_point > 4.0 * max(slope, 0.0) * (end - point):
-                break
         trial = point + 0.5 * (end - point)
         try:
             f_trial = residual(trial)
