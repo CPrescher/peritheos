@@ -93,14 +93,29 @@ def test_followup_preserves_historical_receipts_and_does_not_claim_full_fit(
         )
     saved = json.loads((DATA / "followup-recovery.json").read_text())
     result = audit()
-    # Exact, except the residual mean and rms: NumPy's summation order
-    # depends on the CPU's SIMD path (last-digit differences seen in CI).
+    # Exact, except what derives from the calculated moduli. Each one follows a
+    # brentq volume root (xtol 1e-12 cm3/mol, so up to K K'/V * xtol, about
+    # 7e-12 GPa) and a quad Debye integral over np.exp/np.expm1, whose last
+    # digits depend on the CPU's SIMD path. One CI runner returned a residual
+    # mean 1.3e-14 GPa off: the residuals are multiples of 2**-45 and sum
+    # exactly in any order, so the rows differed, not the summation. A row
+    # shift d moves the mean, rms and largest residual by at most d. A changed
+    # 0.1 GPa table token moves the mean by 0.1/52 GPa, a changed last digit of
+    # a source coefficient moves a modulus by 7e-5 GPa or more (V0, the least
+    # sensitive); 1e-10 GPa passes neither.
     assert_audit_close(
         result,
         saved,
-        rel=1e-12,
-        abs=0,
-        float_paths=("report.*.mean", "report.*.rms"),
+        rel=0,
+        abs=1e-10,
+        float_paths=(
+            "report.gwanmesia.rows*.calculated_ks_gpa",
+            "report.gwanmesia.rows*.calculated_ks_on_observed_scale_gpa",
+            "report.gwanmesia.rows*.observed_minus_scaled_calculated_gpa",
+            "report.gwanmesia.rows*.observed_minus_unscaled_calculated_gpa",
+            "report.gwanmesia.scaled_residual_gpa.*",
+            "report.gwanmesia.unscaled_residual_gpa.*",
+        ),
     )
     assert result["coverage"]["tabulated_or_table_derived_channels"] == 213
     assert result["coverage"]["additional_digitized_processed_channels"] == 7
