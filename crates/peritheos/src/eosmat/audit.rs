@@ -2425,7 +2425,10 @@ pub(super) fn merge_referenced(document: &Value, base: &Path) -> Result<Value, E
                     source,
                 }
             } else {
-                EosmatError::Io(source)
+                EosmatError::Io(std::io::Error::new(
+                    source.kind(),
+                    format!("{}: {source}", path.display()),
+                ))
             }
         })?;
         files.insert(relative.to_owned(), serde_json::from_str(&text)?);

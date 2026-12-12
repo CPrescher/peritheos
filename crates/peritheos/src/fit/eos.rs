@@ -29,13 +29,16 @@ type PressureDerivativeEvaluator<'a, M> =
 /// Isothermal pressure-volume observations and their error model.
 #[derive(Clone, Copy, Debug)]
 pub struct IsothermalObservations<'a> {
-    /// Observed pressures, flattened in row-major order.
+    /// Observed pressures in `GPa`, one per observation.
     pub pressure: &'a [f64],
-    /// Measured volumes in the same order as `pressure`.
+    /// Measured volumes in the same order as `pressure`, positive and in the
+    /// volume unit of the model the factory constructs.
     pub volume: &'a [f64],
-    /// Pressure standard deviations. One value is required per observation.
+    /// Pressure standard deviations (1 sigma) in `GPa`, positive. One value
+    /// is required per observation.
     pub pressure_sigma: &'a [f64],
-    /// Optional volume standard deviations. Their presence makes volume latent.
+    /// Optional volume standard deviations (1 sigma) in the unit of `volume`.
+    /// Their presence makes volume latent.
     pub volume_sigma: Option<&'a [f64]>,
     /// Optional per-observation lower Cholesky factors in row-major order.
     ///
@@ -47,18 +50,23 @@ pub struct IsothermalObservations<'a> {
 /// Thermal pressure-volume-temperature observations and their error model.
 #[derive(Clone, Copy, Debug)]
 pub struct ThermalObservations<'a> {
-    /// Observed pressures, flattened in row-major order.
+    /// Observed pressures in `GPa`, one per observation.
     pub pressure: &'a [f64],
-    /// Measured volumes in the same order as `pressure`.
+    /// Measured volumes in the same order as `pressure`, positive and in the
+    /// volume unit of the model the factory constructs (`J bar^-1 mol^-1`
+    /// for thermal-energy models).
     pub volume: &'a [f64],
-    /// Measured temperatures in the same order as `pressure`.
+    /// Measured temperatures in kelvin, positive, in the same order as
+    /// `pressure`.
     pub temperature: &'a [f64],
-    /// Pressure standard deviations. One value is required per observation.
+    /// Pressure standard deviations (1 sigma) in `GPa`, positive. One value
+    /// is required per observation.
     pub pressure_sigma: &'a [f64],
-    /// Optional volume standard deviations. Their presence makes volume latent.
+    /// Optional volume standard deviations (1 sigma) in the unit of `volume`.
+    /// Their presence makes volume latent.
     pub volume_sigma: Option<&'a [f64]>,
-    /// Optional temperature standard deviations. Their presence makes
-    /// temperature latent.
+    /// Optional temperature standard deviations (1 sigma) in kelvin. Their
+    /// presence makes temperature latent.
     pub temperature_sigma: Option<&'a [f64]>,
     /// Optional per-observation lower Cholesky factors in row-major order.
     ///
@@ -86,9 +94,12 @@ struct FitStatistics {
 pub struct EosFitResult {
     /// Final model parameters in factory order, excluding latent states.
     pub parameters: Vec<f64>,
-    /// Profiled, unscaled covariance of the model parameters.
+    /// Profiled, unscaled covariance `(J^T J)^+` of the model parameters,
+    /// row-major. It reflects the supplied observation uncertainties and is
+    /// not multiplied by the reduced chi-square.
     pub covariance: Vec<f64>,
-    /// Parameter standard errors derived from the covariance diagonal.
+    /// Parameter standard errors (1 sigma), the square roots of the
+    /// covariance diagonal.
     pub standard_errors: Vec<f64>,
     /// Parameter correlation matrix.
     pub correlation: Vec<f64>,
@@ -204,23 +215,60 @@ fn validate_common(
     point_count: usize,
 ) -> Result<(), FitError> {
     if point_count == 0 || volume.len() != point_count || pressure_sigma.len() != point_count {
-        return Err(FitError::InvalidInput(
-            "EOS observation arrays must have the same non-zero length".to_owned(),
-        ));
+        return Err(FitError::InvalidInput(format!(
+            "EOS observation arrays must have the same non-zero length: pressure has {}, volume {}, pressure_sigma {}",
+            pressure.len(),
+            volume.len(),
+            pressure_sigma.len()
+        )));
     }
-    if pressure.iter().any(|value| !value.is_finite())
-        || volume
-            .iter()
-            .any(|value| !value.is_finite() || *value <= 0.0)
-        || pressure_sigma
-            .iter()
-            .any(|value| !value.is_finite() || *value <= 0.0)
-    {
-        return Err(FitError::InvalidInput(
-            "EOS observations and uncertainties must be finite and valid".to_owned(),
-        ));
+    let invalid = first_invalid(pressure, "pressure", false)
+        .or_else(|| first_invalid(volume, "volume", true))
+        .or_else(|| first_invalid(pressure_sigma, "pressure_sigma", true));
+    if let Some(detail) = invalid {
+        return Err(FitError::InvalidInput(format!(
+            "EOS observations and uncertainties must be finite and valid: {detail}"
+        )));
     }
     Ok(())
+}
+
+/// Describe the first value that is not finite or, when `positive` is set,
+/// not greater than zero.
+fn first_invalid(values: &[f64], name: &str, positive: bool) -> Option<String> {
+    values
+        .iter()
+        .position(|value| !value.is_finite() || (positive && *value <= 0.0))
+        .map(|index| {
+            format!(
+                "{name}[{index}] = {} must be {}finite",
+                values[index],
+                if positive { "positive and " } else { "" }
+            )
+        })
+}
+
+/// Reject a per-observation array of the wrong length or with a value that is
+/// not positive and finite, naming the length or the first such value.
+fn validate_positive_per_observation(
+    values: &[f64],
+    point_count: usize,
+    name: &str,
+) -> Result<(), FitError> {
+    let detail = if values.len() == point_count {
+        first_invalid(values, name, true)
+    } else {
+        Some(format!(
+            "{name} has {} values for {point_count} observations",
+            values.len()
+        ))
+    };
+    match detail {
+        Some(detail) => Err(FitError::InvalidInput(format!(
+            "{name} must contain one positive finite value per observation: {detail}"
+        ))),
+        None => Ok(()),
+    }
 }
 
 fn validate_optional_sigma(
@@ -228,18 +276,9 @@ fn validate_optional_sigma(
     point_count: usize,
     name: &str,
 ) -> Result<(), FitError> {
-    if let Some(values) = sigma {
-        if values.len() != point_count
-            || values
-                .iter()
-                .any(|value| !value.is_finite() || *value <= 0.0)
-        {
-            return Err(FitError::InvalidInput(format!(
-                "{name} must contain one positive finite value per observation"
-            )));
-        }
-    }
-    Ok(())
+    sigma.map_or(Ok(()), |values| {
+        validate_positive_per_observation(values, point_count, name)
+    })
 }
 
 fn validate_cholesky(
@@ -420,9 +459,12 @@ fn optimizer_vectors(
     latent_coordinates: &[&[f64]],
 ) -> Result<OptimizerVectors, FitError> {
     if initial.is_empty() || lower.len() != initial.len() || upper.len() != initial.len() {
-        return Err(FitError::InvalidInput(
-            "EOS initial parameters and bounds must have the same non-zero length".to_owned(),
-        ));
+        return Err(FitError::InvalidInput(format!(
+            "EOS initial parameters and bounds must have the same non-zero length: initial has {}, lower {}, upper {}",
+            initial.len(),
+            lower.len(),
+            upper.len()
+        )));
     }
     let latent_count: usize = latent_coordinates.iter().map(|values| values.len()).sum();
     let mut optimizer_initial = Vec::with_capacity(initial.len() + latent_count);
@@ -440,6 +482,45 @@ fn optimizer_vectors(
 }
 
 /// Fit an isothermal EOS without leaving Rust during residual evaluation.
+///
+/// `initial`, `lower` and `upper` have one entry per fitted parameter, in the
+/// order `factory` reads them; every initial value must lie inside its
+/// bounds (use `f64::NEG_INFINITY`/`f64::INFINITY` for an open side). A
+/// parameter is held fixed by constructing it inside `factory` instead of
+/// listing it. `factory` is called only with slices of that length.
+///
+/// ```
+/// use peritheos::fit::{fit_isothermal_eos, FitError, IsothermalObservations, SolverOptions};
+/// use peritheos::{isothermal::Vinet, IsothermalEos};
+///
+/// // Synthetic data from a known model: volumes in angstrom^3, pressures in GPa.
+/// let truth = Vinet::new(74.7, 160.0, 4.2)?;
+/// let volume = [74.0, 72.0, 70.0, 68.0, 66.0, 64.0, 62.0];
+/// let pressure = volume
+///     .iter()
+///     .map(|&v| truth.pressure(v))
+///     .collect::<Result<Vec<_>, _>>()?;
+/// let fit = fit_isothermal_eos(
+///     IsothermalObservations {
+///         pressure: &pressure,
+///         volume: &volume,
+///         pressure_sigma: &[0.1; 7],
+///         volume_sigma: None,
+///         observation_cholesky: None,
+///     },
+///     &[75.0, 150.0, 4.0],  // initial V0, K0, K0'
+///     &[70.0, 50.0, 1.0],   // lower bounds
+///     &[80.0, 400.0, 10.0], // upper bounds
+///     SolverOptions::default(),
+///     |p| Vinet::new(p[0], p[1], p[2]).map_err(FitError::from),
+/// )?;
+///
+/// assert!(fit.solver.success);
+/// assert!((fit.parameters[1] - 160.0).abs() < 1.0e-4);
+/// assert!(fit.standard_errors[1] > 0.0); // 1 sigma, GPa
+/// assert_eq!(fit.degrees_of_freedom, 4);
+/// # Ok::<(), FitError>(())
+/// ```
 ///
 /// `factory` constructs the EOS from the fitted model parameters. Latent
 /// volumes and their positivity bounds are assembled internally when
@@ -826,16 +907,7 @@ where
         observations.pressure_sigma,
         point_count,
     )?;
-    if observations.temperature.len() != point_count
-        || observations
-            .temperature
-            .iter()
-            .any(|value| !value.is_finite() || *value <= 0.0)
-    {
-        return Err(FitError::InvalidInput(
-            "temperature must contain one positive finite value per observation".to_owned(),
-        ));
-    }
+    validate_positive_per_observation(observations.temperature, point_count, "temperature")?;
     validate_optional_sigma(observations.volume_sigma, point_count, "volume_sigma")?;
     validate_optional_sigma(
         observations.temperature_sigma,

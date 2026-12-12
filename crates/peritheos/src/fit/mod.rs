@@ -192,13 +192,21 @@ impl From<EosError> for FitError {
 }
 
 /// Robust loss applied to squared, scaled residuals.
+///
+/// `z = (residual / f_scale)^2`, with `f_scale` from [`SolverOptions`]. The
+/// definitions follow the loss names of `scipy.optimize.least_squares`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Loss {
+    /// Ordinary least squares: `rho(z) = z`.
     #[default]
     Linear,
+    /// Smooth approximation of the absolute loss: `rho(z) = 2*(sqrt(1+z) - 1)`.
     SoftL1,
+    /// Quadratic for `z <= 1`, then `rho(z) = 2*sqrt(z) - 1`.
     Huber,
+    /// `rho(z) = ln(1 + z)`.
     Cauchy,
+    /// `rho(z) = arctan(z)`.
     Arctan,
 }
 
@@ -258,11 +266,19 @@ impl Loss {
 /// Controls the bounded nonlinear least-squares solve.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolverOptions {
+    /// Robust loss; [`Loss::Linear`] by default.
     pub loss: Loss,
+    /// Residual scale at which a robust loss departs from least squares, in
+    /// units of the weighted residual. Must be positive and finite; default 1.
     pub f_scale: f64,
+    /// Maximum number of residual evaluations. `None` (the default) allows
+    /// 100 evaluations per optimizer variable.
     pub max_evaluations: Option<usize>,
+    /// Relative cost-reduction tolerance. Positive and finite; default `1e-8`.
     pub function_tolerance: f64,
+    /// Projected-gradient tolerance. Positive and finite; default `1e-8`.
     pub gradient_tolerance: f64,
+    /// Relative step tolerance. Positive and finite; default `1e-8`.
     pub step_tolerance: f64,
 }
 
@@ -282,17 +298,30 @@ impl Default for SolverOptions {
 /// Result and diagnostics of a least-squares solve.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SolverResult {
+    /// Final optimizer vector: model parameters followed by any latent states.
     pub parameters: Vec<f64>,
+    /// Weighted residuals at the returned parameters, before loss transformation.
     pub residuals: Vec<f64>,
     /// Row-major residual Jacobian at the returned parameters.
     pub jacobian: Vec<f64>,
+    /// Number of residuals, the row count of [`Self::jacobian`].
     pub residual_count: usize,
+    /// Final cost, `0.5 * f_scale^2 * sum(rho((residual / f_scale)^2))`.
     pub cost: f64,
+    /// Final first-order optimality measure (projected-gradient norm).
     pub optimality: f64,
+    /// Whether a convergence criterion was satisfied.
     pub success: bool,
+    /// Termination code with the meaning of `scipy.optimize.least_squares`:
+    /// 1 gradient, 2 cost, 3 step, 4 both cost and step tolerance satisfied;
+    /// 0 when the evaluation limit was reached or no acceptable step could be
+    /// computed. [`Self::message`] states the reason.
     pub status: i32,
+    /// Human-readable termination reason.
     pub message: String,
+    /// Number of residual evaluations.
     pub function_evaluations: usize,
+    /// Number of Jacobian evaluations.
     pub jacobian_evaluations: usize,
 }
 
@@ -303,24 +332,33 @@ pub struct SolverResult {
 /// ordering, beginning with pressure residuals.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StructuredLayout {
+    /// Number of leading model parameters shared by all observations.
     pub global_parameter_count: usize,
+    /// Number of observations.
     pub point_count: usize,
+    /// Number of adjusted coordinates per observation (volume, temperature).
     pub latent_coordinate_count: usize,
 }
 
 /// Variance and optional full output covariance from delta-method propagation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LinearPropagation {
+    /// Variance of each output, in squared output units.
     pub variance: Vec<f64>,
+    /// Row-major output covariance, present when it was requested.
     pub covariance: Option<Vec<f64>>,
 }
 
 /// Summary statistics for accepted Monte Carlo output samples.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MonteCarloSummary {
+    /// Sample standard deviation (`ddof = 1`) of each output.
     pub standard_error: Vec<f64>,
+    /// Lower bound of the central confidence interval of each output.
     pub lower: Vec<f64>,
+    /// Upper bound of the central confidence interval of each output.
     pub upper: Vec<f64>,
+    /// Row-major sample covariance of the outputs, present when requested.
     pub covariance: Option<Vec<f64>>,
 }
 
@@ -402,18 +440,30 @@ where
     F: Fn(&[f64]) -> Result<Vec<f64>, FitError>,
 {
     let parameter_count = parameters.len();
-    if parameter_count == 0
-        || parameter_covariance.len() != parameter_count * parameter_count
-        || !relative_step.is_finite()
-        || relative_step <= 0.0
-        || parameters
-            .iter()
-            .chain(parameter_covariance)
-            .any(|value| !value.is_finite())
+    let detail = if parameter_count == 0 {
+        Some("parameters is empty".to_owned())
+    } else if parameter_covariance.len() != parameter_count * parameter_count {
+        Some(format!(
+            "parameter_covariance has {} values, expected {parameter_count} x {parameter_count}",
+            parameter_covariance.len()
+        ))
+    } else if !relative_step.is_finite() || relative_step <= 0.0 {
+        Some(format!(
+            "relative_step = {relative_step} must be positive and finite"
+        ))
+    } else if parameters
+        .iter()
+        .chain(parameter_covariance)
+        .any(|value| !value.is_finite())
     {
-        return Err(FitError::InvalidInput(
-            "invalid model Jacobian parameters, covariance, or step".to_owned(),
-        ));
+        Some("parameters and parameter_covariance must be finite".to_owned())
+    } else {
+        None
+    };
+    if let Some(detail) = detail {
+        return Err(FitError::InvalidInput(format!(
+            "invalid model Jacobian parameters, covariance, or step: {detail}"
+        )));
     }
     positive_semidefinite_factor(parameter_covariance, parameter_count)?;
     let nominal = evaluate(parameters)?;
@@ -457,9 +507,36 @@ where
 
 /// Evaluate and propagate local linear parameter uncertainty for a Rust model.
 ///
-/// `state_variance` contains any independently computed state-variable
-/// contribution for each output. Pass zeros when only parameter uncertainty
-/// is required.
+/// `parameter_covariance` is the row-major `n x n` covariance of
+/// `parameters`, for example [`EosFitResult::covariance`]. `evaluate` returns
+/// the outputs for a parameter vector; its Jacobian is taken by centered
+/// differences with the step `relative_step * max(|parameter|, sigma, 1)`
+/// (`1e-5` is a suitable value). `state_variance` contains any independently
+/// computed state-variable contribution for each output, in squared output
+/// units, one per output. Pass zeros when only parameter uncertainty is
+/// required. The result holds variances (1 sigma squared), and the full
+/// output covariance when `full_covariance` is set.
+///
+/// ```
+/// use peritheos::fit::{propagate_model_uncertainty, FitError};
+/// use peritheos::{isothermal::BM3, IsothermalEos};
+///
+/// // K0 = 160 +/- 2 GPa and K0' = 4.0 +/- 0.2 with correlation -0.9.
+/// let parameters = [160.0, 4.0];
+/// let covariance = [4.0, -0.36, -0.36, 0.04];
+/// let propagated = propagate_model_uncertainty(
+///     &parameters,
+///     &covariance,
+///     &[0.0], // one output, no state-variable contribution
+///     1.0e-5,
+///     false,
+///     |p| Ok(vec![BM3::new(74.7, p[0], p[1])?.pressure(65.0)?]),
+/// )?;
+/// let pressure = propagated.model.nominal[0];
+/// let sigma = propagated.propagation.variance[0].sqrt();
+/// assert!(pressure > 0.0 && sigma > 0.0 && sigma < pressure);
+/// # Ok::<(), FitError>(())
+/// ```
 ///
 /// # Errors
 ///
@@ -492,7 +569,89 @@ where
     Ok(ModelLinearPropagation { model, propagation })
 }
 
+/// Reject inconsistent Monte Carlo inputs, naming the offending argument.
+fn validate_monte_carlo_inputs(
+    parameter_means: &[f64],
+    parameter_covariance: &[f64],
+    state_means: &[f64],
+    state_sigmas: &[f64],
+    options: MonteCarloOptions,
+) -> Result<(), FitError> {
+    let parameter_count = parameter_means.len();
+    let detail = if parameter_count == 0 {
+        Some("parameter_means is empty".to_owned())
+    } else if parameter_covariance.len() != parameter_count * parameter_count {
+        Some(format!(
+            "parameter_covariance has {} values, expected {parameter_count} x {parameter_count}",
+            parameter_covariance.len()
+        ))
+    } else if state_means.len() != state_sigmas.len() {
+        Some(format!(
+            "state_means has {} values and state_sigmas {}",
+            state_means.len(),
+            state_sigmas.len()
+        ))
+    } else if options.sample_count < 2 {
+        Some(format!(
+            "sample_count = {} must be at least 2",
+            options.sample_count
+        ))
+    } else if options.max_attempts < options.sample_count {
+        Some(format!(
+            "max_attempts = {} is smaller than sample_count = {}",
+            options.max_attempts, options.sample_count
+        ))
+    } else if !options.confidence.is_finite() || !(0.0..1.0).contains(&options.confidence) {
+        Some(format!(
+            "confidence = {} must lie in [0, 1)",
+            options.confidence
+        ))
+    } else if parameter_means
+        .iter()
+        .chain(parameter_covariance)
+        .chain(state_means)
+        .chain(state_sigmas)
+        .any(|value| !value.is_finite())
+    {
+        Some("means, covariance and state sigmas must be finite".to_owned())
+    } else {
+        state_sigmas
+            .iter()
+            .position(|value| *value <= 0.0)
+            .map(|index| {
+                format!(
+                    "state_sigmas[{index}] = {} must be positive",
+                    state_sigmas[index]
+                )
+            })
+    };
+    match detail {
+        Some(detail) => Err(FitError::InvalidInput(format!(
+            "invalid Monte Carlo parameters, states, or options: {detail}"
+        ))),
+        None => Ok(()),
+    }
+}
+
 /// Sample parameters and independent states, evaluate a model, and summarize accepted outputs.
+///
+/// ```
+/// use peritheos::fit::{monte_carlo_model_uncertainty, FitError, MonteCarloOptions};
+/// use peritheos::{isothermal::BM3, IsothermalEos};
+///
+/// let result = monte_carlo_model_uncertainty(
+///     &[160.0, 4.0],               // K0 (GPa), K0'
+///     &[4.0, -0.36, -0.36, 0.04],  // their row-major covariance
+///     &[65.0],                     // an uncertain volume ...
+///     &[0.05],                     // ... and its standard deviation
+///     MonteCarloOptions { sample_count: 2_000, seed: 7, ..Default::default() },
+///     |p, state| Ok(vec![BM3::new(74.7, p[0], p[1])?.pressure(state[0])?]),
+/// )?;
+/// assert!(result.summary.lower[0] < result.nominal[0]);
+/// assert!(result.nominal[0] < result.summary.upper[0]); // 95 % interval
+/// assert_eq!(result.rejected_fraction, 0.0);
+/// # Ok::<(), FitError>(())
+/// ```
 ///
 /// Parameter samples use a multivariate normal distribution with the supplied
 /// positive-semidefinite covariance. State samples are independent normals;
@@ -517,25 +676,13 @@ where
     F: Fn(&[f64], &[f64]) -> Result<Vec<f64>, FitError>,
 {
     let parameter_count = parameter_means.len();
-    if parameter_count == 0
-        || parameter_covariance.len() != parameter_count * parameter_count
-        || state_means.len() != state_sigmas.len()
-        || options.sample_count < 2
-        || options.max_attempts < options.sample_count
-        || !options.confidence.is_finite()
-        || !(0.0..1.0).contains(&options.confidence)
-        || parameter_means
-            .iter()
-            .chain(parameter_covariance)
-            .chain(state_means)
-            .chain(state_sigmas)
-            .any(|value| !value.is_finite())
-        || state_sigmas.iter().any(|value| *value <= 0.0)
-    {
-        return Err(FitError::InvalidInput(
-            "invalid Monte Carlo parameters, states, or options".to_owned(),
-        ));
-    }
+    validate_monte_carlo_inputs(
+        parameter_means,
+        parameter_covariance,
+        state_means,
+        state_sigmas,
+        options,
+    )?;
     let factor = positive_semidefinite_factor(parameter_covariance, parameter_count)?;
     let nominal = evaluate(parameter_means, state_means)?;
     if nominal.is_empty() || nominal.iter().any(|value| !value.is_finite()) {
@@ -668,9 +815,14 @@ pub fn propagate_linear_uncertainty(
         || parameter_covariance.len() != parameter_count * parameter_count
         || state_variance.len() != output_count
     {
-        return Err(FitError::InvalidInput(
-            "invalid dimensions for linear uncertainty propagation".to_owned(),
-        ));
+        return Err(FitError::InvalidInput(format!(
+            "invalid dimensions for linear uncertainty propagation: {output_count} outputs and {parameter_count} parameters need a Jacobian of {} values, a covariance of {} and a state variance of {output_count}; got {}, {} and {}",
+            output_count * parameter_count,
+            parameter_count * parameter_count,
+            jacobian.len(),
+            parameter_covariance.len(),
+            state_variance.len()
+        )));
     }
     if jacobian
         .iter()
@@ -1319,9 +1471,12 @@ fn validate_problem(
     options: SolverOptions,
 ) -> Result<(), FitError> {
     if initial.is_empty() || lower.len() != initial.len() || upper.len() != initial.len() {
-        return Err(FitError::InvalidInput(
-            "initial values and bounds must have the same non-zero length".to_owned(),
-        ));
+        return Err(FitError::InvalidInput(format!(
+            "initial values and bounds must have the same non-zero length: initial has {}, lower {}, upper {}",
+            initial.len(),
+            lower.len(),
+            upper.len()
+        )));
     }
     for index in 0..initial.len() {
         if !initial[index].is_finite()
@@ -1332,7 +1487,8 @@ fn validate_problem(
             || initial[index] > upper[index]
         {
             return Err(FitError::InvalidInput(format!(
-                "invalid initial value or bounds at parameter {index}"
+                "invalid initial value or bounds at parameter {index}: initial {} must be finite and lie within [{}, {}], with lower < upper",
+                initial[index], lower[index], upper[index]
             )));
         }
     }

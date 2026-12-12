@@ -1,4 +1,26 @@
 //! Executable pressure calibrations and pressure-scale conversion.
+//!
+//! The bundled room-temperature ruby R1 fluorescence and diamond Raman-edge
+//! scales give pressure in `GPa` from a wavelength in nm or a wavenumber in
+//! `cm^-1`. A pressure is moved between two scales of the same sensor through
+//! the measured ratio it implies, not through a correction polynomial.
+//!
+//! ```
+//! use peritheos::{recalculate_ruby_pressure, ruby_calibration, RUBY_CALIBRATIONS};
+//!
+//! let mao = ruby_calibration("ruby_mao_1986").expect("bundled scale");
+//! let shen = ruby_calibration("ruby_shen_2020").expect("bundled scale");
+//! assert!(ruby_calibration("unknown").is_none());
+//! assert!(RUBY_CALIBRATIONS.iter().any(|scale| scale.identifier == "ruby_shen_2020"));
+//!
+//! let pressure = shen.pressure_from_wavelength(700.0)?; // GPa
+//! assert!((shen.wavelength_from_pressure(pressure)? - 700.0).abs() < 1.0e-9);
+//!
+//! // 50 GPa reported on the Mao (1986) scale, restated on Ruby2020.
+//! let restated = recalculate_ruby_pressure(50.0, mao, shen)?;
+//! assert!(restated > 50.0);
+//! # Ok::<(), peritheos::EosError>(())
+//! ```
 
 use crate::{validation, EosError, EosResult};
 
@@ -6,20 +28,43 @@ use crate::{validation, EosError, EosResult};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RubyCalibrationModel {
     /// `P = (A/B) * (ratio^B - 1)`.
-    PowerLaw { a_gpa: f64, b: f64 },
+    PowerLaw {
+        /// Coefficient `A` in `GPa`.
+        a_gpa: f64,
+        /// Dimensionless exponent `B`.
+        b: f64,
+    },
     /// `P = A*x*(1+m*x)`, where `x = ratio - 1`.
-    QuadraticShift { a_gpa: f64, m: f64 },
-    /// Holzapfel's modified Freund-Ingalls form.
-    HolzapfelFreundIngalls { a_gpa: f64, b: f64, c: f64 },
+    QuadraticShift {
+        /// Coefficient `A` in `GPa`.
+        a_gpa: f64,
+        /// Dimensionless quadratic coefficient `m`.
+        m: f64,
+    },
+    /// Holzapfel's modified Freund-Ingalls form,
+    /// `P = A/(B+C) * (exp(((B+C)/C) * (1 - ratio^-C)) - 1)`.
+    HolzapfelFreundIngalls {
+        /// Coefficient `A` in `GPa`.
+        a_gpa: f64,
+        /// Dimensionless coefficient `B`.
+        b: f64,
+        /// Dimensionless coefficient `C`.
+        c: f64,
+    },
 }
 
 /// A published room-temperature ruby R1 fluorescence pressure scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RubyFluorescenceCalibration {
+    /// Stable calibration identifier accepted by [`ruby_calibration`].
     pub identifier: &'static str,
+    /// Human-readable citation label.
     pub label: &'static str,
+    /// DOI of the publication defining the scale.
     pub doi: &'static str,
+    /// Ambient-pressure R1 wavelength `lambda0` of the scale, in nm.
     pub reference_wavelength_nm: f64,
+    /// Functional form and coefficients.
     pub model: RubyCalibrationModel,
 }
 
@@ -203,7 +248,8 @@ pub fn ruby_calibration(identifier: &str) -> Option<RubyFluorescenceCalibration>
         .find(|calibration| calibration.identifier == identifier)
 }
 
-/// Convert ruby-derived pressure between scales through the corrected R1 ratio.
+/// Convert ruby-derived pressure in `GPa` between scales through the corrected
+/// R1 ratio `lambda/lambda0` that the source scale implies.
 ///
 /// # Errors
 ///
@@ -221,18 +267,33 @@ pub fn recalculate_ruby_pressure(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DiamondRamanCalibrationModel {
     /// `P = A*x + B*x^2`, where `x = omega/omega0 - 1`.
-    NormalizedQuadratic { a_gpa: f64, b_gpa: f64 },
-    /// `P = K0*x*(1 + 0.5*(K0' - 1)*x)`.
-    AkahamaQuadratic { k0_gpa: f64, k0_prime: f64 },
+    NormalizedQuadratic {
+        /// Linear coefficient `A` in `GPa`.
+        a_gpa: f64,
+        /// Quadratic coefficient `B` in `GPa`.
+        b_gpa: f64,
+    },
+    /// `P = K0*x*(1 + 0.5*(K0' - 1)*x)`, where `x = omega/omega0 - 1`.
+    AkahamaQuadratic {
+        /// Coefficient `K0` in `GPa`.
+        k0_gpa: f64,
+        /// Dimensionless coefficient `K0'`.
+        k0_prime: f64,
+    },
 }
 
 /// A published room-temperature diamond-anvil Raman-edge pressure scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DiamondRamanCalibration {
+    /// Stable calibration identifier accepted by [`diamond_raman_calibration`].
     pub identifier: &'static str,
+    /// Human-readable citation label.
     pub label: &'static str,
+    /// DOI of the publication defining the scale.
     pub doi: &'static str,
+    /// Ambient-pressure edge wavenumber `omega0` of the scale, in `cm^-1`.
     pub reference_wavenumber_cm1: f64,
+    /// Functional form and coefficients.
     pub model: DiamondRamanCalibrationModel,
 }
 
@@ -343,7 +404,8 @@ pub fn diamond_raman_calibration(identifier: &str) -> Option<DiamondRamanCalibra
         .find(|calibration| calibration.identifier == identifier)
 }
 
-/// Convert diamond-edge pressure between scales through `omega/omega0`.
+/// Convert diamond-edge pressure in `GPa` between scales through the ratio
+/// `omega/omega0` that the source scale implies.
 ///
 /// # Errors
 ///
