@@ -111,7 +111,7 @@ def _range_query(value: RangeQuery | None, field: str) -> tuple[float, float] | 
 
 #: Lower temperature bound the reader gives a record that states none (any
 #: positive temperature).
-_OPEN_TEMPERATURE_FLOOR = float(np.nextafter(0.0, 1.0))
+_OPEN_TEMPERATURE_FLOOR = math.ulp(0.0)
 
 
 def _calibration_range(

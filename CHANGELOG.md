@@ -549,6 +549,10 @@ All notable changes to Peritheos are documented here. The project follows
   demonstrates. On the datasets page the FeS example no longer replaces the
   coesite `dataset` that the column-access examples use. The API reference and
   Dioptas page no longer repeat stale catalog counts.
+- `import peritheos` and record overviews work under
+  `np.seterr(all="raise")`. The open lower temperature bound was made with
+  `np.nextafter(0.0, 1.0)`, which raises an underflow there; it is now
+  `math.ulp(0.0)`, the same value.
 - The Monte Carlo summary averages deviations from the first sample, so an
   output whose samples are all equal (nothing sampled) has a standard error,
   covariance and interval width of exactly zero. The rounded mean of the

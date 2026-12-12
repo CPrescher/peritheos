@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 from collections import Counter
 
 import numpy as np
@@ -444,3 +446,26 @@ def test_fork_during_a_catalog_build_leaves_the_child_a_usable_catalog():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout == "child 0 True\n", result.stdout
+
+
+def test_catalog_loads_with_floating_point_exceptions_enabled():
+    # A record without a temperature bound gets the smallest positive float as
+    # its lower bound. np.nextafter(0.0, 1.0) produced it and raised
+    # FloatingPointError on import under np.seterr(under="raise").
+    script = (
+        "import math, numpy as np\n"
+        "np.seterr(all='raise')\n"
+        "from peritheos import get_eos_record, search_eos_records\n"
+        "record = get_eos_record('akimotoite_karki_2002_static_bm4_1')\n"
+        "assert record.validity.temperature_k[0] == math.ulp(0.0)\n"
+        "assert record.overview()['ranges']['validity']['temperature_k'] is None\n"
+        "assert search_eos_records(temperature_k=300.0)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
