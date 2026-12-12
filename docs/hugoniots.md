@@ -117,7 +117,15 @@ Only the compressive branch is admitted: $0<V\leq V_0$ and $1-s\mu>0$.
 initial state and must be supplied independently.
 
 ```python
+import numpy as np
+
 from peritheos.fitting import fit_linear_us_up
+
+# Synthetic shock observations of a fictional material.
+up = np.array([0.5, 1.0, 1.5, 2.0, 2.5])  # km/s
+Us = np.array([4.42, 5.21, 5.94, 6.73, 7.49])  # km/s
+sigma_Us = np.full(up.shape, 0.03)
+sigma_up = np.full(up.shape, 0.01)
 
 fit = fit_linear_us_up(
     particle_velocity=up,  # km/s

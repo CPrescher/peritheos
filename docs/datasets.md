@@ -213,9 +213,9 @@ from peritheos import Dataset, get_material_document
 document = get_material_document("fes_vi")
 identifier = "fes_morard_2026_author_literature_cold_pv"
 metadata = next(d for d in document["datasets"] if d["identifier"] == identifier)
-dataset = Dataset.from_mapping(metadata)
-pv = dataset.as_pressure_volume()
-print(len(dataset), pv.pressure_unit, pv.volume_unit)  # 21 GPa cm^3/mol
+fes_table = Dataset.from_mapping(metadata)
+fes_pv = fes_table.as_pressure_volume()
+print(len(fes_table), fes_pv.pressure_unit, fes_pv.volume_unit)  # 21 GPa cm^3/mol
 ```
 
 The author datasets preserve cm³/mol, assigned fit errors and original input

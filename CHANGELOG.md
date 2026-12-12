@@ -522,6 +522,12 @@ All notable changes to Peritheos are documented here. The project follows
 - `resolve_dataset_observations()` without the optional datasets says that
   the reviewed observation views come with `peritheos[datasets]` instead of
   only `Unresolved observation view: undeclared_evidence_kind`.
+- Documentation examples that did not run as printed: the fitting, uncertainty,
+  thermoelastic-property, DAC and Hugoniot pages now define their data, and the
+  range-check example of the pressure-standards page catches the error it
+  demonstrates. On the datasets page the FeS example no longer replaces the
+  coesite `dataset` that the column-access examples use. The API reference and
+  Dioptas page no longer repeat stale catalog counts.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0
@@ -598,6 +604,12 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Added
 
+- A "How do I ...?" documentation page with complete, runnable answers for the
+  first tasks: find a material, list and read records, P(V), V(P), thermal
+  pressure, bulk modulus, comparing records, range checks, export, a
+  hand-written EOSMAT file, P-V and P-V-T fits, uncertainties and the command
+  line. The Python examples of the README and the main user pages are now
+  executed by the test suite.
 - `python -m peritheos --version`.
 - Docstrings for `EOSRecord` and its calculation methods state the units, the
   default temperature, what `check_validity` does and how `eos` and

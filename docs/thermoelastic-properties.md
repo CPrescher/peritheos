@@ -14,6 +14,23 @@ K_T=-V\left(\frac{\partial P}{\partial V}\right)_T,
 \kappa_T=\frac{1}{K_T}.
 \]
 
+The examples on this page use this fictional thermal EOS. Volumes are molar,
+in J bar^-1 mol^-1:
+
+```python
+from peritheos.eos.rt import BM3
+from peritheos.eos.thermal import MieGruneisenDebye
+
+eos = MieGruneisenDebye(
+    BM3(V0=1.0, K0=160.0, K0_prime=4.0), Tr=300.0, theta0=800.0, gamma0=1.5, q=1.0, n=2
+)
+V, T = 0.9, 1800.0
+```
+
+For a catalog record, `record.eos` is such an object and
+`record.volume_scale` converts a conventional-cell volume to its working unit:
+`record.eos.bulk_modulus(volume * record.volume_scale, T)`.
+
 ```python
 kt = eos.bulk_modulus(V, T)  # GPa
 kappa = eos.isothermal_compressibility(V, T)  # GPa^-1

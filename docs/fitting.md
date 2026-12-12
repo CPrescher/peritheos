@@ -89,6 +89,23 @@ model. They are not absolute tests that an EOS is physically adequate.
 
 ## Isothermal fitting
 
+The examples on this page run in order. They start from this synthetic P-V
+table of a fictional material; replace the arrays with your measurements.
+For an isothermal EOS any consistent volume unit works, and the fitted `V0`
+has that unit.
+
+```python
+import numpy as np
+
+volumes = np.array([10.0, 9.8, 9.6, 9.4, 9.2, 9.0, 8.8, 8.6])
+pressures = np.array([0.02, 2.61, 5.60, 8.80, 12.51, 16.49, 21.09, 26.07])  # GPa
+pressure_uncertainties = np.full(volumes.shape, 0.05)  # GPa
+volume_uncertainties = np.full(volumes.shape, 0.002)
+```
+
+Every constructor parameter of the model is named once, in `initial` (fitted)
+or in `fixed` (held constant); the first argument is the EOS class itself.
+
 ```python
 from peritheos.eos.rt import BM3
 from peritheos.fitting import fit_rt_eos
@@ -155,7 +172,7 @@ from peritheos.diagnostics import birch_murnaghan_finite_strain_diagnostic
 diagnostic = birch_murnaghan_finite_strain_diagnostic(
     volumes,
     pressures,
-    reference_volume=V0,
+    reference_volume=result.parameters["V0"],
 )
 f = diagnostic.strain
 F = diagnostic.normalized_stress
@@ -182,9 +199,20 @@ observation. It implements the third-order Eulerian relations commonly used in
 ultrasonic and Brillouin studies:
 
 ```python
+from peritheos import EulerianFiniteStrainAcoustic
 from peritheos.fitting import fit_acoustic_finite_strain
 
-result = fit_acoustic_finite_strain(
+# Synthetic density-velocity observations of a fictional material.
+reference_density_g_cm3 = 4.10
+density_g_cm3 = np.linspace(4.10, 4.90, 9)
+vp_km_s, vs_km_s = EulerianFiniteStrainAcoustic(
+    reference_density_g_cm3, 250.0, 4.1, 175.0, 1.8
+).velocities(density_g_cm3)
+density_errors = np.full(density_g_cm3.shape, 0.005)
+vp_errors = np.full(density_g_cm3.shape, 0.02)
+vs_errors = np.full(density_g_cm3.shape, 0.02)
+
+acoustic_fit = fit_acoustic_finite_strain(
     density=density_g_cm3,
     compressional_velocity=vp_km_s,
     shear_velocity=vs_km_s,
@@ -257,6 +285,7 @@ The fit covariance can be propagated into subsequent EOS calculations without
 supplying the parameter errors again:
 
 ```python
+new_volumes = np.linspace(8.6, 10.0, 15)
 eos_uncertainty = result.eos_uncertainty()
 pressure_prediction = eos_uncertainty.pressure(new_volumes)
 print(pressure_prediction.standard_error)
@@ -287,6 +316,7 @@ J/bar/mol before fitting. The chosen molar entity determines `n`:
 ```python
 from peritheos.units import cell_volume_to_molar_volume
 
+V_cell_a3 = np.array([22.0, 21.0, 20.0, 19.0])  # measured cell volumes in Å³
 # A whole two-atom hcp cell is the molar entity in this example.
 V_cells = cell_volume_to_molar_volume(V_cell_a3, formula_units_per_cell=1)
 V0_cells = cell_volume_to_molar_volume(22.81, formula_units_per_cell=1)
@@ -301,6 +331,27 @@ internal basis automatically. The normalization inside the thermal model,
 rather than the public input unit, determines the appropriate atom count.
 See [atom count and molar-volume basis](units.md#atom-count-and-molar-volume-basis)
 and the [Miozzi whole-cell fit experiment](literature-reproductions/miozzi-2020-iron.md#whole-hcp-cell-refit-with-peritheos-2026-10-03).
+
+The thermal examples use this synthetic P-V-T table of a fictional material,
+with molar volumes in J/bar/mol and two atoms per formula unit:
+
+```python
+from peritheos.eos.thermal import MieGruneisenEinstein
+
+reference_eos = BM3(V0=10.0, K0=120.0, K0_prime=4.2)
+volumes = np.tile(np.linspace(8.6, 10.0, 6), 4)
+temperatures = np.repeat([300.0, 900.0, 1500.0, 2100.0], 6)
+scatter = 0.02 * np.cos(np.arange(volumes.size))  # stands in for measurement noise
+pressures = (
+    MieGruneisenEinstein(reference_eos, 300.0, 800.0, 1.6, 1.2, 2.0).pressure(
+        volumes, temperatures
+    )
+    + scatter
+)
+pressure_uncertainties = np.full(volumes.shape, 0.02)  # GPa
+volume_uncertainties = np.full(volumes.shape, 0.002)  # J/bar/mol
+temperature_uncertainties = np.full(volumes.shape, 20.0)  # K
+```
 
 The reference EOS is deliberately held fixed so the thermal and reference
 isotherm regressions remain inspectable:
@@ -449,7 +500,8 @@ measurement errors. It does not merely evaluate the EOS at the measured
 volume and temperature and pretend those coordinates are exact. Parameter
 bounds continue to apply.
 
-The fitted observation coordinates and corrections are available as:
+The fitted observation coordinates and corrections are available as
+(`None` for a coordinate that had no uncertainty):
 
 ```python
 result.adjusted_volume

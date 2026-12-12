@@ -73,8 +73,9 @@ volume is omitted and its remaining coefficients are not reproducible from the
 printed data under the documented equations.
 Peritheos-native records add aragonite, B2-KCl, RbCl-B2, diamond, MgO, CaSiO3,
 stishovite, akimotoite, Phase Egg, and Rh2O3(II)-type alumina models. Together
-with two explicitly derived Dewaele-anchored diamond compositions, these bring
-the distributed catalog to 232 material documents and 663 EOS records. Native records
+with two explicitly derived Dewaele-anchored diamond compositions, these are
+part of the distributed catalog, whose records the
+[reconstruction report index](reconstruction-reports/index.md) counts. Native records
 carry primary-publication provenance rather than fabricated Dioptas migration
 sources.
 
@@ -105,9 +106,9 @@ For `MieGruneisenDebye`, an absent `debye_temperature_law` means
 new or edited records so the scientific choice is visible without consulting
 the schema default.
 
-Migration is not scientific validation. The current audit covers all 663
-bundled records: 645 are `primary_source_validated`, fourteen qualified
-`not_reproduced` records require explicit selection, and four are `deferred`.
+Migration is not scientific validation. The current audit covers every
+bundled record: most are `primary_source_validated`, qualified
+`not_reproduced` records require explicit selection, and a few are `deferred`.
 Deferred records remain source evidence for interchange and are excluded from
 normal executable loading. See the [coverage overview](catalog-coverage.md)
 and [validation definitions](catalog.md#eos-record-categories).

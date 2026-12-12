@@ -84,7 +84,8 @@ save_eosmat("my_material.eosmat", document)
 The creator checks that the selected model can be constructed. It does not fit
 observations or establish scientific validation. New records remain diagnostic
 and unreviewed, even when you supply a citation. To deliberately use your own
-unaudited parameters:
+unaudited parameters, read the file into a dictionary with `load_eosmat()` and
+pass that dictionary, not the path, to `Material.from_eosmat()`:
 
 ```python
 from peritheos import Material, load_eosmat
@@ -169,7 +170,9 @@ An explicitly supported finite-pressure BM2 law uses `BM2Reference` with V0,
 K0 and P0. V0 and K0 are values at P0; retain the source's actual reference
 notation in its provenance. Do not put high-pressure reference values in an
 ordinary `BM2` record. A complete, unaudited demonstration is
-[bm2-reference.eosmat](examples/bm2-reference.eosmat):
+[bm2-reference.eosmat](examples/bm2-reference.eosmat); the example files on
+this page are in the documentation, not in the installed package, so download
+the file next to your script first:
 
 ```python
 from peritheos import Material, load_eosmat

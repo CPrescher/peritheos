@@ -38,7 +38,9 @@ prediction = record.pressure_with_uncertainty(
 
 Here volume is in angstrom cubed per conventional unit cell, pressure is in
 GPa, and temperature is in K. The returned object came directly from the
-bundled `.eosmat` document.
+bundled `.eosmat` document. The same record gives the bulk modulus and other
+properties through its equation object; see
+[How do I ...?](how-to.md#calculate-the-bulk-modulus-and-other-properties).
 
 To choose a record, print the material overview. Lookup also accepts a name,
 alias or unambiguous formula (`get_material("periclase")`, `get_material("Au")`):
@@ -169,6 +171,7 @@ in the [thermal API reference](api.md#thermal-equations-of-state).
 
 | Goal | Detailed documentation |
 |---|---|
+| Find a short, complete recipe for a common task | [How do I ...?](how-to.md) |
 | Compare EOS families and choose a model | [EOS models](models.md) |
 | Inspect the exact implemented formulas | [Equation reference](equation-reference.md) |
 | Fit isothermal, thermal, or joint P-V-T data | [Fitting P-V and P-V-T data](fitting.md) |

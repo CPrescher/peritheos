@@ -1,5 +1,9 @@
 # API reference
 
+This page is a compact reference. For complete, runnable answers to common
+tasks (find a material, P(V) and V(P), bulk modulus, fitting, uncertainty, your
+own file), start with [How do I ...?](how-to.md).
+
 ## Errors
 
 All deliberate Python errors derive from `PeritheosError`; domain classes such
@@ -185,7 +189,9 @@ python -m peritheos show mgo mgo_speziale_2001_bm3_2 --json  # EOSRecord.overvie
 
 `show` resolves the material like `get_material` and the record exactly, with
 suggestions on a miss; a record identifier alone is also accepted.
-`--include-audit` adds the pressure scale. Output redirected to a file or pipe
+`--include-audit` adds the pressure scale. `show` and `list` read the bundled
+catalog only, not your own files; `python -m peritheos --version` prints the
+installed version. Output redirected to a file or pipe
 is UTF-8 on every platform unless `PYTHONIOENCODING` names another encoding.
 
 `HugoniotRecord` specializes `EOSRecord` with mandatory loading-path,
@@ -407,9 +413,9 @@ from peritheos import (
 )
 ```
 
-Seven published ruby R1 calibrations and two diamond-anvil Raman-edge
-calibrations are bundled with their equations, coefficients, provenance, and
-validity metadata. Ruby supports wavelength, wavelength shift, and normalized
+Published ruby R1 calibrations and diamond-anvil Raman-edge calibrations
+(`list_ruby_pressure_calibrations()`, `list_diamond_raman_calibrations()`) are
+bundled with their equations, coefficients, provenance, and validity metadata. Ruby supports wavelength, wavelength shift, and normalized
 wavelength ratio; diamond Raman supports wavenumber and normalized wavenumber
 ratio. Both provide analytical inversion and scale-to-scale conversion. The
 explicit cross-calibration edge
@@ -437,13 +443,11 @@ coverage.
 Transferred Dioptas records have completed a primary-source classification,
 and native primary-sourced records include aragonite, KCl, RbCl, diamond, MgO,
 CaSiO3, stishovite, akimotoite, Phase Egg, and Rh2O3(II)-type alumina.
-The library contains 663 source records in 232 material documents. Of these,
-645 are `primary_source_validated`; fourteen qualified, nondefault
-`not_reproduced` implementations require explicit selection. The executable
-catalog contains 659 records across 228 materials. Four `deferred` records
-preserve the Campbell fcc-Fe/FeO, Morard FeS and held wadsleyite findings and are excluded from
-executable discovery. This status
-records source validation, not numerical refit parity; see
+Most source records are `primary_source_validated`; qualified, nondefault
+`not_reproduced` implementations require explicit selection, and `deferred`
+records preserve a source finding but are excluded from executable discovery.
+The [reconstruction report index](reconstruction-reports/index.md) counts the
+records. This status records source validation, not numerical refit parity; see
 [Validation](validation.md) for reproduction results and scientific limitations.
 
 `Material.from_eosmat()` constructs validated records and refuses deferred ones
@@ -534,7 +538,13 @@ manual `Material.from_eosmat()` step. Each `EOSRecord` provides:
 - `pressure_with_uncertainty(...)` and `volume_with_uncertainty(...)`;
 - `within_calibration_range(volume, temperature=None)` (preferred) and the
   compatibility alias `within_validity(...)`;
-- `reference`, `validity`, `parameter_provenance`, `notes`, and volume metadata.
+- `thermal_pressure_increment(volume, temperature)` in GPa for a thermal record;
+- `reference`, `validity`, `parameter_provenance`, `notes`, and volume metadata;
+- `eos`, the underlying equation object, and `volume_scale`, which converts a
+  public cell volume to that object's working volume unit. A property the
+  record does not wrap is evaluated as
+  `record.eos.bulk_modulus(volume * record.volume_scale, temperature)` (no
+  temperature argument for an isothermal record).
 
 See [Pressure standards](pressure-standards.md) for the subset and workflows
 commonly used for pressure calibration.
@@ -792,6 +802,10 @@ finite-strain guide](fitting.md#acoustic-finite-strain-fitting).
 
 All fitting APIs reject `bounds` entries that name unknown or fixed parameters.
 Each supplied bound must apply to a free parameter; unused bounds are errors.
+The first argument of `fit_rt_eos()`, `fit_thermal_eos()` and `fit_joint_eos()`
+is the EOS class, and every constructor parameter appears once, in `initial`
+or in `fixed`; a missing or misspelled name raises `ConfigurationError` listing
+the model's parameters before any evaluation.
 
 `FitResult` contains the fitted `model`, parameter and uncertainty mappings,
 covariance and correlation matrices, raw and weighted residuals, chi-square,
