@@ -481,3 +481,20 @@ def test_derived_hugoniot_start_outside_bounds_says_it_was_derived(bounds, expec
     with pytest.raises(FitValidationError, match=expected) as caught:
         fit_linear_us_up(particle, shock, V0=10.0, rho0=5.0, bounds=bounds)
     assert "derived from a straight-line fit to the data" in str(caught.value)
+
+
+def test_command_line_file_hint_is_only_for_an_unknown_path(
+    tmp_path, capsys, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mgo").write_text("not a material", encoding="utf-8")
+
+    assert main(["show", "mgo", "nosuchrec"]) == 2
+    message = capsys.readouterr().err
+    assert "not files" not in message
+    assert "nosuchrec" in message
+
+    assert main(["show", "subdir/mine.json"]) == 2
+    assert "bundled materials, not files" in capsys.readouterr().err
+    assert main(["show", "mine.EOSMAT"]) == 2
+    assert "bundled materials, not files" in capsys.readouterr().err

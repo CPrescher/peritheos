@@ -103,6 +103,26 @@ def _list(args: argparse.Namespace) -> str:
     )
 
 
+def _looks_like_a_file(argument: str) -> bool:
+    """Return whether ``show`` was given a file path instead of a material."""
+    from peritheos.catalog import get_eos_record, get_material
+    from peritheos.errors import MaterialLookupError
+
+    separators = {"/", os.sep, os.altsep} - {None}
+    if not (
+        argument.lower().endswith(".eosmat")
+        or any(separator in argument for separator in separators)
+    ):
+        return False
+    for lookup in (get_material, get_eos_record):
+        try:
+            lookup(argument)
+        except (MaterialLookupError, KeyError, ValueError):
+            continue
+        return False
+    return True
+
+
 def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     try:
         text = _show(args) if args.command == "show" else _list(args)
@@ -116,9 +136,7 @@ def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) 
             "print(material.summary()) lists them.",
             f"`{parser.prog} show MATERIAL` lists them.",
         )
-        if args.command == "show" and (
-            args.material.endswith(".eosmat") or Path(args.material).is_file()
-        ):
+        if args.command == "show" and _looks_like_a_file(args.material):
             message = (
                 f"show displays bundled materials, not files; got "
                 f"{args.material!r}. Check a file with `{parser.prog} validate "
