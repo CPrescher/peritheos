@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -107,7 +109,25 @@ def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) 
     return 0
 
 
+def _utf8_output() -> None:
+    """Write redirected output as UTF-8 instead of failing on a formula or unit.
+
+    A Windows console takes Unicode, but a pipe or file there uses the ANSI
+    code page by default, which cannot encode every character of the catalog.
+    An encoding chosen with ``PYTHONIOENCODING`` is kept.
+    """
+    if os.environ.get("PYTHONIOENCODING"):
+        return
+    for stream in (sys.stdout, sys.stderr):
+        encoding = getattr(stream, "encoding", None)
+        reconfigure = getattr(stream, "reconfigure", None)
+        if encoding and reconfigure and codecs.lookup(encoding).name != "utf-8":
+            if not stream.isatty():
+                reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _utf8_output()
     parser = argparse.ArgumentParser(prog="python -m peritheos", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser(

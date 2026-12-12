@@ -193,7 +193,7 @@ class FitResult:
             self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
         )
         if path is not None:
-            Path(path).write_text(serialized + "\n", encoding="utf-8")
+            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
         return serialized
 
 
@@ -316,7 +316,7 @@ class HugoniotFitResult:
             self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
         )
         if path is not None:
-            Path(path).write_text(serialized + "\n", encoding="utf-8")
+            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
         return serialized
 
 
@@ -436,7 +436,7 @@ class AcousticFitResult:
             self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
         )
         if path is not None:
-            Path(path).write_text(serialized + "\n", encoding="utf-8")
+            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
         return serialized
 
 
