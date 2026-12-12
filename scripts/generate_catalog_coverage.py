@@ -293,7 +293,7 @@ def main() -> int:
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != expected:
                 raise SystemExit(
-                    f"{path.relative_to(ROOT)} is stale; regenerate catalog coverage"
+                    f"{path.relative_to(ROOT).as_posix()} is stale; regenerate catalog coverage"
                 )
         else:
             path.write_bytes(expected.encode("utf-8"))

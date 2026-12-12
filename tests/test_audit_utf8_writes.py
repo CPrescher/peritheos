@@ -146,6 +146,11 @@ def test_diagnostic_write_then_check_uses_utf8(
 
 # Module-level ``X.open(...)`` that is not a text file: images, archives, PDFs.
 _NOT_TEXT_FILES = {"Image", "fitz", "os", "pdfplumber", "tarfile", "webbrowser"}
+# ``X.open(path, mode)`` like the builtin; the compressed ones are binary
+# unless the mode says "t".
+_OPEN_LIKE_BUILTIN = {"io", "codecs"}
+_COMPRESSED = {"gzip", "bz2", "lzma"}
+_TEMPORARY = {"NamedTemporaryFile", "TemporaryFile", "SpooledTemporaryFile"}
 _MODE = re.compile(r"[rwaxbt+]+")
 _SUBPROCESS = {"run", "Popen", "check_output", "check_call", "call"}
 
@@ -154,20 +159,42 @@ def _has(call, name):
     return any(k.arg in (name, None) for k in call.keywords)
 
 
-def _text_mode(call, position):
+def _text_mode(call, position, default="r"):
     """The literal text mode of an ``open`` call, or None for a binary mode or
-    a first argument that is not a mode (``Image.open(path)``)."""
+    an argument that is not a literal mode (``Image.open(path)``, and also
+    ``open(path, mode)`` with a variable mode, which this check cannot see)."""
     mode = call.args[position] if len(call.args) > position else None
     for keyword in call.keywords:
         if keyword.arg == "mode":
             mode = keyword.value
     if mode is None:
-        return "r"
+        mode = ast.Constant(default)
     if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)):
         return None
     if not _MODE.fullmatch(mode.value) or "b" in mode.value:
         return None
     return mode.value
+
+
+def _subprocess_names(tree):
+    """Names bound to the subprocess module and to its process functions."""
+    modules, functions = {"subprocess"}, set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules |= {a.asname for a in node.names if a.name == "subprocess"} - {None}
+        elif isinstance(node, ast.ImportFrom) and node.module == "subprocess":
+            functions |= {
+                a.asname or a.name for a in node.names if a.name in _SUBPROCESS
+            }
+    return modules, functions
+
+
+def _is_relative_path(node):
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "relative_to"
+    )
 
 
 def text_io_findings(source: str) -> list[tuple[int, str]]:
@@ -178,38 +205,63 @@ def text_io_findings(source: str) -> list[tuple[int, str]]:
     write turns ``\\n`` into ``\\r\\n``; both change bytes this repository pins.
     A relative path written into a report or compared with a repository path
     is ``as_posix()``.
+
+    Not seen: ``open(path, mode)`` with a mode that is not a literal, and
+    files a library opens itself (``savefig``, ``np.savetxt``).
     """
     findings = []
-    for node in ast.walk(ast.parse(source)):
+    tree = ast.parse(source)
+    subprocess_modules, subprocess_functions = _subprocess_names(tree)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.JoinedStr):
+            for part in node.values:
+                if isinstance(part, ast.FormattedValue) and _is_relative_path(
+                    part.value
+                ):
+                    findings.append(
+                        (
+                            node.lineno,
+                            "f-string of path.relative_to() has backslashes on Windows",
+                        )
+                    )
+            continue
         if not isinstance(node, ast.Call):
             continue
         function = node.func
         method = isinstance(function, ast.Attribute)
         name = function.attr if method else getattr(function, "id", None)
         owner = getattr(getattr(function, "value", None), "id", None)
-        problem = None
+        problem = mode = None
+        opened = False
         if name == "read_text" and method:
             if not _has(node, "encoding") and not node.args:
                 problem = "read_text() without encoding"
         elif name == "write_text" and method:
             # Path.write_text takes newline only from Python 3.10.
             problem = "write_text() translates line ends; write encoded bytes"
+        elif name == "open" and owner in _COMPRESSED:
+            mode, opened = _text_mode(node, 1, default="rb"), True
         elif name == "open" and owner not in _NOT_TEXT_FILES:
-            mode = _text_mode(node, 0 if method else 1)
-            if mode is not None and not _has(node, "encoding"):
-                problem = "text open() without encoding"
-            elif mode is not None and set(mode) & set("wax+"):
-                if not _has(node, "newline"):
-                    problem = "text open() for writing without newline"
-        elif name in _SUBPROCESS and owner == "subprocess":
+            like_builtin = not method or owner in _OPEN_LIKE_BUILTIN
+            mode, opened = _text_mode(node, 1 if like_builtin else 0), True
+        elif name == "fdopen" and owner == "os":
+            mode, opened = _text_mode(node, 1), True
+        elif name in _TEMPORARY:
+            mode, opened = _text_mode(node, 0, default="w+b"), True
+        elif (method and owner in subprocess_modules and name in _SUBPROCESS) or (
+            not method and name in subprocess_functions
+        ):
             text = _has(node, "text") or _has(node, "universal_newlines")
             if text and not _has(node, "encoding"):
                 problem = "subprocess text pipe without encoding"
         elif name == "str" and not method and len(node.args) == 1:
-            inner = node.args[0]
-            if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute):
-                if inner.func.attr == "relative_to":
-                    problem = "str(path.relative_to()) has backslashes on Windows"
+            if _is_relative_path(node.args[0]):
+                problem = "str(path.relative_to()) has backslashes on Windows"
+        if opened and mode is not None:
+            if not _has(node, "encoding"):
+                problem = "text open() without encoding"
+            elif set(mode) & set("wax+") and not _has(node, "newline"):
+                problem = "text open() for writing without newline"
         if problem:
             findings.append((node.lineno, problem))
     return sorted(findings)
@@ -233,6 +285,22 @@ subprocess.run(c, text=True, encoding="utf-8")
 subprocess.run(c, capture_output=True)
 str(p.relative_to(root))
 p.relative_to(root).as_posix()
+import subprocess as sp
+from subprocess import check_output as output
+sp.run(c, text=True)
+output(c, universal_newlines=True)
+io.open(p, "w", encoding="utf-8")
+io.open(p, "rb")
+os.fdopen(fd, "w")
+os.fdopen(fd, "wb")
+gzip.open(p, "rt")
+gzip.open(p)
+tempfile.NamedTemporaryFile("w", encoding="utf-8")
+tempfile.NamedTemporaryFile()
+NamedTemporaryFile(mode="w", encoding="utf-8", newline="")
+f"wrote {p.relative_to(root)}"
+f"wrote {p.relative_to(root).as_posix()}"
+open(p, mode)
 """
     assert text_io_findings(source) == [
         (2, "read_text() without encoding"),
@@ -242,6 +310,13 @@ p.relative_to(root).as_posix()
         (10, "text open() without encoding"),
         (13, "subprocess text pipe without encoding"),
         (16, "str(path.relative_to()) has backslashes on Windows"),
+        (20, "subprocess text pipe without encoding"),
+        (21, "subprocess text pipe without encoding"),
+        (22, "text open() for writing without newline"),
+        (24, "text open() without encoding"),
+        (26, "text open() without encoding"),
+        (28, "text open() for writing without newline"),
+        (31, "f-string of path.relative_to() has backslashes on Windows"),
     ]
 
 
@@ -276,7 +351,11 @@ def test_python_text_io_names_utf8_and_does_not_translate_line_ends():
     findings = [
         f"{name}:{line}: {problem}"
         for folder in ("peritheos", "scripts", "tests", "benchmarks")
-        for path in sorted((root / folder).rglob("*.py"))
+        # The build backend stages the files of every wheel and sdist.
+        for path in [
+            *sorted((root / folder).rglob("*.py")),
+            root / "peritheos_build.py",
+        ]
         for name in [path.relative_to(root).as_posix()]
         if name not in _FINGERPRINTED_SOURCES
         for line, problem in text_io_findings(path.read_bytes().decode("utf-8"))

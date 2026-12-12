@@ -1214,7 +1214,7 @@ def main():
     )
     plot_report(report)
     print(
-        f"Wrote {OUTPUT.relative_to(ROOT)}: {len(fits)} fits, 25 thermodynamic + 72 volume checkpoints"
+        f"Wrote {OUTPUT.relative_to(ROOT).as_posix()}: {len(fits)} fits, 25 thermodynamic + 72 volume checkpoints"
     )
 
 

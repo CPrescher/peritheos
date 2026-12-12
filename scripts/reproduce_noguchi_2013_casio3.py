@@ -456,7 +456,7 @@ def _print_shipped_checks(artifact: dict[str, Any]) -> None:
     extrapolated_volume = record.volume(0.0, 300.0)
     extrapolated_modulus = isothermal_bulk_modulus(record, extrapolated_volume, 300.0)
     print(f"record={RECORD_ID}")
-    print(f"audit artifact={ARTIFACT_PATH.relative_to(ROOT)}")
+    print(f"audit artifact={ARTIFACT_PATH.relative_to(ROOT).as_posix()}")
     print(f"source rows={artifact['selection']['source_rows']}")
     print(f"excluded source orders={artifact['selection']['excluded_source_orders']}")
     print(f"reference P(46.5 A^3, 700 K)={reference_pressure:.12g} GPa")

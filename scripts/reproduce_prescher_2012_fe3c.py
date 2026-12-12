@@ -195,4 +195,4 @@ if __name__ == "__main__":
     REPORT.write_bytes(
         (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
-    print(f"Preserved 19 observations; wrote {REPORT.relative_to(ROOT)}")
+    print(f"Preserved 19 observations; wrote {REPORT.relative_to(ROOT).as_posix()}")

@@ -770,7 +770,9 @@ def main() -> None:
             OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.exists() else ""
         )
         if current != rendered:
-            raise SystemExit(f"stale generated file: {OUTPUT_PATH.relative_to(ROOT)}")
+            raise SystemExit(
+                f"stale generated file: {OUTPUT_PATH.relative_to(ROOT).as_posix()}"
+            )
         return
     OUTPUT_PATH.write_bytes(rendered.encode("utf-8"))
 
