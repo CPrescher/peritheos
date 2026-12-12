@@ -609,7 +609,10 @@ All notable changes to Peritheos are documented here. The project follows
   pressure, bulk modulus, comparing records, range checks, export, a
   hand-written EOSMAT file, P-V and P-V-T fits, uncertainties and the command
   line. The Python examples of the README and the main user pages are now
-  executed by the test suite.
+  executed in the routine CI checks, without the optional datasets; they
+  fail on a DeprecationWarning or RuntimeWarning raised by Peritheos or by
+  the example itself. The datasets and observation-view pages run when
+  `peritheos[datasets]` is installed.
 - `python -m peritheos --version`.
 - Docstrings for `EOSRecord` and its calculation methods state the units, the
   default temperature, what `check_validity` does and how `eos` and

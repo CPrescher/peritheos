@@ -10,9 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from peritheos import DatasetError, Material, create_eosmat, load_eosmat
+import peritheos
+from peritheos import Material, create_eosmat, load_eosmat
 
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = Path(peritheos.__file__).resolve().parent
 
 # Pages a new user follows. Each page is one script: its blocks share names.
 PAGES = (
@@ -67,18 +69,37 @@ def _run_page(page, tmp_path, monkeypatch):
     for line, code in _blocks(page):
         if _SKETCH.search(code):
             continue
+        name = f"{page}:{line}"
         try:
-            with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                exec(compile(code, f"{page}:{line}", "exec"), namespace)
-        except DatasetError as error:
-            # Observation tables are an optional package; EOS examples are not.
-            if "is not installed" not in str(error):
-                raise AssertionError(f"{page}:{line} failed: {error!r}") from error
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                warnings.catch_warnings(record=True) as caught,
+            ):
+                warnings.simplefilter("always")
+                exec(compile(code, name, "exec"), namespace)
         except Exception as error:
-            raise AssertionError(f"{page}:{line} failed: {error!r}") from error
+            # A page outside DATA_PAGES must not need the optional datasets.
+            raise AssertionError(f"{name} failed: {error!r}") from error
+        problems = [
+            f"{warning.category.__name__} at {warning.filename}:{warning.lineno}: "
+            f"{warning.message}"
+            for warning in caught
+            if issubclass(warning.category, (DeprecationWarning, RuntimeWarning))
+            and _raised_by_peritheos_or_example(warning.filename, name)
+        ]
+        assert not problems, f"{name} warned: {problems}"
         executed += 1
     assert executed, f"{page} has no runnable Python example"
+
+
+def _raised_by_peritheos_or_example(filename, example):
+    """Warnings of NumPy, SciPy and other dependencies' own code are not checked."""
+    if filename == example:
+        return True
+    try:
+        return Path(filename).resolve().is_relative_to(PACKAGE)
+    except (OSError, ValueError):
+        return False
 
 
 def test_how_to_page_covers_the_first_tasks():
