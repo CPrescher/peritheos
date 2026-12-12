@@ -1510,6 +1510,18 @@ def list_eos_record_documents() -> tuple[str, ...]:
     )
 
 
+def _stored_record_identifiers(material_identifier: str) -> list[Any]:
+    """Record identifiers as written in one bundled record file, unvalidated."""
+    resource = resources.files(_MATERIAL_PACKAGE).joinpath(
+        f"{material_identifier}.eosmat"
+    )
+    document = json.loads(resource.read_text(encoding="utf-8"))
+    records = document.get("eos_records") if isinstance(document, dict) else None
+    if not isinstance(records, list):
+        return []
+    return [record.get("identifier") for record in records if isinstance(record, dict)]
+
+
 def get_eos_record_document(
     identifier: str, *, format_version: int | None = 3
 ) -> dict[str, Any]:
@@ -1518,9 +1530,28 @@ def get_eos_record_document(
     The historical v3 dictionary remains the default, including document-only
     records whose scientific status does not permit ordinary execution.
     """
+    available = list_material_documents()
+    owners = [
+        material_identifier
+        for material_identifier in available
+        if identifier in _stored_record_identifiers(material_identifier)
+    ]
+    if len(owners) == 1:
+        # Only the material that stores the record is loaded and converted.
+        matches = [
+            record
+            for record in _listed_material_document(
+                owners[0], format_version=format_version, include_audit=True
+            )["eos_records"]
+            if record["identifier"] == identifier
+        ]
+        if len(matches) == 1:
+            return _plain_copy.deep_copy(matches[0])
+    # Unknown, duplicated or otherwise unusual: every material is loaded, and
+    # the result or error is the one a full search gives.
     matches = [
         record
-        for material_identifier in list_material_documents()
+        for material_identifier in available
         for record in _listed_material_document(
             material_identifier, format_version=format_version, include_audit=True
         )["eos_records"]
