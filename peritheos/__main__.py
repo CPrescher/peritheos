@@ -108,7 +108,7 @@ def _looks_like_a_file(argument: str) -> bool:
     from peritheos.catalog import get_eos_record, get_material
     from peritheos.errors import MaterialLookupError
 
-    separators = {"/", os.sep, os.altsep} - {None}
+    separators = [s for s in ("/", os.sep, os.altsep) if s]
     if not (
         argument.lower().endswith(".eosmat")
         or any(separator in argument for separator in separators)
