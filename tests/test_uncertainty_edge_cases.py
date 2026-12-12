@@ -31,4 +31,9 @@ def test_state_only_monte_carlo_matches_independent_local_volume_derivative():
     deterministic = uncertainty.pressure(
         9, method="monte_carlo", sample_count=10, random_state=1
     )
-    assert deterministic.standard_error == 0
+    # Nothing is sampled, so the ten samples are one value P. Their mean is
+    # rounded (at most nine rounded additions), which leaves a spread of a few
+    # ulp of P for most volumes: exactly 0 only where the last bit of P allows.
+    assert deterministic.standard_error <= 10 * np.finfo(float).eps * abs(
+        deterministic.value
+    )
