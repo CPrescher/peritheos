@@ -566,6 +566,12 @@ All notable changes to Peritheos are documented here. The project follows
   `AsymptoticDebyeTabulatedPressure` volume and temperature inversion report
   a temperature or volume outside the reconstruction domain as such, not as
   a shape mismatch.
+- Empty arrays returned by the Rust extension are allocated by NumPy. They
+  kept a dangling data pointer and zero strides, which NumPy 1.22 (the
+  declared minimum) reads through in binary ufuncs: with NumPy 1.22,
+  `rt_eos.pressure(np.empty(0)) + np.empty(0)` or the pressure of an empty
+  volume array for a model such as `gold_zhu_2025_pvt` ended the interpreter
+  with a segmentation fault. NumPy 1.23 and later were not affected.
 - `import peritheos` and record overviews work under
   `np.seterr(all="raise")`. The open lower temperature bound was made with
   `np.nextafter(0.0, 1.0)`, which raises an underflow there; it is now

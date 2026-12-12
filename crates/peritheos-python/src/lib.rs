@@ -1648,7 +1648,7 @@ where
     };
     let output = ArrayD::from_shape_vec(shape, values)
         .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(output.into_pyarray(py))
+    Ok(numpy_array(py, output))
 }
 
 #[allow(clippy::needless_pass_by_value)]
@@ -1681,7 +1681,7 @@ where
     };
     let output = ArrayD::from_shape_vec(shape, values)
         .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(output.into_pyarray(py))
+    Ok(numpy_array(py, output))
 }
 
 #[allow(clippy::needless_pass_by_value)]
@@ -1818,7 +1818,7 @@ impl PyLeastSquaresResult {
             self.result.jacobian.clone(),
         )
         .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(output.into_pyarray(py))
+        Ok(numpy_array(py, output))
     }
 
     /// Leading model-parameter covariance after profiling latent coordinates.
@@ -1845,7 +1845,7 @@ impl PyLeastSquaresResult {
             covariance,
         )
         .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(output.into_pyarray(py))
+        Ok(numpy_array(py, output))
     }
 
     #[getter]
@@ -1885,9 +1885,27 @@ impl PyLeastSquaresResult {
 }
 
 fn vector_array(py: Python<'_>, values: Vec<f64>) -> Bound<'_, PyArrayDyn<f64>> {
-    ArrayD::from_shape_vec(numpy::ndarray::IxDyn(&[values.len()]), values)
-        .expect("a vector always has a valid one-dimensional shape")
-        .into_pyarray(py)
+    numpy_array(
+        py,
+        ArrayD::from_shape_vec(numpy::ndarray::IxDyn(&[values.len()]), values)
+            .expect("a vector always has a valid one-dimensional shape"),
+    )
+}
+
+/// Hand an owned array to `NumPy`.
+///
+/// An empty `ndarray` array has a dangling data pointer and zero strides.
+/// `NumPy` 1.22 reads through the data pointer of such an operand in some
+/// ufunc loops (for example `empty + np.empty(0)`), which crashes the
+/// interpreter; `NumPy` 1.23 and later do not. `NumPy` allocates empty
+/// outputs itself, so every array it receives has a valid pointer and C
+/// strides.
+fn numpy_array(py: Python<'_>, array: ArrayD<f64>) -> Bound<'_, PyArrayDyn<f64>> {
+    if array.is_empty() {
+        PyArrayDyn::zeros(py, array.raw_dim(), false)
+    } else {
+        array.into_pyarray(py)
+    }
 }
 
 #[pyfunction]
@@ -2037,7 +2055,7 @@ impl PyLinearPropagation {
             values.clone(),
         )
         .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(output.into_pyarray(py)))
+        Ok(Some(numpy_array(py, output)))
     }
 }
 
@@ -2117,7 +2135,7 @@ impl PyMonteCarloSummary {
             values.clone(),
         )
         .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(output.into_pyarray(py)))
+        Ok(Some(numpy_array(py, output)))
     }
 }
 
