@@ -84,17 +84,18 @@ different conventional cells.
 ```python
 from peritheos import LinearUsUpHugoniot
 
+# Illustrative coefficients of a fictional material, not a real Hugoniot.
 hugoniot = LinearUsUpHugoniot(
-    V0=60.4,  # angstrom^3/conventional cell
-    rho0=21.45,  # g/cm^3
-    c0=3.6,  # km/s
-    s=1.55,  # dimensionless
+    V0=100.0,  # angstrom^3/conventional cell
+    rho0=5.0,  # g/cm^3
+    c0=5.0,  # km/s
+    s=1.3,  # dimensionless
     P0=0.0,  # GPa
 )
 
-pressure = hugoniot.pressure(48.0)
+pressure = hugoniot.pressure(80.0)
 volume = hugoniot.volume(pressure)
-state = hugoniot.state(48.0)
+state = hugoniot.state(80.0)
 ```
 
 The full model API is:
@@ -121,24 +122,25 @@ import numpy as np
 
 from peritheos.fitting import fit_linear_us_up
 
-# Synthetic shock observations of a fictional material.
+# Synthetic observations of the fictional material above: Us = 5.0 + 1.3 up
+# plus a fixed scatter of a few hundredths of a km/s.
 up = np.array([0.5, 1.0, 1.5, 2.0, 2.5])  # km/s
-Us = np.array([4.42, 5.21, 5.94, 6.73, 7.49])  # km/s
+Us = np.array([5.67, 6.27, 6.96, 7.63, 8.23])  # km/s
 sigma_Us = np.full(up.shape, 0.03)
 sigma_up = np.full(up.shape, 0.01)
 
 fit = fit_linear_us_up(
     particle_velocity=up,  # km/s
     shock_velocity=Us,  # km/s
-    V0=60.4,
-    rho0=21.45,
+    V0=100.0,
+    rho0=5.0,
     shock_velocity_sigma=sigma_Us,
     particle_velocity_sigma=sigma_up,
     absolute_sigma=True,
 )
 
 print(fit.parameters)  # includes fitted c0 and s plus fixed initial state
-pressure = fit.model.pressure(48.0)
+pressure = fit.model.pressure(80.0)
 ```
 
 With no uncertainty arguments this is ordinary least squares (OLS): every
@@ -190,9 +192,9 @@ record = HugoniotRecord(
         locations=("Table 2",),
     ),
     validity=ValidityRange(
-        pressure_gpa=(50.0, 150.0),
+        pressure_gpa=(40.0, 160.0),
         temperature_k=(298.15, 298.15),  # precursor temperature
-        volume_ratio=(0.65, 0.85),
+        volume_ratio=(0.64, 0.82),
     ),
     parameter_provenance={"c0": "Table 2", "s": "Table 2"},
     loading_path="principal",
@@ -206,7 +208,7 @@ record = HugoniotRecord(
     ),
     volume_basis=HugoniotVolumeBasis(
         formula_units=4.0,
-        molar_mass_g_mol=195.05412814602,
+        molar_mass_g_mol=75.2767595,  # rho0 * V0 * N_A / 4
     ),
     branch_domain=HugoniotBranchDomain(
         particle_velocity_km_s=(1.2, 3.4),
