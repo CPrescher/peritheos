@@ -16,10 +16,17 @@ moment, so on a free-threaded interpreter running without the GIL nothing is
 deferred: :func:`defer_attributes` imports its targets when the module that
 calls it is imported, as ``import peritheos`` always did before. The deferred
 path is used only while the GIL is enabled.
+
+``os.fork`` waits for a first import in progress here to finish, so a forked
+child never inherits the lock held or a SciPy subpackage half-imported through
+this module. A thread that forks while it is itself importing a module such a
+first import needs would wait forever; forking during an import is unsafe in
+general and Peritheos does not do it.
 """
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
 from importlib import import_module
@@ -27,6 +34,17 @@ from typing import Any, Mapping, MutableMapping
 
 _lock = threading.RLock()
 _imported: set[str] = set()
+
+if hasattr(os, "register_at_fork"):
+    # A child forked while another thread held the lock would find it held by
+    # a thread that does not exist there, and the module that thread was
+    # importing half-initialised. Holding the lock across the fork means no
+    # first import here is in progress when it happens.
+    os.register_at_fork(
+        before=_lock.acquire,
+        after_in_parent=_lock.release,
+        after_in_child=_lock.release,
+    )
 
 
 def _gil_disabled() -> bool:

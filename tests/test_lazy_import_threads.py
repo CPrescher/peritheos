@@ -13,8 +13,11 @@ SciPy's subpackages in a ``_DeadlockError`` on most runs.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+
+import pytest
 
 SCRIPT = r"""
 import importlib
@@ -151,3 +154,66 @@ def test_first_use_while_user_code_imports_scipy():
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout == "ok\n", result.stdout
+
+
+# A thread holds the first import of a slow module while the main thread forks.
+# The fork must wait for that import, so the child can still load through
+# ``peritheos._lazy`` instead of waiting forever on a lock held by a thread
+# that does not exist there.
+FORK_SCRIPT = r"""
+import os
+import sys
+import threading
+import time
+import warnings
+
+from peritheos import _lazy
+
+# Python 3.12+ warns that forking a multi-threaded process may deadlock.
+warnings.simplefilter("ignore", DeprecationWarning)
+sys.path.insert(0, sys.argv[1])
+started = threading.Event()
+sys.modules["builtins"].lazy_import_started = started
+loader = threading.Thread(target=_lazy.load, args=("slow_first_import:value",))
+loader.start()
+assert started.wait(60)
+pid = os.fork()
+if pid == 0:
+    try:
+        os._exit(0 if _lazy.load("slow_first_import:value") == 42 else 1)
+    except BaseException:
+        os._exit(2)
+loader.join()
+deadline = time.monotonic() + 60
+while time.monotonic() < deadline:
+    done, status = os.waitpid(pid, os.WNOHANG)
+    if done:
+        print("child", os.waitstatus_to_exitcode(status))
+        break
+    time.sleep(0.05)
+else:
+    os.kill(pid, 9)
+    print("child hung")
+"""
+
+SLOW_MODULE = """
+import builtins
+import time
+
+builtins.lazy_import_started.set()
+time.sleep(1.0)
+value = 42
+"""
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
+def test_fork_waits_for_a_first_import_in_progress(tmp_path):
+    (tmp_path / "slow_first_import.py").write_text(SLOW_MODULE, encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-c", FORK_SCRIPT, str(tmp_path)],
+        capture_output=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "child 0\n", result.stdout
