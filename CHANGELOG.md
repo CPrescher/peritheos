@@ -483,6 +483,17 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `python -m peritheos` writes output redirected to a file or pipe as UTF-8
+  when the stream's encoding is another one, keeping its error handler. On
+  Windows `python -m peritheos list > materials.txt` failed with
+  `UnicodeEncodeError`, because the ANSI code page cannot encode every
+  catalog formula. A console and an encoding named in `PYTHONIOENCODING` are
+  left as they are, and so are the streams of a program that calls
+  `peritheos.__main__.main()` itself.
+- `write_material_overviews()` and `to_json(path)` of `FitResult`,
+  `HugoniotFitResult` and `AcousticFitResult` write `\n` line ends on every
+  platform. On Windows they wrote `\r\n`, so
+  the same result gave different file bytes there.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0
