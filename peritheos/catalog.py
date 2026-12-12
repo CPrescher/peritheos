@@ -9,12 +9,14 @@ indexing, and discovery can evolve independently.
 
 from __future__ import annotations
 
-import os
-import threading
-from collections.abc import Callable, Iterable, Iterator, Mapping
+import os as _os
+import threading as _threading
+from collections.abc import Callable as _Callable
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from difflib import SequenceMatcher, get_close_matches
-from functools import cache, wraps
+from functools import cache
+from functools import wraps as _wraps
 from os import PathLike
 from pathlib import Path
 from types import MappingProxyType
@@ -100,8 +102,9 @@ def _uses_bundled_loader() -> bool:
 
 # Build locks held across ``os.fork``, by builder name. Kept through
 # ``importlib.reload``, which re-runs this file in the same namespace.
-_fork_locks: dict[str, Any] = globals().get("_fork_locks", {})
-_held_across_fork: list[Any] = []
+# Unannotated, so the module namespace keeps the names it had before.
+_fork_locks = globals().get("_fork_locks", {})  # type: dict[str, Any]
+_held_across_fork = []  # type: list[Any]
 
 
 def _before_fork() -> None:
@@ -117,13 +120,13 @@ def _after_fork() -> None:
     _held_across_fork.clear()
 
 
-if hasattr(os, "register_at_fork") and not globals().get("_fork_hooks_registered"):
+if hasattr(_os, "register_at_fork") and not globals().get("_fork_hooks_registered"):
     # A child forked while another thread was building would find the build
     # lock held by a thread that does not exist there and wait forever.
     # Holding the locks across the fork means no build is in progress when it
     # happens. The hooks look the locks up when they run, so a reloaded module
     # keeps this one registration.
-    os.register_at_fork(
+    _os.register_at_fork(
         before=_before_fork,
         after_in_parent=_after_fork,
         after_in_child=_after_fork,
@@ -131,7 +134,7 @@ if hasattr(os, "register_at_fork") and not globals().get("_fork_hooks_registered
     _fork_hooks_registered = True
 
 
-def _build_once(build: Callable[[], _Built]) -> Callable[[], _Built]:
+def _build_once(build: _Callable[[], _Built]) -> _Callable[[], _Built]:
     """Cache ``build()`` like :func:`functools.cache`, building it only once.
 
     ``functools.cache`` calls the function in every thread that misses the
@@ -143,11 +146,11 @@ def _build_once(build: Callable[[], _Built]) -> Callable[[], _Built]:
     ``os.fork`` waits for a build in progress, so a forked child never finds
     the lock held by a thread that does not exist there.
     """
-    lock = threading.RLock()
+    lock = _threading.RLock()
     built: list[_Built] = []
     _fork_locks[f"{build.__module__}.{build.__qualname__}"] = lock
 
-    @wraps(build)
+    @_wraps(build)
     def cached() -> _Built:
         if built:
             return built[0]
