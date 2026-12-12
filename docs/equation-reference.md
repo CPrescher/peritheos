@@ -117,14 +117,21 @@ bracketed scalar root for every broadcast point. `temperature(P, V)` solves
 
 on the positive-temperature branch nearest $T_r$.
 
-The volume search starts at $V_0$: towards compression for a pressure above
-$P(V_0)$, otherwise along the expansion branch connected to $V_0$. That branch
-ends at the isotherm's pressure minimum (where $(\partial P/\partial V)_T$
-becomes zero) or where the model can no longer be evaluated. A lower target is
+Both inversions return the root nearest the reference on the branch
+connected to it. The volume search starts at $V_0$: towards compression for a
+pressure above $P(V_0)$, otherwise along the expansion branch connected to
+$V_0$. That branch ends at the isotherm's pressure minimum (where
+$(\partial P/\partial V)_T$ becomes zero) or where the model can no longer be
+evaluated, for example at a non-positive bulk modulus. A lower target is
 outside the invertible range, even if pressure falls to it again at a larger
 volume, because that state lies on another branch. The temperature search
-expands below and above $T_r$ together; a temperature the model cannot
-evaluate ends the search in that direction only. The distinct two-volume
+steps geometrically below and above $T_r$ together and stops at the first
+step that brackets a root; if both directions bracket one in that step, the
+root nearer $T_r$ in $\ln T$ is returned. A temperature the model cannot
+evaluate ends the search in that direction only. In both searches the
+interval between the last evaluable step and the first unevaluable one is
+bisected to the boundary of the evaluable region and checked for a root, so a
+root just before that boundary is not missed. The distinct two-volume
 DAC inversion and forward `volume_with_dac_confinement(P_cold,T,f_dac)` solve
 are documented under
 [Diamond-anvil-cell thermal-pressure contribution](dac-thermal-pressure.md).

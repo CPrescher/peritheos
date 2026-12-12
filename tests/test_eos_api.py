@@ -190,6 +190,78 @@ def test_unevaluable_temperature_in_one_direction_does_not_hide_the_other():
         solve_temperature(pressure, 20.0, 300.0)
 
 
+def test_target_far_below_the_branch_minimum_is_decided_without_full_refinement():
+    evaluations = []
+
+    def pressure(volume):
+        evaluations.append(volume)
+        return _pressure_with_minimum(volume)
+
+    with pytest.raises(EosValidationError, match="invertible expansion range"):
+        solve_volume(pressure, -6.0, 1.0)
+    # Eleven expansion steps reach the minimum; refining it to a relative
+    # width of 1e-12 would take about fifty more evaluations.
+    assert len(evaluations) < 25
+
+
+def _ends_at_two(volume, error=EosValidationError):
+    if volume > 2.0:
+        raise error("outside the model")
+    return 1.0 - volume
+
+
+def test_volume_root_just_before_an_unevaluable_state_is_found():
+    # The search steps 1.05**14 = 1.98 and 1.05**15 = 2.08, which the model
+    # cannot evaluate; the root at 1.99 lies between them.
+    assert solve_volume(_ends_at_two, -0.99, 1.0) == pytest.approx(1.99, abs=1e-12)
+
+
+def test_non_finite_end_of_a_search_stays_a_numerical_error():
+    def volume_pressure(volume):
+        return _ends_at_two(volume, EosNumericalError)
+
+    with pytest.raises(EosNumericalError):
+        solve_volume(volume_pressure, -5.0, 1.0)
+
+    def temperature_pressure(temperature):
+        if temperature > 1000.0:
+            return np.nan
+        return temperature / 100.0
+
+    assert solve_temperature(temperature_pressure, 9.9, 300.0) == pytest.approx(
+        990.0, abs=1e-9
+    )
+    with pytest.raises(EosNumericalError, match="non-finite"):
+        solve_temperature(temperature_pressure, 20.0, 300.0)
+
+
+def test_temperature_root_just_before_an_unevaluable_state_is_found():
+    # Upward steps from 300 K reach 915.5 K; 1144 K cannot be evaluated. The
+    # root at 990 K is in between and nearer 300 K in log(T) than the root at
+    # 20 K, which the downward search would bracket only after thirteen steps.
+    def pressure(temperature):
+        if temperature > 1000.0:
+            raise EosValidationError("outside the model")
+        return np.log(temperature / 20.0) * np.log(990.0 / temperature)
+
+    assert solve_temperature(pressure, 0.0, 300.0) == pytest.approx(990.0, abs=1e-9)
+
+
+def test_catalog_temperature_root_just_below_an_invalid_temperature_is_found():
+    # gold_hirose_2008_bm3_fit1 at 0.85 V0: P = 40.878 GPa at about 7.24 K and
+    # 5763.27 K; the bulk modulus 167 - 0.028 (T - 300) GPa is non-positive
+    # above 6264.29 K. The upward search stepped from 5551 K to 6939 K, could
+    # not evaluate there, and returned the low root without examining
+    # 5551-6264 K; the low root is farther from 300 K in log(T).
+    eos = get_eos_record("gold_hirose_2008_bm3_fit1").eos
+    volume = 0.85 * eos.rt_eos.V0
+    assert eos.temperature(40.878, volume) == pytest.approx(5763.27, abs=0.01)
+    python_search = solve_temperature(
+        lambda temperature: eos.pressure(volume, temperature), 40.878, eos.Tr
+    )
+    assert python_search == pytest.approx(eos.temperature(40.878, volume), rel=1e-9)
+
+
 def test_catalog_isotherm_near_its_pressure_minimum_inverts_on_the_v0_branch():
     # At 2560 K the kcl_b2_tateno_2019_vinet_4 isotherm has a pressure minimum
     # of about 5.0487 GPa near 1.4957 V0. Just above it the native solver

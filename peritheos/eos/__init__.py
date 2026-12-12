@@ -4,7 +4,7 @@ Equations of state module for Peritheos
 
 import inspect
 from functools import cache
-from typing import Any, Callable, Union
+from typing import Any, Callable, Optional, Union
 
 import numpy as np
 from numpy.typing import NDArray
@@ -195,23 +195,110 @@ def _scalar_pressure(
     return result
 
 
+class _Unevaluable(Exception):
+    """A search reached a state the model cannot evaluate."""
+
+    def __init__(self, error: Exception):
+        super().__init__(str(error))
+        self.error = error
+
+
+def _evaluable_residual(
+    pressure_function: Callable[[float], NumericType],
+    value: float,
+    target: float,
+    variable_name: str = "V",
+) -> float:
+    """Return the pressure residual, or raise ``_Unevaluable`` outside the model.
+
+    An ``EosValidationError`` or ``EosNumericalError`` from the model marks a
+    state the model cannot evaluate, which ends a search direction.
+    """
+    try:
+        return (
+            _scalar_pressure(pressure_function, value, variable_name=variable_name)
+            - target
+        )
+    except (EosValidationError, EosNumericalError) as error:
+        raise _Unevaluable(error) from error
+
+
+def _search_to_boundary(
+    residual: Callable[[float], float],
+    point: float,
+    f_point: float,
+    end: float,
+) -> Optional[tuple[float, float, float, float]]:
+    """Search the last interval of a temperature direction ending outside the model.
+
+    ``point`` was evaluated and ``end`` cannot be. Bisection moves ``point``
+    towards the boundary of the evaluable region and returns
+    ``(point, f_point, trial, f_trial)`` at the first sign change of the
+    residual, or ``None`` once the boundary is located to a relative width of
+    ``1e-12``. ``residual`` raises ``_Unevaluable`` outside the model.
+    """
+    for _ in range(64):
+        if abs(end - point) <= 1.0e-12 * abs(point):
+            break
+        trial = point + 0.5 * (end - point)
+        try:
+            f_trial = residual(trial)
+        except _Unevaluable:
+            end = trial
+            continue
+        if f_trial * f_point <= 0.0:
+            return point, f_point, trial, f_trial
+        point, f_point = trial, f_trial
+    return None
+
+
+def _unevaluable_error(error: Exception, message: str) -> Exception:
+    """Return the error reported when a search ends outside the model.
+
+    A numerical error (such as a non-finite result) keeps its class; a state
+    the model rejects is reported as outside the invertible range.
+    """
+    if isinstance(error, EosNumericalError):
+        return error
+    return EosValidationError(message)
+
+
 def _expansion_branch_end(
     residual: Callable[[float], float],
     left: float,
+    f_left: float,
     middle: float,
     f_middle: float,
     right: float,
+    f_right: float,
 ) -> tuple[float, float]:
     """Locate the pressure minimum that ends the first expansion branch.
 
     ``middle`` has the lowest residual of ``left <= middle < right``. Returns
-    a volume on the branch whose residual is not positive, or the minimum and
-    its positive residual when the branch never reaches the target pressure.
+    a volume on the branch whose residual is not positive, or a volume near
+    the minimum and its positive residual when the branch never reaches the
+    target pressure.
+
+    Golden-section refinement stops as soon as the answer is decided: at a
+    residual that is not positive, or when the minimum is clearly above the
+    target. Assuming the isotherm is convex near its minimum, the secants
+    through the three points bound how far the minimum can lie below the
+    middle residual; the target counts as unreachable when the middle residual
+    exceeds four times that bound. Otherwise refinement continues to a
+    relative width of ``1e-12``.
     """
     section = 0.3819660112501051
     for _ in range(160):
         if f_middle <= 0.0 or right - left <= 1.0e-12 * middle:
             break
+        if middle > left:
+            left_slope = (f_left - f_middle) / (middle - left)
+            right_slope = (f_right - f_middle) / (right - middle)
+            largest_drop = max(
+                left_slope * (right - middle), right_slope * (middle - left)
+            )
+            if f_middle > 4.0 * largest_drop:
+                break
         if right - middle > middle - left:
             trial = middle + section * (right - middle)
         else:
@@ -219,15 +306,67 @@ def _expansion_branch_end(
         f_trial = residual(trial)
         if f_trial < f_middle:
             if trial > middle:
-                left = middle
+                left, f_left = middle, f_middle
             else:
-                right = middle
+                right, f_right = middle, f_middle
             middle, f_middle = trial, f_trial
         elif trial > middle:
-            right = trial
+            right, f_right = trial, f_trial
         else:
-            left = trial
+            left, f_left = trial, f_trial
     return middle, f_middle
+
+
+def _expansion_to_boundary(
+    residual: Callable[[float], float],
+    previous: tuple[float, float],
+    upper: tuple[float, float],
+    unevaluable: float,
+    end_error: Exception,
+    target: float,
+) -> tuple[float, float]:
+    """Finish an expansion search whose next step cannot be evaluated.
+
+    Bisection moves towards the boundary of the evaluable region. Returns a
+    volume on the branch whose residual is not positive, or the branch's
+    pressure minimum with its positive residual if pressure rises before the
+    boundary. When the model stops being evaluable before the branch reaches
+    the target, raises the error of ``_unevaluable_error``.
+
+    The search stops early once the target is clearly out of reach: on an
+    isotherm that is convex where it falls towards the boundary, pressure
+    beyond the current volume falls no faster than the secant from the
+    previous one, so the target counts as unreachable when the current
+    residual exceeds four times the drop that secant allows up to the
+    boundary. This only shortens searches that end without a root.
+    """
+    (left, f_left), (point, f_point) = previous, upper
+    end = unevaluable
+    for _ in range(64):
+        if abs(end - point) <= 1.0e-12 * abs(point):
+            break
+        if point > left:
+            slope = (f_left - f_point) / (point - left)
+            if f_point > 4.0 * max(slope, 0.0) * (end - point):
+                break
+        trial = point + 0.5 * (end - point)
+        try:
+            f_trial = residual(trial)
+        except _Unevaluable:
+            end = trial
+            continue
+        if f_trial > f_point:
+            # Pressure rose before the boundary: the branch ends at a minimum
+            # between ``left`` and ``trial``.
+            return _expansion_branch_end(
+                residual, left, f_left, point, f_point, trial, f_trial
+            )
+        if f_trial <= 0.0:
+            return trial, f_trial
+        left, f_left, point, f_point = point, f_point, trial, f_trial
+    raise _unevaluable_error(
+        end_error, f"Pressure {target} is outside the invertible expansion range"
+    ) from end_error
 
 
 def solve_volume(
@@ -247,8 +386,9 @@ def solve_volume(
 
     The expansion search ends where pressure starts to rise with volume (the
     pressure minimum of the isotherm) or where the model can no longer be
-    evaluated. A target the branch does not reach before that point is outside
-    the invertible range, even if pressure returns to it at a larger volume.
+    evaluated; the last interval before that boundary is searched as well. A
+    target the branch does not reach before that point is outside the
+    invertible range, even if pressure returns to it at a larger volume.
     """
     target = validate_finite_scalar(pressure, "Pressure")
     V0 = validate_positive_scalar(reference_volume, "Reference volume")
@@ -280,33 +420,54 @@ def solve_volume(
         # The target is below P(V0), so search along the first expansion branch.
         lower, f_lower = V0, f0
         upper = previous = V0
-        f_upper = f0
+        f_upper = f_previous = f0
 
         def branch_residual(volume: float) -> float:
-            # A state the model cannot evaluate ends the branch.
-            try:
-                return _scalar_pressure(pressure_function, volume) - target
-            except (EosValidationError, EosNumericalError) as error:
-                raise EosValidationError(
-                    f"Pressure {target} is outside the invertible expansion range"
-                ) from error
+            return _evaluable_residual(pressure_function, volume, target)
 
-        for _ in range(160):
-            following = upper * 1.05
-            if following >= V0 * 1e4:
-                break
-            f_following = branch_residual(following)
-            if f_following > f_upper:
-                # Pressure rose on expansion: the branch that starts at V0 ends
-                # at a pressure minimum between ``previous`` and ``following``.
-                # A volume beyond it belongs to another branch.
-                upper, f_upper = _expansion_branch_end(
-                    branch_residual, previous, upper, f_upper, following
-                )
-                break
-            previous, upper, f_upper = upper, following, f_following
-            if f_upper <= 0:
-                break
+        try:
+            for _ in range(160):
+                following = upper * 1.05
+                if following >= V0 * 1e4:
+                    break
+                try:
+                    f_following = branch_residual(following)
+                except _Unevaluable as unevaluable:
+                    # The model cannot be evaluated at ``following``: the
+                    # branch ends in the last interval. Search it.
+                    upper, f_upper = _expansion_to_boundary(
+                        branch_residual,
+                        (previous, f_previous),
+                        (upper, f_upper),
+                        following,
+                        unevaluable.error,
+                        target,
+                    )
+                    break
+                if f_following > f_upper:
+                    # Pressure rose on expansion: the branch that starts at V0
+                    # ends at a pressure minimum between ``previous`` and
+                    # ``following``. A volume beyond it belongs to another
+                    # branch.
+                    upper, f_upper = _expansion_branch_end(
+                        branch_residual,
+                        previous,
+                        f_previous,
+                        upper,
+                        f_upper,
+                        following,
+                        f_following,
+                    )
+                    break
+                previous, f_previous = upper, f_upper
+                upper, f_upper = following, f_following
+                if f_upper <= 0:
+                    break
+        except _Unevaluable as unevaluable:
+            raise _unevaluable_error(
+                unevaluable.error,
+                f"Pressure {target} is outside the invertible expansion range",
+            ) from unevaluable.error
         if f_upper > 0:
             raise EosValidationError(
                 f"Pressure {target} is outside the invertible expansion range"
@@ -336,9 +497,13 @@ def solve_temperature(
 
     Starting at the reference temperature, the search expands geometrically
     towards both lower and higher positive temperatures. The first bracketed
-    root is therefore on the branch nearest the reference isotherm. A target
-    that cannot be bracketed over the positive-temperature search range is
-    reported as outside the model's invertible range.
+    root is therefore on the branch nearest the reference isotherm; when both
+    directions bracket a root in the same step, the one nearer ``Tr`` in
+    ``log(T)`` is returned. A temperature the model cannot evaluate ends the
+    search in that direction only, after the interval up to the boundary of
+    the evaluable region has been searched for a root. A target that cannot be
+    bracketed over the positive-temperature search range is reported as
+    outside the model's invertible range.
     """
     target = validate_finite_scalar(pressure, "Pressure")
     Tr = validate_positive_scalar(reference_temperature, "Reference temperature")
@@ -354,18 +519,33 @@ def solve_temperature(
     maximum_temperature = Tr * 1.0e8
     lower_active = upper_active = True
     brackets: list[tuple[float, float]] = []
+    # What to report if no root is found: outside the invertible range, or a
+    # numerical error that ended a direction (kept as a numerical error).
+    end_error: Optional[Exception] = None
+
+    def temperature_residual(temperature: float) -> float:
+        return _evaluable_residual(pressure_function, temperature, target, "T")
+
+    def end_direction(evaluated: float, f_evaluated: float, unevaluable: float):
+        # A temperature the model cannot evaluate ends that search direction;
+        # search the interval up to the boundary for a sign change.
+        search = _search_to_boundary(
+            temperature_residual, evaluated, f_evaluated, unevaluable
+        )
+        if search is not None:
+            low, high = sorted((search[0], search[2]))
+            brackets.append((low, high))
 
     for _ in range(160):
-        # A temperature the model cannot evaluate ends that search direction.
         if lower_active:
             next_lower = max(lower * 0.8, minimum_temperature)
             try:
-                next_f_lower = (
-                    _scalar_pressure(pressure_function, next_lower, variable_name="T")
-                    - target
-                )
-            except (EosValidationError, EosNumericalError):
+                next_f_lower = temperature_residual(next_lower)
+            except _Unevaluable as unevaluable:
                 lower_active = False
+                if not isinstance(end_error, EosNumericalError):
+                    end_error = unevaluable.error
+                end_direction(lower, f_lower, next_lower)
             else:
                 if next_f_lower * f_lower <= 0.0:
                     brackets.append((next_lower, lower))
@@ -375,12 +555,12 @@ def solve_temperature(
         if upper_active:
             next_upper = min(upper * 1.25, maximum_temperature)
             try:
-                next_f_upper = (
-                    _scalar_pressure(pressure_function, next_upper, variable_name="T")
-                    - target
-                )
-            except (EosValidationError, EosNumericalError):
+                next_f_upper = temperature_residual(next_upper)
+            except _Unevaluable as unevaluable:
                 upper_active = False
+                if not isinstance(end_error, EosNumericalError):
+                    end_error = unevaluable.error
+                end_direction(upper, f_upper, next_upper)
             else:
                 if next_f_upper * f_upper <= 0.0:
                     brackets.append((upper, next_upper))
@@ -393,9 +573,10 @@ def solve_temperature(
             break
 
     if not brackets:
-        raise EosValidationError(
-            f"Pressure {target} is outside the invertible temperature range"
-        )
+        message = f"Pressure {target} is outside the invertible temperature range"
+        if end_error is None:
+            raise EosValidationError(message)
+        raise _unevaluable_error(end_error, message) from end_error
 
     roots = [
         optimize.brentq(
