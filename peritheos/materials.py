@@ -2975,18 +2975,23 @@ def _material_from_eosmat(
     require_primary_validation: bool,
     record_identifiers: Iterable[str] | None = None,
     bundled_audit: bool = False,
+    document_is_validated: bool = False,
 ) -> Material:
     """Build a Material; ``bundled_audit`` defers sidecar evidence to first use.
 
     With ``bundled_audit=True`` the document is a bundled record file whose
     evidence is in ``peritheos/data/audits``. Records keep their check
     headline and resolve audit-backed fields lazily.
+    ``document_is_validated`` skips the structural check, only for a document
+    that ``validate_eosmat_document`` has just accepted and nothing has
+    changed since.
     """
     from peritheos._eosmat_audit import audit_is_external
     from peritheos._eosmat_audit import headline as record_headline
     from peritheos.eosmat import validate_eosmat_document
 
-    validate_eosmat_document(document)
+    if not document_is_validated:
+        validate_eosmat_document(document)
     audit_source = _BundledAuditSource(document) if bundled_audit else None
     source_version = document.get("format_version", 3)
     native_audits: dict[str, Mapping[str, Any]] = {}

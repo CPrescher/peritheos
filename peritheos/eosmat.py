@@ -1441,6 +1441,22 @@ def get_material_document(
             field="identifier",
             context={"identifier": identifier},
         )
+    return _listed_material_document(
+        identifier, format_version=format_version, include_audit=include_audit
+    )
+
+
+def _listed_material_document(
+    identifier: str,
+    *,
+    format_version: int | None,
+    include_audit: bool,
+) -> dict[str, Any]:
+    """:func:`get_material_document` for an identifier just taken from the listing.
+
+    A loop over :func:`list_material_documents` uses this, so the directory
+    is listed once rather than once per material.
+    """
     resource = resources.files(_MATERIAL_PACKAGE).joinpath(f"{identifier}.eosmat")
     document = json.loads(resource.read_text(encoding="utf-8"))
     if include_audit:
@@ -1486,8 +1502,8 @@ def list_eos_record_documents() -> tuple[str, ...]:
         sorted(
             record["identifier"]
             for material_identifier in list_material_documents()
-            for record in get_material_document(
-                material_identifier, include_audit=False
+            for record in _listed_material_document(
+                material_identifier, format_version=3, include_audit=False
             )["eos_records"]
         )
     )
@@ -1504,8 +1520,8 @@ def get_eos_record_document(
     matches = [
         record
         for material_identifier in list_material_documents()
-        for record in get_material_document(
-            material_identifier, format_version=format_version
+        for record in _listed_material_document(
+            material_identifier, format_version=format_version, include_audit=True
         )["eos_records"]
         if record["identifier"] == identifier
     ]
@@ -1643,6 +1659,31 @@ def convert_eosmat(
     view that retains explicit unit annotations and needs a current reader.
     Same-version v5 conversion preserves all source numbers exactly.
     """
+    return _convert_eosmat(
+        document,
+        version=version,
+        compact=compact,
+        inline=inline,
+        legacy_uncertainty_units=legacy_uncertainty_units,
+        input_is_validated=False,
+    )
+
+
+def _convert_eosmat(
+    document: Mapping[str, Any],
+    *,
+    version: int,
+    compact: bool,
+    inline: bool,
+    legacy_uncertainty_units: bool,
+    input_is_validated: bool,
+) -> dict[str, Any]:
+    """:func:`convert_eosmat`; ``input_is_validated`` skips the input check.
+
+    Only for a document that ``validate_eosmat_document`` has just accepted
+    and that nothing has changed since. The converted result is always
+    validated.
+    """
     from peritheos._eosmat_audit import restore_legacy_ranges
     from peritheos._eosmat_metadata import expand_metadata, share_metadata
     from peritheos._eosmat_uncertainty import convert_units
@@ -1654,7 +1695,8 @@ def convert_eosmat(
         )
     if version not in (3, 4, 5):
         raise EosmatError("EOSMAT conversion supports versions 3, 4 and 5")
-    validate_eosmat_document(document)
+    if not input_is_validated:
+        validate_eosmat_document(document)
     current = document.get("format_version")
     if current not in (3, 4, 5):
         raise EosmatError("Read legacy v2 with Material.from_eosmat before exporting")
