@@ -605,6 +605,19 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
+- Start faster: `import peritheos` no longer loads `scipy.stats`,
+  `scipy.optimize`, `scipy.integrate` or `scipy.special`; each is imported
+  where a calculation first needs it. Building the catalog validates each
+  bundled record file once instead of three times, copies documents with a
+  plain-data deep copy, and `get_eos_record_document` loads only the
+  material that holds the record. On one machine `import peritheos`,
+  `python -m peritheos list`, the first `list_materials()` and
+  `get_eos_record_document` each take a fraction of their former time (see
+  `benchmarks/user_paths.py`). Every result, document, error message and
+  public name is unchanged; module attributes such as
+  `peritheos.uncertainty.norm` still resolve, on first access. The first
+  summary, overview or formula search after loading the catalog now reads
+  the v3 record fields it needs, which the catalog build used to prepare.
 - State one rule for `parameter_error_confidence` (null or absent: no stated
   level, errors used as 1 sigma; 0.95 = 1.96 sigma) and print the sigma
   relation in `EOSRecord.summary()` instead of a bare confidence percentage.
