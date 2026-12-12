@@ -504,6 +504,9 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- Build the catalog once when several threads make their first catalog call
+  at the same time; each used to build its own and all but one kept objects
+  the catalog cache does not hold.
 - `python -m peritheos` writes output redirected to a file or pipe as UTF-8
   when the stream's encoding is another one, keeping its error handler. On
   Windows `python -m peritheos list > materials.txt` failed with
@@ -605,19 +608,33 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
-- Start faster: `import peritheos` no longer loads `scipy.stats`,
-  `scipy.optimize`, `scipy.integrate` or `scipy.special`; each is imported
-  where a calculation first needs it. Building the catalog validates each
-  bundled record file once instead of three times, copies documents with a
-  plain-data deep copy, and `get_eos_record_document` loads only the
-  material that holds the record. On one machine `import peritheos`,
-  `python -m peritheos list`, the first `list_materials()` and
-  `get_eos_record_document` each take a fraction of their former time (see
-  `benchmarks/user_paths.py`). Every result, document, error message and
-  public name is unchanged; module attributes such as
-  `peritheos.uncertainty.norm` still resolve, on first access. The first
-  summary, overview or formula search after loading the catalog now reads
-  the v3 record fields it needs, which the catalog build used to prepare.
+- Start faster: with the GIL enabled, `import peritheos` no longer loads
+  `scipy.stats`, `scipy.optimize`, `scipy.integrate` or `scipy.special`;
+  each is imported where a calculation first needs it. Free-threaded Python
+  running without the GIL still imports them with `import peritheos`, because
+  a first calculation racing user code that imports SciPy could deadlock
+  inside SciPy. Building the catalog validates each bundled record file once
+  instead of three times, copies documents with a plain-data deep copy, and
+  `get_eos_record_document` loads only the material that holds the record.
+  On one machine `import peritheos`, `python -m peritheos list`, the first
+  `list_materials()` and `get_eos_record_document` each take a fraction of
+  their former time (see `benchmarks/user_paths.py`). Results and documents
+  are identical. Other differences:
+  - Module attributes such as `peritheos.uncertainty.norm` and
+    `peritheos.eos.optimize` still resolve, on first access, and type
+    checkers still see them, but a star import (`from peritheos.eos import *`
+    and the EOS model modules without `__all__`) no longer binds `optimize`,
+    `brentq` or `quad`. None of these names is public API.
+  - `get_eos_record_document` no longer validates unrelated materials: a
+    corrupted record file or audit sidecar of another material no longer
+    makes the lookup fail.
+  - Replacing a module-level `quad`, `brentq`, `optimize`, `norm` or `ndtri`
+    in a Peritheos module (for example with `unittest.mock.patch`) no longer
+    affects a calculation; replacing `scipy.integrate.quad`,
+    `scipy.optimize.brentq` or `scipy.special.ndtri` itself now does.
+  - The first summary, overview or formula search after loading the catalog
+    reads the v3 record fields it needs, which the catalog build used to
+    prepare.
 - State one rule for `parameter_error_confidence` (null or absent: no stated
   level, errors used as 1 sigma; 0.95 = 1.96 sigma) and print the sigma
   relation in `EOSRecord.summary()` instead of a bare confidence percentage.
