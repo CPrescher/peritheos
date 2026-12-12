@@ -12,11 +12,11 @@ generated rustdoc remains the source for exact types and signatures.
 
 ## Add the crate
 
-For the 0.9 release series:
+Pin the minor release:
 
 ```toml
 [dependencies]
-peritheos = "0.9"
+peritheos = "0.18"
 ```
 
 When developing against a local checkout, replace the version with
@@ -305,7 +305,10 @@ matrices and return output uncertainty in the evaluator's output order.
 ## Units and errors
 
 - Pressure and bulk modulus use GPa; temperature uses kelvin.
-- Isothermal volume is unit-agnostic when used consistently with `V0`.
+- Isothermal volume is unit-agnostic when used consistently with `V0`,
+  except for two models that need the molar volume in `J bar^-1 mol^-1`:
+  `Holzapfel`, whose Fermi-gas pressure term converts `V0` to `cm^3 mol^-1`,
+  and `ReferenceEnergyEos`, whose energies are in `J mol^-1`.
 - Energy-based thermal equations require molar volume in
   `J bar^-1 mol^-1` and return molar SI energies and heat capacities.
 - Model construction and evaluation return `EosError`; fitting returns
@@ -313,8 +316,75 @@ matrices and return output uncertainty in the evaluator's output order.
   `EosError` with `FitError::from` retains it as the error source.
 - Inversion follows the supported branch nearest the model reference state.
 
+- Invalid input is returned as an error; a panic is a bug. A message names the
+  offending argument and, where one value is at fault, its index and value;
+  a file error names the path. Match on `kind()` or `code()`, not on text.
+
 See [Error handling](error-handling.md) for the full taxonomy, source chains,
 and matching examples.
+
+## Records, volumes and the stated range
+
+An `EosRecord` takes and returns the volume of the conventional unit cell in
+`angstrom^3`. A thermal model that works in molar volume is converted with the
+record's formula units per cell, so one cell volume applies to every record of
+a material. Concrete thermal-energy models constructed directly need the molar
+volume instead: `V_cell * 0.0602214076 / Z` in `J bar^-1 mol^-1`.
+
+`record.reference_volume()` is the `V0` of the record's reference curve and
+`record.reference_temperature` its `temperature_ref`. The pressure there is
+zero for most isothermal records and for thermal records built on the
+`temperature_ref` isotherm. It is not zero for a reference curve with an
+explicit reference pressure (`BM2Reference`, `SecondOrderMurnaghan`) and need
+not be zero for a `V0` that only normalises the volume (`DensityPolynomial3`,
+`OddInversePower`). It is also not zero for a thermal model built on a 0 K cold
+curve, whose `V0` is the cold-curve volume (0.77 GPa at 296 K for the
+Dewaele et al. (2021) argon record). `EosRecord` documents every case;
+`record.pressure(record.reference_volume(), record.reference_temperature)`
+tells them apart.
+
+A record's `validity` object (`pressure_gpa`, `temperature_k`, `volume_ratio`,
+`notes`) is the record's stated range, defined in the
+[EOSMAT reference](eosmat-reference.md#the-stated-range). The Rust reader
+keeps it in `record.document["validity"]` and does not enforce it during
+evaluation. The `eosmat_file` example checks a state against it as the Python
+`EOSRecord.within_calibration_range` does: closed bounds on pressure in GPa,
+temperature in K and `volume_ratio` as `V / record.reference_volume()`, each
+widened by Python's round-off tolerance of `16 * f64::EPSILON * max(1, |bound|)`;
+an unstated bound is no restriction; a record without `validity` falls back to
+the legacy `experimental_pressure_range_gpa` and
+`experimental_temperature_range_k`. An isothermal or Hugoniot record evaluated
+more than `1e-8` K away from its `temperature_ref` is an error, not a state
+outside the range. A Hugoniot volume outside the declared branch domain is
+compared through the branch equation's pressure, which `record.pressure`
+would reject, so the example evaluates the `HugoniotModel` itself. The
+example also reads a file from disk, evaluates pressure, volume, bulk modulus
+and thermal pressure and writes a format-3 copy.
+
+Isothermal records ignore the temperature passed to `pressure`, `volume` and
+`bulk_modulus` and return the isotherm's value at any temperature, whereas
+the Python `EOSRecord` raises an error when it differs from `temperature_ref`.
+Check the temperature yourself when that distinction matters.
+
+## What the Rust crate does not include
+
+The crate is the numerical core and the `.eosmat` reader. These parts of the
+Python package have no Rust counterpart; use the Python package for them or
+read the data files directly.
+
+| Python feature | Rust crate |
+| --- | --- |
+| Bundled catalog: `get_material`, `list_materials`, `search_materials`, families | Not bundled. `load_eosmat(path)` reads a material file of the repository or the installed Python package, with its audit sidecars |
+| Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check (the `eosmat_file` example shows one) |
+| An isothermal record evaluated away from `temperature_ref` raises `MaterialError` | The temperature is ignored and the isotherm's value is returned |
+| `fit_rt_eos`, `fit_thermal_eos`, `fit_joint_eos` with parameters fixed by name and a `FitResult` | `fit::fit_isothermal_eos`, `fit_thermal_eos`, `fit_joint_eos` with a model factory; a parameter is fixed inside the factory |
+| `fit_linear_us_up`, `fit_acoustic_finite_strain`, finite-strain diagnostics | Not available; `fit::least_squares` accepts custom residuals |
+| `EOSUncertainty`, `ParameterUncertainty`, `PredictionUncertainty` objects | `fit::propagate_model_uncertainty` and `monte_carlo_model_uncertainty` on flat row-major covariance |
+| `create_eosmat`, `convert_eosmat` (v3 or v4 to v5), `eosmat_schema` | Reads v5, v4, v3 and v2; writes the document it loaded and `export_eosmat_v3`. No conversion to v5 and no authoring helper |
+| Datasets, studies and observation views | Not available |
+| Pressure-calibration library, XRD standards and calibration paths | Ruby R1 and diamond Raman-edge scales and their recalculation |
+| Unit-conversion helpers (`peritheos.units`) | Not available; the conversions are stated in the units section |
+| NumPy broadcasting | Scalar methods and the ordered slice methods of `batch` |
 
 ## Run the examples and build rustdoc
 
@@ -324,6 +394,7 @@ The examples are executable specifications and are compiled in CI:
 cargo run -p peritheos --example isothermal_workflow
 cargo run -p peritheos --example thermal_workflow
 cargo run -p peritheos --example material_record
+cargo run -p peritheos --example eosmat_file
 cargo run -p peritheos --example fit_isothermal
 cargo run -p peritheos --example fit_thermal
 cargo run -p peritheos --example fit_q_compromise

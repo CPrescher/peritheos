@@ -4,12 +4,15 @@
 properties, inversion, fitting, uncertainty propagation, batch evaluation,
 and `.eosmat` loading. It has no Python, NumPy, or array-framework dependency.
 
-For the 0.13 release series, add the crate from crates.io:
+Add the crate from crates.io, pinning the minor release (the Rust API is not
+yet covered by the stability contract of the Python package):
 
 ```toml
 [dependencies]
-peritheos = "0.14"
+peritheos = "0.18"
 ```
+
+The minimum supported Rust version is 1.83. There are no feature flags.
 
 Repository development can instead use
 `peritheos = { path = "../peritheos/crates/peritheos" }`.
@@ -104,14 +107,24 @@ its `warning_reason()`, `source_check()` and `source_note()`, and `audit()` retu
 merged. A v5 material may name its defaults once in `default_records`;
 `is_default` and the default-record methods read that map or per-record flags.
 
+The crate contains the reader and every built-in model, not the curated
+material database. Its `.eosmat` files and audit sidecars are in the
+repository and the Python package (`peritheos/data/materials`,
+`peritheos/data/audits`); point `load_eosmat` at such a file. A record takes
+and returns the conventional-cell volume in `angstrom^3`. Its stated
+`validity` range is read from `record.document` and is not enforced by
+evaluation; the `eosmat_file` example shows the check.
+
 ## Run complete examples
 
 ```console
 cargo run -p peritheos --example isothermal_workflow
 cargo run -p peritheos --example thermal_workflow
 cargo run -p peritheos --example material_record
+cargo run -p peritheos --example eosmat_file
 cargo run -p peritheos --example fit_isothermal
 cargo run -p peritheos --example fit_thermal
+cargo run -p peritheos --example fit_q_compromise
 cargo run -p peritheos --example propagate_uncertainty
 ```
 
@@ -119,11 +132,24 @@ cargo run -p peritheos --example propagate_uncertainty
 
 - Pressure and bulk modulus: GPa.
 - Temperature: K, finite and positive.
-- Isothermal volume: any positive unit used consistently with `V0`.
-- Thermal energy models: molar volume in `J bar^-1 mol^-1`.
-- Molar energy and heat capacity: SI units.
+- Isothermal volume: any positive unit used consistently with `V0`, except
+  molar volume in `J bar^-1 mol^-1` for `Holzapfel` (its Fermi-gas pressure
+  term converts `V0` to `cm^3 mol^-1`) and `ReferenceEnergyEos` (energies in
+  `J mol^-1`).
+- Thermal energy models: molar volume of one formula unit in
+  `J bar^-1 mol^-1` (`10 cm^3 mol^-1`); a cell volume in `angstrom^3` with `Z`
+  formula units converts as `V_cell * 0.0602214076 / Z`.
+- `EosRecord`: conventional-cell volume in `angstrom^3`, converted internally.
+- Molar energy and heat capacity: `J mol^-1` and `J mol^-1 K^-1`.
+- Reference state: `V0` and `temperature_ref`. The pressure there is zero
+  for most records, but not for a model with a reference pressure or one
+  built on a 0 K cold curve (0.77 GPa for the Dewaele et al. (2021) argon
+  record); `record.pressure(record.reference_volume(),
+  record.reference_temperature)` tells.
 - Batch operations preserve order and stop at the first scalar error.
 - Inversion returns the supported branch nearest the reference state.
+- Invalid input is returned as an `Err`; a panic is a bug. Messages name
+  the argument.
 
 See the crate-level rustdoc for the guided API tour and the repository's
 `docs/rust-api.md` for complete workflows. This API is tested and packaged in

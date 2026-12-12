@@ -197,6 +197,7 @@ pub enum IsothermalModel {
     DensityPolynomial3(DensityPolynomial3),
     /// Second-order Birch--Murnaghan EOS.
     BM2(BM2),
+    /// Second-order Birch--Murnaghan law referenced to a finite pressure.
     BM2Reference(BM2Reference),
     /// Third-order Birch--Murnaghan EOS.
     BM3(BM3),
@@ -698,10 +699,11 @@ pub enum ThermalModel {
     LinearThermalPressure(LinearThermalPressure<IsothermalModel>),
     /// Constant-theta, constant-gamma/V Debye thermal pressure.
     QCompromiseDebye(QCompromiseDebye<IsothermalModel>),
-    /// Logarithmic-volume thermal pressure.
     /// Debye plus empirical quadratic-temperature pressure.
     DebyeQuadraticThermalPressure(DebyeQuadraticThermalPressure<IsothermalModel>),
+    /// Debye Helmholtz energy with the Xiao et al. (2025) anharmonic term.
     DebyeAnharmonicHelmholtz(DebyeAnharmonicHelmholtz<IsothermalModel>),
+    /// Thermal pressure with a logarithmic volume dependence.
     LogVolumeThermalPressure(LogVolumeThermalPressure<IsothermalModel>),
     /// Absolute bivariate second-order Taylor thermal pressure.
     SecondOrderTaylorThermalPressure(SecondOrderTaylorThermalPressure<IsothermalModel>),
@@ -925,6 +927,57 @@ impl LoadedEos {
 }
 
 /// One executable EOS record from a material document.
+///
+/// The evaluation methods take and return the volume of the conventional
+/// unit cell in `angstrom^3`, pressure in `GPa` and temperature in kelvin.
+/// A thermal model that works in molar volume is converted internally with
+/// the record's formula units per cell, so the same cell volume applies to
+/// every record of a material.
+///
+/// [`Self::reference_volume`] is the `V0` of the record's reference curve and
+/// [`Self::reference_temperature`] its `temperature_ref`. Isothermal records,
+/// and thermal records whose thermal pressure vanishes at `temperature_ref`,
+/// are built on the `temperature_ref` isotherm, so `V0` is its zero-pressure
+/// volume. The exceptions are reference curves with an explicit reference
+/// pressure (`BM2Reference`, `SecondOrderMurnaghan`) and those whose `V0` only
+/// normalises the volume (`DensityPolynomial3`, `OddInversePower`). Thermal
+/// models built on a 0 K cold curve or with an absolute thermal pressure use
+/// the cold-curve volume as `V0`, and the pressure at `V0` and
+/// `temperature_ref` is their thermal pressure there, for example 0.77 `GPa` for
+/// the Dewaele et al. (2021) argon record; `temperature_ref` then only sets the
+/// zero of [`Self::thermal_pressure_increment`]. For the Maltby (2024) model
+/// `V0` is a characteristic volume. For a Hugoniot `V0` is the initial-state
+/// volume, which can lie outside the record's declared branch domain. To tell
+/// the cases apart, evaluate
+/// `record.pressure(record.reference_volume(), record.reference_temperature)`.
+///
+/// The record's source, parameters, stated `validity` range and every
+/// extension field are available from [`Self::document`]. The `validity`
+/// object (`pressure_gpa`, `temperature_k`, `volume_ratio`, `notes`) is the
+/// record's stated range; evaluation does not enforce it.
+///
+/// Isothermal records ignore the `temperature` argument of the evaluation
+/// methods and return the isotherm's value at any temperature. The Python
+/// package raises an error instead when the temperature differs from
+/// `temperature_ref`; check it yourself when that matters.
+///
+/// ```
+/// let material = peritheos::load_eosmat_str(
+///     r#"{"format_version": 5, "identifier": "example", "formula": "X",
+///         "eos_records": [{
+///           "identifier": "example_bm3", "model": "BM3", "temperature_ref": 300,
+///           "parameters": {"V0": 74.7, "K0": 160.0, "K0_prime": 4.0},
+///           "validity": {"pressure_gpa": [0.0, 50.0]},
+///           "reference": "Synthetic documentation example"}]}"#,
+/// )?;
+/// let record = &material.eos_records[0];
+/// let pressure = record.pressure(70.0, 300.0)?;
+/// let range = &record.document["validity"]["pressure_gpa"];
+/// let inside = (range[0].as_f64()..=range[1].as_f64()).contains(&Some(pressure));
+/// assert!(inside);
+/// assert!(!record.eos.is_thermal());
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct EosRecord {
     /// Stable record identifier.
@@ -939,7 +992,8 @@ pub struct EosRecord {
     pub hugoniot: Option<HugoniotRecordMetadata>,
     /// Reference temperature in kelvin.
     pub reference_temperature: f64,
-    /// Original record including all extension fields.
+    /// Original record including all extension fields, such as `validity`,
+    /// `reference`, `parameter_errors` and `check`.
     pub document: Value,
     volume_scale: f64,
     headline: audit::Headline,
@@ -1203,7 +1257,10 @@ impl EosRecord {
             metadata,
         })
     }
-    /// Reference volume in the file's conventional-cell volume unit.
+    /// Reference volume `V0` of the conventional unit cell in `angstrom^3`.
+    ///
+    /// For the Maltby (2024) model this is its characteristic volume, not a
+    /// zero-pressure volume.
     #[must_use]
     pub fn reference_volume(&self) -> f64 {
         let model_volume = match &self.eos {
@@ -1215,10 +1272,12 @@ impl EosRecord {
         model_volume / self.volume_scale
     }
 
-    /// Pressure in `GPa` at conventional-cell `volume` and `temperature`.
+    /// Pressure in `GPa` at the conventional-cell `volume` in `angstrom^3` and
+    /// `temperature` in kelvin.
     ///
-    /// Isothermal records ignore `temperature`. Hugoniot records require the
-    /// coordinate to equal their precursor-state temperature.
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`). Hugoniot records require
+    /// the coordinate to equal their precursor-state temperature.
     ///
     /// # Errors
     ///
@@ -1242,11 +1301,16 @@ impl EosRecord {
         }
     }
 
-    /// Isothermal bulk modulus in `GPa`.
+    /// Isothermal bulk modulus in `GPa` at the conventional-cell `volume` in
+    /// `angstrom^3` and `temperature` in kelvin.
+    ///
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`).
     ///
     /// # Errors
     ///
-    /// Returns an error when the state is invalid or model evaluation fails.
+    /// Returns an error when the state is invalid, model evaluation fails, or
+    /// the record is a Hugoniot.
     pub fn bulk_modulus(&self, volume: f64, temperature: f64) -> EosResult<f64> {
         let volume = volume * self.volume_scale;
         match &self.eos {
@@ -1260,7 +1324,12 @@ impl EosRecord {
         }
     }
 
-    /// Conventional-cell volume at a requested pressure and temperature.
+    /// Conventional-cell volume in `angstrom^3` at a pressure in `GPa` and a
+    /// temperature in kelvin.
+    ///
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`). The root is the one on
+    /// the invertible branch nearest the reference volume.
     ///
     /// # Errors
     ///
@@ -1296,10 +1365,9 @@ impl EosRecord {
         }
     }
 
-    /// Thermal-pressure increase above the reference-temperature isotherm.
-    ///
-    /// The input volume uses the file's conventional-cell unit and the result
-    /// is in `GPa`.
+    /// Thermal-pressure increase in `GPa` above the isotherm at
+    /// [`Self::reference_temperature`], at the conventional-cell `volume` in
+    /// `angstrom^3`. It is zero at the reference temperature.
     ///
     /// # Errors
     ///
@@ -1316,7 +1384,8 @@ impl EosRecord {
         }
     }
 
-    /// Retained DAC pressure increment in `GPa` at a heated state.
+    /// Retained DAC pressure increment in `GPa` at a heated state:
+    /// `f_dac` in `[0, 1)` times [`Self::thermal_pressure_increment`].
     ///
     /// # Errors
     ///
@@ -1342,7 +1411,8 @@ impl EosRecord {
         }
     }
 
-    /// Heated conventional-cell volume from cold pressure and DAC confinement.
+    /// Heated conventional-cell volume in `angstrom^3` from the cold pressure
+    /// in `GPa` and the DAC confinement fraction `f_dac` in `[0, 1)`.
     ///
     /// # Errors
     ///
@@ -1600,7 +1670,8 @@ struct RawComponent {
 /// sidecar that does not exist is [`EosmatError::MissingAudit`].
 pub fn load_eosmat(path: impl AsRef<Path>) -> Result<Material, EosmatError> {
     let path = path.as_ref();
-    let document: Value = serde_json::from_reader(BufReader::new(File::open(path)?))?;
+    let file = File::open(path).map_err(|error| io_error_at(path, &error))?;
+    let document: Value = serde_json::from_reader(BufReader::new(file))?;
     let base = path.parent().unwrap_or_else(|| Path::new(""));
     material_from_value(merge_referenced_eosmat_audits(&document, base)?)
 }
@@ -1618,7 +1689,27 @@ pub fn load_eosmat(path: impl AsRef<Path>) -> Result<Material, EosmatError> {
 ///
 /// Returns the same errors as [`load_eosmat`], except missing sidecars.
 pub fn load_eosmat_without_audit(path: impl AsRef<Path>) -> Result<Material, EosmatError> {
-    load_eosmat_reader(BufReader::new(File::open(path)?))
+    let path = path.as_ref();
+    let file = File::open(path).map_err(|error| io_error_at(path, &error))?;
+    load_eosmat_reader(BufReader::new(file))
+}
+
+/// Keep the kind of an I/O error and name the file it concerns.
+fn io_error_at(path: &Path, error: &std::io::Error) -> EosmatError {
+    EosmatError::Io(std::io::Error::new(
+        error.kind(),
+        format!("{}: {error}", path.display()),
+    ))
+}
+
+/// Describe the `format` and `format_version` a rejected document states.
+fn stated_format(format: Option<&Value>, version: Option<&Value>) -> String {
+    let show = |value: Option<&Value>| value.map_or_else(|| "absent".to_owned(), Value::to_string);
+    format!(
+        "found format {} and format_version {}",
+        show(format),
+        show(version)
+    )
 }
 
 /// Decode an `.eosmat` document from a UTF-8 reader.
@@ -1637,6 +1728,24 @@ pub fn load_eosmat_reader(reader: impl Read) -> Result<Material, EosmatError> {
 }
 
 /// Decode an `.eosmat` document from a JSON string.
+///
+/// ```
+/// use peritheos::{load_eosmat_str, EosmatErrorKind};
+///
+/// let material = load_eosmat_str(
+///     r#"{"format_version": 5, "identifier": "example", "formula": "X",
+///         "eos_records": [{
+///           "identifier": "example_vinet", "model": "Vinet", "temperature_ref": 300,
+///           "parameters": {"V0": 74.7, "K0": 160.0, "K0_prime": 4.0},
+///           "reference": "Synthetic documentation example"}]}"#,
+/// )?;
+/// assert_eq!(material.identifier, "example");
+/// assert_eq!(material.eos_records[0].eos.model_identifier(), "vinet");
+///
+/// let error = load_eosmat_str("{").unwrap_err();
+/// assert_eq!(error.kind(), EosmatErrorKind::Json);
+/// # Ok::<(), peritheos::EosmatError>(())
+/// ```
 ///
 /// A string has no location from which to resolve `check.audit` references,
 /// so the document is loaded as authored, like [`load_eosmat_without_audit`].
@@ -1873,9 +1982,11 @@ pub fn export_eosmat_v3(document: &Value) -> Result<Value, EosmatError> {
 ///
 /// Returns an error for invalid content or file-writing failures.
 pub fn save_eosmat(path: impl AsRef<Path>, document: &Value) -> Result<(), EosmatError> {
+    let path = path.as_ref();
     let serialized = serialize_eosmat(document)?;
-    let mut file = File::create(path)?;
-    file.write_all(serialized.as_bytes())?;
+    let mut file = File::create(path).map_err(|error| io_error_at(path, &error))?;
+    file.write_all(serialized.as_bytes())
+        .map_err(|error| io_error_at(path, &error))?;
     Ok(())
 }
 
@@ -1922,7 +2033,8 @@ fn construct_material(document: Value) -> Result<Material, EosmatError> {
     let legacy = raw.format.is_none() && version == LEGACY_FORMAT_VERSION;
     if !canonical && !legacy {
         return Err(EosmatError::InvalidDocument(format!(
-            "supported formats are native EOSMAT v{EOSMAT_FORMAT_VERSION} and v4, {EOSMAT_FORMAT} v{PREVIOUS_FORMAT_VERSION}, and legacy Dioptas v{LEGACY_FORMAT_VERSION}"
+            "supported formats are native EOSMAT v{EOSMAT_FORMAT_VERSION} and v4, {EOSMAT_FORMAT} v{PREVIOUS_FORMAT_VERSION}, and legacy Dioptas v{LEGACY_FORMAT_VERSION}; {}",
+            stated_format(document.get("format"), document.get("format_version"))
         )));
     }
 
@@ -2464,7 +2576,8 @@ fn validate_document_structure(document: &Value) -> Result<(), EosmatError> {
     let legacy = document.get("format").is_none() && version == Some(LEGACY_FORMAT_VERSION);
     if !canonical && !legacy {
         return Err(invalid_document(format!(
-            "supported formats are native EOSMAT v{EOSMAT_FORMAT_VERSION} and v4, {EOSMAT_FORMAT} v{PREVIOUS_FORMAT_VERSION}, and legacy Dioptas v{LEGACY_FORMAT_VERSION}"
+            "supported formats are native EOSMAT v{EOSMAT_FORMAT_VERSION} and v4, {EOSMAT_FORMAT} v{PREVIOUS_FORMAT_VERSION}, and legacy Dioptas v{LEGACY_FORMAT_VERSION}; {}",
+            stated_format(document.get("format"), document.get("format_version"))
         )));
     }
 

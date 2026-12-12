@@ -48,20 +48,68 @@
 //!
 //! # Material records instead of handwritten parameters
 //!
-//! [`load_eosmat`] and [`load_eosmat_str`] parse and validate canonical
-//! Peritheos format-3 and legacy Dioptas format-2 files. A loaded [`EosRecord`]
-//! is runtime dispatched but exposes the same pressure and inversion workflow:
+//! [`load_eosmat`] (a file) and [`load_eosmat_str`] (a string) parse and
+//! validate native EOSMAT v5 and v4, Peritheos format-3 and legacy Dioptas
+//! format-2 documents. A loaded [`EosRecord`] is runtime dispatched and takes
+//! the volume of the conventional unit cell in `angstrom^3`, whatever volume
+//! unit its model uses internally. This complete example reads a small
+//! standalone EOSMAT v5 document, evaluates it, reads its stated range and
+//! exports a format-3 compatibility document:
+//!
+//! ```
+//! use peritheos::{export_eosmat_v3, load_eosmat_str};
+//!
+//! // A fictional material; no experimental validation is claimed.
+//! let material = load_eosmat_str(
+//!     r#"{
+//!       "format_version": 5,
+//!       "identifier": "example",
+//!       "formula": "X",
+//!       "eos_records": [{
+//!         "identifier": "example_bm3",
+//!         "model": "BM3",
+//!         "temperature_ref": 300,
+//!         "parameters": {"V0": 74.7, "K0": 160.0, "K0_prime": 4.0},
+//!         "validity": {"pressure_gpa": [0.0, 50.0]},
+//!         "reference": "Synthetic documentation example"
+//!       }]
+//!     }"#,
+//! )?;
+//! let record = material.record("example_bm3").expect("record exists");
+//!
+//! let pressure = record.pressure(70.0, 300.0)?; // GPa at 70 angstrom^3
+//! let volume = record.volume(pressure, 300.0)?; // angstrom^3 per cell
+//! let bulk_modulus = record.bulk_modulus(70.0, 300.0)?; // GPa
+//! assert!((volume - 70.0).abs() < 1.0e-9);
+//! assert!(bulk_modulus > 160.0);
+//!
+//! // `validity` is the record's stated range. It is data of the record;
+//! // evaluation does not enforce it.
+//! let limits = &record.document["validity"]["pressure_gpa"];
+//! assert_eq!(limits[1].as_f64(), Some(50.0));
+//!
+//! // Compatibility export for readers of the older format 3.
+//! let legacy = export_eosmat_v3(&material.document)?;
+//! assert_eq!(legacy["format_version"], 3);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+//!
+//! The crate contains the reader and every built-in model, but not the
+//! curated material database: its `.eosmat` files and audit sidecars are
+//! distributed with the Python package and in the repository
+//! (`peritheos/data/materials` and `peritheos/data/audits`). Point
+//! [`load_eosmat`] at such a file; it resolves the sidecars relative to it.
 //!
 //! ```no_run
 //! use peritheos::load_eosmat;
 //!
-//! let material = load_eosmat("gold.eosmat")?;
+//! let material = load_eosmat("peritheos/data/materials/mgo.eosmat")?;
 //! let record = material
 //!     .default_equilibrium_record()
 //!     .expect("material has a default equilibrium EOS");
 //! let pressure = record.pressure(60.0, 300.0)?;
-//! material.save("gold-copy.eosmat")?;
-//! println!("{}: {pressure:.3} GPa", material.name);
+//! println!("{} / {}: {pressure:.3} GPa", material.name, record.identifier);
+//! println!("{} ({})", record.reproduction(), record.compared());
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
@@ -94,13 +142,50 @@
 //! - Pressure and bulk modulus use `GPa`.
 //! - Temperature uses kelvin and must be positive.
 //! - Volumes must be positive. Isothermal models accept any volume unit that
-//!   is used consistently with `V0`.
-//! - Thermal energy models use molar volume in `J bar^-1 mol^-1`; heat
-//!   capacities and energies use molar SI units.
+//!   is used consistently with `V0`; the result of [`IsothermalEos::volume`]
+//!   is in that unit. The exceptions need `J bar^-1 mol^-1`:
+//!   [`isothermal::Holzapfel`], whose Fermi-gas term converts `V0` to
+//!   `cm^3 mol^-1`, and [`isothermal::ReferenceEnergyEos`], which returns
+//!   energies in `J mol^-1`.
+//! - Thermal models that evaluate a thermal energy (Debye, Einstein and
+//!   Helmholtz models) need the molar volume of one formula unit in
+//!   `J bar^-1 mol^-1` (`1 J bar^-1 mol^-1 = 10 cm^3 mol^-1`). A cell volume
+//!   in `angstrom^3` with `Z` formula units converts as
+//!   `V_cell * 0.0602214076 / Z`. Heat capacities are in `J mol^-1 K^-1` and
+//!   energies in `J mol^-1` of that formula unit.
+//! - An [`EosRecord`] always takes and returns the conventional-cell volume in
+//!   `angstrom^3` and applies this conversion itself.
+//! - `V0` is the reference volume of a model's reference curve. For most
+//!   isothermal models it is the zero-pressure volume, and a thermal model
+//!   built on its reference-temperature isotherm has zero pressure at `V0`
+//!   and [`ThermalEos::reference_temperature`]. Models with an explicit
+//!   reference pressure, a `V0` that only normalises the volume, or a 0 K cold
+//!   curve differ; [`EosRecord`] names them. Evaluating the pressure at `V0`
+//!   and the reference temperature tells the cases apart.
 //! - Inversion returns the supported branch nearest the reference state.
+//!
+//! # Errors and panics
+//!
+//! Constructors and calculations validate their inputs and return
+//! [`EosError`], `.eosmat` functions return [`EosmatError`] and fitting
+//! returns [`fit::FitError`]. Each has a stable `kind()` and `code()`.
+//! Invalid input is returned as an error; a panic is a bug. A closure passed to a
+//! fitting routine is user code and is called with slices of the documented
+//! length.
+//!
+//! # Capability boundaries
+//!
+//! The Python package additionally provides the bundled material catalog and
+//! its search, datasets and observation views, the pressure-calibration
+//! library beyond the ruby and diamond-Raman scales, typed validity ranges,
+//! a fitting front end that selects fixed parameters by name, unit-conversion
+//! helpers, and EOSMAT authoring and conversion to v5. These have no Rust
+//! counterpart; the repository's `docs/rust-api.md` lists the boundary.
 //!
 //! Browse [`isothermal`], [`thermal`], and [`fit`] for the main API families,
 //! or start with the complete examples shipped with the crate.
+
+#![warn(missing_docs)]
 
 mod error;
 mod quadrature;
@@ -140,10 +225,11 @@ pub type EosResult<T> = Result<T, EosError>;
 
 /// Common behavior of an isothermal equation of state.
 pub trait IsothermalEos {
-    /// Reference volume of the model.
+    /// Reference volume `V0` of the model, in the volume unit it was
+    /// constructed with.
     fn reference_volume(&self) -> f64;
 
-    /// Pressure at a positive finite volume.
+    /// Pressure in `GPa` at a positive finite volume in the unit of `V0`.
     ///
     /// # Errors
     ///
@@ -151,7 +237,7 @@ pub trait IsothermalEos {
     /// or produces a non-finite result.
     fn pressure(&self, volume: f64) -> EosResult<f64>;
 
-    /// Isothermal bulk modulus at a positive finite volume.
+    /// Isothermal bulk modulus `-V dP/dV` in `GPa` at a positive finite volume.
     ///
     /// # Errors
     ///
@@ -159,11 +245,12 @@ pub trait IsothermalEos {
     /// or produces a non-finite result.
     fn bulk_modulus(&self, volume: f64) -> EosResult<f64>;
 
-    /// Pressure derivative of the bulk modulus, `dK/dP`.
+    /// Dimensionless pressure derivative of the bulk modulus, `dK/dP`.
     ///
     /// The default uses the same centered relative-volume convention as the
-    /// public Python fallback. Models with a stable analytical expression may
-    /// override it.
+    /// public Python fallback, with the step `relative_step * volume`.
+    /// `relative_step` must lie in `(0, 1)`; the Python default is `1e-6`.
+    /// Models with a stable analytical expression may override it.
     ///
     /// # Errors
     ///
@@ -188,7 +275,8 @@ pub trait IsothermalEos {
         )
     }
 
-    /// Volume on the invertible branch nearest the reference volume.
+    /// Volume, in the unit of `V0`, at a pressure in `GPa` on the invertible
+    /// branch nearest the reference volume.
     ///
     /// # Errors
     ///
@@ -200,6 +288,10 @@ pub trait IsothermalEos {
 }
 
 /// Common mechanical behavior of a thermal equation of state.
+///
+/// Pressures are in `GPa` and temperatures in kelvin. Volumes use the unit of
+/// the reference isotherm's `V0`; models that evaluate a thermal energy
+/// require the molar volume in `J bar^-1 mol^-1` (see the crate-level units).
 pub trait ThermalEos {
     /// Isothermal reference model used by the thermal model.
     type Reference: IsothermalEos;
@@ -210,7 +302,18 @@ pub trait ThermalEos {
     /// Reference temperature in kelvin.
     fn reference_temperature(&self) -> f64;
 
-    /// Thermal pressure relative to the reference temperature.
+    /// Thermal pressure in `GPa` that the model adds to its reference isotherm.
+    ///
+    /// It can be non-zero at the reference temperature in every model whose
+    /// [`Self::thermal_pressure_increment`] subtracts the reference-temperature
+    /// value: models referenced to a 0 K cold curve or to an isentrope, and
+    /// models with a constant term
+    /// (Mie-Gruneisen-Debye in isentrope or absolute mode, `Dewaele2006` in
+    /// absolute mode, both double-Debye models, `DebyeAnharmonicHelmholtz`,
+    /// `AsymptoticDebyeTabulatedPressure` and
+    /// `SecondOrderTaylorThermalPressure`). Use
+    /// [`Self::thermal_pressure_increment`], which is zero there, for the
+    /// increase above the reference-temperature isotherm.
     ///
     /// # Errors
     ///
@@ -232,7 +335,7 @@ pub trait ThermalEos {
         self.thermal_pressure(volume, temperature)
     }
 
-    /// Total pressure at a volume and temperature.
+    /// Total pressure in `GPa` at a volume and temperature.
     ///
     /// # Errors
     ///
@@ -249,8 +352,11 @@ pub trait ThermalEos {
         }
     }
 
-    /// Isothermal bulk modulus from the same centered relative-volume
+    /// Isothermal bulk modulus in `GPa` from the same centered relative-volume
     /// derivative convention as the Python API.
+    ///
+    /// The volume step is `relative_step * volume`; the Python default and the
+    /// value used by the derived quantities of this trait is `1e-6`.
     ///
     /// # Errors
     ///
@@ -276,6 +382,9 @@ pub trait ThermalEos {
     }
 
     /// Volumetric thermal expansivity in `K^-1`.
+    ///
+    /// The temperature step is `relative_step * temperature`, limited to
+    /// `0.49 * temperature`; the Python default is `1e-5`.
     ///
     /// # Errors
     ///
@@ -347,7 +456,8 @@ pub trait ThermalEos {
         )
     }
 
-    /// Positive-temperature root nearest the reference temperature.
+    /// Temperature in kelvin at a pressure in `GPa` and a volume: the
+    /// positive-temperature root nearest the reference temperature.
     ///
     /// # Errors
     ///
@@ -364,7 +474,8 @@ pub trait ThermalEos {
         )
     }
 
-    /// Effective pressure contribution retained by a DAC confinement fraction.
+    /// Effective pressure contribution in `GPa` retained by a DAC confinement
+    /// fraction: `f_dac` times [`Self::thermal_pressure_increment`].
     ///
     /// # Errors
     ///
@@ -380,7 +491,11 @@ pub trait ThermalEos {
         validation::finite_result(f_dac * self.thermal_pressure_increment(volume, temperature)?)
     }
 
-    /// Infer a heated-state temperature from ambient and heated volumes.
+    /// Infer a heated-state temperature in kelvin from ambient and heated
+    /// volumes.
+    ///
+    /// Solves `P_ref(V_ambient) - P_ref(V_heated) = (1 - f_dac) * P_thermal(V_heated, T)`
+    /// for `T` at or above the reference temperature.
     ///
     /// # Errors
     ///
@@ -422,6 +537,9 @@ pub trait ThermalEos {
 }
 
 /// Caloric quantities supplied by thermal models with a defined potential.
+///
+/// Volumes are molar volumes of one formula unit in `J bar^-1 mol^-1`, and
+/// heat capacities refer to one mole of that formula unit.
 pub trait CaloricEos: ThermalEos {
     /// Constant-volume molar heat capacity in J mol^-1 K^-1.
     ///
@@ -443,7 +561,7 @@ pub trait CaloricEos: ThermalEos {
         validation::finite_result(cv + alpha * alpha * bulk_modulus * volume * temperature * 1.0e4)
     }
 
-    /// Thermodynamic Gruneisen parameter.
+    /// Dimensionless thermodynamic Gruneisen parameter `alpha * K_T * V / C_V`.
     ///
     /// # Errors
     ///

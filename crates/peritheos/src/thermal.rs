@@ -1,4 +1,40 @@
 //! Built-in thermal equations of state and caloric models.
+//!
+//! A thermal model owns a reference isotherm (`rt_eos`) and adds a thermal
+//! pressure to it; all implement [`ThermalEos`], and those with a defined
+//! potential also [`CaloricEos`]. Pressures are in `GPa`, temperatures in
+//! kelvin, and `n` is the number of atoms per formula unit.
+//!
+//! Models that evaluate a thermal energy (Debye, Einstein and Helmholtz
+//! models) convert `J mol^-1` to `GPa` with the molar volume, so the reference
+//! isotherm's `V0` and every volume argument must be the molar volume of one
+//! formula unit in `J bar^-1 mol^-1` (`10 cm^3 mol^-1`). Thermal-pressure
+//! laws without an energy term state their own volume convention.
+//!
+//! ```
+//! use peritheos::isothermal::BM3;
+//! use peritheos::thermal::MieGruneisenDebye;
+//! use peritheos::{CaloricEos, IsothermalEos, ThermalEos};
+//!
+//! // A cubic cell of 74.7 angstrom^3 holding Z = 4 two-atom formula units.
+//! let cell_to_molar = 0.060_221_407_6 / 4.0; // J/bar/mol per angstrom^3
+//! let reference = BM3::new(74.7 * cell_to_molar, 160.0, 4.0)?;
+//! // Tr = 300 K, theta0 = 760 K, gamma0 = 1.5, q = 1.0, n = 2 atoms.
+//! let eos = MieGruneisenDebye::new(reference, 300.0, 760.0, 1.5, 1.0, 2.0)?;
+//!
+//! let volume = 70.0 * cell_to_molar;
+//! let thermal_pressure = eos.thermal_pressure(volume, 2_000.0)?; // GPa
+//! let total = eos.pressure(volume, 2_000.0)?;
+//! assert!(thermal_pressure > 0.0);
+//! assert!((total - reference.pressure(volume)? - thermal_pressure).abs() < 1.0e-12);
+//! assert_eq!(eos.thermal_pressure(volume, 300.0)?, 0.0);
+//!
+//! let recovered = eos.volume(total, 2_000.0)? / cell_to_molar; // angstrom^3
+//! assert!((recovered - 70.0).abs() < 1.0e-6);
+//! let cv = eos.molar_heat_capacity_v(volume, 2_000.0)?; // J/mol/K
+//! assert!(cv > 0.0 && cv < 3.0 * 2.0 * peritheos::thermal::GAS_CONSTANT);
+//! # Ok::<(), peritheos::EosError>(())
+//! ```
 
 mod tabulated;
 pub use tabulated::{
@@ -133,6 +169,12 @@ where
     R: IsothermalEos,
 {
     /// Construct a Mie--Gruneisen--Debye model.
+    ///
+    /// `rt_eos` is the isotherm at the reference temperature `tr` (kelvin),
+    /// with `V0` in `J bar^-1 mol^-1`. `theta0` is the Debye temperature in
+    /// kelvin and `gamma0` the Gruneisen parameter at `V0`;
+    /// `gamma = gamma0 * (V/V0)^q`, and `n` is the number of atoms per
+    /// formula unit. The thermal pressure is zero at `tr`.
     ///
     /// # Errors
     ///
@@ -456,9 +498,13 @@ where
 /// coefficient need not define a thermodynamically consistent potential.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DebyeQuadraticThermalPressure<R> {
+    /// Reference isotherm.
     pub rt_eos: R,
+    /// Mie--Gruneisen--Debye component; holds `Tr`, `theta0`, `gamma0`, `q`, `n`.
     pub debye: MieGruneisenDebye<R>,
+    /// Quadratic-temperature coefficient `A` in `GPa K^-2`.
     pub a: f64,
+    /// Dimensionless volume exponent `m` of the quadratic term.
     pub m: f64,
 }
 
@@ -759,10 +805,15 @@ impl ReferenceStateEos for Holzapfel {
 /// This pressure approximation does not define a caloric potential.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct QCompromiseDebye<R> {
+    /// Reference isotherm.
     pub rt_eos: R,
+    /// Reference temperature in kelvin.
     pub tr: f64,
+    /// Volume-independent Debye temperature in kelvin.
     pub theta0: f64,
+    /// Gruneisen parameter at the reference volume.
     pub gamma0: f64,
+    /// Number of atoms per formula unit.
     pub n: f64,
 }
 
@@ -2734,35 +2785,60 @@ impl<R: ReferenceEnergyEos> CaloricEos for DoubleDebyeLogMomentHelmholtz<R> {
 /// Thermal parameters of the Dorogokupets--Oganov (2007) Helmholtz model.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DorogokupetsOganov2007Parameters {
+    /// Reference temperature in kelvin.
     pub tr: f64,
+    /// Characteristic temperature of the first Bose--Einstein oscillator at
+    /// the reference volume, in kelvin.
     pub theta_b1: f64,
+    /// Dimensionless dispersion parameter of the first Bose--Einstein oscillator.
     pub d_b1: f64,
+    /// Multiplicity (degrees of freedom) of the first Bose--Einstein oscillator.
     pub m_b1: f64,
+    /// Characteristic temperature of the second Bose--Einstein oscillator at
+    /// the reference volume, in kelvin.
     pub theta_b2: f64,
+    /// Dimensionless dispersion parameter of the second Bose--Einstein oscillator.
     pub d_b2: f64,
+    /// Multiplicity of the second Bose--Einstein oscillator.
     pub m_b2: f64,
+    /// Characteristic temperature of the first Einstein oscillator at the
+    /// reference volume, in kelvin.
     pub theta_e1: f64,
+    /// Multiplicity of the first Einstein oscillator.
     pub m_e1: f64,
+    /// Characteristic temperature of the second Einstein oscillator at the
+    /// reference volume, in kelvin.
     pub theta_e2: f64,
+    /// Multiplicity of the second Einstein oscillator. The four
+    /// multiplicities must sum to three times the atom count.
     pub m_e2: f64,
+    /// Gruneisen parameter at the reference volume.
     pub gamma0: f64,
+    /// Gruneisen parameter in the infinite-compression limit.
     pub gamma_inf: f64,
+    /// Exponent of `gamma = gamma_inf + (gamma0 - gamma_inf) * (V/V0)^beta`.
     pub beta: f64,
     /// Table-I intrinsic-anharmonicity coefficient in `10^-6 K^-1`.
     pub anharmonic_a: f64,
+    /// Volume exponent of the intrinsic-anharmonicity coefficient, `(V/V0)^m`.
     pub anharmonic_m: f64,
     /// Table-I electronic coefficient in `10^-6 K^-1`.
     pub electronic_e: f64,
+    /// Volume exponent of the electronic coefficient, `(V/V0)^g`.
     pub electronic_g: f64,
     /// Vacancy formation enthalpy divided by the gas constant, in kelvin.
     pub defect_h: f64,
+    /// Dimensionless vacancy formation entropy term of the defect population
+    /// `exp(S/x - H/(T*x^2))`, with `x = V/V0`.
     pub defect_s: f64,
 }
 
 /// Dorogokupets--Oganov (2007) four-oscillator thermal equation of state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DorogokupetsOganov2007<R> {
+    /// Reference isotherm at [`DorogokupetsOganov2007Parameters::tr`].
     pub rt_eos: R,
+    /// Validated thermal parameters.
     pub parameters: DorogokupetsOganov2007Parameters,
     /// Number of atoms per chemical formula.
     pub n: f64,
@@ -3559,10 +3635,17 @@ pub const XIAO_GAS_CONSTANT: f64 = 8.31451;
 /// energies are J/mol. `tr` controls increments only, never pressure subtraction.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DebyeAnharmonicHelmholtz<R> {
+    /// 0 K cold curve.
     pub rt_eos: R,
+    /// Monatomic Debye component; holds `Tr`, `theta0`, `gamma0` and `q`.
     pub debye: MieGruneisenDebye<R>,
+    /// Dimensionless amplitude of the anharmonic Helmholtz energy
+    /// `b1*R*theta0*t^4/(1 + b2*t^2) * exp(b3*(V/V0 - 1))`, `t = T/theta0`,
+    /// with `R` = [`XIAO_GAS_CONSTANT`] (8.31451 J mol^-1 K^-1).
     pub b1: f64,
+    /// Dimensionless, nonnegative temperature-saturation coefficient.
     pub b2: f64,
+    /// Dimensionless volume coefficient of the anharmonic term.
     pub b3: f64,
 }
 

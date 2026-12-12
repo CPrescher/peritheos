@@ -8,11 +8,17 @@ use std::fmt::{self, Display, Formatter};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum EosErrorKind {
+    /// A constructor parameter violates the model's domain.
     InvalidParameter,
+    /// A requested pressure, volume, temperature or option is invalid.
     InvalidState,
+    /// The requested state is outside the invertible branch of the model.
     OutsideInvertibleRange,
+    /// A positive physical root bracket could not be constructed.
     BracketingFailed,
+    /// A numerical solver did not satisfy its convergence requirements.
     ConvergenceFailed,
+    /// Model evaluation produced a non-finite value.
     NonFiniteResult,
 }
 

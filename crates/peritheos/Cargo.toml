@@ -2,6 +2,8 @@
 name = "peritheos"
 description = "Equations of state, thermodynamics, fitting, and uncertainty propagation"
 readme = "README.md"
+documentation = "https://docs.rs/peritheos"
+include = ["/src/**", "/examples/**", "/tests/**", "/README.md", "/LICENSE"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,4 +1,37 @@
 //! Built-in isothermal equations of state.
+//!
+//! Every model is a plain `Copy` struct with a validating `new` constructor
+//! and implements [`IsothermalEos`]. Bulk moduli and pressures are in `GPa`.
+//! The reference volume `V0` may use any volume unit (for example
+//! `angstrom^3` per cell or `cm^3 mol^-1`); volumes passed to and returned by
+//! the model are then in that unit. Two uses need the molar volume in
+//! `J bar^-1 mol^-1`: [`Holzapfel`], whose Fermi-gas term converts `V0` to
+//! `cm^3 mol^-1`, and [`ReferenceEnergyEos`], whose energies are in
+//! `J mol^-1`. Unless a model says otherwise, `V0`, `K0`
+//! and `K0_prime` are the values at zero pressure on the model's isotherm.
+//!
+//! ```
+//! use peritheos::isothermal::{Vinet, BM3};
+//! use peritheos::IsothermalEos;
+//!
+//! // V0 in angstrom^3 per cell, K0 in GPa, dimensionless K0'.
+//! let bm3 = BM3::new(74.7, 160.0, 4.0)?;
+//! let vinet = Vinet::new(74.7, 160.0, 4.0)?;
+//! assert_eq!(bm3.pressure(74.7)?, 0.0);
+//! assert!((bm3.bulk_modulus(74.7)? - 160.0).abs() < 1.0e-12);
+//! assert!((bm3.bulk_modulus_derivative(74.7, 1.0e-6)? - 4.0).abs() < 1.0e-4);
+//!
+//! // Both laws are inverted with the same call.
+//! for pressure in [5.0, 50.0] {
+//!     let volume = vinet.volume(pressure)?;
+//!     assert!((vinet.pressure(volume)? - pressure).abs() < 1.0e-9);
+//! }
+//!
+//! // Invalid parameters and states are errors, not panics.
+//! assert!(BM3::new(-74.7, 160.0, 4.0).is_err());
+//! assert!(bm3.pressure(f64::NAN).is_err());
+//! # Ok::<(), peritheos::EosError>(())
+//! ```
 
 use crate::validation::{finite_parameter, finite_result, positive_parameter, positive_state};
 use crate::{EosError, EosResult, IsothermalEos};

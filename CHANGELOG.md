@@ -5,6 +5,27 @@ All notable changes to Peritheos are documented here. The project follows
 
 ## [Unreleased]
 
+### Rust crate
+
+- Document every public item of the `peritheos` crate and enable
+  `missing_docs`. The crate, `isothermal`, `thermal` and
+  `pressure_calibration` overviews and the main entry points
+  (`EosRecord`, `load_eosmat_str`, `fit_isothermal_eos`,
+  `propagate_model_uncertainty`, `monte_carlo_model_uncertainty`) have
+  runnable examples, and the trait and record methods state units, volume
+  normalization and reference state. The new `eosmat_file` example reads a
+  file from disk, evaluates a record, checks the stated range and writes a
+  format-3 copy.
+- Input errors say what was wrong. Fitting and uncertainty functions name the
+  argument, its length or the index and value at fault; a file that cannot be
+  opened or written is named in the `EosmatError::Io` message (its
+  `std::io::ErrorKind` is unchanged); an unsupported document reports the
+  `format` and `format_version` it states; and a v5 document with a `format`
+  key is no longer reported as v4. Error kinds and codes are unchanged.
+- The published crate carries the MIT `LICENSE` and lists its contents
+  explicitly; the Rust guide states which Python features have no Rust
+  counterpart.
+
 ### EOSMAT v5
 
 - State one range per record: `validity`. It takes the pressure basis

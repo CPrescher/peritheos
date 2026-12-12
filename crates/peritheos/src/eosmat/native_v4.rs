@@ -258,7 +258,10 @@ pub(super) fn expand(document: &Value) -> Result<Value, EosmatError> {
     }
     expand_default_records(&mut result)?;
     if result.contains_key("format") {
-        return Err(invalid_document("EOSMAT v4 uses format_version alone"));
+        return Err(invalid_document(format!(
+            "EOSMAT v{} uses format_version alone; remove format",
+            if parameter_units { 5 } else { 4 }
+        )));
     }
     let identifier = result
         .get("identifier")
