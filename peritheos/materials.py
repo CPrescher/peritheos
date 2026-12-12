@@ -21,6 +21,7 @@ import numpy as np
 from scipy.constants import Avogadro, electron_volt
 from scipy.special import ndtri
 
+from peritheos import _plain_copy
 from peritheos.catalog_families import _valid_family_id
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.eos.maltby2024 import Maltby2024
@@ -1215,19 +1216,26 @@ class _BundledAuditSource:
     """Loads one bundled material's audit sidecar once, when first needed."""
 
     def __init__(self, document: Mapping[str, Any]) -> None:
-        from peritheos._eosmat_v4 import to_v3
-
-        self._document = copy.deepcopy(dict(document))
+        self._document = _plain_copy.deep_copy(dict(document))
         self._material = str(document["identifier"])
-        self._fields = {
-            str(record["identifier"]): MappingProxyType(record)
-            for record in to_v3(self._document)["eos_records"]
-        }
+        self._fields: dict[str, Mapping[str, Any]] | None = None
         self._records: dict[str, Mapping[str, Any]] | None = None
         self._entries: dict[str, Mapping[str, Any]] = {}
 
+    def stored_fields(self) -> Mapping[str, Mapping[str, Any]]:
+        """Every record of the file, executable or not, in the v3 layout."""
+        # Expanded on first use from the private copy taken at construction.
+        if self._fields is None:
+            from peritheos._eosmat_v4 import to_v3
+
+            self._fields = {
+                str(record["identifier"]): MappingProxyType(record)
+                for record in to_v3(self._document)["eos_records"]
+            }
+        return self._fields
+
     def record_fields(self, identifier: str) -> Mapping[str, Any]:
-        return self._fields[identifier]
+        return self.stored_fields()[identifier]
 
     def _load(self) -> dict[str, Mapping[str, Any]]:
         if self._records is None:
@@ -1523,7 +1531,7 @@ def _unloaded_record_error(
         source = record.__dict__.get("_audit_source")
         if source is None:
             continue
-        stored = source._fields.get(identifier)
+        stored = source.stored_fields().get(identifier)
         if stored is None:
             return None
         status = str(stored["scientific_validation"]["status"])
@@ -2975,18 +2983,23 @@ def _material_from_eosmat(
     require_primary_validation: bool,
     record_identifiers: Iterable[str] | None = None,
     bundled_audit: bool = False,
+    document_is_validated: bool = False,
 ) -> Material:
     """Build a Material; ``bundled_audit`` defers sidecar evidence to first use.
 
     With ``bundled_audit=True`` the document is a bundled record file whose
     evidence is in ``peritheos/data/audits``. Records keep their check
     headline and resolve audit-backed fields lazily.
+    ``document_is_validated`` skips the structural check, only for a document
+    that ``validate_eosmat_document`` has just accepted and nothing has
+    changed since.
     """
     from peritheos._eosmat_audit import audit_is_external
     from peritheos._eosmat_audit import headline as record_headline
     from peritheos.eosmat import validate_eosmat_document
 
-    validate_eosmat_document(document)
+    if not document_is_validated:
+        validate_eosmat_document(document)
     audit_source = _BundledAuditSource(document) if bundled_audit else None
     source_version = document.get("format_version", 3)
     native_audits: dict[str, Mapping[str, Any]] = {}

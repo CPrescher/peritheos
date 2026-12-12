@@ -3184,3 +3184,46 @@ def test_double_debye_bm_reference_survives_eosmat_round_trip(
         assert record.pressure(40.0, reference_temperature) == pytest.approx(
             record.eos.rt_eos.pressure(volume)
         )
+
+
+def test_record_lookup_loads_only_the_owner_with_the_full_search_result(
+    monkeypatch,
+):
+    import peritheos.eosmat as eosmat_module
+    from peritheos.errors import MaterialLookupError
+
+    original = eosmat_module._listed_material_document
+    identifiers = list_eos_record_documents()
+    sample = set(identifiers[::61])
+    for version in (3, None, 5):
+        # Every record as a search through all materials finds it.
+        found: dict = {}
+        for material in list_material_documents():
+            document = original(material, format_version=version, include_audit=True)
+            stored = eosmat_module._stored_record_identifiers(material)
+            # The owner is found from the identifiers written in the file.
+            assert stored == [
+                record["identifier"] for record in document["eos_records"]
+            ]
+            for record in document["eos_records"]:
+                found.setdefault(record["identifier"], []).append(record)
+        loaded = []
+
+        def counting(identifier, **kwargs):
+            loaded.append(identifier)
+            return original(identifier, **kwargs)
+
+        monkeypatch.setattr(eosmat_module, "_listed_material_document", counting)
+        for identifier in sorted(sample):
+            loaded.clear()
+            [expected] = found[identifier]
+            result = get_eos_record_document(identifier, format_version=version)
+            assert result == expected and result is not expected
+            assert len(loaded) == 1
+        monkeypatch.setattr(eosmat_module, "_listed_material_document", original)
+    # An unknown identifier still searches everything and reports the listing.
+    with pytest.raises(MaterialLookupError) as error:
+        get_eos_record_document("not_a_record")
+    assert error.value.args[0] == (
+        f"Unknown EOS record document 'not_a_record'; available: {identifiers}"
+    )

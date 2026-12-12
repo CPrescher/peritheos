@@ -1,3 +1,4 @@
+import os
 from collections import Counter
 
 import numpy as np
@@ -13,6 +14,7 @@ from peritheos import (
     search_materials,
 )
 from peritheos.catalog_compat import LEGACY_RECORD_AUDIT
+from peritheos.errors import EosmatError
 from peritheos.materials import _EOS_RECORD_CATALOG
 from peritheos.materials import (
     search_eos_records as materials_search_eos_records,
@@ -235,3 +237,210 @@ def test_document_aliases_survive_executable_round_trip():
     aliased_record = loaded.get_eos_record("historical-mgo-record")
     assert aliased_record.aliases == ("historical-mgo-record",)
     assert loaded.to_eosmat()["eos_records"][0]["aliases"] == ["historical-mgo-record"]
+
+
+def _bundled_copy(tmp_path, monkeypatch, corrupt=None):
+    """Serve the catalog from a copy of the bundled record files."""
+    import json
+    import shutil
+    import sys
+    from importlib import resources
+
+    import peritheos.eosmat as eosmat_module
+
+    name = "peritheos_bundled_copy"
+    package = tmp_path / name
+    package.mkdir()
+    (package / "__init__.py").write_bytes(b"")
+    for resource in resources.files("peritheos.data.materials").iterdir():
+        if resource.name.endswith(".eosmat"):
+            target = package / resource.name
+            if corrupt is not None and resource.name == f"{corrupt[0]}.eosmat":
+                document = json.loads(resource.read_text(encoding="utf-8"))
+                corrupt[1](document)
+                target.write_bytes(json.dumps(document).encode("utf-8"))
+            else:
+                with resources.as_file(resource) as path:
+                    shutil.copyfile(path, target)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.setattr(eosmat_module, "_MATERIAL_PACKAGE", name)
+
+
+def test_catalog_validates_each_bundled_document_once(tmp_path, monkeypatch):
+    import peritheos.catalog as catalog
+    import peritheos.eosmat as eosmat_module
+
+    expected = catalog._catalog_index()
+    _bundled_copy(tmp_path, monkeypatch)
+    checked = []
+    validate = eosmat_module.validate_eosmat_document
+
+    def counting(document):
+        if document.get("format_version") != 3:  # not a converted v3 view
+            checked.append(document["identifier"])
+        return validate(document)
+
+    monkeypatch.setattr(eosmat_module, "validate_eosmat_document", counting)
+    index = catalog._catalog_index.__wrapped__()
+    assert list(index.materials) == list(expected.materials)
+    assert list(index.records) == list(expected.records)
+    assert dict(index.document_only_records) == dict(expected.document_only_records)
+    assert sorted(checked) == sorted(catalog.list_material_documents())
+
+
+def test_catalog_rejects_a_corrupted_bundled_document(tmp_path, monkeypatch):
+    import peritheos.catalog as catalog
+    from peritheos.eosmat import validate_eosmat_document
+
+    def corrupt(document):
+        document["eos_records"][0]["parameters"]["V0"] = "not a number"
+
+    reference = get_material_document("gold", format_version=None)
+    corrupt(reference)
+    with pytest.raises(EosmatError) as rejected:
+        validate_eosmat_document(reference)
+    _bundled_copy(tmp_path, monkeypatch, corrupt=("gold", corrupt))
+    with pytest.raises(EosmatError) as error:
+        catalog._catalog_index.__wrapped__()
+    assert str(error.value) == str(rejected.value)
+
+
+def test_concurrent_first_catalog_calls_build_one_catalog():
+    # functools.cache would run the build in every thread that missed it and
+    # leave all but one thread with objects the cache does not hold.
+    import subprocess
+    import sys
+
+    script = """
+import threading
+
+import peritheos
+from peritheos import catalog
+
+barrier = threading.Barrier(8)
+listed = []
+
+
+def first_call():
+    barrier.wait()
+    listed.append(peritheos.list_materials())
+
+
+threads = [threading.Thread(target=first_call) for _ in range(8)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+held = tuple(catalog._catalog_index().materials[key] for key in sorted(
+    catalog._catalog_index().materials))
+assert len(listed) == 8 and held
+assert all(a is b for materials in listed for a, b in zip(materials, held))
+print("ok")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, encoding="utf-8"
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "ok\n", result.stdout
+
+
+def test_build_once_runs_one_build_for_concurrent_callers():
+    import threading
+    import time
+
+    import peritheos.catalog as catalog
+
+    builds = []
+
+    def build():
+        builds.append(None)
+        time.sleep(0.2)
+        if len(builds) == 1:
+            raise RuntimeError("first build fails")
+        return object()
+
+    cached = catalog._build_once(build)
+    with pytest.raises(RuntimeError):
+        cached()  # a failed build is not kept
+    barrier = threading.Barrier(8)
+    results = []
+
+    def call():
+        barrier.wait()
+        results.append(cached())
+
+    threads = [threading.Thread(target=call) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(builds) == 2
+    assert len(results) == 8 and all(result is cached() for result in results)
+    assert cached.__wrapped__ is build
+    cached.cache_clear()
+    assert cached() is not results[0] and len(builds) == 3
+
+
+# A thread is building the catalog when the main thread forks. The fork must
+# wait for that build, so the child can list materials instead of waiting
+# forever on the build lock held by a thread that does not exist there.
+FORK_DURING_BUILD_SCRIPT = r"""
+import os
+import sys
+import threading
+import time
+import warnings
+
+from peritheos import catalog
+
+# Python 3.12+ warns that forking a multi-threaded process may deadlock.
+warnings.simplefilter("ignore", DeprecationWarning)
+started = threading.Event()
+bundled_documents = catalog.list_material_documents
+
+
+def slow_documents():
+    started.set()
+    time.sleep(0.5)
+    return bundled_documents()
+
+
+catalog.list_material_documents = slow_documents
+listed = []
+builder = threading.Thread(target=lambda: listed.append(catalog.list_materials()))
+builder.start()
+assert started.wait(60)
+pid = os.fork()
+if pid == 0:
+    try:
+        os._exit(0 if len(catalog.list_materials()) > 0 else 1)
+    except BaseException:
+        os._exit(2)
+builder.join()
+deadline = time.monotonic() + 30
+while time.monotonic() < deadline:
+    done, status = os.waitpid(pid, os.WNOHANG)
+    if done:
+        print("child", os.waitstatus_to_exitcode(status), len(listed[0]) > 0)
+        break
+    time.sleep(0.05)
+else:
+    os.kill(pid, 9)
+    print("child hung")
+"""
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
+def test_fork_during_a_catalog_build_leaves_the_child_a_usable_catalog():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-c", FORK_DURING_BUILD_SCRIPT],
+        capture_output=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "child 0 True\n", result.stdout

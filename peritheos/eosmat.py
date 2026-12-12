@@ -7,7 +7,7 @@ Dioptas 0.10.0 can read the format-2 document shape directly.
 
 from __future__ import annotations
 
-import copy
+import copy  # noqa: F401  (peritheos.eosmat.copy stays importable)
 import difflib
 import json
 import math
@@ -17,6 +17,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from peritheos import _plain_copy
 from peritheos._eosmat_audit import audit_is_external
 from peritheos.catalog_families import _valid_family_id
 from peritheos.errors import EosmatError, MaterialLookupError
@@ -1441,6 +1442,22 @@ def get_material_document(
             field="identifier",
             context={"identifier": identifier},
         )
+    return _listed_material_document(
+        identifier, format_version=format_version, include_audit=include_audit
+    )
+
+
+def _listed_material_document(
+    identifier: str,
+    *,
+    format_version: int | None,
+    include_audit: bool,
+) -> dict[str, Any]:
+    """:func:`get_material_document` for an identifier just taken from the listing.
+
+    A loop over :func:`list_material_documents` uses this, so the directory
+    is listed once rather than once per material.
+    """
     resource = resources.files(_MATERIAL_PACKAGE).joinpath(f"{identifier}.eosmat")
     document = json.loads(resource.read_text(encoding="utf-8"))
     if include_audit:
@@ -1477,7 +1494,7 @@ def get_material_document(
             document, version=format_version, legacy_uncertainty_units=False
         )
     validate_eosmat_document(document)
-    return copy.deepcopy(document)
+    return _plain_copy.deep_copy(document)
 
 
 def list_eos_record_documents() -> tuple[str, ...]:
@@ -1486,11 +1503,23 @@ def list_eos_record_documents() -> tuple[str, ...]:
         sorted(
             record["identifier"]
             for material_identifier in list_material_documents()
-            for record in get_material_document(
-                material_identifier, include_audit=False
+            for record in _listed_material_document(
+                material_identifier, format_version=3, include_audit=False
             )["eos_records"]
         )
     )
+
+
+def _stored_record_identifiers(material_identifier: str) -> list[Any]:
+    """Record identifiers as written in one bundled record file, unvalidated."""
+    resource = resources.files(_MATERIAL_PACKAGE).joinpath(
+        f"{material_identifier}.eosmat"
+    )
+    document = json.loads(resource.read_text(encoding="utf-8"))
+    records = document.get("eos_records") if isinstance(document, dict) else None
+    if not isinstance(records, list):
+        return []
+    return [record.get("identifier") for record in records if isinstance(record, dict)]
 
 
 def get_eos_record_document(
@@ -1501,11 +1530,30 @@ def get_eos_record_document(
     The historical v3 dictionary remains the default, including document-only
     records whose scientific status does not permit ordinary execution.
     """
+    available = list_material_documents()
+    owners = [
+        material_identifier
+        for material_identifier in available
+        if identifier in _stored_record_identifiers(material_identifier)
+    ]
+    if len(owners) == 1:
+        # Only the material that stores the record is loaded and converted.
+        matches = [
+            record
+            for record in _listed_material_document(
+                owners[0], format_version=format_version, include_audit=True
+            )["eos_records"]
+            if record["identifier"] == identifier
+        ]
+        if len(matches) == 1:
+            return _plain_copy.deep_copy(matches[0])
+    # Unknown, duplicated or otherwise unusual: every material is loaded, and
+    # the result or error is the one a full search gives.
     matches = [
         record
-        for material_identifier in list_material_documents()
-        for record in get_material_document(
-            material_identifier, format_version=format_version
+        for material_identifier in available
+        for record in _listed_material_document(
+            material_identifier, format_version=format_version, include_audit=True
         )["eos_records"]
         if record["identifier"] == identifier
     ]
@@ -1516,7 +1564,7 @@ def get_eos_record_document(
                 f"{list_eos_record_documents()}"
             )
         raise EosmatError(f"Duplicate EOS record identifier {identifier!r}")
-    return copy.deepcopy(matches[0])
+    return _plain_copy.deep_copy(matches[0])
 
 
 def validate_pressure_calibration_references() -> None:
@@ -1643,6 +1691,31 @@ def convert_eosmat(
     view that retains explicit unit annotations and needs a current reader.
     Same-version v5 conversion preserves all source numbers exactly.
     """
+    return _convert_eosmat(
+        document,
+        version=version,
+        compact=compact,
+        inline=inline,
+        legacy_uncertainty_units=legacy_uncertainty_units,
+        input_is_validated=False,
+    )
+
+
+def _convert_eosmat(
+    document: Mapping[str, Any],
+    *,
+    version: int,
+    compact: bool,
+    inline: bool,
+    legacy_uncertainty_units: bool,
+    input_is_validated: bool,
+) -> dict[str, Any]:
+    """:func:`convert_eosmat`; ``input_is_validated`` skips the input check.
+
+    Only for a document that ``validate_eosmat_document`` has just accepted
+    and that nothing has changed since. The converted result is always
+    validated.
+    """
     from peritheos._eosmat_audit import restore_legacy_ranges
     from peritheos._eosmat_metadata import expand_metadata, share_metadata
     from peritheos._eosmat_uncertainty import convert_units
@@ -1654,11 +1727,12 @@ def convert_eosmat(
         )
     if version not in (3, 4, 5):
         raise EosmatError("EOSMAT conversion supports versions 3, 4 and 5")
-    validate_eosmat_document(document)
+    if not input_is_validated:
+        validate_eosmat_document(document)
     current = document.get("format_version")
     if current not in (3, 4, 5):
         raise EosmatError("Read legacy v2 with Material.from_eosmat before exporting")
-    result = copy.deepcopy(dict(document))
+    result = _plain_copy.deep_copy(dict(document))
     if version in (3, 4) and current != version:
         # Older readers know a record's range as the legacy fields; restored
         # in the native layout, before the historical one is built. A

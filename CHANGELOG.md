@@ -605,6 +605,29 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
+- Build the catalog and look up records faster: building the catalog lists
+  the bundled material directory once and validates each record file once
+  instead of three times, documents are copied with a plain-data deep copy,
+  and `get_eos_record_document` loads only the material that holds the
+  record. On one machine the first `list_materials()` and
+  `get_eos_record_document` take a fraction of their former time (see
+  `benchmarks/user_paths.py`). Results and documents are identical, and
+  `import peritheos` loads the same modules as before. Other differences:
+  - `get_eos_record_document` no longer validates unrelated materials: a
+    corrupted record file or audit sidecar of another material no longer
+    makes the lookup fail.
+  - Threads that ask for the catalog at the same time share one build
+    instead of each building and keeping their own, and `os.fork` waits for
+    a build in progress.
+  - The catalog build no longer calls `convert_eosmat`, and
+    `get_eos_record_document` and `list_eos_record_documents` no longer call
+    `get_material_document`, so replacing those functions (for example with
+    `unittest.mock.patch`) no longer affects these paths. Replacing
+    `list_material_documents` or `get_material_document` in
+    `peritheos.catalog` still affects the catalog build as before.
+  - The first summary, overview or formula search after loading the catalog
+    reads the v3 record fields it needs, which the catalog build used to
+    prepare.
 - State one rule for `parameter_error_confidence` (null or absent: no stated
   level, errors used as 1 sigma; 0.95 = 1.96 sigma) and print the sigma
   relation in `EOSRecord.summary()` instead of a bare confidence percentage.

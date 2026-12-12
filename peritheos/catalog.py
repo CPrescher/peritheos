@@ -9,15 +9,20 @@ indexing, and discovery can evolve independently.
 
 from __future__ import annotations
 
+import os as _os
+import threading as _threading
+from collections.abc import Callable as _Callable
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from difflib import SequenceMatcher, get_close_matches
 from functools import cache
+from functools import wraps as _wraps
 from os import PathLike
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, TypeVar
 
+from peritheos import eosmat as _eosmat
 from peritheos.catalog_families import (
     MaterialFamily,
     MaterialGroup,
@@ -25,7 +30,7 @@ from peritheos.catalog_families import (
     group_materials,
     list_material_families,
 )
-from peritheos.eosmat import (
+from peritheos.eosmat import (  # noqa: F401  (convert_eosmat stays importable here)
     convert_eosmat,
     get_material_document,
     list_material_documents,
@@ -39,6 +44,7 @@ from peritheos.materials import (
 )
 
 _CatalogObject = TypeVar("_CatalogObject", Material, EOSRecord)
+_Built = TypeVar("_Built")
 
 
 @dataclass(frozen=True)
@@ -84,18 +90,106 @@ def _index_aliases(
     return MappingProxyType(aliases), MappingProxyType(ambiguous)
 
 
-@cache
+_BUNDLED_LOADER = (list_material_documents, get_material_document)
+
+
+def _uses_bundled_loader() -> bool:
+    """Whether neither this module's nor eosmat's document loader is replaced."""
+    here = (list_material_documents, get_material_document)
+    there = (_eosmat.list_material_documents, _eosmat.get_material_document)
+    return here == there == _BUNDLED_LOADER
+
+
+# Build locks held across ``os.fork``, by builder name. Kept through
+# ``importlib.reload``, which re-runs this file in the same namespace.
+# Unannotated, so the module namespace keeps the names it had before.
+_fork_locks = globals().get("_fork_locks", {})  # type: dict[str, Any]
+_held_across_fork = []  # type: list[Any]
+
+
+def _before_fork() -> None:
+    held = list(_fork_locks.values())
+    for lock in held:
+        lock.acquire()
+    _held_across_fork[:] = held
+
+
+def _after_fork() -> None:
+    for lock in reversed(_held_across_fork):
+        lock.release()
+    _held_across_fork.clear()
+
+
+if hasattr(_os, "register_at_fork") and not globals().get("_fork_hooks_registered"):
+    # A child forked while another thread was building would find the build
+    # lock held by a thread that does not exist there and wait forever.
+    # Holding the locks across the fork means no build is in progress when it
+    # happens. The hooks look the locks up when they run, so a reloaded module
+    # keeps this one registration.
+    _os.register_at_fork(
+        before=_before_fork,
+        after_in_parent=_after_fork,
+        after_in_child=_after_fork,
+    )
+    _fork_hooks_registered = True
+
+
+def _build_once(build: _Callable[[], _Built]) -> _Callable[[], _Built]:
+    """Cache ``build()`` like :func:`functools.cache`, building it only once.
+
+    ``functools.cache`` calls the function in every thread that misses the
+    cache, so threads asking at the same time each build an object and keep
+    one the cache does not hold. Here they wait for the first build and all
+    get its result. ``__wrapped__`` is ``build``, called fresh each time; a
+    failed build is not cached; ``cache_clear()`` drops the result.
+
+    ``os.fork`` waits for a build in progress, so a forked child never finds
+    the lock held by a thread that does not exist there.
+    """
+    lock = _threading.RLock()
+    built: list[_Built] = []
+    _fork_locks[f"{build.__module__}.{build.__qualname__}"] = lock
+
+    @_wraps(build)
+    def cached() -> _Built:
+        if built:
+            return built[0]
+        with lock:
+            if not built:
+                built.append(build())
+            return built[0]
+
+    def cache_clear() -> None:
+        with lock:
+            built.clear()
+
+    cached.cache_clear = cache_clear
+    return cached
+
+
+@_build_once
 def _catalog_index() -> _CatalogIndex:
     materials: dict[str, Material] = {}
     records: dict[str, EOSRecord] = {}
     material_by_record: dict[str, Material] = {}
     document_only_records: dict[str, tuple[str, str]] = {}
     families = {family.identifier for family in list_material_families()}
+    # The bundled loader validates each document it returns, and the
+    # conversion and Material steps below take it unchanged, so they skip
+    # their own copy of that check. A replaced loader (a test patching this
+    # module's or eosmat's functions) is called as before and fully checked.
+    bundled = _uses_bundled_loader()
     for document_identifier in list_material_documents():
         # The record file alone: audit sidecars load lazily per material.
-        source_document = get_material_document(
-            document_identifier, format_version=None, include_audit=False
-        )
+        if bundled:
+            # The identifier was just listed, so the directory is not re-listed.
+            source_document = _eosmat._listed_material_document(
+                document_identifier, format_version=None, include_audit=False
+            )
+        else:
+            source_document = get_material_document(
+                document_identifier, format_version=None, include_audit=False
+            )
         if (
             source_document.get("family_id") is not None
             and source_document["family_id"] not in families
@@ -104,8 +198,13 @@ def _catalog_index() -> _CatalogIndex:
                 f"Bundled material {document_identifier!r} references unknown "
                 f"family {source_document['family_id']!r}"
             )
-        document = convert_eosmat(
-            source_document, version=3, legacy_uncertainty_units=False
+        document = _eosmat._convert_eosmat(
+            source_document,
+            version=3,
+            compact=False,
+            inline=False,
+            legacy_uncertainty_units=False,
+            input_is_validated=bundled,
         )
         # Deferred records remain document-only. An explicitly marked, nondefault
         # not-reproduced implementation can be selected for exploration; its
@@ -136,6 +235,7 @@ def _catalog_index() -> _CatalogIndex:
             record_identifiers=executable_ids,
             require_primary_validation=False,
             bundled_audit=True,
+            document_is_validated=bundled,
         )
         if material.identifier != document_identifier:
             raise MaterialError(

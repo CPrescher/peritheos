@@ -39,3 +39,16 @@ uv run python benchmarks/native_fit_boundary.py
 
 This is an architectural regression benchmark, not a public-API performance
 comparison. The callback remains necessary for custom Python EOS classes.
+
+`user_paths.py` times what a user or an interactive application waits for:
+`import peritheos`, the first catalog listing, lookups, searches, summaries,
+document exports and the command-line `list`, each in a fresh interpreter
+because these are first-use costs, plus warm evaluation and fitting. Every
+figure is a median, and the samples are kept so a noisy run shows:
+
+```bash
+uv run python benchmarks/user_paths.py --output /tmp/peritheos-user-paths.json
+```
+
+Compare two versions with release wheels installed in separate environments
+on the same machine; `--steps` limits the run to named fresh-interpreter steps.
