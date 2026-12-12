@@ -461,7 +461,7 @@ def test_command_line_cause_walk_stops_at_a_cycle(tmp_path, capsys, monkeypatch)
 
     monkeypatch.setattr(cli, "load_eosmat", cyclic)
     path = tmp_path / "x.eosmat"
-    path.write_text("{}", encoding="utf-8")
+    path.write_bytes(b"{}")
     with pytest.raises(SystemExit):
         main(["validate", str(path)])
     assert "outer problem" in capsys.readouterr().err
@@ -497,7 +497,7 @@ def test_command_line_file_hint_is_only_for_an_unknown_path(
     tmp_path, capsys, monkeypatch
 ):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "mgo").write_text("not a material", encoding="utf-8")
+    (tmp_path / "mgo").write_bytes(b"not a material")
 
     assert main(["show", "mgo", "nosuchrec"]) == 2
     message = capsys.readouterr().err
