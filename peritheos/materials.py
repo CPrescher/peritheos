@@ -9,7 +9,9 @@ implementation details and are recorded in serialized metadata.
 from __future__ import annotations
 
 import copy
+import inspect
 import re
+import warnings
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from types import MappingProxyType
@@ -70,6 +72,7 @@ from peritheos.eos.thermal import (
 )
 from peritheos.errors import (
     ConfigurationError,
+    EosError,
     EosmatError,
     MaterialError,
     MaterialLookupError,
@@ -237,6 +240,37 @@ _HUGONIOT_MASS_BASIS_RTOL = 1.0e-3
 # :mod:`peritheos._overview`.
 
 
+def _describe_values(values: Any) -> str:
+    """Describe evaluation input for an error message without warning.
+
+    Non-finite entries are named rather than dropped, so the message points at
+    a NaN or infinite input instead of hiding it behind the finite range.
+    """
+    array = np.asarray(values, dtype=float).reshape(-1)
+    if array.size == 0:
+        return "(empty array)"
+    if array.size == 1:
+        return f"{float(array[0]):g}"
+    finite = array[np.isfinite(array)]
+    kinds = []
+    if np.isnan(array).any():
+        kinds.append("NaN")
+    if np.isinf(array).any():
+        kinds.append("inf")
+    missing = array.size - finite.size
+    note = (
+        f"{missing} non-finite value{'s' if missing != 1 else ''} "
+        f"({' and '.join(kinds)})"
+        if missing
+        else ""
+    )
+    if finite.size == 0:
+        return f"an array of only {note}"
+    low, high = float(np.min(finite)), float(np.max(finite))
+    text = f"{low:g}" if low == high else f"{low:g} to {high:g}"
+    return f"{text} plus {note}" if note else text
+
+
 def _single_line(text: str, limit: int | None = None) -> str:
     line = " ".join(str(text).split())
     if limit is not None and len(line) > limit:
@@ -358,9 +392,17 @@ class HugoniotBranchDomain:
 class EOSRecord:
     """A literature-specific EOS parameterization for one material phase.
 
-    Parameters are stored in the EOS's working volume unit. ``volume_scale``
-    converts the public unit-cell volume to that working unit. The public API
-    always returns pressure in GPa and accepts temperature in K.
+    The record methods (:meth:`pressure`, :meth:`volume`,
+    :meth:`thermal_pressure_increment`, the ``*_with_uncertainty`` methods)
+    take and return volume in ``volume_unit`` (angstrom^3 per conventional
+    unit cell), pressure in GPa and temperature in K.
+
+    ``eos`` is the underlying equation object, which works in its own volume
+    unit (molar J/bar for most thermal models). ``volume_scale`` converts a
+    public volume to that working unit, so a property the record does not
+    wrap is ``record.eos.bulk_modulus(volume * record.volume_scale)`` for an
+    isothermal record, with the temperature as a second argument for a
+    thermal one. Pressures and moduli need no conversion.
     """
 
     identifier: str
@@ -705,7 +747,9 @@ class EOSRecord:
                 )
             raise MaterialError(
                 f"{self.identifier} is an isothermal {self.reference_temperature:g} K "
-                "EOS record and has no thermal correction"
+                "EOS record and has no thermal correction; omit temperature (or "
+                f"pass {self.reference_temperature:g}), or choose a record whose "
+                "is_thermal is True"
             )
         return values
 
@@ -729,16 +773,63 @@ class EOSRecord:
         *,
         check_validity: bool = False,
     ) -> NumericType:
-        """Calculate pressure in GPa from unit-cell volume and temperature."""
+        """Calculate pressure in GPa from unit-cell volume and temperature.
+
+        ``volume`` is in ``volume_unit`` (angstrom^3 per conventional unit
+        cell) and ``temperature`` in K; both accept NumPy arrays. Omitting
+        ``temperature`` uses the record's ``reference_temperature``; an
+        isothermal record accepts no other value. The equation is evaluated
+        outside the record's stated range unless ``check_validity=True``,
+        which raises ``MaterialError`` for a state outside ``validity``.
+        """
         temperatures = self._temperature(temperature)
         internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
-        if isinstance(self.eos, (ThermalEOS, Maltby2024)):
-            result = self.eos.pressure(internal_volume, temperatures)
-        else:
-            result = self.eos.pressure(internal_volume)
+        try:
+            if isinstance(self.eos, (ThermalEOS, Maltby2024)):
+                result = self.eos.pressure(internal_volume, temperatures)
+            else:
+                result = self.eos.pressure(internal_volume)
+        except EosError as error:
+            described = self._with_state(error, temperatures, volume=volume)
+            if described is None:
+                raise
+            raise described from error
         if check_validity:
             self._validate_range(result, temperatures, volume)
         return result
+
+    def _with_state(
+        self, error: EosError, temperatures: Any, **state: Any
+    ) -> EosError | None:
+        """Return a copy of ``error`` naming the record and the offending state.
+
+        Returns ``None`` when the state cannot be described; the caller then
+        re-raises the original error unchanged. Describing the state never
+        warns or raises, so the original exception type always escapes.
+        """
+        try:
+            with warnings.catch_warnings(), np.errstate(all="ignore"):
+                warnings.simplefilter("ignore")
+                parts = []
+                for name, values in state.items():
+                    if name == "volume":
+                        ratio = np.asarray(values, dtype=float) / self.reference_volume
+                        parts.append(
+                            f"volume {_describe_values(values)} {self.volume_unit} "
+                            f"(V/V0 = {_describe_values(ratio)})"
+                        )
+                    else:
+                        parts.append(f"pressure {_describe_values(values)} GPa")
+                parts.append(f"temperature {_describe_values(temperatures)} K")
+                return type(error)(
+                    f"{error}; {self.identifier} was evaluated at {', '.join(parts)}",
+                    code=error.code,
+                    operation=error.operation,
+                    field=error.field,
+                    context=error.context,
+                )
+        except Exception:
+            return None
 
     def volume(
         self,
@@ -747,12 +838,23 @@ class EOSRecord:
         *,
         check_validity: bool = False,
     ) -> NumericType:
-        """Invert unit-cell volume from pressure in GPa and temperature."""
+        """Invert unit-cell volume from pressure in GPa and temperature.
+
+        Returns the volume in ``volume_unit`` (angstrom^3 per conventional
+        unit cell). ``temperature`` and ``check_validity`` behave as in
+        :meth:`pressure`.
+        """
         temperatures = self._temperature(temperature)
-        if isinstance(self.eos, (ThermalEOS, Maltby2024)):
-            internal_volume = self.eos.volume(pressure, temperatures)
-        else:
-            internal_volume = self.eos.volume(pressure)
+        try:
+            if isinstance(self.eos, (ThermalEOS, Maltby2024)):
+                internal_volume = self.eos.volume(pressure, temperatures)
+            else:
+                internal_volume = self.eos.volume(pressure)
+        except EosError as error:
+            described = self._with_state(error, temperatures, pressure=pressure)
+            if described is None:
+                raise
+            raise described from error
         result = np.asarray(internal_volume, dtype=float) / self.volume_scale
         if check_validity:
             self._validate_range(pressure, temperatures, result)
@@ -882,7 +984,15 @@ class EOSRecord:
     def within_calibration_range(
         self, volume: NumericType, temperature: Any | None = None
     ) -> bool | np.ndarray:
-        """Test whether states lie in the published calibration/data envelope."""
+        """Test whether states lie in the published calibration/data envelope.
+
+        Returns ``True`` or ``False`` (an array for array input) for a volume
+        in ``volume_unit`` and a temperature in K, using the same ``validity``
+        range that ``check_validity=True`` enforces. A quantity the record
+        states no bound for is not restricted. A temperature other than the
+        reference temperature of an isothermal record raises ``MaterialError``
+        instead of returning ``False``.
+        """
         temperatures = self._temperature(temperature)
         if self.is_hugoniot:
             assert isinstance(self, HugoniotRecord)
@@ -938,7 +1048,17 @@ class EOSRecord:
         check_domain: bool = True,
         **options: Any,
     ) -> PredictionUncertainty:
-        """Propagate published parameter and measured V/T uncertainty."""
+        """Propagate published parameter and measured V/T uncertainty.
+
+        Returns a ``PredictionUncertainty`` with ``value``, ``standard_error``
+        and the ``lower``/``upper`` limits of a 95 % interval in GPa (pass
+        ``confidence=0.68`` or another level through ``options``), plus the
+        ``assumptions`` made, for example that published errors without a
+        covariance matrix are treated as independent. ``volume_sigma``
+        (``volume_unit``) and ``temperature_sigma`` (K) add the measurement
+        errors of the state. Other ``options`` are those of
+        ``EOSUncertainty.pressure``, such as ``method="monte_carlo"``.
+        """
         temperatures = self._temperature(temperature)
         if self.is_hugoniot:
             assert isinstance(self, HugoniotRecord)
@@ -986,7 +1106,13 @@ class EOSRecord:
         check_domain: bool = True,
         **options: Any,
     ) -> PredictionUncertainty:
-        """Propagate uncertainty into an inverted unit-cell volume."""
+        """Propagate uncertainty into an inverted unit-cell volume.
+
+        The counterpart of :meth:`pressure_with_uncertainty`: the returned
+        ``PredictionUncertainty`` is in ``volume_unit``, and
+        ``pressure_sigma`` (GPa) and ``temperature_sigma`` (K) add the
+        measurement errors of the requested state.
+        """
         temperatures = self._temperature(temperature)
         if self.is_hugoniot:
             assert isinstance(self, HugoniotRecord)
@@ -1782,6 +1908,11 @@ class Material:
         or coefficient-parity status.
         Pass ``require_primary_validation=False`` only when explicitly
         accepting migrated or otherwise unaudited parameters.
+
+        ``document`` is the dictionary returned by ``load_eosmat(path)`` or
+        ``create_eosmat(...)``, not a file path. A file you wrote yourself is
+        unaudited, so loading it for calculations reads
+        ``Material.from_eosmat(load_eosmat(path), require_primary_validation=False)``.
         """
         return _material_from_eosmat(
             document,
@@ -2674,6 +2805,41 @@ def _eos_records_to_document(
     }
 
 
+def _parameter_problem(
+    model_class: type, supplied: Mapping[str, Any], error: Exception
+) -> str:
+    """Say which constructor parameters are missing or unknown, else why."""
+    try:
+        signature = inspect.signature(model_class)
+    except (TypeError, ValueError):
+        return str(error)
+    accepted = [
+        name
+        for name, parameter in signature.parameters.items()
+        if parameter.kind in (parameter.POSITIONAL_OR_KEYWORD, parameter.KEYWORD_ONLY)
+    ]
+    open_ended = any(
+        parameter.kind is parameter.VAR_KEYWORD
+        for parameter in signature.parameters.values()
+    )
+    required = [
+        name
+        for name in accepted
+        if signature.parameters[name].default is inspect.Parameter.empty
+    ]
+    missing = [name for name in required if name not in supplied]
+    unknown = [] if open_ended else [name for name in supplied if name not in accepted]
+    if not missing and not unknown:
+        return str(error)
+    parts = []
+    if missing:
+        parts.append(f"missing {', '.join(missing)}")
+    if unknown:
+        parts.append(f"unknown {', '.join(unknown)}")
+    expected = ", ".join(name for name in accepted if name != "rt_eos")
+    return f"{'; '.join(parts)}. {model_class.__name__} takes {expected}"
+
+
 def _load_component(
     component: Mapping[str, Any], *, rt_eos: EosBase | None = None
 ) -> EosBase | HugoniotBase:
@@ -2695,7 +2861,8 @@ def _load_component(
         return model_class(**parameters)
     except (TypeError, ValueError) as error:
         raise MaterialError(
-            f"Invalid parameters for equation model {model_identifier!r}"
+            f"Invalid parameters for equation model {model_identifier!r}: "
+            f"{_parameter_problem(model_class, parameters, error)}"
         ) from error
 
 

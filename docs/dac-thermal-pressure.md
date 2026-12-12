@@ -24,6 +24,14 @@ at either the cold or isobaric volume is not self-consistent. The forward API
 solves for that volume directly:
 
 ```python
+from peritheos.eos.rt import BM3
+from peritheos.eos.thermal import MieGruneisenDebye
+
+# A fictional thermal EOS; molar volumes in J bar^-1 mol^-1.
+eos = MieGruneisenDebye(
+    BM3(V0=1.0, K0=160.0, K0_prime=4.0), Tr=300.0, theta0=800.0, gamma0=1.5, q=1.0, n=2
+)
+
 cold_pressure = 40.0  # GPa at the reference temperature
 hot_temperature = 2000.0  # K
 f_dac = 0.25

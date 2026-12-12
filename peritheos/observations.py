@@ -583,6 +583,27 @@ class DatasetObservations:
     provenance: Mapping[str, Any]
 
 
+def _in_optional_datasets(document: Mapping[str, Any], dataset_identifier: str) -> bool:
+    """Return whether a dataset's reviewed views ship with ``peritheos[datasets]``.
+
+    The distributed material files mark such datasets with a ``distribution``
+    entry and list them under ``data_availability``; a user's own document
+    has neither.
+    """
+    availability = document.get("data_availability")
+    if isinstance(availability, Mapping) and dataset_identifier in availability.get(
+        "dataset_identifiers", ()
+    ):
+        return True
+    return any(
+        isinstance(dataset, Mapping)
+        and dataset.get("identifier") == dataset_identifier
+        and isinstance(dataset.get("distribution"), Mapping)
+        and dataset["distribution"].get("package") == "peritheos-datasets"
+        for dataset in document.get("datasets", ())
+    )
+
+
 def resolve_dataset_observations(
     document: Mapping[str, Any],
     eos_record: str,
@@ -602,7 +623,22 @@ def resolve_dataset_observations(
         document, eos_record, dataset_identifier, registry=registry
     )
     if plan["status"] != "ready":
-        raise DatasetError(f"Unresolved observation view: {plan['reason']}")
+        message = f"Unresolved observation view: {plan['reason']}"
+        if registry is None and _in_optional_datasets(document, dataset_identifier):
+            from peritheos._optional_data import data_package
+
+            try:
+                not_installed = data_package() is None
+            except DatasetError:
+                not_installed = False
+            if not_installed:
+                # The reviewed views ship with the optional data distribution.
+                message += (
+                    "; the reviewed observation views are part of the optional "
+                    "datasets. Install them with "
+                    '`python -m pip install "peritheos[datasets]"`'
+                )
+        raise DatasetError(message)
     metadata = next(
         d for d in document["datasets"] if d["identifier"] == dataset_identifier
     )

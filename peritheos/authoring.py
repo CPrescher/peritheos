@@ -32,7 +32,12 @@ def _component(model: str, models: Mapping[str, str]) -> dict[str, Any]:
         raise EosmatError(
             f"Model {model!r} needs an explicit formulation: {', '.join(matches)}"
         )
-    raise EosmatError(f"Unknown EOS model {model!r}; use an exact supported model name")
+    from peritheos.eosmat import _model_choices
+
+    raise EosmatError(
+        f"Unknown EOS model {model!r}; use an exact supported model name. "
+        f"{_model_choices(model, models)}"
+    )
 
 
 def create_eosmat(
@@ -72,7 +77,8 @@ def create_eosmat(
         r"[a-z0-9]+(?:_[a-z0-9]+)*", identifier
     ):
         raise EosmatError(
-            "identifier must use lower-case words separated by underscores"
+            "identifier must use lower-case words separated by underscores "
+            f"(for example 'my_material'); got {identifier!r}"
         )
     if not isinstance(formula, str) or not formula.strip():
         raise EosmatError("formula must be a nonempty string")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import math
 from collections.abc import Mapping, Sequence
@@ -19,7 +20,7 @@ from scipy.sparse.linalg import spsolve
 from peritheos import _rust
 from peritheos.acoustics import EulerianFiniteStrainAcoustic
 from peritheos.eos import EosBase, ThermalEOS
-from peritheos.errors import FitValidationError
+from peritheos.errors import ConfigurationError, FitValidationError
 from peritheos.hugoniot import HugoniotBase, LinearUsUpHugoniot
 
 if TYPE_CHECKING:
@@ -661,6 +662,72 @@ def _parameter_covariance(jacobian, parameter_count: int) -> NDArray[np.float64]
     return np.linalg.pinv(profiled_information, hermitian=True)
 
 
+def _check_model_parameters(
+    function: str,
+    argument: str,
+    model: Any,
+    supplied: Sequence[str],
+    *,
+    prefix: str = "",
+) -> None:
+    """Reject a non-class model and name missing or unknown parameters.
+
+    ``supplied`` are the constructor arguments the fit will pass. The check
+    runs before any evaluation, so a typing mistake is reported with the
+    parameter names instead of a bare constructor ``TypeError``.
+    """
+    if not callable(model):
+        raise ConfigurationError(
+            f"{function}() needs {argument} to be an EOS class such as BM3, "
+            f"not an instance or a name; got {model!r}. Starting values go "
+            "in initial={...}"
+        )
+    try:
+        signature = inspect.signature(model)
+    except (TypeError, ValueError):
+        return
+    parameters = signature.parameters
+    accepted = [
+        name
+        for name, parameter in parameters.items()
+        if parameter.kind in (parameter.POSITIONAL_OR_KEYWORD, parameter.KEYWORD_ONLY)
+    ]
+    open_ended = any(
+        parameter.kind is parameter.VAR_KEYWORD for parameter in parameters.values()
+    )
+    missing = [
+        name
+        for name in accepted
+        if parameters[name].default is inspect.Parameter.empty and name not in supplied
+    ]
+    unknown = [] if open_ended else [name for name in supplied if name not in accepted]
+    if not missing and not unknown:
+        return
+    problems = []
+    if missing:
+        problems.append(
+            "no value for " + ", ".join(f"{prefix}{name}" for name in missing)
+        )
+    if unknown:
+        problems.append(
+            "unknown parameter " + ", ".join(f"{prefix}{name}" for name in unknown)
+        )
+    required = [
+        name
+        for name in accepted
+        if name != "rt_eos" and parameters[name].default is inspect.Parameter.empty
+    ]
+    optional = [name for name in accepted if name != "rt_eos" and name not in required]
+    expected = ", ".join(f"{prefix}{name}" for name in required)
+    if optional:
+        expected += f" (optional: {', '.join(f'{prefix}{name}' for name in optional)})"
+    raise ConfigurationError(
+        f"{function}(): {'; '.join(problems)}. Give every "
+        f"{getattr(model, '__name__', 'model')} parameter exactly once, in "
+        f"initial (fitted) or fixed (held constant): {expected}"
+    )
+
+
 def _validate_bound_names(
     bounds: Mapping[str, Sequence[float]],
     free_names: Sequence[str],
@@ -803,7 +870,17 @@ def _fit_model(
     for name in names:
         interval = configured_bounds.get(name, (-np.inf, np.inf))
         if len(interval) != 2 or interval[0] >= interval[1]:
-            raise FitValidationError(f"Invalid bounds for {name}")
+            raise FitValidationError(
+                f"Invalid bounds for {name}: expected (lower, upper) with "
+                f"lower < upper, got {tuple(interval)!r}"
+            )
+        start = float(initial[name])
+        if not float(interval[0]) <= start <= float(interval[1]):
+            raise FitValidationError(
+                f"Initial value {name}={start:g} lies outside its bounds "
+                f"({float(interval[0]):g}, {float(interval[1]):g}); start "
+                "inside the bounds or widen them"
+            )
         parameter_lower.append(float(interval[0]))
         parameter_upper.append(float(interval[1]))
 
@@ -1303,6 +1380,21 @@ def fit_rt_eos(
 ) -> FitResult:
     """Fit an isothermal EOS with optional errors in pressure and volume.
 
+    ``eos_class`` is the EOS class itself, for example ``BM3``. ``volume`` and
+    ``pressure`` are the observations; no unit is converted, so the fitted
+    ``V0`` has the unit of ``volume`` and ``K0`` that of ``pressure`` (GPa in
+    the documentation). Every constructor parameter is named exactly once:
+    in ``initial`` with its starting value when it is fitted, or in ``fixed``
+    when it is held constant. ``bounds`` maps a fitted parameter to
+    ``(lower, upper)``.
+
+    ``pressure_sigma`` (a scalar or one value per point) weights the
+    residuals. With ``absolute_sigma=True`` the supplied errors set the
+    covariance scale; otherwise, and for an unweighted fit, the covariance is
+    multiplied by the reduced chi-square. The returned :class:`FitResult` has
+    ``parameters``, ``standard_errors``, ``covariance``, ``correlation``,
+    ``model`` (the fitted EOS), ``summary()`` and ``eos_uncertainty()``.
+
     ``sigma`` is retained as a compatibility alias for ``pressure_sigma``.
     When ``volume_sigma`` is supplied, the true volumes are fitted as latent
     values and their normalized corrections form part of the objective.
@@ -1326,6 +1418,10 @@ def fit_rt_eos(
     )
     pressure_uncertainties, volume_uncertainties = uncertainties
     assert pressure_uncertainties is not None
+    # Data are validated first; parameter names are checked before any fit.
+    _check_model_parameters(
+        "fit_rt_eos", "eos_class", eos_class, (*initial, *(fixed or {}))
+    )
     return _fit_model(
         lambda parameters: eos_class(**parameters),
         lambda model, coordinates: np.asarray(
@@ -1441,6 +1537,22 @@ def fit_linear_us_up(
         **{name: float(value) for name, value in supplied_fixed.items()},
     }
     _validate_bound_names(configured_bounds, tuple(free_initial), supplied_fixed)
+    for name, start in free_initial.items():
+        if name in supplied_initial or name not in configured_bounds:
+            continue
+        interval = tuple(configured_bounds[name])
+        if len(interval) != 2 or not float(interval[0]) < float(interval[1]):
+            continue  # _fit_model reports malformed bounds.
+        lower, upper = float(interval[0]), float(interval[1])
+        if lower <= start <= upper:
+            continue
+        side = "below its lower" if start < lower else "above its upper"
+        raise FitValidationError(
+            f"The starting value {name}={start:g} was derived from a straight-"
+            f"line fit to the data (no initial {name} was given) and lies {side} "
+            f"bound in bounds {name}=({lower:g}, {upper:g}); pass "
+            f"initial={{{name!r}: ...}} inside the bounds or widen them"
+        )
     positive_bounds: dict[str, Sequence[float]] = {
         **{name: (float(np.finfo(float).tiny), float(np.inf)) for name in free_initial},
         **configured_bounds,
@@ -1534,6 +1646,14 @@ def fit_thermal_eos(
 ) -> FitResult:
     """Fit a thermal EOS with optional errors in pressure, volume, and temperature.
 
+    ``eos_class`` is the thermal EOS class, for example ``MieGruneisenDebye``,
+    and ``rt_eos`` an already constructed reference isotherm. Volumes are
+    passed to the model unchanged: energy-based thermal models need molar
+    volume in J/bar/mol (``peritheos.units.cell_volume_to_molar_volume``),
+    for the observations and for the reference ``V0``. Temperatures are in K.
+    Every thermal constructor parameter is named exactly once, in ``initial``
+    (fitted) or ``fixed`` (held constant).
+
     The reference EOS remains fixed. ``configuration`` supplies fixed,
     non-numeric constructor choices such as ``debye_temperature_law``;
     configuration values are not fitted. Supplied volume and temperature errors
@@ -1574,6 +1694,12 @@ def fit_thermal_eos(
         temperature_uncertainties,
     ) = uncertainties
     assert pressure_uncertainties is not None
+    _check_model_parameters(
+        "fit_thermal_eos",
+        "eos_class",
+        eos_class,
+        ("rt_eos", *initial, *(fixed or {}), *configuration),
+    )
     return _fit_model(
         lambda parameters: eos_class(rt_eos=rt_eos, **parameters, **configuration),
         lambda model, coordinates: np.asarray(
@@ -1622,6 +1748,11 @@ def fit_joint_eos(
     max_nfev: int | None = None,
 ) -> FitResult:
     """Jointly fit a reference isotherm and thermal EOS to P-V-T data.
+
+    ``eos_class`` and ``rt_eos_class`` are the thermal and reference EOS
+    classes. Volumes are passed to the model unchanged (molar J/bar/mol for
+    energy-based thermal models) and temperatures are in K. Every parameter
+    of both classes is named exactly once, in ``initial`` or ``fixed``.
 
     Reference-EOS parameters use the same dotted names exposed by thermal
     models, for example ``rt_eos.V0`` and ``rt_eos.K0``. Thermal parameters
@@ -1686,6 +1817,29 @@ def fit_joint_eos(
         temperature_uncertainties,
     ) = uncertainties
     assert pressure_uncertainties is not None
+    supplied_names = (*initial, *(fixed or {}))
+    _check_model_parameters(
+        "fit_joint_eos",
+        "eos_class",
+        eos_class,
+        (
+            "rt_eos",
+            *(name for name in supplied_names if not name.startswith("rt_eos.")),
+            *configuration,
+        ),
+    )
+    if any(name.startswith("rt_eos.") for name in supplied_names):
+        _check_model_parameters(
+            "fit_joint_eos",
+            "rt_eos_class",
+            rt_eos_class,
+            tuple(
+                name.removeprefix("rt_eos.")
+                for name in supplied_names
+                if name.startswith("rt_eos.")
+            ),
+            prefix="rt_eos.",
+        )
 
     return _fit_model(
         factory,

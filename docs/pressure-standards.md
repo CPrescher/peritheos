@@ -498,11 +498,16 @@ Catalog methods evaluate the EOS beyond its published calibration/data envelope
 by default:
 
 ```python
+from peritheos import MaterialError, get_eos_record
+
 gold = get_eos_record("au_fcc_dorfman_2012")
 gold.pressure(gold.reference_volume)  # evaluates an extrapolation
 
 # Optional guard for workflows that require calibration-range coverage.
-gold.pressure(gold.reference_volume, check_validity=True)  # raises
+try:
+    gold.pressure(gold.reference_volume, check_validity=True)
+except MaterialError as error:
+    print(error)  # Pressure 0 GPa is below the lower bound 1 GPa ...
 ```
 
 `within_calibration_range(volume, temperature)` checks coverage without raising;

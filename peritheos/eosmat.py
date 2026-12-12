@@ -11,7 +11,8 @@ import copy
 import difflib
 import json
 import math
-from collections.abc import Mapping
+import os
+from collections.abc import Iterable, Mapping
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -160,8 +161,30 @@ _PRESSURE_RECALCULATION_STATUSES = {
 
 def _require_mapping(value: Any, location: str) -> Mapping[str, Any]:
     if not isinstance(value, Mapping):
+        if location == "document" and isinstance(value, (str, os.PathLike)):
+            raise EosmatError(
+                "document must be a JSON object (a dict), not a file path; "
+                "read the file first with load_eosmat(path)"
+            )
         raise EosmatError(f"{location} must be a JSON object")
     return value
+
+
+def _model_choices(model: Any, models: Iterable[str]) -> str:
+    """Name close matches, or every supported model, for an error message."""
+    names = sorted(models)
+    close = (
+        difflib.get_close_matches(model, names, n=3, cutoff=0.6)
+        if isinstance(model, str)
+        else []
+    )
+    if not close and isinstance(model, str):
+        lowered = {name.lower(): name for name in names}
+        if model.lower() in lowered:
+            close = [lowered[model.lower()]]
+    if close:
+        return f"Did you mean: {', '.join(close)}? Supported: {', '.join(names)}"
+    return f"Supported: {', '.join(names)}"
 
 
 def _finite_number(value: Any, location: str, *, positive: bool = False) -> float:
@@ -206,8 +229,9 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
         if format_name not in (None, EOSMAT_FORMAT):
             raise EosmatError(f"Unsupported material format {format_name!r}")
         raise EosmatError(
-            "Supported eosmat documents are Peritheos format 3 or 4, or legacy "
-            "Dioptas format 2"
+            f"Unsupported eosmat format_version {version!r}; supported "
+            "documents are Peritheos format 3, 4 or 5 (new files "
+            'start with "format_version": 5), or legacy Dioptas format 2'
         )
 
     for key in ("name", "formula"):
@@ -233,7 +257,12 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
             "temperature": "K",
             "volume": "angstrom^3/conventional_unit_cell",
         }:
-            raise EosmatError("Canonical eosmat units must be GPa, K, and cell Å³")
+            raise EosmatError(
+                "Canonical eosmat units must be GPa, K, and cell Å³, written as "
+                '{"pressure": "GPa", "temperature": "K", "volume": '
+                f'"angstrom^3/conventional_unit_cell"}}; got {dict(units)!r}. '
+                "Convert the coefficients first (see peritheos.units)"
+            )
 
     if "lattice" in document:
         lattice = _require_mapping(document["lattice"], "lattice")

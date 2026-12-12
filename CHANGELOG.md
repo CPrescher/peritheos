@@ -515,6 +515,40 @@ All notable changes to Peritheos are documented here. The project follows
   `HugoniotFitResult` and `AcousticFitResult` write `\n` line ends on every
   platform. On Windows they wrote `\r\n`, so
   the same result gave different file bytes there.
+- Error messages for first-use mistakes name the offending value and the valid
+  choices; exception classes and their built-in bases are unchanged. An
+  unknown or missing EOSMAT model names the file's version, the record and
+  the supported models (it said "v4" for a v5 file); an unsupported
+  `format_version` names the value and lists v5; wrong units print the units
+  found and the required spelling; invalid model parameters say which are
+  missing or unknown and what the model takes; `Material.from_eosmat(path)`
+  points to `load_eosmat(path)`; `create_eosmat()` lists the model names and
+  prints a rejected identifier; an isothermal record given a temperature says
+  to omit it or choose a thermal record; an EOS error raised through
+  `EOSRecord.pressure()` or `volume()` adds the record, the volume with its
+  V/V0 (or the pressure) and the temperature; `confidence` outside (0, 1) and an
+  unknown `EOSUncertainty.evaluate()` quantity print the value and the
+  available quantities.
+- `fit_rt_eos()`, `fit_thermal_eos()` and `fit_joint_eos()` check the
+  parameter names before fitting: a parameter missing from `initial` and
+  `fixed`, a misspelled one, or an instance or name passed as the EOS class
+  raises `ConfigurationError` (a `TypeError`, as before) listing the model's
+  parameters instead of a bare `__init__()` message. An initial value outside
+  its bounds names the parameter and the interval.
+- `python -m peritheos show` and `list` suggest shell commands instead of
+  Python calls after a failed lookup, `show FILE.eosmat` explains that it reads
+  bundled materials only, and a file error is stated once instead of twice.
+  `create` and `convert` onto an existing file say that it is kept and what
+  to do, and a file name that is no valid material ID points to `--id`.
+- `resolve_dataset_observations()` without the optional datasets says that
+  the reviewed observation views come with `peritheos[datasets]` instead of
+  only `Unresolved observation view: undeclared_evidence_kind`.
+- Documentation examples that did not run as printed: the fitting, uncertainty,
+  thermoelastic-property, DAC and Hugoniot pages now define their data, and the
+  range-check example of the pressure-standards page catches the error it
+  demonstrates. On the datasets page the FeS example no longer replaces the
+  coesite `dataset` that the column-access examples use. The API reference and
+  Dioptas page no longer repeat stale catalog counts.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0
@@ -591,6 +625,22 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Added
 
+- A "How do I ...?" documentation page with complete, runnable answers for the
+  first tasks: find a material, list and read records, P(V), V(P), thermal
+  pressure, bulk modulus, comparing records, range checks, export, a
+  hand-written EOSMAT file, P-V and P-V-T fits, uncertainties and the command
+  line. The Python examples of the README and the main user pages are now
+  executed in the routine CI checks, without the optional datasets; they
+  fail on a DeprecationWarning or RuntimeWarning raised by Peritheos or by
+  the example itself. The datasets and observation-view pages run when
+  `peritheos[datasets]` is installed.
+- `python -m peritheos --version`.
+- Docstrings for `EOSRecord` and its calculation methods state the units, the
+  default temperature, what `check_validity` does and how `eos` and
+  `volume_scale` give properties the record does not wrap; the fitting
+  functions' docstrings explain `eos_class`, `initial`, `fixed`, the volume
+  unit and `absolute_sigma`; `MultiOscillatorGruneisenThermalEOS` has a class
+  docstring.
 - A record's `summary()` and `python -m peritheos show` print the parameter
   correlation matrix of a stored covariance, and `overview()` returns it as
   `correlation` (a new key of the version 1 overview schema; a consumer

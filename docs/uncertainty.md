@@ -47,9 +47,19 @@ matrix when zero variance is an intentional assumption.
 
 ## With correlation or covariance
 
-Individual errors and a correlation matrix define a covariance matrix:
+Individual errors and a correlation matrix define a covariance matrix. The
+matrix rows and columns follow the order of `parameter_errors`:
 
 ```python
+import numpy as np
+
+correlation_matrix = np.array(
+    [
+        [1.00, -0.88, 0.72],
+        [-0.88, 1.00, -0.95],
+        [0.72, -0.95, 1.00],
+    ]
+)
 eos_uncertainty = EOSUncertainty(
     eos,
     parameter_errors={"V0": 0.01, "K0": 2.0, "K0_prime": 0.1},
@@ -62,6 +72,8 @@ errors are unnecessary. Matrix ordering must be stated when the matrix covers
 only some EOS parameters:
 
 ```python
+errors = np.array([0.01, 2.0, 0.1])
+covariance_matrix = correlation_matrix * np.outer(errors, errors)
 eos_uncertainty = EOSUncertainty(
     eos,
     parameter_names=("V0", "K0", "K0_prime"),
@@ -94,6 +106,7 @@ is treated as exact. When covariance is supplied for a subset, its dimensions
 and ordering must match that subset exactly:
 
 ```python
+covariance_2_by_2 = covariance_matrix[1:, 1:]
 eos_uncertainty = EOSUncertainty(
     eos,
     parameter_names=("K0", "K0_prime"),
@@ -117,10 +130,23 @@ is treated as zero.
 `free_parameters`:
 
 ```python
-fit = fit_rt_eos(...)
+from peritheos.fitting import fit_rt_eos
+
+# Synthetic observations of the fictional material above.
+volumes = np.linspace(8.6, 10.0, 8)
+pressures = eos.pressure(volumes) + 0.04 * np.cos(3 * np.arange(8) + 1)
+fit = fit_rt_eos(
+    BM3,
+    volumes,
+    pressures,
+    initial={"V0": 10.0, "K0": 110.0, "K0_prime": 4.0},
+    pressure_sigma=0.05,
+    absolute_sigma=True,
+)
 
 eos_uncertainty = fit.eos_uncertainty()
 prediction = eos_uncertainty.bulk_modulus(volumes)
+print(prediction.value, prediction.standard_error)  # GPa
 ```
 
 Parameters fixed during fitting remain deterministic. The fitted covariance,
@@ -226,15 +252,30 @@ Measurement errors in the state being evaluated can be combined with parameter
 uncertainty:
 
 ```python
-pressure = eos_uncertainty.pressure(
+from peritheos.eos.thermal import MieGruneisenDebye
+
+# A fictional thermal EOS; molar volumes in J/bar/mol.
+thermal_eos = MieGruneisenDebye(
+    BM3(V0=1.0, K0=160.0, K0_prime=4.0), Tr=300.0, theta0=800.0, gamma0=1.5, q=1.0, n=2
+)
+thermal_uncertainty = EOSUncertainty(
+    thermal_eos, parameter_errors={"gamma0": 0.05, "q": 0.3, "rt_eos.K0": 2.0}
+)
+volume = np.array([0.95, 0.90])
+temperature = np.array([1500.0, 2000.0])
+volume_errors = 0.001
+temperature_errors = 50.0
+pressure_errors = 0.5
+
+pressure_prediction = thermal_uncertainty.pressure(
     volume,
     temperature,
     volume_sigma=volume_errors,
     temperature_sigma=temperature_errors,
 )
 
-volume = eos_uncertainty.volume(
-    pressure,
+volume_prediction = thermal_uncertainty.volume(
+    pressure_prediction.value,
     temperature,
     pressure_sigma=pressure_errors,
     temperature_sigma=temperature_errors,
@@ -246,7 +287,7 @@ points. The generic `evaluate()` method accepts `argument_sigmas` for other EOS
 quantities:
 
 ```python
-heat_capacity = eos_uncertainty.evaluate(
+heat_capacity = thermal_uncertainty.evaluate(
     "molar_heat_capacity_p",
     volume,
     temperature,
@@ -288,6 +329,27 @@ therefore covers only the fitted thermal parameters. A separately quantified
 reference EOS can be included explicitly:
 
 ```python
+from peritheos.fitting import fit_thermal_eos
+
+# Synthetic P-V-T observations on the reference isotherm of thermal_eos.
+reference_eos = thermal_eos.rt_eos
+pvt_volumes = np.tile(np.linspace(0.85, 1.0, 5), 3)
+pvt_temperatures = np.repeat([300.0, 1200.0, 2000.0], 5)
+pvt_pressures = thermal_eos.pressure(pvt_volumes, pvt_temperatures) + 0.03 * np.cos(
+    np.arange(15)
+)
+thermal_fit = fit_thermal_eos(
+    MieGruneisenDebye,
+    reference_eos,
+    pvt_volumes,
+    pvt_temperatures,
+    pvt_pressures,
+    initial={"gamma0": 1.2},
+    fixed={"Tr": 300.0, "theta0": 800.0, "q": 1.0, "n": 2},
+    pressure_sigma=0.05,
+    absolute_sigma=True,
+)
+
 reference_uncertainty = EOSUncertainty(
     reference_eos,
     parameter_errors={"V0": 0.001, "K0": 1.0, "K0_prime": 0.05},

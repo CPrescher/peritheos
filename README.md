@@ -9,6 +9,9 @@ The package includes PEP 561 typing metadata for type checkers and IDEs.
 
 Full model, fitting, units, and development documentation is available at
 [peritheos.readthedocs.io](https://peritheos.readthedocs.io/).
+[How do I ...?](docs/how-to.md) has short, complete recipes for the first
+tasks: find a record, calculate P(V), V(P) and the bulk modulus, compare
+records, write your own material file, fit data and get confidence bands.
 Rust users can start with the workflow-oriented [Rust API guide](docs/rust-api.md)
 and the runnable examples in the unified Rust crate.
 Release history is recorded in the [changelog](CHANGELOG.md).
@@ -201,7 +204,9 @@ room-temperature equations of state:
 from peritheos.eos.rt import BM3
 from peritheos.eos.thermal import MieGruneisenDebye
 
-# Thermal models require molar volume in J bar^-1 mol^-1.
+# Energy-based thermal models such as this one require molar volume in
+# J bar^-1 mol^-1 (cm^3/mol divided by ten);
+# peritheos.units.cell_volume_to_molar_volume converts a cell volume.
 rt_eos = BM3(V0=1.0, K0=160.0, K0_prime=4.0)
 eos = MieGruneisenDebye(
     rt_eos=rt_eos,

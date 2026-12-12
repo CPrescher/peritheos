@@ -37,7 +37,13 @@ def test_hand_written_guides_link_generated_counts_instead_of_repeating_them():
         summary["similar"],
         *manifest["scientific_validation"]["counts"].values(),
     }
-    for name in ("validation.md", "catalog.md", "index.md"):
+    for name in (
+        "validation.md",
+        "catalog.md",
+        "index.md",
+        "api.md",
+        "dioptas-integration.md",
+    ):
         text = (ROOT / "docs" / name).read_text(encoding="utf-8")
         assert "reconstruction-reports/index.md" in text, name
         words = set(text.replace("*", " ").replace(",", " ").split())

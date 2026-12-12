@@ -8,6 +8,9 @@ least-squares parameter fitting.
 The documentation is organized around scientific workflows:
 
 - [Getting started](getting-started.md) introduces isothermal and thermal use.
+- [How do I ...?](how-to.md) answers the common first tasks with complete,
+  runnable examples: find a record, P(V) and V(P), bulk modulus, comparing
+  records, your own file, fitting and confidence bands.
 - [Material catalog](catalog.md) covers executable lookup and typed discovery;
   [material summaries](material-summaries/index.md) show every bundled record's
   coefficients, source, limits, reproduction headline and warning.

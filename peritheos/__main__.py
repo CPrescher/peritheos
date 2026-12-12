@@ -14,6 +14,13 @@ from typing import Any, Sequence
 from peritheos._eosmat_format import format_eosmat
 from peritheos.authoring import create_eosmat
 from peritheos.eosmat import convert_eosmat, load_eosmat
+from peritheos.errors import PeritheosError
+
+
+def _package_version() -> str:
+    from peritheos import __version__
+
+    return __version__
 
 
 def _parameters(tokens: Sequence[str]) -> dict[str, float]:
@@ -96,13 +103,46 @@ def _list(args: argparse.Namespace) -> str:
     )
 
 
-def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
-    from peritheos.errors import PeritheosError
+def _looks_like_a_file(argument: str) -> bool:
+    """Return whether ``show`` was given a file path instead of a material."""
+    from peritheos.catalog import get_eos_record, get_material
+    from peritheos.errors import MaterialLookupError
 
+    separators = [s for s in ("/", os.sep, os.altsep) if s]
+    if not (
+        argument.lower().endswith(".eosmat")
+        or any(separator in argument for separator in separators)
+    ):
+        return False
+    for lookup in (get_material, get_eos_record):
+        try:
+            lookup(argument)
+        except (MaterialLookupError, KeyError, ValueError):
+            continue
+        return False
+    return True
+
+
+def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     try:
         text = _show(args) if args.command == "show" else _list(args)
     except (PeritheosError, KeyError) as error:
         message = error.args[0] if error.args else str(error)
+        # The library message names Python calls; say the same for a shell.
+        message = message.replace(
+            "Browse with list_materials() or search_materials(text).",
+            f"Browse with `{parser.prog} list [TEXT]`.",
+        ).replace(
+            "print(material.summary()) lists them.",
+            f"`{parser.prog} show MATERIAL` lists them.",
+        )
+        if args.command == "show" and _looks_like_a_file(args.material):
+            message = (
+                f"show displays bundled materials, not files; got "
+                f"{args.material!r}. Check a file with `{parser.prog} validate "
+                "FILE`; in Python, Material.from_eosmat(load_eosmat(FILE), "
+                "require_primary_validation=False).summary() prints it."
+            )
         print(f"{parser.prog} {args.command}: error: {message}", file=sys.stderr)
         return 2
     print(text)
@@ -133,6 +173,9 @@ def _utf8_output() -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m peritheos", description=__doc__)
+    parser.add_argument(
+        "--version", action="version", version=f"peritheos {_package_version()}"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser(
         "create", help="Create a native standalone EOSMAT file"
@@ -297,11 +340,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         payload = format_eosmat(document)
         with args.path.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(payload)
+    except FileExistsError:
+        parser.error(
+            f"{args.path} already exists and is kept; choose another path or "
+            "remove the file first"
+        )
     except (ValueError, TypeError, OSError) as error:
         cause: BaseException = error
-        while cause.__cause__ is not None:
+        seen = {id(error)}
+        while cause.__cause__ is not None and id(cause.__cause__) not in seen:
             cause = cause.__cause__
-        parser.error(str(error) if cause is error else f"{error}: {cause}")
+            seen.add(id(cause))
+        message = str(error)
+        # Append the root cause only when the message does not already say it.
+        repeated = str(cause) in message or str(cause).split(":")[0] in message
+        described = isinstance(error, PeritheosError) and isinstance(cause, TypeError)
+        if cause is not error and not repeated and not described:
+            message = f"{message}: {cause}"
+        if (
+            args.command == "create"
+            and args.identifier is None
+            and message.startswith("identifier must use")
+        ):
+            message += "; the material ID defaults to the file name, so pass --id"
+        parser.error(message)
     print(
         f"Wrote {args.path} (EOSMAT v{args.format_version}; scientific status preserved)."
     )
