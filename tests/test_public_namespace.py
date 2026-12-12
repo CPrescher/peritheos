@@ -127,15 +127,20 @@ def test_deferred_attributes_resolve_to_the_scipy_objects():
 
 
 def test_import_defers_the_scipy_subpackages():
+    # Without the GIL nothing is deferred (see peritheos._lazy).
     code = (
         "import sys, peritheos, peritheos.uncertainty, peritheos.eos.thermal\n"
-        "print(sorted(m for m in ('scipy.optimize', 'scipy.integrate', "
-        "'scipy.stats', 'scipy.special') if m in sys.modules))"
+        "print(getattr(sys, '_is_gil_enabled', lambda: True)(), sorted(m for m in "
+        "('scipy.optimize', 'scipy.integrate', 'scipy.stats', 'scipy.special') "
+        "if m in sys.modules))"
     )
     output = subprocess.run(
         [sys.executable, "-c", code], check=True, capture_output=True, encoding="utf-8"
     ).stdout
-    assert output.strip() == "[]"
+    assert output.strip() in (
+        "True []",
+        "False ['scipy.integrate', 'scipy.optimize', 'scipy.special', 'scipy.stats']",
+    )
 
 
 def test_picklable_public_objects_round_trip():
