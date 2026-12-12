@@ -7,7 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
-use peritheos::{export_eosmat_v3, load_eosmat, save_eosmat, EosRecord, EosResult, EosmatError};
+use peritheos::hugoniot::Hugoniot;
+use peritheos::{export_eosmat_v3, load_eosmat, save_eosmat, EosRecord, EosmatError, LoadedEos};
 use serde_json::Value;
 
 /// A fictional EOSMAT v5 file with one thermal record. The material and its
@@ -34,15 +35,42 @@ const STANDALONE_FILE: &str = r#"{
 }"#;
 
 /// Whether a state lies inside the record's stated range, as defined in the
-/// EOSMAT reference ("The stated range") and checked by the Python package.
+/// EOSMAT reference ("The stated range") and checked by the Python method
+/// `EOSRecord.within_calibration_range`.
 ///
 /// The crate has no typed validity API yet, so this reads the record's JSON.
-/// Bounds are closed; a bound the record does not state is not a restriction.
-/// Records without `validity` fall back to the legacy experimental ranges.
-/// Evaluation does not enforce the range, so a caller that must not
-/// extrapolate checks it itself.
-fn inside_stated_range(record: &EosRecord, volume: f64, temperature: f64) -> EosResult<bool> {
-    let pressure = record.pressure(volume, temperature)?;
+/// Bounds are closed with the Python tolerance (see [`within_bounds`]); an
+/// unstated bound is not a restriction. Records without `validity` fall back
+/// to the legacy experimental ranges. Evaluation does not enforce the range,
+/// so a caller that must not extrapolate checks it itself.
+///
+/// Like Python, an isothermal or Hugoniot record evaluated away from its
+/// `temperature_ref` is an error, not a state outside the range.
+fn inside_stated_range(
+    record: &EosRecord,
+    volume: f64,
+    temperature: f64,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    if !record.eos.is_thermal() && (temperature - record.reference_temperature).abs() > 1.0e-8 {
+        return Err(format!(
+            "{} is not a thermal record; its temperature must equal temperature_ref = {} K, \
+             not {temperature} K",
+            record.identifier, record.reference_temperature
+        )
+        .into());
+    }
+    let pressure = match &record.eos {
+        // A Hugoniot volume outside the declared branch domain still has a
+        // pressure on the branch's equation, which Python compares with the
+        // stated range (`check_domain=False`). `record.pressure` rejects such
+        // volumes, so evaluate the model itself; its volume unit is
+        // `V0_model / V0_cell` times the cell volume.
+        LoadedEos::Hugoniot(model) => {
+            let scale = model.reference_volume() / record.reference_volume();
+            model.pressure(volume * scale)?
+        }
+        _ => record.pressure(volume, temperature)?,
+    };
     let document = &record.document;
     let validity = &document["validity"];
     let (pressure_range, temperature_range, ratio_range) = if validity.is_object() {
@@ -57,20 +85,25 @@ fn inside_stated_range(record: &EosRecord, volume: f64, temperature: f64) -> Eos
             none,
         )
     };
-    // Indexing missing JSON yields `Null`, so absent bounds never panic.
-    let within = |range: &Value, value: f64| match (range[0].as_f64(), range[1].as_f64()) {
-        (Some(lower), Some(upper)) => (lower..=upper).contains(&value),
-        _ => true,
-    };
-    // An isothermal or Hugoniot record accepts only its `temperature_ref`.
-    let temperature_inside = if record.eos.is_thermal() {
-        within(temperature_range, temperature)
-    } else {
-        (temperature - record.reference_temperature).abs() <= 1.0e-8
-    };
-    Ok(temperature_inside
-        && within(pressure_range, pressure)
-        && within(ratio_range, volume / record.reference_volume()))
+    Ok(within_bounds(temperature_range, temperature)
+        && within_bounds(pressure_range, pressure)
+        && within_bounds(ratio_range, volume / record.reference_volume()))
+}
+
+/// Closed-interval test with the tolerance of Python's `_closed_interval`
+/// (`peritheos/materials.py`): a value within `16 * f64::EPSILON *
+/// max(1, |bound|)` of a bound counts as inside, so round-off in an evaluated
+/// pressure does not exclude a state at a stated bound. A missing bound is
+/// not a restriction; indexing missing JSON yields `Null`, so it never panics.
+fn within_bounds(range: &Value, value: f64) -> bool {
+    let tolerance = |bound: f64| 16.0 * f64::EPSILON * bound.abs().max(1.0);
+    let above_lower = range[0]
+        .as_f64()
+        .is_none_or(|lower| value >= lower - tolerance(lower));
+    let below_upper = range[1]
+        .as_f64()
+        .is_none_or(|upper| value <= upper + tolerance(upper));
+    above_lower && below_upper
 }
 
 fn report(path: &Path) -> Result<(), Box<dyn std::error::Error>> {

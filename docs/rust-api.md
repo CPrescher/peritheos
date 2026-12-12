@@ -306,8 +306,9 @@ matrices and return output uncertainty in the evaluator's output order.
 
 - Pressure and bulk modulus use GPa; temperature uses kelvin.
 - Isothermal volume is unit-agnostic when used consistently with `V0`,
-  except `Holzapfel` and `ReferenceEnergyEos` energies, which need
-  `J bar^-1 mol^-1`.
+  except for two models that need the molar volume in `J bar^-1 mol^-1`:
+  `Holzapfel`, whose Fermi-gas pressure term converts `V0` to `cm^3 mol^-1`,
+  and `ReferenceEnergyEos`, whose energies are in `J mol^-1`.
 - Energy-based thermal equations require molar volume in
   `J bar^-1 mol^-1` and return molar SI energies and heat capacities.
 - Model construction and evaluation return `EosError`; fitting returns
@@ -334,8 +335,9 @@ volume instead: `V_cell * 0.0602214076 / Z` in `J bar^-1 mol^-1`.
 `record.reference_temperature` its `temperature_ref`. The pressure there is
 zero for most isothermal records and for thermal records built on the
 `temperature_ref` isotherm. It is not zero for a reference curve with an
-explicit reference pressure (`BM2Reference`, `SecondOrderMurnaghan`) or a `V0`
-that only normalises the volume, nor for a thermal model built on a 0 K cold
+explicit reference pressure (`BM2Reference`, `SecondOrderMurnaghan`) and need
+not be zero for a `V0` that only normalises the volume (`DensityPolynomial3`,
+`OddInversePower`). It is also not zero for a thermal model built on a 0 K cold
 curve, whose `V0` is the cold-curve volume (0.77 GPa at 296 K for the
 Dewaele et al. (2021) argon record). `EosRecord` documents every case;
 `record.pressure(record.reference_volume(), record.reference_temperature)`
@@ -346,11 +348,16 @@ A record's `validity` object (`pressure_gpa`, `temperature_k`, `volume_ratio`,
 [EOSMAT reference](eosmat-reference.md#the-stated-range). The Rust reader
 keeps it in `record.document["validity"]` and does not enforce it during
 evaluation. The `eosmat_file` example checks a state against it as the Python
-package does: closed bounds on pressure in GPa, temperature in K and
-`volume_ratio` as `V / record.reference_volume()`; an unstated bound is no
-restriction; an isothermal or Hugoniot record accepts only its
-`temperature_ref`; a record without `validity` falls back to the legacy
-`experimental_pressure_range_gpa` and `experimental_temperature_range_k`. The
+`EOSRecord.within_calibration_range` does: closed bounds on pressure in GPa,
+temperature in K and `volume_ratio` as `V / record.reference_volume()`, each
+widened by Python's round-off tolerance of `16 * f64::EPSILON * max(1, |bound|)`;
+an unstated bound is no restriction; a record without `validity` falls back to
+the legacy `experimental_pressure_range_gpa` and
+`experimental_temperature_range_k`. An isothermal or Hugoniot record evaluated
+more than `1e-8` K away from its `temperature_ref` is an error, not a state
+outside the range. A Hugoniot volume outside the declared branch domain is
+compared through the branch equation's pressure, which `record.pressure`
+would reject, so the example evaluates the `HugoniotModel` itself. The
 example also reads a file from disk, evaluates pressure, volume, bulk modulus
 and thermal pressure and writes a format-3 copy.
 

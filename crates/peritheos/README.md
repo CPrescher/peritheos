@@ -132,8 +132,10 @@ cargo run -p peritheos --example propagate_uncertainty
 
 - Pressure and bulk modulus: GPa.
 - Temperature: K, finite and positive.
-- Isothermal volume: any positive unit used consistently with `V0`; `Holzapfel`
-  and `ReferenceEnergyEos` energies need `J bar^-1 mol^-1`.
+- Isothermal volume: any positive unit used consistently with `V0`, except
+  molar volume in `J bar^-1 mol^-1` for `Holzapfel` (its Fermi-gas pressure
+  term converts `V0` to `cm^3 mol^-1`) and `ReferenceEnergyEos` (energies in
+  `J mol^-1`).
 - Thermal energy models: molar volume of one formula unit in
   `J bar^-1 mol^-1` (`10 cm^3 mol^-1`); a cell volume in `angstrom^3` with `Z`
   formula units converts as `V_cell * 0.0602214076 / Z`.
