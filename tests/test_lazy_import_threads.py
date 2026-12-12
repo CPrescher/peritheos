@@ -208,7 +208,7 @@ value = 42
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
 def test_fork_waits_for_a_first_import_in_progress(tmp_path):
-    (tmp_path / "slow_first_import.py").write_text(SLOW_MODULE, encoding="utf-8")
+    (tmp_path / "slow_first_import.py").write_bytes(SLOW_MODULE.encode("utf-8"))
     result = subprocess.run(
         [sys.executable, "-c", FORK_SCRIPT, str(tmp_path)],
         capture_output=True,

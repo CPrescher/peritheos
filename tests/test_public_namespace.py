@@ -154,9 +154,9 @@ def test_type_checkers_see_the_deferred_attributes(tmp_path):
         for module, targets in DEFERRED.items()
     ]
     snippet = tmp_path / "downstream.py"
-    snippet.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    snippet.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     config = tmp_path / "mypy.ini"  # not the repository's configuration
-    config.write_text("[mypy]\n", encoding="utf-8")
+    config.write_bytes(b"[mypy]\n")
     report, errors, status = mypy.run(
         [
             "--config-file",
