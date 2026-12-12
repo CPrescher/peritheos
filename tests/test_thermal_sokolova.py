@@ -1,3 +1,5 @@
+import copy
+
 import numpy as np
 import pytest
 
@@ -10,6 +12,7 @@ from peritheos.eos.thermal.sokolova2016 import (
     Sokolova2016,
     f_gamV,
 )
+from peritheos.errors import EosValidationError
 
 # diamond parameters
 V0 = 0.3414  # in JBar^-1 (same as [cm^3/mol]/10)
@@ -419,3 +422,93 @@ def test_thermal_pressure_is_stable_at_low_temperature():
     )
 
     assert np.isfinite(sokolova_eos.thermal_pressure(V, 1.0))
+
+
+# Run in a child process so that a regression to the old behaviour (the
+# quadrature halving every panel near the pole for tens of seconds) fails on the
+# timeout instead of stalling the suite.
+_EXPANDED_STATES = """
+import json, time
+from peritheos import get_eos_record
+from peritheos.errors import EosValidationError
+
+eos = get_eos_record("gold_sokolova_2013_holzapfel_4").eos
+V0 = eos.rt_eos.V0
+results = {}
+for name, call in [
+    ("pressure 1.4 V0", lambda: eos.pressure(1.4 * V0, 300.0)),
+    ("pressure 1.36 V0", lambda: eos.pressure(1.36 * V0, 300.0)),
+    ("volume -30 GPa", lambda: eos.volume(-30.0, 300.0)),
+    ("volume 0 GPa 6000 K", lambda: eos.volume(0.0, 6000.0)),
+    ("volume -10 GPa", lambda: eos.volume(-10.0, 300.0)),
+    ("volume -20 GPa", lambda: eos.volume(-20.0, 298.15)),
+]:
+    start = time.perf_counter()
+    try:
+        value = float(call())
+        outcome = ["value", value if name.startswith("pressure") else value / V0]
+    except EosValidationError as error:
+        outcome = ["error", str(error)]
+    results[name] = outcome + [time.perf_counter() - start]
+print(json.dumps(results))
+"""
+
+
+def test_expanded_states_past_the_reference_spinodal_fail_fast():
+    import json
+    import subprocess
+    import sys
+
+    completed = subprocess.run(
+        [sys.executable, "-c", _EXPANDED_STATES],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=300,
+        check=True,
+    )
+    results = json.loads(completed.stdout)
+    # Gold's Holzapfel reference isotherm has K = 0 near 1.376 V0; the old
+    # quadrature returned -20.30 GPa at 1.4 V0 after integrating across the
+    # pole of the Gruneisen parameter.
+    kind, message, _ = results["pressure 1.4 V0"]
+    assert kind == "error"
+    assert "volume ratio" in message and "spinodal" in message
+    # Just before the spinodal the finite-difference integrand is noisier than
+    # the quadrature tolerance; its depth-limited estimate is kept, as before.
+    kind, pressure, _ = results["pressure 1.36 V0"]
+    assert kind == "value" and pressure == pytest.approx(-20.0866461523, rel=1e-9)
+    kind, ratio, _ = results["volume -20 GPa"]
+    assert kind == "value" and ratio == pytest.approx(1.319286, abs=1e-6)
+    # A tensile target below the reachable range, and a high-temperature
+    # isotherm that never reaches zero pressure, are outside the range. The
+    # former bisects towards the pole through slow evaluations (about 5 s).
+    for name in ("volume -30 GPa", "volume 0 GPa 6000 K"):
+        kind, message, _ = results[name]
+        assert kind == "error" and "invertible" in message, name
+    kind, ratio, _ = results["volume -10 GPa"]
+    assert kind == "value" and ratio == pytest.approx(1.07778, abs=1e-5)
+    # Past the pole the explicit check fails at once.
+    assert results["pressure 1.4 V0"][2] < 2.0
+    for name, (_, _, seconds) in results.items():
+        assert seconds < 60.0, (name, seconds)
+
+
+def test_python_path_rejects_volumes_past_the_reference_spinodal():
+    rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
+    # Diamond's reference isotherm reaches K = 0 near 1.5875 V0.
+    with pytest.raises(EosValidationError, match="V/V0 = 1.7 .*spinodal"):
+        I_gamV(1.7, delta, t, rt_eos=rt_eos)
+    model = MultiOscillatorGruneisenThermalEOS(
+        rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
+    )
+    fallback = copy.copy(model)
+    del fallback._native
+    with pytest.raises(EosValidationError, match="spinodal"):
+        fallback.thermal_pressure(1.7 * V0, 300.0)
+    with pytest.raises(EosValidationError, match="spinodal"):
+        model.thermal_pressure(1.7 * V0, 300.0)
+    # Inside the evaluable range both paths agree.
+    assert fallback.thermal_pressure(1.2 * V0, 1000.0) == pytest.approx(
+        model.thermal_pressure(1.2 * V0, 1000.0), rel=1e-7
+    )

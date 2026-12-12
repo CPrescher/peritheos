@@ -5,8 +5,46 @@ const MAX_DEPTH: usize = 24;
 const ABSOLUTE_TOLERANCE: f64 = 1.0e-10;
 const RELATIVE_TOLERANCE: f64 = 1.0e-10;
 
+/// What [`integrate_with`] does with a panel that has not met the tolerance
+/// after `MAX_DEPTH` halvings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DepthLimit {
+    /// Report [`EosError::ConvergenceFailed`].
+    Error,
+    /// Keep the corrected estimate of that panel. For an integrand whose
+    /// noise floor (for example from a finite-difference derivative) is above
+    /// the tolerance this is accurate to that noise; the caller must exclude
+    /// singular integrands itself.
+    BestEstimate,
+}
+
+/// Integrate `function` from `lower` to `upper` with adaptive Simpson rules.
+///
+/// # Errors
+///
+/// Returns the integrand's error, [`EosError::NonFiniteResult`] for a
+/// non-finite value, and [`EosError::ConvergenceFailed`] when a panel does not
+/// meet the tolerance within `MAX_DEPTH` halvings.
+pub(crate) fn integrate<F>(function: F, lower: f64, upper: f64) -> EosResult<f64>
+where
+    F: FnMut(f64) -> EosResult<f64>,
+{
+    integrate_with(function, lower, upper, DepthLimit::Error)
+}
+
+/// [`integrate`] with an explicit [`DepthLimit`] policy.
+///
+/// # Errors
+///
+/// As [`integrate`]; with [`DepthLimit::BestEstimate`] the depth limit is not
+/// an error.
 #[allow(clippy::float_cmp)]
-pub(crate) fn integrate<F>(mut function: F, lower: f64, upper: f64) -> EosResult<f64>
+pub(crate) fn integrate_with<F>(
+    mut function: F,
+    lower: f64,
+    upper: f64,
+    depth_limit: DepthLimit,
+) -> EosResult<f64>
 where
     F: FnMut(f64) -> EosResult<f64>,
 {
@@ -20,7 +58,7 @@ where
         return Ok(0.0);
     }
     if lower > upper {
-        return integrate(function, upper, lower).map(|value| -value);
+        return integrate_with(function, upper, lower, depth_limit).map(|value| -value);
     }
 
     let panel_width = (upper - lower) / f64::from(INITIAL_PANELS);
@@ -39,7 +77,18 @@ where
         let whole = simpson(a, b, fa, fm, fb);
         let tolerance =
             (ABSOLUTE_TOLERANCE + RELATIVE_TOLERANCE * whole.abs()) / f64::from(INITIAL_PANELS);
-        total += adaptive_simpson(&mut function, a, b, fa, fm, fb, whole, tolerance, MAX_DEPTH)?;
+        total += adaptive_simpson(
+            &mut function,
+            a,
+            b,
+            fa,
+            fm,
+            fb,
+            whole,
+            tolerance,
+            MAX_DEPTH,
+            depth_limit,
+        )?;
     }
     finite_integrand(total)
 }
@@ -55,6 +104,7 @@ fn adaptive_simpson<F>(
     whole: f64,
     tolerance: f64,
     depth: usize,
+    depth_limit: DepthLimit,
 ) -> EosResult<f64>
 where
     F: FnMut(f64) -> EosResult<f64>,
@@ -72,10 +122,13 @@ where
         return finite_integrand(left + right + correction / 15.0);
     }
     if depth == 0 {
-        // At machine precision, finite-difference integrands can stop reducing
-        // their local error estimate. Preserve the best corrected estimate;
-        // callers still apply independent state and residual validation.
-        return finite_integrand(left + right + correction / 15.0);
+        // The local error estimate did not meet the tolerance after
+        // `MAX_DEPTH` halvings, as for an integrand with a pole or a jump, or
+        // one whose noise is above the tolerance.
+        return match depth_limit {
+            DepthLimit::Error => Err(EosError::ConvergenceFailed),
+            DepthLimit::BestEstimate => finite_integrand(left + right + correction / 15.0),
+        };
     }
 
     let left_integral = adaptive_simpson(
@@ -88,6 +141,7 @@ where
         left,
         tolerance / 2.0,
         depth - 1,
+        depth_limit,
     )?;
     let right_integral = adaptive_simpson(
         function,
@@ -99,6 +153,7 @@ where
         right,
         tolerance / 2.0,
         depth - 1,
+        depth_limit,
     )?;
     finite_integrand(left_integral + right_integral)
 }
@@ -117,7 +172,7 @@ fn finite_integrand(value: f64) -> EosResult<f64> {
 
 #[cfg(test)]
 mod tests {
-    use super::integrate;
+    use super::{integrate, integrate_with, DepthLimit};
 
     #[test]
     fn integrates_polynomial_and_reversed_bounds() {
@@ -125,6 +180,42 @@ mod tests {
         let reverse = integrate(|x| Ok(x * x), 1.0, 0.0).unwrap();
         assert!((forward - 1.0 / 3.0).abs() < 1.0e-13);
         assert!((reverse + 1.0 / 3.0).abs() < 1.0e-13);
+    }
+
+    #[test]
+    fn integrand_with_a_pole_reports_non_convergence() {
+        let mut evaluations = 0_u32;
+        let result = integrate(
+            |x: f64| {
+                evaluations += 1;
+                Ok(1.0 / (x - 0.3))
+            },
+            0.0,
+            1.0,
+        );
+        assert_eq!(result, Err(crate::EosError::ConvergenceFailed));
+        // The first panel that cannot converge ends the integration, rather
+        // than every panel near the pole being halved MAX_DEPTH times.
+        assert!(evaluations < 100_000, "{evaluations}");
+    }
+
+    #[test]
+    fn best_estimate_policy_keeps_a_noisy_integrand_value() {
+        // Deterministic noise of relative size 1e-6, above the 1e-10
+        // tolerance: the error policy reports it, the best-estimate policy
+        // returns the integral to the noise level.
+        let noisy = |x: f64| {
+            let hash = x.to_bits().wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 11;
+            #[allow(clippy::cast_precision_loss)]
+            let unit = hash as f64 / (1_u64 << 53) as f64 - 0.5;
+            Ok(x * (1.0 + 1.0e-6 * unit))
+        };
+        assert_eq!(
+            integrate(noisy, 0.0, 1.0),
+            Err(crate::EosError::ConvergenceFailed)
+        );
+        let value = integrate_with(noisy, 0.0, 1.0, DepthLimit::BestEstimate).unwrap();
+        assert!((value - 0.5).abs() < 1.0e-6, "{value}");
     }
 
     #[test]

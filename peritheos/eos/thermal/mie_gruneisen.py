@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -730,6 +731,10 @@ class AsymptoticPowerLawMieGruneisenDebyeExcess(Tange2009Debye):
         result = debye + np.asarray(self.excess_internal_energy(V, T), dtype=float)
         return self._scalar_or_array(result)
 
+    def thermal_internal_energy(self, V: NumericType, T: NumericType) -> NumericType:
+        """Return Debye plus excess internal energy in J mol^-1."""
+        return self.thermal_energy(V, T)
+
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye plus excess entropy in J mol^-1 K^-1."""
         _, temperatures, ratio = self._state(V, T)
@@ -879,7 +884,17 @@ def _debye_function_3(x: NumericType) -> NumericType:
         if value < 1.0e-3:
             return 1.0 - 3.0 * value / 8.0 + value**2 / 20.0 - value**4 / 1680.0
         if value > 150.0:
-            return np.pi**4 / (5.0 * value**3)
+            try:
+                denominator = 5.0 * value**3
+            except OverflowError:
+                denominator = math.inf
+            if math.isfinite(denominator):
+                return np.pi**4 / denominator
+            # 5 x^3 overflows above about 3.3e102, but the limit pi^4/(5 x^3)
+            # is a normal float up to x of about 9.6e102 and a subnormal one up
+            # to about 2e108. Divide step by step, in the same order as the
+            # Rust kernel.
+            return math.pi * math.pi * (math.pi * math.pi) / 5.0 / value / value / value
         integral = quad(lambda y: y**3 / np.expm1(y), 0.0, value)[0]
         return 3.0 * integral / value**3
 

@@ -115,7 +115,34 @@ bracketed scalar root for every broadcast point. `temperature(P, V)` solves
 \Delta P_{\mathrm{th}}(V,T)=P-P_{\mathrm{ref}}(V)
 \]
 
-on the positive-temperature branch nearest $T_r$. The distinct two-volume
+on the positive-temperature branch nearest $T_r$.
+
+Both inversions return the root nearest the reference on the branch
+connected to it. The volume search starts at $V_0$: towards compression for a
+pressure above $P(V_0)$, otherwise along the expansion branch connected to
+$V_0$. That branch ends at the isotherm's pressure minimum (where
+$(\partial P/\partial V)_T$ becomes zero) or where the model can no longer be
+evaluated, for example at a non-positive bulk modulus. A lower target is
+outside the invertible range, even if pressure falls to it again at a larger
+volume, because that state lies on another branch. The temperature search
+steps geometrically below and above $T_r$ together and stops at the first
+step that brackets a root; if both directions bracket one in that step, the
+root nearer $T_r$ in $\ln T$ is returned. A temperature the model cannot
+evaluate ends the search in that direction only. In both searches the
+interval between the last evaluable step and the first unevaluable one is
+bisected to the boundary of the evaluable region and checked for a root, so a
+root just before that boundary is not missed.
+
+The expansion search samples pressure at volume steps of 5 % and detects the
+minimum only where pressure rises from one step to the next. A minimum whose
+rise lies entirely within one step is not seen, and the search continues on
+the following branch. For example, the 5103.26 K isotherm of
+`kcl_b2_tateno_2019_vinet_4` has a minimum of 13.12225 GPa at 1.94 V0 and a
+maximum about $5\times10^{-6}$ GPa higher at 1.97 V0, both between the steps
+1.886 and 1.980 V0, so 4.2 GPa returns about 1020 V0 instead of being outside
+the invertible range, and a target just above the minimum can return
+different roots in Python and Rust. Such a state is far outside the record's
+validity; check the bulk modulus at a returned volume when that matters. The distinct two-volume
 DAC inversion and forward `volume_with_dac_confinement(P_cold,T,f_dac)` solve
 are documented under
 [Diamond-anvil-cell thermal-pressure contribution](dac-thermal-pressure.md).

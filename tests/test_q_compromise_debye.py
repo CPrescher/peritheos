@@ -94,6 +94,19 @@ def test_constant_thermal_pressure_derivative_shapes_and_inversion():
             fn(m.rt_eos.V0, 1000)
 
 
+def test_python_path_evaluates_scalar_states_like_the_native_kernel():
+    # The Python path (a subclass, or a reference EOS without a native kernel)
+    # failed for scalar states because the energy difference was a float.
+    m = model()
+    fallback = copy.copy(m)
+    del fallback._native
+    for volume, temperature in [(0.9 * m.rt_eos.V0, 1000.0), (m.rt_eos.V0, 298.0)]:
+        pressure = fallback.pressure(volume, temperature)
+        assert isinstance(pressure, float)
+        assert pressure == pytest.approx(m.pressure(volume, temperature), abs=2e-9)
+        assert fallback.volume(pressure, temperature) == pytest.approx(volume, rel=1e-9)
+
+
 @pytest.mark.parametrize(
     "name,value", [("Tr", 0), ("theta0", -1), ("n", 0), ("gamma0", float("nan"))]
 )

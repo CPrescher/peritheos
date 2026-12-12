@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import inspect
+import math
 import re
 import warnings
 from collections.abc import Iterable
@@ -2950,7 +2951,9 @@ def _eosmat_validity(record: Mapping[str, Any]) -> ValidityRange:
     # scientific-validation status.
     pressure = (-np.inf, np.inf) if pressure is None else tuple(pressure)
     temperature = (
-        (np.nextafter(0.0, 1.0), np.inf) if temperature is None else tuple(temperature)
+        # math.ulp(0.0) is the smallest positive float. np.nextafter(0.0, 1.0)
+        # is the same value but raises under np.errstate(under="raise").
+        (math.ulp(0.0), np.inf) if temperature is None else tuple(temperature)
     )
     return ValidityRange(
         pressure_gpa=(float(pressure[0]), float(pressure[1])),

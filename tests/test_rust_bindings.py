@@ -562,3 +562,31 @@ def test_native_monte_carlo_summary_matches_numpy():
     assert result.lower == pytest.approx(np.quantile(samples, 0.25, axis=0))
     assert result.upper == pytest.approx(np.quantile(samples, 0.75, axis=0))
     assert result.covariance == pytest.approx(np.cov(samples, rowvar=False, ddof=1))
+
+
+@pytest.mark.parametrize("shape", [(0,), (0, 3), (2, 0)])
+def test_empty_native_outputs_are_numpy_allocated_and_safe_in_ufuncs(shape):
+    # An empty ndarray handed to NumPy kept its dangling data pointer and zero
+    # strides; NumPy 1.22 read through that pointer in `empty + np.empty(0)`
+    # and crashed the interpreter (gold_zhu_2025_pvt.pressure([], T) did so
+    # inside thermal_pressure). Empty outputs are now allocated by NumPy.
+    from peritheos import get_eos_record
+
+    thermal = get_eos_record("gold_zhu_2025_pvt").eos
+    volumes = np.empty(shape)
+    outputs = [
+        thermal._native.evaluate_array("gruneisen_parameter", volumes, volumes),
+        thermal.rt_eos.pressure(volumes),
+        thermal.pressure(volumes, 1000.0),
+        thermal.thermal_pressure(volumes, 1000.0),
+    ]
+    for output in outputs:
+        # NumPy owns the memory; an array wrapping Rust's empty vector does not.
+        assert output.flags.owndata
+        assert output.base is None
+        assert output.shape == shape
+        assert output.dtype == np.float64
+        assert output.flags.c_contiguous
+        assert output.strides == np.empty(shape).strides
+        assert (output + np.empty(shape)).shape == shape
+        assert (output * output - output).shape == shape

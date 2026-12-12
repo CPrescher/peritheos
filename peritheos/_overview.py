@@ -697,7 +697,7 @@ def _parameter_rows(
 def _bound(value: float, *, lower: bool, temperature: bool = False) -> float | None:
     if math.isinf(value):
         return None
-    if lower and temperature and value == np.nextafter(0.0, 1.0):
+    if lower and temperature and value == math.ulp(0.0):
         return None
     return float(value)
 

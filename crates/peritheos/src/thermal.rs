@@ -46,7 +46,7 @@ use crate::isothermal::{
     NaturalStrain3, NaturalStrain4, OddInversePower, ReferenceEnergyEos, RydbergStacey,
     SecondOrderMurnaghan, SunMorse3, SunMorse4, Vinet, Vinet3, BM2, BM3, BM4,
 };
-use crate::quadrature::integrate;
+use crate::quadrature::{integrate, integrate_with, DepthLimit};
 use crate::root::solve_temperature_function;
 use crate::validation::{
     finite_parameter, finite_result, finite_state, positive_parameter, positive_state,
@@ -68,7 +68,16 @@ pub fn debye_function_3(argument: f64) -> EosResult<f64> {
         return Ok(1.0 - 3.0 * argument / 8.0 + argument.powi(2) / 20.0 - argument.powi(4) / 1680.0);
     }
     if argument > 150.0 {
-        return Ok(std::f64::consts::PI.powi(4) / (5.0 * argument.powi(3)));
+        let denominator = 5.0 * argument.powi(3);
+        if denominator.is_finite() {
+            return Ok(std::f64::consts::PI.powi(4) / denominator);
+        }
+        // 5 x^3 overflows above about 3.3e102, but the limit pi^4/(5 x^3) is
+        // a normal float up to x of about 9.6e102 and a subnormal one up to
+        // about 2e108. Divide step by step, in the same order as the Python
+        // implementation.
+        let pi_squared = std::f64::consts::PI * std::f64::consts::PI;
+        return Ok(pi_squared * pi_squared / 5.0 / argument / argument / argument);
     }
     let integral = integrate(
         |value| {
@@ -3287,6 +3296,16 @@ impl SokolovaParameters {
 }
 
 /// Generic multi-oscillator Gruneisen thermal-pressure equation.
+///
+/// On expansion the Gruneisen parameter has a pole where the reference bulk
+/// modulus or `3K - 2Pt` stops being positive; a volume at or beyond that
+/// point is an [`EosError::InvalidState`]. Close to it evaluation is slow: the
+/// integrand of [`Self::gruneisen_integral`] uses a finite-difference `K'`
+/// that is noisier than the adaptive Simpson tolerance, so panels are halved
+/// to the depth limit. A single evaluation within about 1e-5 of the pole can
+/// take up to about 10 s, and a volume inversion whose root lies within a few
+/// hundredths of `V0` of the pole, or that fails because the target is out of
+/// reach, can take tens of seconds.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MultiOscillatorGruneisen<R> {
     /// Freely chosen reference isotherm.
@@ -3369,14 +3388,22 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
     /// # Errors
     ///
     /// Returns an error for invalid volume ratio, model evaluation, or
-    /// quadrature failure.
+    /// quadrature failure. A volume ratio at or beyond the first point
+    /// between it and 1 where the reference bulk modulus or the Gruneisen
+    /// denominator `3K - 2Pt` is not positive is an [`EosError::InvalidState`]
+    /// for `volume ratio`.
     pub fn gruneisen_integral(&self, x: f64) -> EosResult<f64> {
         let x = positive_state(x, "volume ratio")?;
-        integrate(
+        // Near the spinodal the bulk modulus is small and the integrand, which
+        // uses a finite-difference K', is noisier than the quadrature
+        // tolerance. The depth-limited estimate is accurate to that noise; the
+        // pole itself is excluded by `sokolova_reference_check`.
+        integrate_with(
             |ratio| {
                 let volume = ratio * self.rt_eos.reference_volume();
                 let pressure = self.rt_eos.pressure(volume)?;
                 let bulk_modulus = self.rt_eos.bulk_modulus(volume)?;
+                sokolova_reference_check(ratio, pressure, bulk_modulus, self.parameters)?;
                 let derivative = self.rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?;
                 sokolova_gruneisen_integrand(
                     ratio,
@@ -3390,6 +3417,7 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
             },
             x,
             1.0,
+            DepthLimit::BestEstimate,
         )
     }
 
@@ -3398,6 +3426,8 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
         let x = volume / self.rt_eos.reference_volume();
         let pressure = self.rt_eos.pressure(volume)?;
         let bulk_modulus = self.rt_eos.bulk_modulus(volume)?;
+        // Reject a volume past the spinodal before integrating towards it.
+        sokolova_reference_check(x, pressure, bulk_modulus, self.parameters)?;
         let derivative = self.rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?;
         let generalized_t = self.parameters.t - self.parameters.beta * x.cbrt();
         let gamma = (-3.0 * bulk_modulus
@@ -3522,6 +3552,30 @@ fn nonnegative_parameter(value: f64, name: &'static str) -> EosResult<f64> {
         })
     } else {
         Ok(value)
+    }
+}
+
+/// Require a positive bulk modulus and Gruneisen denominator `3K - 2Pt`.
+///
+/// Both stop being positive on expansion near the reference isotherm's
+/// spinodal; beyond that the Gruneisen parameter has a pole and the integral
+/// of `gamma / x` from `x` to 1 is undefined. The integrand checks every
+/// quadrature node between V0 and V, so a volume beyond the first such point
+/// is rejected even where both become positive again.
+fn sokolova_reference_check(
+    x: f64,
+    pressure: f64,
+    bulk_modulus: f64,
+    parameters: SokolovaParameters,
+) -> EosResult<()> {
+    let generalized_t = parameters.t - parameters.beta * x.cbrt();
+    if bulk_modulus > 0.0 && 3.0 * bulk_modulus - 2.0 * pressure * generalized_t > 0.0 {
+        Ok(())
+    } else {
+        Err(EosError::InvalidState {
+            name: "volume ratio",
+            reason: "reaches the reference isotherm's spinodal between V0 and V, where the bulk modulus or the Gruneisen denominator 3K - 2Pt is not positive",
+        })
     }
 }
 

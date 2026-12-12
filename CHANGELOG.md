@@ -549,6 +549,113 @@ All notable changes to Peritheos are documented here. The project follows
   demonstrates. On the datasets page the FeS example no longer replaces the
   coesite `dataset` that the column-access examples use. The API reference and
   Dioptas page no longer repeat stale catalog counts.
+- Thermal-model fixes found by a consistency sweep of the catalog:
+  `AsymptoticPowerLawMieGruneisenDebyeExcess.thermal_internal_energy`
+  includes the `T^2` excess term, so it equals `F + TS` and its temperature
+  derivative is `C_V` (for `platinum_zhu_2025_pvt` at 0.8 V0 and 2000 K it
+  was 46222.24 and is now 49933.03 J/mol; `mgo_zhu_2025_pvt` 81995.75 to
+  81443.35; `gold_zhu_2025_pvt` has no excess term and is unchanged).
+  `QCompromiseDebye` evaluates scalar states on its Python path (a subclass
+  or a reference EOS without a native kernel), which raised
+  `AttributeError`. The Python Debye function no longer raises `OverflowError` for
+  arguments above about 5.6e102, so the double-Debye models evaluate at
+  temperatures near zero. Python and Rust both evaluate the limit
+  `pi^4 / (5 x^3)` without forming `5 x^3` once that overflows (above about
+  3.3e102), which made both return 0 there: the limit is a normal float up to
+  about 9.6e102 and underflows to 0 only above about 2e108.
+  `AsymptoticDebyeTabulatedPressure` volume and temperature inversion report
+  a temperature or volume outside the reconstruction domain as such, not as
+  a shape mismatch.
+- Empty arrays returned by the Rust extension are allocated by NumPy. They
+  kept a dangling data pointer and zero strides, which NumPy 1.22 (the
+  declared minimum) reads through in binary ufuncs: with NumPy 1.22,
+  `rt_eos.pressure(np.empty(0)) + np.empty(0)` or the pressure of an empty
+  volume array for a model such as `gold_zhu_2025_pvt` ended the interpreter
+  with a segmentation fault. NumPy 1.23 and later were not affected.
+- `import peritheos` and record overviews work under
+  `np.seterr(all="raise")`. The open lower temperature bound was made with
+  `np.nextafter(0.0, 1.0)`, which raises an underflow there; it is now
+  `math.ulp(0.0)`, the same value.
+- The Monte Carlo summary averages deviations from the first sample, so an
+  output whose samples are all equal (nothing sampled) has a standard error,
+  covariance and interval width of exactly zero. The rounded mean of the
+  values left a spread of a few ulp. Other results change only at roundoff.
+- Volume inversion stays on the expansion branch connected to `V0`, in Python
+  and Rust. That branch ends at the isotherm's pressure minimum or where the
+  model can no longer be evaluated; the search stepped past both. Two classes
+  of result change, all at high temperature near an isotherm's pressure
+  minimum, and some inside a record's stated pressure-temperature range:
+  - A target below the minimum returned a volume on a later branch and is now
+    out of the invertible range. `iron_zhang_2025_fit1_birch_murnaghan_3_mgd`
+    at 22.95 GPa and 6149 K (inside its stated range) returned 486.0 V0; the
+    isotherm's minimum is 30.09 GPa. `kcl_b2_tateno_2019_vinet_4` at 4.2 GPa
+    and 2560 K returned 23.56 V0. `diamond_correa_2008_double_debye_log_moment_5`
+    at 0 GPa and 10000 K returned 3.822 V0 on a later branch and now returns
+    the connected root, 1.597 V0.
+  - A target just above the minimum, reached between two search steps, raised
+    an error (often an invalid Debye argument) and now returns the connected
+    root: `iron_dewaele_2006_vinet_thermal` at 13.6779 GPa and 3650 K gives
+    1.2883 V0 and `mgo_speziale_2001_bm3_2` at 0 GPa and 1981.5 K gives
+    1.1251 V0, both inside the stated range.
+
+  `python scripts/sweep_numerical_consistency.py --unreachable` (repository
+  only) lists, for every bundled record, the states of its stated validity
+  grid that have no root on the `V0` branch. A target the branch does not
+  reach is outside the invertible range, even if pressure falls to it again
+  at a larger volume. When the next search step cannot be evaluated, the
+  interval up to the boundary of the evaluable region is now bisected and
+  searched, so a root just before it is found; the same applies to each
+  direction of the temperature search, which therefore also returns the root
+  nearer the reference temperature in more cases (`gold_hirose_2008_bm3_fit1`
+  at 0.85 V0 and 40.878 GPa gave 7.24 K and now gives 5763.27 K; its bulk
+  modulus `167 - 0.028 (T - 300)` GPa is non-positive above 6264.29 K). A non-finite result that ends a
+  search with no root is still reported as `EosNumericalError`; a state the
+  model rejects is reported as outside the invertible range. A target below
+  the minimum is an `EosValidationError` (outside the invertible range) also
+  where the old search ran on past the minimum until the model returned a
+  non-finite result, reported as `EosNumericalError` (for example
+  `platinum_dorogokupets_oganov_2007_vinet_4` at 300 K and -109 GPa; the
+  isotherm's minimum is near -36.5 GPa). Temperature
+  inversion no longer fails when one search direction reaches a temperature
+  the model cannot evaluate before the other brackets the root (for example
+  `aragonite_martinez_1996_bm2_2` at V0 and 14.9 K). For a target below the
+  minimum, the search stops refining the minimum as soon as it is clearly
+  above the target. The 5 % expansion
+  steps can still step over a very shallow pressure minimum; the equation
+  reference describes this limitation.
+- `MultiOscillatorGruneisenThermalEOS` (the `*_sokolova_2013_holzapfel_*`
+  records) rejects a volume at or beyond the reference isotherm's spinodal,
+  where the bulk modulus or the Gruneisen denominator `3K - 2Pt` stops being
+  positive, with an `EosValidationError` naming the volume ratio. It
+  integrated the Gruneisen parameter across its pole there, for tens of
+  seconds, and returned a meaningless pressure
+  (`gold_sokolova_2013_holzapfel_4` at 1.4 V0 and 300 K gave -20.30 GPa).
+  The check runs, in Python and Rust, on the state and on every quadrature
+  node between V0 and V, so it costs no extra evaluation. Before the pole
+  nothing changes. Close to it the native evaluation is slow, as it was: the
+  Rust integral's integrand uses a finite-difference `K'` that is noisier
+  than the adaptive Simpson tolerance, so it is halved to the depth limit
+  and keeps that estimate (accurate to about 3e-8 relative). A single
+  evaluation within about 1e-5 of the pole takes up to about 10 s
+  (`bulk_modulus` of `gold_sokolova_2013_holzapfel_4`); a volume inversion
+  whose root lies within a few hundredths of V0 of the pole takes from
+  seconds to over a minute (gold at 298.15 K: -20.15 GPa gives 1.34628 V0
+  in about 9 s, -20.195 GPa gives 1.36474 V0 in about 78 s, where the old
+  search stepped past the pole and failed after about 27 s), and so does a
+  tensile target below the reachable range, which now fails with "outside
+  the invertible expansion range" after up to about a minute. Python's
+  QUADPACK integrates the same function in milliseconds, so Python and Rust
+  differ by up to about 3e-8 relative there. Changed result: `bulk_modulus`
+  within about 1e-5 of the pole raises `EosValidationError`, because its
+  finite difference reaches the pole, where it returned values of order
+  1e12 GPa (aluminum and tantalum records). Other users of the Rust adaptive
+  Simpson quadrature (the Debye function, the integrated Gruneisen exponent
+  of the q-compromise model and the cold energy of the Debye anharmonic
+  model) report a panel that has not converged after 24 halvings as
+  `ConvergenceFailed` instead of returning the estimate. No result of these
+  records changes between 0.5 and 1.25 V0 at 298-4000 K or anywhere before
+  the pole, nor any result of another model inside its record's validity
+  range.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0

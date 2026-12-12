@@ -28,6 +28,18 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
     molar, in J bar^-1 mol^-1 (cm^3/mol divided by ten), pressures in GPa and
     temperatures in K. The constructor documents each coefficient;
     ``Sokolova2016`` is a compatibility alias of this class.
+
+    On expansion the Gruneisen parameter has a pole where the reference bulk
+    modulus or ``3K - 2Pt`` stops being positive; a volume at or beyond that
+    point raises ``EosValidationError``. Close to it the native (Rust)
+    integral of the Gruneisen parameter is slow, because its integrand uses a
+    finite-difference ``K'`` that is noisier than the quadrature tolerance:
+    a single evaluation within about 1e-5 of the pole can take up to about
+    10 s, and a volume inversion whose root lies within a few hundredths of
+    V0 of the pole, or that fails because the target is below the reachable
+    range, can take tens of seconds. The Python implementation (QUADPACK)
+    integrates the same function in milliseconds; the two differ there by up
+    to about 3e-8 relative.
     """
 
     def __init__(
@@ -175,6 +187,8 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
         x = volume / self.rt_eos.V0  # fractional volume
         Px = self.rt_eos.pressure(volume)
         KT = self.rt_eos.bulk_modulus(volume)
+        # Reject a volume past the spinodal before integrating towards it.
+        _check_reference_spinodal(x, x, Px, KT, self.t, self.beta)
         kkx = self.rt_eos.bulk_modulus_derivative(volume)
 
         # Equation (10), following the original calculation model.
@@ -333,26 +347,49 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
 
     V0 = rt_eos.V0
 
-    def f_gamV_x(x):
-        Px_x = rt_eos.pressure(x * V0)
-        KT_x = rt_eos.bulk_modulus(x * V0)
-        kkx_x = rt_eos.bulk_modulus_derivative(x * V0)
-        return f_gamV(x, Px_x, KT_x, kkx_x, delta, t, beta)
+    def integral(x_i):
+        if np.isclose(x_i, 1.0, rtol=0.0, atol=8 * np.finfo(float).eps):
+            return 0.0
+
+        def f_gamV_x(x):
+            Px_x = rt_eos.pressure(x * V0)
+            KT_x = rt_eos.bulk_modulus(x * V0)
+            _check_reference_spinodal(x_i, x, Px_x, KT_x, t, beta)
+            kkx_x = rt_eos.bulk_modulus_derivative(x * V0)
+            return f_gamV(x, Px_x, KT_x, kkx_x, delta, t, beta)
+
+        return quad(f_gamV_x, x_i, 1)[0]
 
     x_values = np.asarray(x, dtype=float)
     if not np.all(np.isfinite(x_values)) or np.any(x_values <= 0):
         raise EosValidationError("Volume ratio must be finite and greater than zero")
-    integrals = np.array(
-        [
-            0.0
-            if np.isclose(x_i, 1.0, rtol=0.0, atol=8 * np.finfo(float).eps)
-            else quad(f_gamV_x, float(x_i), 1)[0]
-            for x_i in x_values.flat
-        ]
-    ).reshape(x_values.shape)
+    integrals = np.array([integral(float(x_i)) for x_i in x_values.flat]).reshape(
+        x_values.shape
+    )
     if integrals.ndim == 0:
         return float(integrals)
     return integrals
+
+
+def _check_reference_spinodal(x_state, x, Px, KT, t, beta):
+    """Require a positive bulk modulus and Gruneisen denominator ``3K - 2Pt``.
+
+    Both stop being positive on expansion near the reference isotherm's
+    spinodal; beyond that the Gruneisen parameter has a pole and its integral
+    from ``x_state`` to 1 is undefined. ``x`` is where the reference curve was
+    evaluated: the state itself or a quadrature node between it and 1.
+    """
+    generalized_t = t - beta * np.cbrt(x)
+    valid = (np.asarray(KT) > 0) & (np.asarray(3 * KT - 2 * Px * generalized_t) > 0)
+    if not np.all(valid):
+        ratios = np.atleast_1d(np.asarray(x_state, dtype=float))
+        if ratios.size > 1:
+            ratios = ratios[~np.atleast_1d(valid)]
+        raise EosValidationError(
+            f"Volume ratio V/V0 = {float(ratios.flat[0]):.6g} reaches the reference "
+            "isotherm's spinodal between V0 and V, where the bulk modulus or the "
+            "Gruneisen denominator 3K - 2Pt is not positive"
+        )
 
 
 def f_gamV(x, Px, KT, kkx, delta, t, beta=0.0):
