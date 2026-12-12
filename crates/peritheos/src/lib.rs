@@ -83,8 +83,8 @@
 //! assert!((volume - 70.0).abs() < 1.0e-9);
 //! assert!(bulk_modulus > 160.0);
 //!
-//! // `validity` is the calibration or data range stated by the source. It
-//! // is data of the record; evaluation does not enforce it.
+//! // `validity` is the record's stated range. It is data of the record;
+//! // evaluation does not enforce it.
 //! let limits = &record.document["validity"]["pressure_gpa"];
 //! assert_eq!(limits[1].as_f64(), Some(50.0));
 //!
@@ -143,7 +143,10 @@
 //! - Temperature uses kelvin and must be positive.
 //! - Volumes must be positive. Isothermal models accept any volume unit that
 //!   is used consistently with `V0`; the result of [`IsothermalEos::volume`]
-//!   is in that unit.
+//!   is in that unit. The exceptions need `J bar^-1 mol^-1`:
+//!   [`isothermal::Holzapfel`], whose Fermi-gas term converts `V0` to
+//!   `cm^3 mol^-1`, and [`isothermal::ReferenceEnergyEos`], which returns
+//!   energies in `J mol^-1`.
 //! - Thermal models that evaluate a thermal energy (Debye, Einstein and
 //!   Helmholtz models) need the molar volume of one formula unit in
 //!   `J bar^-1 mol^-1` (`1 J bar^-1 mol^-1 = 10 cm^3 mol^-1`). A cell volume
@@ -165,8 +168,8 @@
 //!
 //! Constructors and calculations validate their inputs and return
 //! [`EosError`], `.eosmat` functions return [`EosmatError`] and fitting
-//! returns [`fit::FitError`]. Each has a stable `kind()` and `code()`. The
-//! library does not panic on invalid numerical input; a closure passed to a
+//! returns [`fit::FitError`]. Each has a stable `kind()` and `code()`.
+//! Invalid input is returned as an error; a panic is a bug. A closure passed to a
 //! fitting routine is user code and is called with slices of the documented
 //! length.
 //!
@@ -301,10 +304,16 @@ pub trait ThermalEos {
 
     /// Thermal pressure in `GPa` that the model adds to its reference isotherm.
     ///
-    /// For most models this vanishes at the reference temperature. Absolute
-    /// free-energy models referenced to a 0 K cold curve return a non-zero
-    /// value there; use [`Self::thermal_pressure_increment`] for the increase
-    /// above the reference-temperature isotherm.
+    /// It can be non-zero at the reference temperature in every model whose
+    /// [`Self::thermal_pressure_increment`] subtracts the reference-temperature
+    /// value: models referenced to a 0 K cold curve or to an isentrope, and
+    /// models with a constant term
+    /// (Mie-Gruneisen-Debye in isentrope or absolute mode, `Dewaele2006` in
+    /// absolute mode, both double-Debye models, `DebyeAnharmonicHelmholtz`,
+    /// `AsymptoticDebyeTabulatedPressure` and
+    /// `SecondOrderTaylorThermalPressure`). Use
+    /// [`Self::thermal_pressure_increment`], which is zero there, for the
+    /// increase above the reference-temperature isotherm.
     ///
     /// # Errors
     ///

@@ -305,7 +305,9 @@ matrices and return output uncertainty in the evaluator's output order.
 ## Units and errors
 
 - Pressure and bulk modulus use GPa; temperature uses kelvin.
-- Isothermal volume is unit-agnostic when used consistently with `V0`.
+- Isothermal volume is unit-agnostic when used consistently with `V0`,
+  except `Holzapfel` and `ReferenceEnergyEos` energies, which need
+  `J bar^-1 mol^-1`.
 - Energy-based thermal equations require molar volume in
   `J bar^-1 mol^-1` and return molar SI energies and heat capacities.
 - Model construction and evaluation return `EosError`; fitting returns
@@ -313,7 +315,7 @@ matrices and return output uncertainty in the evaluator's output order.
   `EosError` with `FitError::from` retains it as the error source.
 - Inversion follows the supported branch nearest the model reference state.
 
-- Invalid input is returned as an error, not a panic. A message names the
+- Invalid input is returned as an error; a panic is a bug. A message names the
   offending argument and, where one value is at fault, its index and value;
   a file error names the path. Match on `kind()` or `code()`, not on text.
 

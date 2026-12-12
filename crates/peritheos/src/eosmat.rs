@@ -699,7 +699,6 @@ pub enum ThermalModel {
     LinearThermalPressure(LinearThermalPressure<IsothermalModel>),
     /// Constant-theta, constant-gamma/V Debye thermal pressure.
     QCompromiseDebye(QCompromiseDebye<IsothermalModel>),
-    /// Logarithmic-volume thermal pressure.
     /// Debye plus empirical quadratic-temperature pressure.
     DebyeQuadraticThermalPressure(DebyeQuadraticThermalPressure<IsothermalModel>),
     /// Debye Helmholtz energy with the Xiao et al. (2025) anharmonic term.

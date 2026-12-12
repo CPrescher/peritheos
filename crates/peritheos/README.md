@@ -132,7 +132,8 @@ cargo run -p peritheos --example propagate_uncertainty
 
 - Pressure and bulk modulus: GPa.
 - Temperature: K, finite and positive.
-- Isothermal volume: any positive unit used consistently with `V0`.
+- Isothermal volume: any positive unit used consistently with `V0`; `Holzapfel`
+  and `ReferenceEnergyEos` energies need `J bar^-1 mol^-1`.
 - Thermal energy models: molar volume of one formula unit in
   `J bar^-1 mol^-1` (`10 cm^3 mol^-1`); a cell volume in `angstrom^3` with `Z`
   formula units converts as `V_cell * 0.0602214076 / Z`.
@@ -145,7 +146,8 @@ cargo run -p peritheos --example propagate_uncertainty
   record.reference_temperature)` tells.
 - Batch operations preserve order and stop at the first scalar error.
 - Inversion returns the supported branch nearest the reference state.
-- Invalid input is an `Err`, never a panic; messages name the argument.
+- Invalid input is returned as an `Err`; a panic is a bug. Messages name
+  the argument.
 
 See the crate-level rustdoc for the guided API tour and the repository's
 `docs/rust-api.md` for complete workflows. This API is tested and packaged in

@@ -3640,7 +3640,8 @@ pub struct DebyeAnharmonicHelmholtz<R> {
     /// Monatomic Debye component; holds `Tr`, `theta0`, `gamma0` and `q`.
     pub debye: MieGruneisenDebye<R>,
     /// Dimensionless amplitude of the anharmonic Helmholtz energy
-    /// `b1*R*theta0*t^4/(1 + b2*t^2) * exp(b3*(V/V0 - 1))`, `t = T/theta0`.
+    /// `b1*R*theta0*t^4/(1 + b2*t^2) * exp(b3*(V/V0 - 1))`, `t = T/theta0`,
+    /// with `R` = [`XIAO_GAS_CONSTANT`] (8.31451 J mol^-1 K^-1).
     pub b1: f64,
     /// Dimensionless, nonnegative temperature-saturation coefficient.
     pub b2: f64,

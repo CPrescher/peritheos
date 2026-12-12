@@ -4,7 +4,10 @@
 //! and implements [`IsothermalEos`]. Bulk moduli and pressures are in `GPa`.
 //! The reference volume `V0` may use any volume unit (for example
 //! `angstrom^3` per cell or `cm^3 mol^-1`); volumes passed to and returned by
-//! the model are then in that unit. Unless a model says otherwise, `V0`, `K0`
+//! the model are then in that unit. Two uses need the molar volume in
+//! `J bar^-1 mol^-1`: [`Holzapfel`], whose Fermi-gas term converts `V0` to
+//! `cm^3 mol^-1`, and [`ReferenceEnergyEos`], whose energies are in
+//! `J mol^-1`. Unless a model says otherwise, `V0`, `K0`
 //! and `K0_prime` are the values at zero pressure on the model's isotherm.
 //!
 //! ```

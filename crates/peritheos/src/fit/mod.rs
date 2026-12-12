@@ -422,8 +422,9 @@ pub struct ModelMonteCarlo {
 
 /// Evaluate a model and its parameter Jacobian using adaptive centered differences.
 ///
-/// Perturbation scales follow the Python compatibility convention:
-/// `relative_step * max(abs(parameter), standard_error, 1)`. If only one side
+/// The perturbation is `relative_step * max(abs(parameter), standard_error, 1)`.
+/// Python's `EOSUncertainty` uses `max(abs(parameter), standard_error)` and
+/// falls back to 1 only when both are zero. If only one side
 /// of a perturbation is valid, a one-sided derivative is used.
 ///
 /// # Errors
@@ -510,8 +511,11 @@ where
 /// `parameter_covariance` is the row-major `n x n` covariance of
 /// `parameters`, for example [`EosFitResult::covariance`]. `evaluate` returns
 /// the outputs for a parameter vector; its Jacobian is taken by centered
-/// differences with the step `relative_step * max(|parameter|, sigma, 1)`
-/// (`1e-5` is a suitable value). `state_variance` contains any independently
+/// differences with the step `relative_step * max(|parameter|, sigma, 1)`.
+/// Python's `EOSUncertainty.evaluate` defaults to `relative_step = 1e-6` and
+/// uses `relative_step * max(|parameter|, sigma)`, falling back to 1 only when
+/// both are zero, so the steps agree when `max(|parameter|, sigma) >= 1`.
+/// `state_variance` contains any independently
 /// computed state-variable contribution for each output, in squared output
 /// units, one per output. Pass zeros when only parameter uncertainty is
 /// required. The result holds variances (1 sigma squared), and the full
