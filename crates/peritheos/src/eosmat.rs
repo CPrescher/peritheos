@@ -943,7 +943,7 @@ impl LoadedEos {
 /// normalises the volume (`DensityPolynomial3`, `OddInversePower`). Thermal
 /// models built on a 0 K cold curve or with an absolute thermal pressure use
 /// the cold-curve volume as `V0`, and the pressure at `V0` and
-/// `temperature_ref` is their thermal pressure there, for example 0.77 GPa for
+/// `temperature_ref` is their thermal pressure there, for example 0.77 `GPa` for
 /// the Dewaele et al. (2021) argon record; `temperature_ref` then only sets the
 /// zero of [`Self::thermal_pressure_increment`]. For the Maltby (2024) model
 /// `V0` is a characteristic volume. For a Hugoniot `V0` is the initial-state
