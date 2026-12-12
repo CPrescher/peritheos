@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from scipy.constants import R
 
+from peritheos import get_eos_record
 from peritheos.eos import EosBase
 from peritheos.eos.rt import BM3
 from peritheos.eos.thermal import (
@@ -145,6 +146,35 @@ def test_einstein_energy_at_reference_volume():
 @pytest.mark.parametrize("argument", [1.0e-5, 1.0, 200.0])
 def test_debye_function_is_finite_in_all_numerical_branches(argument):
     assert np.isfinite(_debye_function_3(argument))
+
+
+def test_debye_function_underflows_to_zero_beyond_the_float_range_of_its_cube():
+    # pi**4 / (5 x**3) is below the smallest float there; x**3 itself would
+    # raise OverflowError for a Python float. The Rust kernel returns 0 too.
+    assert _debye_function_3(1.0e102) == pytest.approx(np.pi**4 / 5.0e306)
+    assert _debye_function_3(1.0e103) == 0.0
+    assert _debye_function_3(np.array([200.0, 1.0e200]))[1] == 0.0
+
+
+@pytest.mark.parametrize("identifier", ["platinum_zhu_2025_pvt", "mgo_zhu_2025_pvt"])
+def test_excess_model_internal_energy_includes_the_excess_term(identifier):
+    # U = F + T S and C_V = (dU/dT)_V for the Debye plus T**2 excess model;
+    # thermal_internal_energy previously returned the Debye part alone.
+    eos = get_eos_record(identifier).eos
+    volume, temperature = 0.8 * eos.rt_eos.V0, 2000.0
+    energy = eos.thermal_internal_energy(volume, temperature)
+    free_energy = eos.thermal_helmholtz_free_energy(volume, temperature)
+    entropy = eos.thermal_entropy(volume, temperature)
+    assert energy == pytest.approx(free_energy + temperature * entropy, rel=1e-12)
+    assert energy == pytest.approx(eos.thermal_energy(volume, temperature), rel=0)
+    step = 1.0e-3 * temperature
+    derivative = (
+        eos.thermal_internal_energy(volume, temperature + step)
+        - eos.thermal_internal_energy(volume, temperature - step)
+    ) / (2.0 * step)
+    assert derivative == pytest.approx(
+        eos.molar_heat_capacity_v(volume, temperature), rel=1e-7
+    )
 
 
 @pytest.mark.parametrize("temperature", [0.0, -1.0, np.nan, np.inf])

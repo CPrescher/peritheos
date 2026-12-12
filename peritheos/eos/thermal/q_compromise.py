@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -52,7 +54,9 @@ class QCompromiseDebye(ThermalEOS):
             return _native_thermal_evaluate(
                 self._native, "thermal_pressure", volumes, temperatures
             )
-        energy = self._energy_model.thermal_energy(self.rt_eos.V0, temperatures)
+        energy = np.asarray(
+            self._energy_model.thermal_energy(self.rt_eos.V0, temperatures), dtype=float
+        )
         reference = self._energy_model.thermal_energy(self.rt_eos.V0, self.Tr)
         return self._scalar_or_array(
             self.gamma0 * (energy - reference) / self.rt_eos.V0 / 1e4

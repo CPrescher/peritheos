@@ -730,6 +730,10 @@ class AsymptoticPowerLawMieGruneisenDebyeExcess(Tange2009Debye):
         result = debye + np.asarray(self.excess_internal_energy(V, T), dtype=float)
         return self._scalar_or_array(result)
 
+    def thermal_internal_energy(self, V: NumericType, T: NumericType) -> NumericType:
+        """Return Debye plus excess internal energy in J mol^-1."""
+        return self.thermal_energy(V, T)
+
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye plus excess entropy in J mol^-1 K^-1."""
         _, temperatures, ratio = self._state(V, T)
@@ -879,7 +883,12 @@ def _debye_function_3(x: NumericType) -> NumericType:
         if value < 1.0e-3:
             return 1.0 - 3.0 * value / 8.0 + value**2 / 20.0 - value**4 / 1680.0
         if value > 150.0:
-            return np.pi**4 / (5.0 * value**3)
+            try:
+                return np.pi**4 / (5.0 * value**3)
+            except OverflowError:
+                # value**3 exceeds the float range above about 5.6e102, where
+                # the limit is below the smallest float (as in the Rust kernel).
+                return 0.0
         integral = quad(lambda y: y**3 / np.expm1(y), 0.0, value)[0]
         return 3.0 * integral / value**3
 

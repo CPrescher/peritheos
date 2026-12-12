@@ -140,6 +140,12 @@ def test_reconstruction_is_bounded_and_roots_cannot_extrapolate(metal):
     ]:
         with pytest.raises((EosValidationError, ValueError)):
             record.pressure(v, t)
+    # A temperature or volume outside the domain is named as such, not as a
+    # shape mismatch (EosValidationError is a ValueError).
+    with pytest.raises(EosValidationError, match="Temperature lies outside"):
+        record.volume(1.0, 3001)
+    with pytest.raises(EosValidationError, match="Volume lies outside"):
+        record.eos.temperature(1.0, 1.001 * v0 * record.volume_scale)
     with pytest.raises(EosValidationError, match="No root"):
         record.volume(float(record.pressure(0.6 * v0, 1000)) + 10, 1000)
     with pytest.raises(EosValidationError, match="No root"):

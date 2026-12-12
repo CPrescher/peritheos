@@ -549,6 +549,20 @@ All notable changes to Peritheos are documented here. The project follows
   demonstrates. On the datasets page the FeS example no longer replaces the
   coesite `dataset` that the column-access examples use. The API reference and
   Dioptas page no longer repeat stale catalog counts.
+- Thermal-model fixes found by a consistency sweep of the catalog:
+  `AsymptoticPowerLawMieGruneisenDebyeExcess.thermal_internal_energy`
+  includes the `T^2` excess term, so it equals `F + TS` and its temperature
+  derivative is `C_V` (for `platinum_zhu_2025_pvt` at 0.8 V0 and 2000 K it
+  was 46222.24 and is now 49933.03 J/mol; `mgo_zhu_2025_pvt` 81995.75 to
+  81443.35; `gold_zhu_2025_pvt` has no excess term and is unchanged).
+  `QCompromiseDebye` evaluates scalar states on its Python path (a subclass
+  or a reference EOS without a native kernel), which raised
+  `AttributeError`. The Python Debye function returns 0 instead of raising
+  `OverflowError` for arguments above about 5.6e102, as the Rust kernel does,
+  so the double-Debye models evaluate at temperatures near zero.
+  `AsymptoticDebyeTabulatedPressure` volume and temperature inversion report
+  a temperature or volume outside the reconstruction domain as such, not as
+  a shape mismatch.
 - `import peritheos` and record overviews work under
   `np.seterr(all="raise")`. The open lower temperature bound was made with
   `np.nextafter(0.0, 1.0)`, which raises an underflow there; it is now

@@ -231,10 +231,11 @@ class AsymptoticDebyeTabulatedPressure(ThermalEOS):
         pressures = np.asarray(P, dtype=float)
         if np.any(~np.isfinite(pressures)):
             raise EosValidationError("Pressure must be finite")
+        # Validate the domain outside the try block: EosValidationError is a
+        # ValueError and would otherwise be reported as a shape mismatch.
+        temperatures = self._temperatures(T)
         try:
-            pressures, temperatures = np.broadcast_arrays(
-                pressures, self._temperatures(T)
-            )
+            pressures, temperatures = np.broadcast_arrays(pressures, temperatures)
         except ValueError as error:
             raise EosValidationError(
                 "P and T must have broadcast-compatible shapes"
@@ -261,8 +262,9 @@ class AsymptoticDebyeTabulatedPressure(ThermalEOS):
         pressures = np.asarray(P, dtype=float)
         if np.any(~np.isfinite(pressures)):
             raise EosValidationError("Pressure must be finite")
+        volumes = self._volumes(V)
         try:
-            pressures, volumes = np.broadcast_arrays(pressures, self._volumes(V))
+            pressures, volumes = np.broadcast_arrays(pressures, volumes)
         except ValueError as error:
             raise EosValidationError(
                 "P and V must have broadcast-compatible shapes"
