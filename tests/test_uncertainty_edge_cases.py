@@ -37,3 +37,33 @@ def test_state_only_monte_carlo_matches_independent_local_volume_derivative():
     assert deterministic.standard_error <= 10 * np.finfo(float).eps * abs(
         deterministic.value
     )
+
+
+def test_normal_quantile_is_bitwise_the_scipy_stats_one():
+    # Linear propagation takes the two-sided quantile from scipy.special.ndtri
+    # instead of scipy.stats.norm.ppf, which costs an import of scipy.stats.
+    from scipy.special import ndtri
+    from scipy.stats import norm
+
+    confidence = np.concatenate(
+        [
+            np.linspace(1e-12, 1.0 - 1e-12, 100_001),
+            np.logspace(-300, -1, 1_000),
+            1.0 - np.logspace(-16, -1, 1_000),
+            [5e-324, np.nextafter(1.0, 0.0), 0.6827, 0.9, 0.95, 0.99],
+        ]
+    )
+    quantiles = (1.0 + confidence) / 2.0
+    expected = norm.ppf(quantiles)
+    assert np.array_equal(ndtri(quantiles).view(np.int64), expected.view(np.int64))
+    for value in confidence[::997]:
+        scalar = (1.0 + float(value)) / 2.0
+        assert float(ndtri(scalar)).hex() == float(norm.ppf(scalar)).hex()
+    eos = BM3(74.7, 160.2, 4.03)
+    uncertainty = EOSUncertainty(eos, parameter_errors={"V0": 0.1, "K0": 2.0})
+    volumes = np.array([60.0, 70.0])
+    for value in (1e-12, 0.5, 0.9, 1.0 - 1e-12):
+        result = uncertainty.pressure(volumes, confidence=value)
+        half_width = float(norm.ppf((1.0 + value) / 2.0)) * result.standard_error
+        assert np.array_equal(result.upper, result.value + half_width)
+        assert np.array_equal(result.lower, result.value - half_width)

@@ -494,9 +494,10 @@ class EOSUncertainty:
         variance = np.asarray(propagation.variance, dtype=float)
         standard_error = np.sqrt(variance).reshape(nominal.shape)
         output_covariance = propagation.covariance
-        norm = _lazy.load("scipy.stats:norm")
+        ndtri = _lazy.load("scipy.special:ndtri")
 
-        quantile = float(norm.ppf((1.0 + confidence) / 2.0))
+        # The standard normal quantile, exactly as scipy.stats.norm.ppf returns it.
+        quantile = float(ndtri((1.0 + confidence) / 2.0))
         assumptions = self.parameter_uncertainty.assumptions + (
             "local linear (delta-method) uncertainty propagation",
         )
