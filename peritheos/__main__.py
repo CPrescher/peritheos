@@ -114,20 +114,24 @@ def _utf8_output() -> None:
 
     A Windows console takes Unicode, but a pipe or file there uses the ANSI
     code page by default, which cannot encode every character of the catalog.
-    An encoding chosen with ``PYTHONIOENCODING`` is kept.
+    An encoding chosen with ``PYTHONIOENCODING`` is kept, and so is each
+    stream's error handler. Called only when this module runs as the command:
+    a program that calls :func:`main` keeps its own streams.
     """
     if os.environ.get("PYTHONIOENCODING"):
         return
     for stream in (sys.stdout, sys.stderr):
-        encoding = getattr(stream, "encoding", None)
-        reconfigure = getattr(stream, "reconfigure", None)
-        if encoding and reconfigure and codecs.lookup(encoding).name != "utf-8":
-            if not stream.isatty():
-                reconfigure(encoding="utf-8")
+        try:
+            if codecs.lookup(stream.encoding).name == "utf-8" or stream.isatty():
+                continue
+            # TextIOWrapper only; typeshed's TextIO has no reconfigure.
+            getattr(stream, "reconfigure")(encoding="utf-8", errors=stream.errors)
+        except (AttributeError, LookupError, TypeError, ValueError):
+            # A replaced, closed or detached stream stays as its owner made it.
+            continue
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    _utf8_output()
     parser = argparse.ArgumentParser(prog="python -m peritheos", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser(
@@ -304,5 +308,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _command() -> int:
+    """The process entry point of ``python -m peritheos``."""
+    _utf8_output()
+    return main()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_command())
