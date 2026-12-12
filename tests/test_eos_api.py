@@ -6,9 +6,16 @@ from peritheos import (
     EosNumericalError,
     EosValidationError,
     UnsupportedOperationError,
+    get_eos_record,
 )
 from peritheos.constants import R
-from peritheos.eos import EosBase, ThermalEOS, _scalar_pressure, solve_temperature
+from peritheos.eos import (
+    EosBase,
+    ThermalEOS,
+    _scalar_pressure,
+    solve_temperature,
+    solve_volume,
+)
 from peritheos.eos.rt import (
     BM2,
     BM3,
@@ -139,6 +146,70 @@ def test_scalar_pressure_and_temperature_solver_report_model_contract_failures()
         _scalar_pressure(lambda _: np.nan, 1.0)
     with pytest.raises(EosValidationError, match="temperature range"):
         solve_temperature(lambda _: 0.0, pressure=1.0, reference_temperature=300.0)
+
+
+def _pressure_with_minimum(volume):
+    """Fall from V0 = 1 to -5 GPa at V = 1.5, rise to 17.5 at 3, fall beyond."""
+    if volume < 3.0:
+        return 10.0 * (volume - 1.5) ** 2 - 5.0
+    return 17.5 - 30.0 * (volume - 3.0)
+
+
+def test_volume_inversion_stays_on_the_branch_connected_to_v0():
+    # Both roots of P = -4.99999 lie between two expansion search steps
+    # (1.05**8 and 1.05**9) whose pressures are above the target. The root on
+    # the branch from V0 is below the pressure minimum at 1.5; the falling
+    # branch beyond V = 3 is a different branch and is never returned.
+    volume = solve_volume(_pressure_with_minimum, -4.99999, 1.0)
+    assert volume == pytest.approx(1.5 - np.sqrt(1.0e-6), abs=1e-9)
+    with pytest.raises(EosValidationError, match="invertible expansion range"):
+        solve_volume(_pressure_with_minimum, -6.0, 1.0)
+
+
+def test_unevaluable_expansion_state_ends_the_volume_search():
+    def pressure(volume):
+        if volume > 2.0:
+            raise EosValidationError("outside the model")
+        return 1.0 - volume
+
+    assert solve_volume(pressure, -0.5, 1.0) == pytest.approx(1.5, abs=1e-12)
+    with pytest.raises(EosValidationError, match="invertible expansion range"):
+        solve_volume(pressure, -5.0, 1.0)
+
+
+def test_unevaluable_temperature_in_one_direction_does_not_hide_the_other():
+    # The upward search reaches an invalid state after six steps, before the
+    # downward search brackets the root at 10 K (sixteen steps).
+    def pressure(temperature):
+        if temperature > 1000.0:
+            raise EosValidationError("outside the model")
+        return temperature / 100.0
+
+    assert solve_temperature(pressure, 0.1, 300.0) == pytest.approx(10.0, abs=1e-9)
+    with pytest.raises(EosValidationError, match="temperature range"):
+        solve_temperature(pressure, 20.0, 300.0)
+
+
+def test_catalog_isotherm_near_its_pressure_minimum_inverts_on_the_v0_branch():
+    # At 2560 K the kcl_b2_tateno_2019_vinet_4 isotherm has a pressure minimum
+    # of about 5.0487 GPa near 1.4957 V0. Just above it the native solver
+    # previously returned 9.32 V0, a state on another branch.
+    eos = get_eos_record("kcl_b2_tateno_2019_vinet_4").eos
+    V0 = eos.rt_eos.V0
+    volume = eos.volume(5.0497457, 2560.0)
+    assert volume / V0 == pytest.approx(1.47877, abs=1e-5)
+    assert eos.pressure(volume, 2560.0) == pytest.approx(5.0497457, abs=1e-9)
+    assert eos.bulk_modulus(volume, 2560.0) > 0.0
+
+
+def test_catalog_temperature_inversion_survives_an_invalid_high_temperature():
+    # aragonite_martinez_1996_bm2_2 has a non-positive bulk modulus above
+    # about 4300 K at V0, which the upward search reaches before the downward
+    # search brackets 14.9 K.
+    eos = get_eos_record("aragonite_martinez_1996_bm2_2").eos
+    V0 = eos.rt_eos.V0
+    pressure = eos.pressure(V0, 14.9)
+    assert eos.temperature(pressure, V0) == pytest.approx(14.9, rel=1e-9)
 
 
 def test_base_class_errors_and_numerical_derivative_guard_are_specific():

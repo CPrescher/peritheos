@@ -195,6 +195,41 @@ def _scalar_pressure(
     return result
 
 
+def _expansion_branch_end(
+    residual: Callable[[float], float],
+    left: float,
+    middle: float,
+    f_middle: float,
+    right: float,
+) -> tuple[float, float]:
+    """Locate the pressure minimum that ends the first expansion branch.
+
+    ``middle`` has the lowest residual of ``left <= middle < right``. Returns
+    a volume on the branch whose residual is not positive, or the minimum and
+    its positive residual when the branch never reaches the target pressure.
+    """
+    section = 0.3819660112501051
+    for _ in range(160):
+        if f_middle <= 0.0 or right - left <= 1.0e-12 * middle:
+            break
+        if right - middle > middle - left:
+            trial = middle + section * (right - middle)
+        else:
+            trial = middle - section * (middle - left)
+        f_trial = residual(trial)
+        if f_trial < f_middle:
+            if trial > middle:
+                left = middle
+            else:
+                right = middle
+            middle, f_middle = trial, f_trial
+        elif trial > middle:
+            right = trial
+        else:
+            left = trial
+    return middle, f_middle
+
+
 def solve_volume(
     pressure_function: Callable[[float], NumericType],
     pressure: float,
@@ -209,6 +244,11 @@ def solve_volume(
     residual changes sign. ``scipy.optimize.brentq`` then solves inside that
     positive-volume bracket. If no sign change is found, the requested state is
     reported as outside the model's invertible range.
+
+    The expansion search ends where pressure starts to rise with volume (the
+    pressure minimum of the isotherm) or where the model can no longer be
+    evaluated. A target the branch does not reach before that point is outside
+    the invertible range, even if pressure returns to it at a larger volume.
     """
     target = validate_finite_scalar(pressure, "Pressure")
     V0 = validate_positive_scalar(reference_volume, "Reference volume")
@@ -239,18 +279,35 @@ def solve_volume(
     else:
         # The target is below P(V0), so search along the first expansion branch.
         lower, f_lower = V0, f0
-        upper = V0
+        upper = previous = V0
         f_upper = f0
+
+        def branch_residual(volume: float) -> float:
+            # A state the model cannot evaluate ends the branch.
+            try:
+                return _scalar_pressure(pressure_function, volume) - target
+            except (EosValidationError, EosNumericalError) as error:
+                raise EosValidationError(
+                    f"Pressure {target} is outside the invertible expansion range"
+                ) from error
+
         for _ in range(160):
-            upper *= 1.05
-            if upper >= V0 * 1e4:
+            following = upper * 1.05
+            if following >= V0 * 1e4:
                 break
-            f_upper = _scalar_pressure(pressure_function, upper) - target
+            f_following = branch_residual(following)
+            if f_following > f_upper:
+                # Pressure rose on expansion: the branch that starts at V0 ends
+                # at a pressure minimum between ``previous`` and ``following``.
+                # A volume beyond it belongs to another branch.
+                upper, f_upper = _expansion_branch_end(
+                    branch_residual, previous, upper, f_upper, following
+                )
+                break
+            previous, upper, f_upper = upper, following, f_following
             if f_upper <= 0:
                 break
-        else:
-            f_upper = np.nan
-        if not np.isfinite(f_upper) or f_upper > 0:
+        if f_upper > 0:
             raise EosValidationError(
                 f"Pressure {target} is outside the invertible expansion range"
             )
@@ -299,27 +356,36 @@ def solve_temperature(
     brackets: list[tuple[float, float]] = []
 
     for _ in range(160):
+        # A temperature the model cannot evaluate ends that search direction.
         if lower_active:
             next_lower = max(lower * 0.8, minimum_temperature)
-            next_f_lower = (
-                _scalar_pressure(pressure_function, next_lower, variable_name="T")
-                - target
-            )
-            if next_f_lower * f_lower <= 0.0:
-                brackets.append((next_lower, lower))
-            lower, f_lower = next_lower, next_f_lower
-            lower_active = lower > minimum_temperature
+            try:
+                next_f_lower = (
+                    _scalar_pressure(pressure_function, next_lower, variable_name="T")
+                    - target
+                )
+            except (EosValidationError, EosNumericalError):
+                lower_active = False
+            else:
+                if next_f_lower * f_lower <= 0.0:
+                    brackets.append((next_lower, lower))
+                lower, f_lower = next_lower, next_f_lower
+                lower_active = lower > minimum_temperature
 
         if upper_active:
             next_upper = min(upper * 1.25, maximum_temperature)
-            next_f_upper = (
-                _scalar_pressure(pressure_function, next_upper, variable_name="T")
-                - target
-            )
-            if next_f_upper * f_upper <= 0.0:
-                brackets.append((upper, next_upper))
-            upper, f_upper = next_upper, next_f_upper
-            upper_active = upper < maximum_temperature
+            try:
+                next_f_upper = (
+                    _scalar_pressure(pressure_function, next_upper, variable_name="T")
+                    - target
+                )
+            except (EosValidationError, EosNumericalError):
+                upper_active = False
+            else:
+                if next_f_upper * f_upper <= 0.0:
+                    brackets.append((upper, next_upper))
+                upper, f_upper = next_upper, next_f_upper
+                upper_active = upper < maximum_temperature
 
         if brackets:
             break

@@ -549,6 +549,21 @@ All notable changes to Peritheos are documented here. The project follows
   demonstrates. On the datasets page the FeS example no longer replaces the
   coesite `dataset` that the column-access examples use. The API reference and
   Dioptas page no longer repeat stale catalog counts.
+- Volume inversion stays on the expansion branch connected to `V0`, in Python
+  and Rust. The search stepped past the isotherm's pressure minimum: a target
+  just above the minimum, reached between two search steps, was reported as
+  out of range or returned on another branch, and a target below it could
+  return a volume on a later falling branch. Both now end at the minimum (or
+  where the model can no longer be evaluated, which is now reported as out of
+  the invertible range rather than as an invalid Debye argument). Changed
+  results on the bundled validity grids, all at volumes above the records'
+  stated `volume_ratio`: `kcl_b2_tateno_2019_vinet_4` at 4.2 GPa and 2560 K
+  returned 23.56 V0 and is now out of range (the 2560 K isotherm's minimum is
+  5.05 GPa); `diamond_correa_2008_double_debye_log_moment_5` at 0 GPa and
+  10000 K returned 3.822 V0 and now returns 1.597 V0. Temperature inversion
+  no longer fails when one search direction reaches a temperature the model
+  cannot evaluate before the other brackets the root (for example
+  `aragonite_martinez_1996_bm2_2` at V0 and 14.9 K).
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0
