@@ -18,6 +18,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, TypeVar
 
+from peritheos import eosmat as _eosmat
 from peritheos.catalog_families import (
     MaterialFamily,
     MaterialGroup,
@@ -25,7 +26,7 @@ from peritheos.catalog_families import (
     group_materials,
     list_material_families,
 )
-from peritheos.eosmat import (
+from peritheos.eosmat import (  # noqa: F401  (convert_eosmat stays importable here)
     convert_eosmat,
     get_material_document,
     list_material_documents,
@@ -84,6 +85,16 @@ def _index_aliases(
     return MappingProxyType(aliases), MappingProxyType(ambiguous)
 
 
+_BUNDLED_LOADER = (list_material_documents, get_material_document)
+
+
+def _uses_bundled_loader() -> bool:
+    """Whether neither this module's nor eosmat's document loader is replaced."""
+    here = (list_material_documents, get_material_document)
+    there = (_eosmat.list_material_documents, _eosmat.get_material_document)
+    return here == there == _BUNDLED_LOADER
+
+
 @cache
 def _catalog_index() -> _CatalogIndex:
     materials: dict[str, Material] = {}
@@ -91,11 +102,22 @@ def _catalog_index() -> _CatalogIndex:
     material_by_record: dict[str, Material] = {}
     document_only_records: dict[str, tuple[str, str]] = {}
     families = {family.identifier for family in list_material_families()}
+    # The bundled loader validates each document it returns, and the
+    # conversion and Material steps below take it unchanged, so they skip
+    # their own copy of that check. A replaced loader (a test patching this
+    # module's or eosmat's functions) is called as before and fully checked.
+    bundled = _uses_bundled_loader()
     for document_identifier in list_material_documents():
         # The record file alone: audit sidecars load lazily per material.
-        source_document = get_material_document(
-            document_identifier, format_version=None, include_audit=False
-        )
+        if bundled:
+            # The identifier was just listed, so the directory is not re-listed.
+            source_document = _eosmat._listed_material_document(
+                document_identifier, format_version=None, include_audit=False
+            )
+        else:
+            source_document = get_material_document(
+                document_identifier, format_version=None, include_audit=False
+            )
         if (
             source_document.get("family_id") is not None
             and source_document["family_id"] not in families
@@ -104,8 +126,13 @@ def _catalog_index() -> _CatalogIndex:
                 f"Bundled material {document_identifier!r} references unknown "
                 f"family {source_document['family_id']!r}"
             )
-        document = convert_eosmat(
-            source_document, version=3, legacy_uncertainty_units=False
+        document = _eosmat._convert_eosmat(
+            source_document,
+            version=3,
+            compact=False,
+            inline=False,
+            legacy_uncertainty_units=False,
+            input_is_validated=bundled,
         )
         # Deferred records remain document-only. An explicitly marked, nondefault
         # not-reproduced implementation can be selected for exploration; its
@@ -136,6 +163,7 @@ def _catalog_index() -> _CatalogIndex:
             record_identifiers=executable_ids,
             require_primary_validation=False,
             bundled_audit=True,
+            document_is_validated=bundled,
         )
         if material.identifier != document_identifier:
             raise MaterialError(

@@ -13,6 +13,7 @@ from peritheos import (
     search_materials,
 )
 from peritheos.catalog_compat import LEGACY_RECORD_AUDIT
+from peritheos.errors import EosmatError
 from peritheos.materials import _EOS_RECORD_CATALOG
 from peritheos.materials import (
     search_eos_records as materials_search_eos_records,
@@ -235,3 +236,70 @@ def test_document_aliases_survive_executable_round_trip():
     aliased_record = loaded.get_eos_record("historical-mgo-record")
     assert aliased_record.aliases == ("historical-mgo-record",)
     assert loaded.to_eosmat()["eos_records"][0]["aliases"] == ["historical-mgo-record"]
+
+
+def _bundled_copy(tmp_path, monkeypatch, corrupt=None):
+    """Serve the catalog from a copy of the bundled record files."""
+    import json
+    import shutil
+    import sys
+    from importlib import resources
+
+    import peritheos.eosmat as eosmat_module
+
+    name = "peritheos_bundled_copy"
+    package = tmp_path / name
+    package.mkdir()
+    (package / "__init__.py").write_bytes(b"")
+    for resource in resources.files("peritheos.data.materials").iterdir():
+        if resource.name.endswith(".eosmat"):
+            target = package / resource.name
+            if corrupt is not None and resource.name == f"{corrupt[0]}.eosmat":
+                document = json.loads(resource.read_text(encoding="utf-8"))
+                corrupt[1](document)
+                target.write_bytes(json.dumps(document).encode("utf-8"))
+            else:
+                with resources.as_file(resource) as path:
+                    shutil.copyfile(path, target)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.setattr(eosmat_module, "_MATERIAL_PACKAGE", name)
+
+
+def test_catalog_validates_each_bundled_document_once(tmp_path, monkeypatch):
+    import peritheos.catalog as catalog
+    import peritheos.eosmat as eosmat_module
+
+    expected = catalog._catalog_index()
+    _bundled_copy(tmp_path, monkeypatch)
+    checked = []
+    validate = eosmat_module.validate_eosmat_document
+
+    def counting(document):
+        if document.get("format_version") != 3:  # not a converted v3 view
+            checked.append(document["identifier"])
+        return validate(document)
+
+    monkeypatch.setattr(eosmat_module, "validate_eosmat_document", counting)
+    index = catalog._catalog_index.__wrapped__()
+    assert list(index.materials) == list(expected.materials)
+    assert list(index.records) == list(expected.records)
+    assert dict(index.document_only_records) == dict(expected.document_only_records)
+    assert sorted(checked) == sorted(catalog.list_material_documents())
+
+
+def test_catalog_rejects_a_corrupted_bundled_document(tmp_path, monkeypatch):
+    import peritheos.catalog as catalog
+    from peritheos.eosmat import validate_eosmat_document
+
+    def corrupt(document):
+        document["eos_records"][0]["parameters"]["V0"] = "not a number"
+
+    reference = get_material_document("gold", format_version=None)
+    corrupt(reference)
+    with pytest.raises(EosmatError) as rejected:
+        validate_eosmat_document(reference)
+    _bundled_copy(tmp_path, monkeypatch, corrupt=("gold", corrupt))
+    with pytest.raises(EosmatError) as error:
+        catalog._catalog_index.__wrapped__()
+    assert str(error.value) == str(rejected.value)
