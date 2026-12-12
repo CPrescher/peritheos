@@ -89,6 +89,9 @@ if TYPE_CHECKING:
     from peritheos.datasets import Dataset
     from peritheos.pressure_calibrations import PressureScaledEOS
 
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.special import ndtri as ndtri
+
 # SciPy helpers load where they are called; the name still resolves here.
 _lazy.defer_attributes(globals(), {"ndtri": "scipy.special:ndtri"})
 

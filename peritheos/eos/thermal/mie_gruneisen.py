@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
 
 import numpy as np
 from scipy.constants import R
@@ -23,6 +24,10 @@ from peritheos.errors import (
     EosNumericalError,
     EosValidationError,
 )
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.integrate import quad as quad
+    from scipy.optimize import brentq as brentq
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(

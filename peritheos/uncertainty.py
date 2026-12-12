@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -13,6 +13,9 @@ from peritheos import _lazy, _rust
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.errors import ConfigurationError, NumericalError, ValidationError
 from peritheos.hugoniot import HugoniotBase
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.stats import norm as norm
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(globals(), {"norm": "scipy.stats:norm"})

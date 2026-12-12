@@ -20,6 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 BASELINE = Path(__file__).with_name("fixtures") / "public-namespace.json"
 
 # Module attributes whose import is deferred, and the object each must be.
@@ -141,6 +143,32 @@ def test_import_defers_the_scipy_subpackages():
         "True []",
         "False ['scipy.integrate', 'scipy.optimize', 'scipy.special', 'scipy.stats']",
     )
+
+
+def test_type_checkers_see_the_deferred_attributes(tmp_path):
+    # Each module declares its deferred names under TYPE_CHECKING, so a
+    # downstream import of one type-checks as it did when it was imported eagerly.
+    mypy = pytest.importorskip("mypy.api")
+    lines = [
+        f"from {module} import {', '.join(sorted(targets))}"
+        for module, targets in DEFERRED.items()
+    ]
+    snippet = tmp_path / "downstream.py"
+    snippet.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    config = tmp_path / "mypy.ini"  # not the repository's configuration
+    config.write_text("[mypy]\n", encoding="utf-8")
+    report, errors, status = mypy.run(
+        [
+            "--config-file",
+            str(config),
+            "--cache-dir",
+            str(tmp_path / "cache"),
+            "--follow-imports",
+            "silent",
+            str(snippet),
+        ]
+    )
+    assert status == 0, report + errors
 
 
 def test_picklable_public_objects_round_trip():

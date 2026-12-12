@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from peritheos import _lazy
@@ -16,6 +18,9 @@ from peritheos.eos import (
 from peritheos.errors import EosValidationError
 
 from .mie_gruneisen import MieGruneisenDebye
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.integrate import quad as quad
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(globals(), {"quad": "scipy.integrate:quad"})

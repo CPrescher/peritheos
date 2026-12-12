@@ -17,10 +17,15 @@ from collections import Counter
 from dataclasses import dataclass, fields
 from functools import cached_property as _cached_property
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from peritheos import _lazy
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.integrate import quad as quad
+    from scipy.optimize import brentq as brentq
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(

@@ -8,6 +8,8 @@ See docs/literature-reproductions/argon-fcc-finger-1981.md for source caveats.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 from scipy.constants import Avogadro, R
 
@@ -16,6 +18,10 @@ from peritheos.eos import EquationOfState
 from peritheos.errors import EosValidationError
 
 CELL_TO_MOLAR = Avogadro * 1e-24 / 4  # A^3/cell -> cm^3/mol of Ar
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.integrate import quad as quad
+    from scipy.optimize import brentq as brentq
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(

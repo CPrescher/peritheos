@@ -4,7 +4,7 @@ Equations of state module for Peritheos
 
 import inspect
 from functools import cache
-from typing import Any, Callable, Union
+from typing import TYPE_CHECKING, Any, Callable, Union
 
 import numpy as np
 from numpy.typing import NDArray
@@ -17,6 +17,9 @@ from peritheos.errors import (
     EosValidationError,
     UnsupportedOperationError,
 )
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy import optimize as optimize
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(globals(), {"optimize": "scipy.optimize"})

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 from scipy.constants import Avogadro, Boltzmann, R, hbar
 
@@ -16,6 +18,10 @@ from peritheos.eos import (
 )
 from peritheos.eos.thermal.mie_gruneisen import _debye_function_3
 from peritheos.errors import ConfigurationError, EosNumericalError, EosValidationError
+
+if TYPE_CHECKING:  # the deferred names, for type checkers only
+    from scipy.integrate import quad as quad
+    from scipy.optimize import brentq as brentq
 
 # SciPy helpers load where they are called; the names still resolve here.
 _lazy.defer_attributes(
