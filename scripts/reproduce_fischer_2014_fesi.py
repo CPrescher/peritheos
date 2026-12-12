@@ -73,7 +73,7 @@ def load_data(branch):
         path = ROOT / "peritheos/data/datasets/fischer-2012-table-s2-pvt.csv"
     phase = branch.rsplit("_", 1)[1]
     label = {"d03": "D03", "b20": "B20", "b2": "B2", "hcp": "hcp"}[phase]
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         return [row for row in csv.DictReader(stream) if row["phase"] == label]
 
 

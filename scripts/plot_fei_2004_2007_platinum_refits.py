@@ -97,8 +97,8 @@ def main(*, write_report=False, output=None):
         "qualification": "Published coefficients unchanged. Both refits are unweighted pressure diagnostics with assumed constraints; neither is established as the original optimization. High-pressure thermal Figure 2 branches extend beyond the recovered thermal observations.",
     }
     if write_report:
-        (DATA / "fei-2004-2007-platinum-refit-curve-comparison.json").write_text(
-            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        (DATA / "fei-2004-2007-platinum-refit-curve-comparison.json").write_bytes(
+            (json.dumps(report, indent=2) + "\n").encode("utf-8")
         )
 
     fig, axes = plt.subplots(1, 2, figsize=(15, 7), layout="constrained")

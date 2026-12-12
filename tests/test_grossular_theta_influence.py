@@ -30,7 +30,9 @@ from scripts.refit_grossular_angel_2022_theta_influence import (
 
 
 def report():
-    return json.loads((DATA / "theta-influence-refits.json").read_text())
+    return json.loads(
+        (DATA / "theta-influence-refits.json").read_text(encoding="utf-8")
+    )
 
 
 def test_controlled_selection_retains_conrad_errors_and_scale_identities():
@@ -82,7 +84,9 @@ def test_baseline_parity_all_starts_and_conditional_covariance_dimensions():
     assert r["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert r["all_starts_converged"] and not r["any_start_at_bound"]
     assert r["all_three_conrad_points_retained"] and not r["author_workflow_reproduced"]
-    prior = json.loads((DATA / "conrad-processing-refits.json").read_text())
+    prior = json.loads(
+        (DATA / "conrad-processing-refits.json").read_text(encoding="utf-8")
+    )
     for case in r["cases"]:
         a, b = case["fits"]
         np.testing.assert_allclose(
@@ -185,7 +189,7 @@ def test_profile_costs_information_bins_and_normalization_interactions_reconcile
             x["normalization_interaction_vs_baseline_k"],
             x["linear_minus_plotted_theta_k"] - baseline,
         )
-    with (DATA / "theta-influence-residuals.csv").open() as f:
+    with (DATA / "theta-influence-residuals.csv").open(encoding="utf-8") as f:
         residuals = list(csv.DictReader(f))
     assert len(residuals) == sum(c["rows"] for c in r["cases"])
     for case in r["cases"]:
@@ -198,7 +202,7 @@ def test_profile_costs_information_bins_and_normalization_interactions_reconcile
 
 
 def test_native_du_checks_and_all_prior_artifacts_are_preserved():
-    with (DATA / "theta-influence-native-comparisons.csv").open() as f:
+    with (DATA / "theta-influence-native-comparisons.csv").open(encoding="utf-8") as f:
         native = list(csv.DictReader(f))
     assert len(native) == 438
     r = report()
@@ -242,7 +246,7 @@ def test_native_du_checks_and_all_prior_artifacts_are_preserved():
         "dataset-influence-artifact-manifest.json",
         "conrad-processing-artifact-manifest.json",
     ]:
-        for entry in json.loads((DATA / filename).read_text())["files"]:
+        for entry in json.loads((DATA / filename).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / entry["file"]).read_bytes()).hexdigest()
                 == entry["sha256"]

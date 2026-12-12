@@ -31,7 +31,7 @@ REFERENCE_FILE = (
     / "data"
     / "literature_reference_cases.json"
 )
-CASES = json.loads(REFERENCE_FILE.read_text())
+CASES = json.loads(REFERENCE_FILE.read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])

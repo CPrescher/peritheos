@@ -28,7 +28,9 @@ def test_morard_all_cold_rows_match_identified_sources_without_rewriting_errors(
     original = list(
         csv.DictReader(
             io.StringIO(
-                (DATA / "fes-morard-2026-author-literature-cold.csv").read_text()
+                (DATA / "fes-morard-2026-author-literature-cold.csv").read_text(
+                    encoding="utf-8"
+                )
             )
         )
     )

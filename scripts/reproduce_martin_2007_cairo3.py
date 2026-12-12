@@ -20,7 +20,7 @@ def bm2_pressure(volume):
 
 
 def reproduce():
-    with DATA.open(newline="") as handle:
+    with DATA.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     observed = np.array([float(row["pressure_gpa"]) for row in rows])
     volumes = np.array([float(row["unit_cell_volume_a3"]) for row in rows])

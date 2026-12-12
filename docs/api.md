@@ -185,7 +185,8 @@ python -m peritheos show mgo mgo_speziale_2001_bm3_2 --json  # EOSRecord.overvie
 
 `show` resolves the material like `get_material` and the record exactly, with
 suggestions on a miss; a record identifier alone is also accepted.
-`--include-audit` adds the pressure scale.
+`--include-audit` adds the pressure scale. Output redirected to a file or pipe
+is UTF-8 on every platform unless `PYTHONIOENCODING` names another encoding.
 
 `HugoniotRecord` specializes `EOSRecord` with mandatory loading-path,
 branch-kind, initial-state, operational volume-basis, and branch-domain fields.

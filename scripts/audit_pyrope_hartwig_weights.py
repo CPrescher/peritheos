@@ -76,8 +76,8 @@ def baseline_residual_summary(rows, parameters):
 
 def run():
     plan_path = DATA / "hartwig-weight-plan.json"
-    plan = json.loads(plan_path.read_text())
-    baseline = json.loads((DATA / "expanded-refits.json").read_text())
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    baseline = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     p, covariance = source("pyrope")
     initial = np.array([p[i] for i in (2, 3, 11, 18)] + [1.001, 1.0003, p[53]])
     cases = {}
@@ -143,8 +143,8 @@ def run():
         "cases": cases,
         "interpretation": "Changing w changes the objective; weighted reduced chi squares across w are not a goodness-of-fit ranking under one error model. Baseline-error residual summaries use unchanged coordinate errors for a matched descriptive comparison. Conditional covariance at any w excludes unknown systematic errors and does not recover source confidence.",
     }
-    (DATA / "hartwig-weight-sensitivity.json").write_text(
-        json.dumps(result, indent=2) + "\n"
+    (DATA / "hartwig-weight-sensitivity.json").write_bytes(
+        (json.dumps(result, indent=2) + "\n").encode("utf-8")
     )
     return result
 

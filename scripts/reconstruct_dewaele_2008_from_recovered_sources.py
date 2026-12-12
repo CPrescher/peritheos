@@ -45,15 +45,17 @@ LABELS = {
 
 
 def read_csv(name):
-    return list(csv.DictReader((BASE / name).open()))
+    return list(csv.DictReader((BASE / name).open(encoding="utf-8")))
 
 
 def save_json(name, value):
-    (OUT / name).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    (OUT / name).write_bytes(
+        (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
 
 
 def save_csv(name, rows):
-    with (OUT / name).open("w", newline="") as stream:
+    with (OUT / name).open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -160,7 +162,9 @@ def source_models(n_grid=321, co_k0=184, co_full=False, temperature=293, pt="Hol
         source = "Wang2002 Eq8/TableII"
         if metal == "Pt" and pt == "Holmes":
             coefficients = json.loads(
-                (BASE / "holmes-1989-300K-parameterization.json").read_text()
+                (BASE / "holmes-1989-300K-parameterization.json").read_text(
+                    encoding="utf-8"
+                )
             )["printed_coefficients"]
 
             def law(r):
@@ -210,7 +214,9 @@ def published_models(co_k0=184):
         if row["branch"] == "RSW_Vinet_0_to_160GPa":
             rsw[metal] = pair
     correction = json.loads(
-        (BASE / "dewaele-loubeyre-2007-stress-correction.json").read_text()
+        (BASE / "dewaele-loubeyre-2007-stress-correction.json").read_text(
+            encoding="utf-8"
+        )
     )
     gold = next(row for row in correction["coefficients"] if row["material"] == "Au")
     dac["Au"] = gold["K0_GPa"], gold["K0_prime_corrected"]
@@ -352,7 +358,9 @@ def run():
     # Independent published graphical checkpoints are comparison-only. No graph
     # coordinates or output calibration coefficients enter the source refits.
     graph = json.loads(
-        (ROOT / "docs/data/dewaele-2008-followup-source.json").read_text()
+        (ROOT / "docs/data/dewaele-2008-followup-source.json").read_text(
+            encoding="utf-8"
+        )
     )["figure2b"]["metals"]
     graph_comparison = {}
     for metal in METALS:
@@ -422,7 +430,7 @@ def run():
                 identity_error, float(np.max(np.abs(identity - literal_metal[m])))
             )
     assert inverse_error < 1e-8 and identity_error < 1e-8
-    figure3 = json.loads((BASE / "figure3-source.json").read_text())
+    figure3 = json.loads((BASE / "figure3-source.json").read_text(encoding="utf-8"))
     xy = np.array(figure3["points_mao_pressure_and_pressure_difference_gpa"])
     source_formula_error = (
         ruby(ruby_coordinate(xy[:, 0], b=7.665)) - xy[:, 0] - xy[:, 1]
@@ -438,7 +446,7 @@ def run():
         ),
         "dense_grid_fit": dense_fit,
         "source_hashes": {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [
                 BASE / f
                 for f in (
@@ -815,7 +823,7 @@ def write_report(
         "- [Dorogokupets–Oganov 2007](https://doi.org/10.1103/PhysRevB.75.024115), preliminary Al coefficients, p.024115-4.",
         "",
     ]
-    (OUT / "REPORT.md").write_text("\n".join(lines))
+    (OUT / "REPORT.md").write_bytes("\n".join(lines).encode("utf-8"))
 
 
 if __name__ == "__main__":

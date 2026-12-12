@@ -541,7 +541,7 @@ def test_2016_workbook_and_printed_anharmonic_equation_diverge_for_mgo():
 
 def _digitized_rows(filename):
     path = Path(__file__).parents[1] / "docs" / "data" / filename
-    with path.open(newline="") as handle:
+    with path.open(newline="", encoding="utf-8") as handle:
         return [
             {key: float(value) for key, value in row.items()}
             for row in csv.DictReader(handle)

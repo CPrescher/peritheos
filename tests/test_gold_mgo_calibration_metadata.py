@@ -63,7 +63,7 @@ def test_cold_ancestry_remains_executable_and_historical_thermal_edge_is_evidenc
 def test_executable_published_mgo_does_not_reproduce_later_hot_pressure_targets():
     record = get_eos_record(MGO)
     assert isinstance(record.eos, VariableQMieGruneisenDebye)
-    with (DATA / "gold-hirose-2006-table1.csv").open() as stream:
+    with (DATA / "gold-hirose-2006-table1.csv").open(encoding="utf-8") as stream:
         rows = [
             row
             for row in csv.DictReader(stream)

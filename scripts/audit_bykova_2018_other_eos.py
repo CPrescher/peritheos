@@ -103,9 +103,9 @@ def reproduce() -> dict[str, Any]:
             assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
         elif not name.startswith("output/"):
             raise FileNotFoundError(path)
-    readings = json.loads(READINGS.read_text())
+    readings = json.loads(READINGS.read_text(encoding="utf-8"))
     material = json.loads(
-        (ROOT / "peritheos/data/materials/coesite.eosmat").read_text()
+        (ROOT / "peritheos/data/materials/coesite.eosmat").read_text(encoding="utf-8")
     )
     record = next(
         r
@@ -115,7 +115,9 @@ def reproduce() -> dict[str, Any]:
     assert [record["parameters"][k]["value"] for k in ("V0", "K0", "K0_prime")] == list(
         EXPERIMENTAL
     )
-    held = json.loads((ROOT / "peritheos/data/materials/coesite_v.eosmat").read_text())
+    held = json.loads(
+        (ROOT / "peritheos/data/materials/coesite_v.eosmat").read_text(encoding="utf-8")
+    )
     assert held["eos_records"] == []
     assert (
         held["source"]["held_eos_candidate"]["diagnostic_reconstruction"]["V0_a3"]
@@ -126,7 +128,7 @@ def reproduce() -> dict[str, Any]:
         "coesite-i-ii-cernok-2014-table1-pv.csv",
         "coesite-ii-iii-bykova-2018-table2-pv.csv",
     ):
-        with (DATA / filename).open(newline="") as stream:
+        with (DATA / filename).open(newline="", encoding="utf-8") as stream:
             rows.extend(
                 dict(row, source_file=filename) for row in csv.DictReader(stream)
             )
@@ -404,9 +406,11 @@ def main() -> None:
     args = parser.parse_args()
     result = reproduce()
     if args.write:
-        RESULT.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        RESULT.write_bytes(
+            (json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        )
     if args.check:
-        compare(result, json.loads(RESULT.read_text()))
+        compare(result, json.loads(RESULT.read_text(encoding="utf-8")))
         print("Bykova other-EOS audit replay matches saved numerical evidence.")
     if args.plot:
         plot(result)

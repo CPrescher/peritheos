@@ -33,7 +33,7 @@ SOURCE_ERRORS = {
 
 
 def observations():
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     return {name: np.array([float(row[name]) for row in rows]) for name in rows[0]}
 
@@ -192,5 +192,7 @@ def plot(report):
 
 if __name__ == "__main__":
     result = reproduce()
-    REPORT.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print(f"Preserved 19 observations; wrote {REPORT.relative_to(ROOT)}")
+    REPORT.write_bytes(
+        (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
+    print(f"Preserved 19 observations; wrote {REPORT.relative_to(ROOT).as_posix()}")

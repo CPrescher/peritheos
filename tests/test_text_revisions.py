@@ -77,8 +77,8 @@ def _load(root: Path, material: str) -> tuple[dict, dict]:
 
 def _save(root: Path, material: str, document: dict, sidecar: dict) -> None:
     record, audit = _paths(material)
-    (root / record).write_text(format_eosmat(document), encoding="utf-8")
-    (root / audit).write_text(format_audit(sidecar), encoding="utf-8")
+    (root / record).write_bytes(format_eosmat(document).encode("utf-8"))
+    (root / audit).write_bytes(format_audit(sidecar).encode("utf-8"))
 
 
 def _receipt(root: Path) -> dict:
@@ -151,7 +151,7 @@ def test_the_backfill_runs_once_and_is_reproducible(repo):
     first = backfill(repo, "2026-11-30")
     assert backfill(repo, "2026-11-30") == first
     assert {n: (repo / n).read_bytes() for n in files} == files
-    (repo / LEDGER).write_text(ledger_module.ledger_text(first), encoding="utf-8")
+    (repo / LEDGER).write_bytes(ledger_module.ledger_text(first).encode("utf-8"))
     assert verify(repo) == []
     # The bundled backfill entries are what a backfill of their materials
     # binds (later tool entries may follow them).
@@ -302,7 +302,7 @@ def _rebind_receipt(root: Path, material: str) -> None:
     binding = receipt["materials"][material]
     binding["after_record_sha256"] = _sha((root / record).read_bytes())
     binding["after_audit_sha256"] = _sha((root / audit).read_bytes())
-    (root / RECEIPT_PATH).write_text(receipt_text(receipt), encoding="utf-8")
+    (root / RECEIPT_PATH).write_bytes(receipt_text(receipt).encode("utf-8"))
 
 
 @pytest.mark.parametrize("level", [0, 1, 2], ids=["alone", "receipt", "every_pin"])
@@ -339,7 +339,7 @@ def test_a_hand_written_ledger_entry_passes_but_never_hides_an_edited_entry(repo
         ledger, material, "2026-12-01", RECORD_TOOL, before, texts
     )
     appended = ledger_module.appended(ledger, [entry])
-    (repo / LEDGER).write_text(ledger_module.ledger_text(appended), encoding="utf-8")
+    (repo / LEDGER).write_bytes(ledger_module.ledger_text(appended).encode("utf-8"))
     # Indistinguishable from a tool run, but visible as an appended entry.
     assert verify(repo) == []
     assert base_failures(repo, lambda relative: base) == []
@@ -352,12 +352,12 @@ def test_a_hand_written_ledger_entry_passes_but_never_hides_an_edited_entry(repo
     for item in edited["revisions"][last]["fields"]:
         if (item["target"], item["field"]) == ("material", "notes"):
             item["sha256"] = text_sha256(TAMPERED)
-    (repo / LEDGER).write_text(ledger_module.ledger_text(edited), encoding="utf-8")
+    (repo / LEDGER).write_bytes(ledger_module.ledger_text(edited).encode("utf-8"))
     assert any("content_sha256" in f for f in verify(repo))
     edited["revisions"][last]["content_sha256"] = ledger_module.content_sha256(
         edited["revisions"][last]
     )
-    (repo / LEDGER).write_text(ledger_module.ledger_text(edited), encoding="utf-8")
+    (repo / LEDGER).write_bytes(ledger_module.ledger_text(edited).encode("utf-8"))
     failures = base_failures(repo, lambda relative: base)
     assert failures and "append-only" in failures[0]
     # A removed ledger binds nothing.
@@ -521,7 +521,7 @@ def test_a_hand_revert_to_the_stored_original_fails(repo):
     _save(repo, material, document, sidecar)
     receipt = _receipt(repo)
     receipt["materials"][material].pop(MATERIAL_AUDIT_KEY, None)
-    (repo / RECEIPT_PATH).write_text(receipt_text(receipt), encoding="utf-8")
+    (repo / RECEIPT_PATH).write_bytes(receipt_text(receipt).encode("utf-8"))
     _rebind_receipt(repo, material)
     failures = verify(repo)
     assert len(failures) == 1

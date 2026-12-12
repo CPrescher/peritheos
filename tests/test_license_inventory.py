@@ -107,7 +107,7 @@ def fixture_archives(folder):
             for p, kind in paths
         ],
     }
-    (folder / "pypi.json").write_text(json.dumps(metadata), encoding="utf-8")
+    (folder / "pypi.json").write_bytes(json.dumps(metadata).encode("utf-8"))
     return paths
 
 
@@ -256,7 +256,7 @@ def _rebind_record_file(root, material):
     receipt = json.loads(receipt_path.read_bytes())
     record = root / f"peritheos/data/materials/{material}.eosmat"
     receipt["materials"][material]["after_record_sha256"] = digest(record.read_bytes())
-    receipt_path.write_text(receipt_text(receipt), encoding="utf-8")
+    receipt_path.write_bytes(receipt_text(receipt).encode("utf-8"))
 
 
 def test_rights_review_pin_follows_split_record_files_only(tmp_path):

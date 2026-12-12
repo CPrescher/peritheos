@@ -45,7 +45,11 @@ def test_each_declaration_and_resource_matches_the_recovered_source():
 def test_author_input_tokens_errors_order_and_scale_groups_are_preserved():
     original = list(
         csv.DictReader(
-            io.StringIO((AUDIT / "pyrope/author-2026-11-14-inputs.csv").read_text())
+            io.StringIO(
+                (AUDIT / "pyrope/author-2026-11-14-inputs.csv").read_text(
+                    encoding="utf-8"
+                )
+            )
         )
     )
     material = get_material("pyrope")
@@ -82,7 +86,9 @@ def test_author_input_tokens_errors_order_and_scale_groups_are_preserved():
         rows = list(
             csv.DictReader(
                 io.StringIO(
-                    (ROOT / "peritheos/data" / dataset.resource.path).read_text()
+                    (ROOT / "peritheos/data" / dataset.resource.path).read_text(
+                        encoding="utf-8"
+                    )
                 )
             )
         )
@@ -246,5 +252,6 @@ print("Installed-layout garnet data access passed")
         capture_output=True,
         text=True,
         check=True,
+        encoding="utf-8",
     )
     assert "Installed-layout garnet data access passed" in result.stdout

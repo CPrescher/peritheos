@@ -154,7 +154,7 @@ def main():
     result = reproduce()
     path = ROOT / REPORT
     if args.check:
-        if json.loads(path.read_text()) != result:
+        if json.loads(path.read_text(encoding="utf-8")) != result:
             raise SystemExit("Finger (1979) static audit is stale")
         print("Finger (1979) static source checks match the stored audit")
     else:
@@ -162,7 +162,7 @@ def main():
             json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         )
         if args.write:
-            path.write_text(payload, encoding="utf-8")
+            path.write_bytes(payload.encode("utf-8"))
         else:
             print(payload, end="")
 

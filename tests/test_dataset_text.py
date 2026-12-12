@@ -237,7 +237,7 @@ def test_rewrite_keeps_originals_recovers_pre_split_and_reverts_exactly(tmp_path
         f"peritheos/data/materials/{material}.eosmat",
         f"peritheos/data/audits/{material}.audit.json",
     ):
-        text = (root / path).read_text()
+        text = (root / path).read_text(encoding="utf-8")
         formatter = format_audit if "audits" in path else format_eosmat
         assert formatter(json.loads(text)) == text
     receipt = json.loads((root / RECEIPT.relative_to(ROOT)).read_bytes())
@@ -306,8 +306,8 @@ def test_verify_reports_an_unrecorded_dataset_edit(tmp_path):
     for dataset in document["datasets"]:
         if dataset["identifier"] == identifier:
             dataset["notes"] = "Edited by hand."
-    (root / f"peritheos/data/materials/{material}.eosmat").write_text(
-        format_eosmat(document)
+    (root / f"peritheos/data/materials/{material}.eosmat").write_bytes(
+        format_eosmat(document).encode("utf-8")
     )
     _, failures = tool.verify(root=root, read=_read_at_revision)
     assert failures == [
@@ -493,25 +493,29 @@ def test_dataset_input_is_checked_against_the_file(tmp_path):
     assert _refusals(root, batches)[0] == {("no_such_dataset", "unknown_dataset")}
     # Only description and notes may be rewritten.
     path = tmp_path / "label.json"
-    path.write_text(
+    path.write_bytes(
         json.dumps(
             {material: {KEY: {identifier: {"before": {"label": "x"}, "after": {}}}}}
-        )
+        ).encode("utf-8")
     )
     with pytest.raises(ValueError, match="description and notes only"):
         tool.read_batches([path], tool.Plan())
     # Two files naming one dataset differently are refused for that dataset.
     first, second = tmp_path / "first.json", tmp_path / "second.json"
-    first.write_text(json.dumps(_change(root, material, identifier, notes=NOTES)))
-    second.write_text(json.dumps(_change(root, material, identifier, notes="Other.")))
+    first.write_bytes(
+        json.dumps(_change(root, material, identifier, notes=NOTES)).encode("utf-8")
+    )
+    second.write_bytes(
+        json.dumps(_change(root, material, identifier, notes="Other.")).encode("utf-8")
+    )
     plan = tool.Plan()
     assert KEY not in tool.read_batches([first, second], plan)[material]
     assert [(r.record, r.reason) for r in plan.refusals] == [(identifier, "conflict")]
     # A sidecar block the receipt does not bind is refused.
     sidecar = _sidecar(root, material)
     sidecar[MATERIAL_AUDIT_KEY] = copy.deepcopy(BLOCK)
-    (root / f"peritheos/data/audits/{material}.audit.json").write_text(
-        format_audit(sidecar)
+    (root / f"peritheos/data/audits/{material}.audit.json").write_bytes(
+        format_audit(sidecar).encode("utf-8")
     )
     refusals, _ = _refusals(root, _change(root, material, identifier, notes=NOTES))
     # Its wording is not the one the text ledger binds either.
@@ -567,8 +571,10 @@ def test_an_unknown_binding_is_refused(tmp_path):
     material, identifier = find_dataset(has_both)
     root = _catalog_copy(tmp_path, [material])
     stray = root / "docs/data/stray-binding.json"
-    stray.write_text(
-        json.dumps({"bound": digest(_dataset(root, material, identifier))})
+    stray.write_bytes(
+        json.dumps({"bound": digest(_dataset(root, material, identifier))}).encode(
+            "utf-8"
+        )
     )
     refusals, plan = _refusals(root, _change(root, material, identifier, notes=NOTES))
     assert refusals == {(identifier, "unknown_binding")} and not plan.changes

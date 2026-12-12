@@ -14,7 +14,7 @@ def _title(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
             return line.removeprefix("# ").strip()
-    raise ValueError(f"{path.relative_to(ROOT)} has no level-one heading")
+    raise ValueError(f"{path.relative_to(ROOT).as_posix()} has no level-one heading")
 
 
 def render_index() -> str:
@@ -71,7 +71,7 @@ def main() -> int:
                 "python scripts/generate_source_audit_index.py"
             )
         return 0
-    OUTPUT_PATH.write_text(expected, encoding="utf-8")
+    OUTPUT_PATH.write_bytes(expected.encode("utf-8"))
     return 0
 
 

@@ -222,7 +222,9 @@ def audit():
                 pressure - independent_pressure(p, normalized_v, ti)
             )
         zou_rows.append(zr)
-    receipt = json.loads((DATA / "eosfit-properties/checks.json").read_text())
+    receipt = json.loads(
+        (DATA / "eosfit-properties/checks.json").read_text(encoding="utf-8")
+    )
     calculator_rows = []
     for row in receipt["states"]:
         calculated = properties(
@@ -379,7 +381,7 @@ def plot(report):
 
 if __name__ == "__main__":
     report = audit()
-    (DATA / "audit.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    (DATA / "audit.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     plot(report)

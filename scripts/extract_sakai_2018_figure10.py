@@ -67,7 +67,7 @@ def extract(pdf: Path) -> None:
                     ]
                 )
         assert len(rows) == 58
-        with DATA.open("w", newline="") as stream:
+        with DATA.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream, lineterminator="\n")
             writer.writerow(
                 [
@@ -109,7 +109,9 @@ def extract(pdf: Path) -> None:
             ),
             "csv_sha256": hashlib.sha256(DATA.read_bytes()).hexdigest(),
         }
-        PROVENANCE.write_text(json.dumps(provenance, indent=2) + "\n")
+        PROVENANCE.write_bytes(
+            (json.dumps(provenance, indent=2) + "\n").encode("utf-8")
+        )
 
 
 if __name__ == "__main__":

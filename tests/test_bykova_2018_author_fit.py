@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def source():
     return json.loads(
-        (ROOT / "docs/data/bykova-2018-author-fit-inputs.json").read_text()
+        (ROOT / "docs/data/bykova-2018-author-fit-inputs.json").read_text(
+            encoding="utf-8"
+        )
     )
 
 
@@ -188,9 +190,9 @@ def test_current_ledger_and_generated_curves_replay_the_same_22_inputs():
 
     document = convert_eosmat(get_material_document("coesite"), version=4, inline=True)
     record = next(r for r in document["eos_records"] if r["identifier"] == RECORD_ID)
-    rows = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())[
-        "records"
-    ]
+    rows = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )["records"]
     row = next(r for r in rows if r["record_identifier"] == RECORD_ID)
     outcome = ledger_outcome(record)
     assert outcome["central_coefficient_parity_achieved"] is True

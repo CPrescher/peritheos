@@ -52,7 +52,7 @@ def test_diagnostic_fit_recovers_synthetic_coefficients_with_and_without_fixed_q
 
 
 def test_diagnostic_partitions_account_for_every_observation_and_residual():
-    report = json.loads(OUTPUT.read_text())
+    report = json.loads(OUTPUT.read_text(encoding="utf-8"))
     entries = [*report["materials"].values(), report["feo_dewaele_control"]]
     for entry in entries:
         rows = entry["rows"]

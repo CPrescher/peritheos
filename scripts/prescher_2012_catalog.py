@@ -296,7 +296,7 @@ def supporting_datasets():
             "role": "value",
         },
     ]
-    markers = json.loads(VECTORS.read_text())
+    markers = json.loads(VECTORS.read_text(encoding="utf-8"))
     datasets = []
     for side in ("full",):
         rows = [

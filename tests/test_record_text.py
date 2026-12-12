@@ -39,6 +39,7 @@ from scripts.split_eosmat_audits import (
     verify_catalog,
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -184,7 +185,9 @@ def _catalog_copy(tmp_path, materials):
         )
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     _restore_originals(tmp_path, materials)
@@ -312,7 +315,7 @@ def test_apply_round_trip_on_two_materials(tmp_path):
         assert new == old
     from scripts.validate_primary_eos_refits import render_markdown
 
-    assert (root / tool.LEDGER_MARKDOWN).read_text() == render_markdown(
+    assert (root / tool.LEDGER_MARKDOWN).read_text(encoding="utf-8") == render_markdown(
         ledger, root=root
     )
     new_akimotoite = _record(root, "akimotoite", AKIMOTOITE)
@@ -336,8 +339,12 @@ def test_apply_round_trip_on_two_materials(tmp_path):
         assert _without_text(_record(root, material, identifier)) == _without_text(old)
         path = root / f"peritheos/data/materials/{material}.eosmat"
         audit = root / f"peritheos/data/audits/{material}.audit.json"
-        assert format_eosmat(json.loads(path.read_bytes())) == path.read_text()
-        assert format_audit(json.loads(audit.read_bytes())) == audit.read_text()
+        assert format_eosmat(json.loads(path.read_bytes())) == path.read_text(
+            encoding="utf-8"
+        )
+        assert format_audit(json.loads(audit.read_bytes())) == audit.read_text(
+            encoding="utf-8"
+        )
         # The pre-split file is still recovered byte for byte.
         assert pre_split_bytes(material, root=root) == before[material][2]
     assert verify_catalog(root) == 2
@@ -352,7 +359,7 @@ def test_apply_round_trip_on_two_materials(tmp_path):
     path = root / "peritheos/data/materials/akimotoite.eosmat"
     document = json.loads(path.read_bytes())
     document["eos_records"][1]["notes"] = "Edited by hand."
-    path.write_text(format_eosmat(document))
+    path.write_bytes(format_eosmat(document).encode("utf-8"))
     checked, failures = tool.verify(root=root, read=read)
     assert checked == 2 and any("unrecorded change of notes" in f for f in failures)
 
@@ -473,7 +480,7 @@ def test_a_validity_note_may_not_create_or_remove_the_validity_object(tmp_path):
     record = next(r for r in document["eos_records"] if r["identifier"] == bare)
     assert "notes" not in record.get("validity", {})
     record.pop("validity", None)
-    path.write_text(format_eosmat(document))
+    path.write_bytes(format_eosmat(document).encode("utf-8"))
     assert "validity" not in _record(root, "akimotoite", bare)
     batches = _change(root, "akimotoite", bare, validity_notes=["Range note."])
     refusals, plan = _refusals(root, batches)
@@ -484,8 +491,8 @@ def test_a_validity_note_may_not_create_or_remove_the_validity_object(tmp_path):
     )
     record = next(r for r in document["eos_records"] if r["identifier"] == bare)
     record["validity"] = {"notes": ["Only a note."]}
-    (root / "peritheos/data/materials/akimotoite.eosmat").write_text(
-        format_eosmat(document)
+    (root / "peritheos/data/materials/akimotoite.eosmat").write_bytes(
+        format_eosmat(document).encode("utf-8")
     )
     refusals, _ = _refusals(
         root, _change(root, "akimotoite", bare, validity_notes=None)
@@ -523,7 +530,7 @@ def test_scientific_snapshot_reads_thermal_notes_at_the_stored_original(tmp_path
         (root / "peritheos/data" / directory).mkdir(parents=True)
     document = standalone(thermal={"model": "MGD", "parameters": {}, "notes": "Old."})
     path = root / "peritheos/data/materials/example.eosmat"
-    path.write_text(json.dumps(document))
+    path.write_bytes(json.dumps(document).encode("utf-8"))
     sidecar = {
         "format": "peritheos.eosmat-audit",
         "format_version": 5,
@@ -531,7 +538,7 @@ def test_scientific_snapshot_reads_thermal_notes_at_the_stored_original(tmp_path
         "records": {},
     }
     audit = root / "peritheos/data/audits/example.audit.json"
-    audit.write_text(json.dumps(sidecar))
+    audit.write_bytes(json.dumps(sidecar).encode("utf-8"))
     before = scientific_sha256(root)
     document["eos_records"][0]["thermal"]["notes"] = "New."
     sidecar["records"]["example_bm3"] = {
@@ -540,8 +547,8 @@ def test_scientific_snapshot_reads_thermal_notes_at_the_stored_original(tmp_path
             "superseded_on": "2026-11-16",
         }
     }
-    path.write_text(json.dumps(document))
-    audit.write_text(json.dumps(sidecar))
+    path.write_bytes(json.dumps(document).encode("utf-8"))
+    audit.write_bytes(json.dumps(sidecar).encode("utf-8"))
     assert scientific_sha256(root) == before
 
 
@@ -613,11 +620,13 @@ def test_a_rewrite_rounds_nothing_and_keeps_signs(tmp_path):
 
 
 def _tree(root):
-    return {
-        path.relative_to(root): path.read_bytes()
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
+    return TreeSnapshot(
+        {
+            path.relative_to(root): path.read_bytes()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        }
+    )
 
 
 def test_a_failure_on_a_later_material_writes_nothing(tmp_path):
@@ -626,7 +635,9 @@ def test_a_failure_on_a_later_material_writes_nothing(tmp_path):
     receipt_path = root / RECEIPT.relative_to(ROOT)
     receipt = json.loads(receipt_path.read_bytes())
     receipt["materials"]["larnite"]["before_sha256"] = "0" * 64
-    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    receipt_path.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     before = _tree(root)
     batches = {
         **_change(root, "akimotoite", AKIMOTOITE, notes="Static-lattice LDA BM4."),
@@ -642,7 +653,9 @@ def test_a_failure_on_a_later_material_writes_nothing(tmp_path):
 def test_dry_run_refuses_a_file_outside_the_canonical_layout(tmp_path):
     root = _catalog_copy(tmp_path, ["akimotoite"])
     path = root / "peritheos/data/materials/akimotoite.eosmat"
-    path.write_text(json.dumps(json.loads(path.read_bytes()), indent=4) + "\n")
+    path.write_bytes(
+        (json.dumps(json.loads(path.read_bytes()), indent=4) + "\n").encode("utf-8")
+    )
     refusals, plan = _refusals(
         root, _change(root, "akimotoite", AKIMOTOITE, notes="Static LDA BM4.")
     )

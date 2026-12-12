@@ -28,7 +28,7 @@ def register():
     assert fit["solver_success"] and fit["active_bound_mask"] == [0, 0, 0]
     path = ROOT / "peritheos/data/datasets" / FILENAME
     names = ["source", "source_row", "pressure_gpa", "volume_a3", "temperature_k"]
-    with path.open("w", newline="") as stream:
+    with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(
             stream, fieldnames=names, extrasaction="ignore", lineterminator="\n"
         )

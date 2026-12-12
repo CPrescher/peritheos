@@ -87,7 +87,7 @@ def native_comparisons(rows, fit):
 
 
 def run():
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     rows = prepared_rows()
     fits = [
         solve(
@@ -101,7 +101,9 @@ def run():
         for start in plan["starts"]
     ]
     p, _ = source("grossular")
-    previous = json.loads((DATA / "subset-refits.json").read_text())["fits"][0]
+    previous = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))[
+        "fits"
+    ][0]
     published = dict(zip(NAMES[:4], [p[2], p[3], p[11], p[18]])) | {
         "scale_kono_ks": p[53],
         "scale_gwanmesia_ks": p[54],
@@ -147,7 +149,7 @@ def run():
             "csv": "expanded-native-comparisons.csv",
         },
         gwanmesia_source_original_scale_comparison=json.loads(
-            (DATA / "followup-recovery.json").read_text()
+            (DATA / "followup-recovery.json").read_text(encoding="utf-8")
         )["gwanmesia"]["scaled_residual_gpa"],
         input_sha256={
             name: hashlib.sha256((DATA / name).read_bytes()).hexdigest()
@@ -174,8 +176,8 @@ def run():
         writer = csv.DictWriter(stream, fieldnames=native[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(native)
-    (DATA / "expanded-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "expanded-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

@@ -19,18 +19,22 @@ from scripts.run_pyrope_expanded_eosfit import prepare
 
 
 def run(executable, output):
-    sensitivity = json.loads((DATA / "hartwig-weight-sensitivity.json").read_text())
+    sensitivity = json.loads(
+        (DATA / "hartwig-weight-sensitivity.json").read_text(encoding="utf-8")
+    )
     reports = {}
     for w in (500, 1000):
         target = output / str(w)
         rows = weighted_rows(expanded_rows(True), w)
         macro = prepare(target, True, rows=rows)
         initial = target / "initial.eos"
-        initial.write_text(
-            initial.read_text().replace(
+        initial.write_bytes(
+            initial.read_text(encoding="utf-8")
+            .replace(
                 "DIAGNOSTIC expanded 191 channels",
                 f"DIAGNOSTIC Hartwig weight {w}, 191 channels",
             )
+            .encode("utf-8")
         )
         for name in ("joint-fitted.eos", "run.log"):
             (target / name).unlink(missing_ok=True)
@@ -41,15 +45,18 @@ def run(executable, output):
             capture_output=True,
             cwd=target,
             timeout=60,
+            encoding="utf-8",
         )
-        (target / "stdout.txt").write_text(process.stdout)
-        (target / "stderr.txt").write_text(process.stderr)
+        (target / "stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+        (target / "stderr.txt").write_bytes(process.stderr.encode("utf-8"))
         saved = target / "joint-fitted.eos"
         if process.returncode or not saved.exists():
             raise ValueError("Official sensitivity replay did not save a fresh result")
         tokens = {
             int(i): v
-            for i, v in re.findall(r"^Param =\s*(\d+)\s+(\S+)", saved.read_text(), re.M)
+            for i, v in re.findall(
+                r"^Param =\s*(\d+)\s+(\S+)", saved.read_text(encoding="utf-8"), re.M
+            )
         }
         indices = [2, 3, 11, 18, 51, 52, 53]
         actual = dict(zip(EXPANDED_NAMES, [float(tokens[i]) for i in indices]))
@@ -91,7 +98,9 @@ def run(executable, output):
             "executable_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
             "scope_limit": "The earlier strict solver-comparison threshold is retained. Any failure remains a failure; source coefficient and workflow parity are not established by convergent diagnostic fits.",
         }
-        (target / "checks.json").write_text(json.dumps(checked, indent=2) + "\n")
+        (target / "checks.json").write_bytes(
+            (json.dumps(checked, indent=2) + "\n").encode("utf-8")
+        )
         reports[str(w)] = checked
         print(
             w,
@@ -140,7 +149,7 @@ def property_check(executable, output):
             + ["", "exit"]
         )
         macro = "\n".join(commands) + "\n"
-        (output / f"{name}-commands.txt").write_text(macro)
+        (output / f"{name}-commands.txt").write_bytes(macro.encode("utf-8"))
         process = subprocess.run(
             [str(executable)],
             input=macro,
@@ -148,9 +157,10 @@ def property_check(executable, output):
             capture_output=True,
             cwd=output,
             timeout=45,
+            encoding="utf-8",
         )
-        (output / f"{name}-stdout.txt").write_text(process.stdout)
-        (output / f"{name}-stderr.txt").write_text(process.stderr)
+        (output / f"{name}-stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+        (output / f"{name}-stderr.txt").write_bytes(process.stderr.encode("utf-8"))
         chunks = re.split(r"At\s+P\s*=.*?The parameter values are:", process.stdout)[1:]
         if process.returncode or len(chunks) != len(states):
             raise ValueError("Unexpected official PROPS output")
@@ -159,7 +169,7 @@ def property_check(executable, output):
             {
                 int(i): float(v)
                 for i, v in re.findall(
-                    r"^Param =\s*(\d+)\s+(\S+)", path.read_text(), re.M
+                    r"^Param =\s*(\d+)\s+(\S+)", path.read_text(encoding="utf-8"), re.M
                 )
             }
         )
@@ -202,7 +212,9 @@ def property_check(executable, output):
         ),
         "cases": cases,
     }
-    (output / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "checks.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     print(
         "27 same-coefficient property states:",
         report["all_within_tolerances"],

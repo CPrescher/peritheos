@@ -65,7 +65,9 @@ def test_shen_pair_identities_errors_and_missing_readout_are_preserved():
     assert np.all(dataset["unit_cell_volume_a3"] > 0)
     rows = list(
         csv.DictReader(
-            io.StringIO((DATA / declaration["resource"]["path"]).read_text())
+            io.StringIO(
+                (DATA / declaration["resource"]["path"]).read_text(encoding="utf-8")
+            )
         )
     )
     keys = {
@@ -90,7 +92,9 @@ def test_historical_source_interpretations_blanks_and_branches_are_not_replaced(
         if d["identifier"] == "aip_handbook_table4d12_cu"
     )
     rows = list(
-        csv.DictReader(io.StringIO((DATA / copper["resource"]["path"]).read_text()))
+        csv.DictReader(
+            io.StringIO((DATA / copper["resource"]["path"]).read_text(encoding="utf-8"))
+        )
     )
     assert rows[0] == {
         "pressure_kbar": "15",
@@ -106,7 +110,9 @@ def test_historical_source_interpretations_blanks_and_branches_are_not_replaced(
         if d["identifier"] == "gold_anderson_1989_table1_thermodynamic_inputs"
     )
     rows = list(
-        csv.DictReader(io.StringIO((DATA / gold["resource"]["path"]).read_text()))
+        csv.DictReader(
+            io.StringIO((DATA / gold["resource"]["path"]).read_text(encoding="utf-8"))
+        )
     )
     branches = [r for r in rows if r["temperature_k"] == "300"]
     assert len(branches) == 2

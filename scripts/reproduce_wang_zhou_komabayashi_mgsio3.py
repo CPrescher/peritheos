@@ -362,7 +362,7 @@ def main():
     args = parser.parse_args()
     report = reproduce()
     if args.record:
-        saved = json.loads(REPORT.read_text())
+        saved = json.loads(REPORT.read_text(encoding="utf-8"))
         if saved["source_sha256"] != report["source_sha256"]:
             raise SystemExit(
                 "Source datasets changed; run the complete reconstruction before a selective update"
@@ -377,10 +377,10 @@ def main():
     # Retain full precision in the machine-readable diagnostics.
     text = json.dumps(report, indent=2, allow_nan=False) + "\n"
     if args.check:
-        if json.loads(REPORT.read_text()) != report:
+        if json.loads(REPORT.read_text(encoding="utf-8")) != report:
             raise SystemExit(f"Stale report: {REPORT}")
     else:
-        REPORT.write_text(text, encoding="utf-8")
+        REPORT.write_bytes(text.encode("utf-8"))
     print(json.dumps({k: v["status"] for k, v in report["fits"].items()}))
 
 

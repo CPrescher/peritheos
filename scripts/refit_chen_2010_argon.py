@@ -289,7 +289,7 @@ if __name__ == "__main__":
     parser.add_argument("--plot", action="store_true")
     args = parser.parse_args()
     report = reproduce()
-    REPORT.write_text(json.dumps(report, indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     if args.plot:
         plot(report, ROOT / "docs/data/chen-2010-argon-refit.png")
     print(REPORT)

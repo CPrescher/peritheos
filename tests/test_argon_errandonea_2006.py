@@ -14,7 +14,9 @@ from scripts.reproduce_argon_errandonea_2006 import RECORD, ROOT, bm3, reproduce
 
 def test_published_equation_native_and_volume_basis():
     doc = get_material_document("argon_fcc")
-    schema = json.loads((ROOT / "peritheos/data/eosmat-v3.schema.json").read_text())
+    schema = json.loads(
+        (ROOT / "peritheos/data/eosmat-v3.schema.json").read_text(encoding="utf-8")
+    )
     Draft202012Validator(schema).validate(doc)
     model = Material.from_eosmat(doc).get_eos_record(RECORD)
     volumes = np.array([143.0, 90.0, 60.0, 49.0])
@@ -37,7 +39,7 @@ def test_observation_provenance_and_no_hcp_fit_invention():
     ds = next(d for d in doc["datasets"] if d["identifier"] in record["fit_datasets"])
     path = ROOT / "peritheos/data" / ds["resource"]["path"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == ds["resource"]["sha256"]
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 8
     assert {r["phase"] for r in rows} == {"fcc"}

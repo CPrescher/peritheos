@@ -24,6 +24,62 @@ SOURCE_EVIDENCE_FLOAT_PATHS = {
 }
 
 
+class TreeSnapshot(dict):
+    """File bytes of a tree by relative path, compared exactly.
+
+    Equality is ``dict`` equality. Only the message of a failed ``==`` differs:
+    ``tree_difference`` instead of the representation of every file (pytest
+    does not truncate it on CI, where one failure wrote four million lines).
+    """
+
+
+def _excerpt(data, offset, width=48):
+    start = max(0, offset - 16)
+    return f"{bytes(data[start : start + width])!r}"
+
+
+def tree_difference(left, right, names=5):
+    """A bounded description of how two tree snapshots differ."""
+    only_left = sorted(str(k) for k in left.keys() - right.keys())
+    only_right = sorted(str(k) for k in right.keys() - left.keys())
+    changed = sorted(
+        (k for k in left.keys() & right.keys() if left[k] != right[k]), key=str
+    )
+    count = len(only_left) + len(only_right) + len(changed)
+    lines = [
+        f"tree snapshots differ in {count} of {len(left.keys() | right.keys())} "
+        f"paths: {len(changed)} changed, {len(only_left)} only left, "
+        f"{len(only_right)} only right"
+    ]
+    for label, group in (
+        ("changed", [str(k) for k in changed]),
+        ("only left", only_left),
+        ("only right", only_right),
+    ):
+        if group:
+            more = f" (+{len(group) - names} more)" if len(group) > names else ""
+            lines.append(f"{label}: " + ", ".join(group[:names]) + more)
+    if changed:
+        a, b = left[changed[0]], right[changed[0]]
+        if isinstance(a, bytes) and isinstance(b, bytes):
+            shared = min(len(a), len(b))
+            offset = next((i for i in range(shared) if a[i] != b[i]), shared)
+            lines += [
+                f"first difference of {changed[0]} at byte {offset} "
+                f"(left {len(a)} bytes, right {len(b)} bytes):",
+                f"  left  {_excerpt(a, offset)}",
+                f"  right {_excerpt(b, offset)}",
+            ]
+    return lines
+
+
+def pytest_assertrepr_compare(config, op, left, right):
+    if op == "==" and isinstance(left, dict) and isinstance(right, dict):
+        if isinstance(left, TreeSnapshot) or isinstance(right, TreeSnapshot):
+            return tree_difference(left, right)
+    return None
+
+
 @pytest.fixture(scope="session")
 def _reproduction_cache():
     return {}

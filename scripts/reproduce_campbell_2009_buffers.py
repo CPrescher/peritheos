@@ -410,16 +410,16 @@ def main():
     )
     pressure_csv = seagle_pressure.encode_rows(rows)
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text() != encoded:
+        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
             raise SystemExit("Campbell reproduction is stale")
         if (
             not seagle_pressure.OUTPUT.exists()
-            or seagle_pressure.OUTPUT.read_text() != pressure_csv
+            or seagle_pressure.OUTPUT.read_text(encoding="utf-8") != pressure_csv
         ):
             raise SystemExit("Seagle reconstructed pressures are stale")
     else:
-        OUTPUT.write_text(encoded)
-        seagle_pressure.OUTPUT.write_text(pressure_csv)
+        OUTPUT.write_bytes(encoded.encode("utf-8"))
+        seagle_pressure.OUTPUT.write_bytes(pressure_csv.encode("utf-8"))
     for record, row in result["record_refits"].items():
         print(record, row["observations"], row["parameters"])
 

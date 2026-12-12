@@ -359,7 +359,7 @@ def main():
                 raise SystemExit(f"Staged brucite card is outdated: {path}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload, encoding="utf-8")
+            path.write_bytes(payload.encode("utf-8"))
         print(path.relative_to(ROOT))
 
 

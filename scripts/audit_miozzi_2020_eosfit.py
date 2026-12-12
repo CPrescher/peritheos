@@ -124,7 +124,7 @@ def audit(checkout: Path, compiler: str) -> dict:
     )
     with tempfile.TemporaryDirectory(prefix="miozzi-eosfit-") as scratch:
         path = Path(scratch)
-        (path / "audit.f90").write_text(program, encoding="utf-8")
+        (path / "audit.f90").write_bytes(program.encode("utf-8"))
         subprocess.run(
             [compiler, "-O2", "-ffree-line-length-none", "-o", "audit", "audit.f90"],
             cwd=path,
@@ -137,6 +137,7 @@ def audit(checkout: Path, compiler: str) -> dict:
             text=True,
             capture_output=True,
             check=True,
+            encoding="utf-8",
         )
     calculated = np.loadtxt(result.stdout.splitlines())
     independent = source_pressure(
@@ -151,7 +152,9 @@ def audit(checkout: Path, compiler: str) -> dict:
     )
     np.testing.assert_allclose(harmonized, independent, rtol=0, atol=1e-9)
 
-    with (ROOT / "peritheos/data/datasets/iron-miozzi-2020-mgo-pvt.csv").open() as f:
+    with (ROOT / "peritheos/data/datasets/iron-miozzi-2020-mgo-pvt.csv").open(
+        encoding="utf-8"
+    ) as f:
         rows = list(csv.DictReader(f))
     mgo_volume = np.array([float(row["mgo_volume_a3"]) for row in rows])
     cold = temperature[15:] == 300
@@ -217,6 +220,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = json.dumps(audit(args.source_checkout, args.compiler), indent=2) + "\n"
     if args.output:
-        args.output.write_text(result, encoding="utf-8")
+        args.output.write_bytes(result.encode("utf-8"))
     else:
         print(result, end="")

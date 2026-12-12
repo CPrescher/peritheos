@@ -39,9 +39,9 @@ def unpack(token: str) -> tuple[float, float]:
 
 
 def load_data() -> dict[str, np.ndarray]:
-    with DATA.open(newline="") as stream:
+    with DATA.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     tokens = source["table1_tokens"]
     if len(rows) != len(tokens) or len(rows) != 85:
         raise ValueError("Source table row count changed")
@@ -58,11 +58,13 @@ def load_data() -> dict[str, np.ndarray]:
 
 def verify_pdf(path: Path) -> None:
     """Independently extract the full two-column table from the final PDF."""
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     if hashlib.sha256(path.read_bytes()).hexdigest() != source["article_pdf"]["sha256"]:
         raise ValueError("PDF differs from the visually inspected final article")
     text = subprocess.check_output(
-        ["pdftotext", "-raw", "-f", "3", "-l", "3", str(path), "-"], text=True
+        ["pdftotext", "-raw", "-f", "3", "-l", "3", str(path), "-"],
+        text=True,
+        encoding="utf-8",
     )
     extracted = re.findall(
         r"(?m)^\s*(\d{3,4})\s+(\d+\.\d+\(\d+\))\s+(0\.\d+\(\d+\))\s*$", text
@@ -244,7 +246,7 @@ def audit() -> dict:
     data = load_data()
     x, t, p = (data[k] for k in ["normalized_volume", "temperature_k", "pressure_gpa"])
     rt = t <= 320
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     baseline = pressure(x, t)
     author_pressure, author_check = later_author_code_pressure(x, t)
     author_check["source_2009_coefficients_residuals"] = metrics(author_pressure - p)
@@ -526,7 +528,7 @@ def main() -> None:
         verify_pdf(args.source_pdf)
     result = audit()
     if args.write:
-        OUTPUT.write_text(json.dumps(result, indent=2) + "\n")
+        OUTPUT.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     if args.plot:
         plot(result, args.plot)
     print(

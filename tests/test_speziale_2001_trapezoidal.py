@@ -37,7 +37,7 @@ def test_theta_quadrature_converges_to_independent_analytic_solution(coordinate)
 
 def test_archived_sensitivity_and_comparison_scope():
     result = audit()
-    check_saved(json.loads(OUTPUT.read_text()), result)
+    check_saved(json.loads(OUTPUT.read_text(encoding="utf-8")), result)
     assert len(result["trials"]) == 40
     assert result["reference"]["fei2004_rmse_gpa"] > 0.25
     assert result["reference"]["hirose2006_max_abs_residual_gpa"] > 1.9

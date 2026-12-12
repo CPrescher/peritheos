@@ -295,6 +295,6 @@ if __name__ == "__main__":
             ]
         },
     )
-    (DATA / "subset-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "subset-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )

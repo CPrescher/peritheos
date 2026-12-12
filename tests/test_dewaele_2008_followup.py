@@ -31,7 +31,7 @@ def test_ruby_mapping_preserves_same_wavelength_ratio():
 
 
 def test_graph_axes_and_legend_recovery_match_table4_shock_comparisons():
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     metals = source["figure2b"]["metals"]
     assert set(metals) == {"Al", "Cu", "Ta", "Au", "Ni", "Ag", "Pt", "Mo", "W", "Co"}
     assert metals["Co"]["object_kind"] == "lines"
@@ -99,7 +99,7 @@ def test_crosscalibration_reports_assumptions_without_promoting_a_replay(report)
 def test_saved_numerical_report_matches_executable_analysis(report):
     from scripts.validate_primary_eos_refits import check_ledger_values
 
-    saved = json.loads(Path(REPORT).read_text())
+    saved = json.loads(Path(REPORT).read_text(encoding="utf-8"))
     # Calculated curve differences and optimizations vary at floating-point
     # roundoff across platforms. Source coordinates, coefficients, counts and
     # assessments remain exact; calculated differences use a tight bound.

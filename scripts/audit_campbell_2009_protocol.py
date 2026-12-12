@@ -320,10 +320,10 @@ def main():
     result = reproduce()
     encoded = json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text() != encoded:
+        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
             raise SystemExit("Campbell protocol audit is stale")
     else:
-        OUTPUT.write_text(encoded)
+        OUTPUT.write_bytes(encoded.encode("utf-8"))
     print(f"Checked {len(result['groups'])} data/pressure-scale selections")
 
 

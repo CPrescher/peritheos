@@ -152,5 +152,7 @@ if __name__ == "__main__":
         ),
         "results": reproduce(),
     }
-    OUTPUT.write_text(json.dumps(artifact, indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(artifact, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(json.dumps(artifact, indent=2))

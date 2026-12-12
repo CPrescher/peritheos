@@ -174,8 +174,8 @@ def main():
         "qualification": "Counterfactual diagnostics, not evidence about the author's actual code. The combined Au/Pt case changes hot calibration targets while retaining the previously frozen RT cold coefficients. Omitting the subtraction changes RT predictions despite unchanged cold coefficients. Canonical EOS coefficients, source measurements and normal calibration targets remain unchanged.",
         "input_sha256": staged["input_sha256"],
     }
-    OUTPUT.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    OUTPUT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     print(
         json.dumps(

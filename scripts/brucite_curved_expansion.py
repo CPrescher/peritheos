@@ -592,7 +592,7 @@ def main():
 
         check_report(report, json.loads(REPORT.read_text(encoding="utf-8")))
     else:
-        REPORT.write_text(payload, encoding="utf-8")
+        REPORT.write_bytes(payload.encode("utf-8"))
     print("Brucite curved-expansion report is current.")
     if args.plot:
         print(json.dumps(write_comparison_plot(report), indent=2, allow_nan=False))

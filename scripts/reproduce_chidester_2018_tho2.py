@@ -36,7 +36,7 @@ def reproduce():
     output = {}
     for material, published in PUBLISHED.items():
         path = ROOT / f"peritheos/data/datasets/chidester_2018_{material}_pvt.csv"
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         mask = np.array([r["included_in_fit"] == "1" for r in rows])
 
@@ -196,7 +196,7 @@ def main():
     payload = json.dumps(output, indent=2, sort_keys=True) + "\n"
     if args.check:
         # Re-evaluate all evidence, allowing insignificant solver variation.
-        saved = json.loads(OUTPUT.read_text())
+        saved = json.loads(OUTPUT.read_text(encoding="utf-8"))
 
         def compare(actual, expected):
             if isinstance(actual, dict):
@@ -214,7 +214,7 @@ def main():
 
         compare(output, saved)
     else:
-        OUTPUT.write_text(payload)
+        OUTPUT.write_bytes(payload.encode("utf-8"))
     print(payload)
 
 

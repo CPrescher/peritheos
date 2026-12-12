@@ -7430,8 +7430,8 @@ def main() -> int:
     json_text = ledger_json(ledger)
     markdown_text = render_markdown(ledger)
     args.json.parent.mkdir(parents=True, exist_ok=True)
-    args.json.write_text(json_text, encoding="utf-8")
-    args.markdown.write_text(markdown_text, encoding="utf-8")
+    args.json.write_bytes(json_text.encode("utf-8"))
+    args.markdown.write_bytes(markdown_text.encode("utf-8"))
     print(json.dumps(ledger["summary"], sort_keys=True))
     return 0
 

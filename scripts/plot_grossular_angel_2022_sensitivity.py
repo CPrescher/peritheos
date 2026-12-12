@@ -16,7 +16,9 @@ from scripts.audit_grossular_angel_2022_observations import DATA
 
 
 def plot(dark=False, preview=None):
-    report = json.loads((DATA / "full-sensitivity-refits.json").read_text())
+    report = json.loads(
+        (DATA / "full-sensitivity-refits.json").read_text(encoding="utf-8")
+    )
     cases = [r for r in report["cases"] if r["isaak_profile"] == "interpolated"]
     background, foreground = ("#20242c", "#f1f3f5") if dark else ("white", "#20242c")
     with plt.rc_context(

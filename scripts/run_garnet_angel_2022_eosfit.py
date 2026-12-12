@@ -47,7 +47,7 @@ def run(executable, output):
         commands += [f"{v:.12g} {t:.12g}" for v, t in states]
         commands += ["", "exit"]
         text = "\n".join(commands) + "\n"
-        (output / f"{name}-commands.txt").write_text(text, encoding="utf-8")
+        (output / f"{name}-commands.txt").write_bytes(text.encode("utf-8"))
         r = subprocess.run(
             [str(executable)],
             input=text,
@@ -55,9 +55,10 @@ def run(executable, output):
             capture_output=True,
             cwd=output,
             timeout=60,
+            encoding="utf-8",
         )
-        (output / f"{name}-stdout.txt").write_text(r.stdout, encoding="utf-8")
-        (output / f"{name}-stderr.txt").write_text(r.stderr, encoding="utf-8")
+        (output / f"{name}-stdout.txt").write_bytes(r.stdout.encode("utf-8"))
+        (output / f"{name}-stderr.txt").write_bytes(r.stderr.encode("utf-8"))
         parsed = re.findall(
             r"PRESSURE AT volume=\s*(\S+) AND T =\s*(\S+)K IS\s*(\S+)", r.stdout
         )
@@ -89,8 +90,8 @@ def run(executable, output):
                 }
             )
         report["records"][name] = rows
-    (output / "checks.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    (output / "checks.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     return report
 

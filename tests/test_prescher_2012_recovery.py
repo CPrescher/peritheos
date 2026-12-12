@@ -19,7 +19,7 @@ from scripts.recover_prescher_2012_fe3c import (
 
 def test_vector_markers_are_separate_from_all_19_published_rows():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
-    evidence = json.loads(VECTORS.read_text())
+    evidence = json.loads(VECTORS.read_text(encoding="utf-8"))
     assert len(table) == 19
     assert table["volume_a3"][0] == 152.98
     assert table["pressure_gpa"].min() == 1.8
@@ -82,7 +82,7 @@ def test_direct_pressure_optimum_matches_linear_bm3_and_library(name):
 
 def test_ambient_marker_changes_the_full_range_optimum_without_a_fixed_v0():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
-    ambient = json.loads(VECTORS.read_text())["markers"][0]
+    ambient = json.loads(VECTORS.read_text(encoding="utf-8"))["markers"][0]
     result = fit(
         np.r_[table["pressure_gpa"], ambient["pressure_gpa"]],
         np.r_[table["volume_a3"], ambient["volume_a3"]],

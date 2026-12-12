@@ -21,9 +21,9 @@ ID = "argon_fcc_finger_1981_murnaghan2_debye"
 
 
 def reproduce():
-    with (
-        ROOT / "peritheos/data/datasets/argon-fcc-finger-1981-table1.csv"
-    ).open() as f:
+    with (ROOT / "peritheos/data/datasets/argon-fcc-finger-1981-table1.csv").open(
+        encoding="utf-8"
+    ) as f:
         rows = list(csv.DictReader(f))
 
     def values(key):
@@ -124,5 +124,5 @@ def reproduce():
 
 if __name__ == "__main__":
     result = reproduce()
-    REPORT.write_text(json.dumps(result, indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     print(json.dumps(result, indent=2))

@@ -44,7 +44,9 @@ def test_complete_supplement_preserves_errors_and_coexisting_phases():
     assert not any("gold" in name for name in rows[0])
     path = ROOT / "peritheos/data/datasets/nisr-2017-silica-tables-s1-s4.csv"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    manifest = json.loads((path.parent / "nisr-2017-source-manifest.json").read_text())
+    manifest = json.loads(
+        (path.parent / "nisr-2017-source-manifest.json").read_text(encoding="utf-8")
+    )
     assert manifest["transcription"]["sha256"] == digest
     for mid in MATERIALS.values():
         dataset = next(
@@ -115,7 +117,9 @@ def test_independent_source_refits_and_objective_sensitivity(
     assert all(p["similar"] for p in outcome["parameters"])
     # Check saved independent reproduction stays current with numeric tolerance.
     saved = json.loads(
-        (ROOT / "docs/data/nisr-2017-silica-reproduction.json").read_text()
+        (ROOT / "docs/data/nisr-2017-silica-reproduction.json").read_text(
+            encoding="utf-8"
+        )
     )["fits"][identifier]
     for mode in result:
         assert result[mode]["parameters"] == pytest.approx(

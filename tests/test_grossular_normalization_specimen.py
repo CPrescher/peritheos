@@ -86,7 +86,9 @@ def test_derived_reference_and_calculated_endmember_curve_are_not_observations()
     np.testing.assert_allclose(
         curves[1]["calculated_endmember_from_alpha"], 125.35 * math.exp(integral350)
     )
-    report = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    report = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     assert not report["calculated_endmember_curves_are_measurements"]
     assert (
         not report["physical_validation"] and not report["author_workflow_reproduced"]
@@ -94,13 +96,15 @@ def test_derived_reference_and_calculated_endmember_curve_are_not_observations()
 
 
 def test_all_cases_converge_and_replay_free_offset_calculated_curve_control():
-    report = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    report = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     assert report["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert report["scientific_cases"] == 20 and report["all_starts_converged"]
     assert not report["any_start_at_bound"]
-    old = json.loads((DATA / "full-sensitivity-refits.json").read_text())["cases"][0][
-        "fits"
-    ][0]["parameters"]
+    old = json.loads(
+        (DATA / "full-sensitivity-refits.json").read_text(encoding="utf-8")
+    )["cases"][0]["fits"][0]["parameters"]
     np.testing.assert_allclose(
         list(report["cases"][0]["fits"][0]["parameters"].values()),
         list(old.values()),
@@ -144,7 +148,9 @@ def test_all_cases_converge_and_replay_free_offset_calculated_curve_control():
 
 
 def test_saved_row_receipts_effects_and_historical_evidence_match():
-    report = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    report = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     for name, digest in report["input_sha256"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest
     for manifest in [
@@ -154,12 +160,14 @@ def test_saved_row_receipts_effects_and_historical_evidence_match():
         "normalized-artifact-manifest.json",
         "full-sensitivity-artifact-manifest.json",
     ]:
-        for item in json.loads((DATA / manifest).read_text())["files"]:
+        for item in json.loads((DATA / manifest).read_text(encoding="utf-8"))["files"]:
             assert (
                 hashlib.sha256((DATA / item["file"]).read_bytes()).hexdigest()
                 == item["sha256"]
             )
-    with (DATA / "normalization-specimen-residuals.csv").open(newline="") as f:
+    with (DATA / "normalization-specimen-residuals.csv").open(
+        newline="", encoding="utf-8"
+    ) as f:
         residuals = list(csv.DictReader(f))
     assert Counter(r["case"] for r in residuals) == {
         r["id"]: r["rows"] for r in report["cases"]
@@ -182,7 +190,9 @@ def test_saved_row_receipts_effects_and_historical_evidence_match():
                 + baseline[name]
             )
             np.testing.assert_allclose(effect["two_factor_interaction"], expected)
-    with (DATA / "normalization-specimen-native-comparisons.csv").open(newline="") as f:
+    with (DATA / "normalization-specimen-native-comparisons.csv").open(
+        newline="", encoding="utf-8"
+    ) as f:
         native = list(csv.DictReader(f))
     alpha = [
         r
@@ -193,7 +203,9 @@ def test_saved_row_receipts_effects_and_historical_evidence_match():
 
 
 def test_free_scale_denominator_direction_and_native_export_consistency():
-    report = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    report = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     offset = next(
         r
         for r in normalization_offsets(report["cases"])
@@ -207,7 +219,9 @@ def test_free_scale_denominator_direction_and_native_export_consistency():
         125.35 * 1666 / original / multiplier, 125.35 * 1666 / equivalent
     )
     assert -0.81 < offset["denominator_change"] < -0.78
-    with (DATA / "normalization-specimen-native-comparisons.csv").open(newline="") as f:
+    with (DATA / "normalization-specimen-native-comparisons.csv").open(
+        newline="", encoding="utf-8"
+    ) as f:
         native = list(csv.DictReader(f))
     for case in report["cases"]:
         group = [r for r in native if r["case"] == case["id"]]

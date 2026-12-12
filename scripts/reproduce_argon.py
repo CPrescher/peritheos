@@ -24,7 +24,7 @@ _WEIGHTS = _WEIGHTS / 2
 
 
 def rows(filename):
-    with (DATA / filename).open() as stream:
+    with (DATA / filename).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -322,5 +322,7 @@ def ledger_outcome(record):
 
 if __name__ == "__main__":
     output = reproduce()
-    REPORT.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(output, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    )
     print(json.dumps(output, indent=2))

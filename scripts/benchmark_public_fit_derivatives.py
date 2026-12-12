@@ -200,8 +200,8 @@ if __name__ == "__main__":
         parser.error("--repeats must be positive")
     report = run(arguments.repeats)
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    arguments.output.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     for case in report["cases"]:
         print(f"{case['case']}: {case['median_speedup']:.2f}x")

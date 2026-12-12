@@ -30,7 +30,7 @@ PLAN = DATA / "du-bosenick-plan.json"
 
 
 def plan():
-    return json.loads(PLAN.read_text())
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 def cases():
@@ -323,7 +323,9 @@ def run():
             f"{case['id']}: theta={a[2]:.5f}, Kprime={a[1]:.6f}, converged={all(f['numerically_converged'] for f in fits)}",
             flush=True,
         )
-    prior = json.loads((DATA / "theta-influence-refits.json").read_text())
+    prior = json.loads(
+        (DATA / "theta-influence-refits.json").read_text(encoding="utf-8")
+    )
     p, _ = source("grossular")
     for r in results:
         values = r["fits"][0]["parameters"]
@@ -377,11 +379,11 @@ def run():
         }
         for a in plan()["bosenick_anchors"]
     }
-    (DATA / "du-bosenick-anchor-jacobians.json").write_text(
-        json.dumps(anchor_receipt, indent=2, allow_nan=False) + "\n"
+    (DATA / "du-bosenick-anchor-jacobians.json").write_bytes(
+        (json.dumps(anchor_receipt, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
-    (DATA / "du-bosenick-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "du-bosenick-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

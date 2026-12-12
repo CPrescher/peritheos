@@ -325,7 +325,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     text = json.dumps(reproduce(), indent=2, allow_nan=False) + "\n"
     if args.check:
-        if OUTPUT.read_text() != text:
+        if OUTPUT.read_text(encoding="utf-8") != text:
             raise SystemExit("Siderite reproduction is stale")
     else:
-        OUTPUT.write_text(text)
+        OUTPUT.write_bytes(text.encode("utf-8"))

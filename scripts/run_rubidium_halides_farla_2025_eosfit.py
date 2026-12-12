@@ -222,12 +222,12 @@ def run(executable, output):
             folder = output / compound / name
             folder.mkdir(parents=True)
             data, mapping = prepare_input(compound, **options)
-            (folder / "input.dat").write_text(data, encoding="utf-8")
-            (folder / "row-map.json").write_text(
-                json.dumps(mapping, indent=2) + "\n", encoding="utf-8"
+            (folder / "input.dat").write_bytes(data.encode("utf-8"))
+            (folder / "row-map.json").write_bytes(
+                (json.dumps(mapping, indent=2) + "\n").encode("utf-8")
             )
-            (folder / "run.mcr").write_text(
-                macro(compound, folder, **options), encoding="utf-8"
+            (folder / "run.mcr").write_bytes(
+                macro(compound, folder, **options).encode("utf-8")
             )
             process = subprocess.run(
                 [str(executable)],
@@ -286,8 +286,8 @@ def run(executable, output):
                 parsed["published_comparison"]["eosfit_parameters"],
                 flush=True,
             )
-            (output / "manifest.json").write_text(
-                json.dumps(report, indent=2) + "\n", encoding="utf-8"
+            (output / "manifest.json").write_bytes(
+                (json.dumps(report, indent=2) + "\n").encode("utf-8")
             )
     return report
 

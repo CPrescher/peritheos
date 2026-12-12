@@ -66,7 +66,9 @@ def test_bundled_fu_data_reproduce_unweighted_refit(fu_audit_script):
     result = fu_audit_script.fit_variant(
         fu_audit_script._arrays(sun, greaux), "unweighted_absolute_gpa"
     )
-    audit = json.loads((ROOT / "docs/data/fu-2023-casio3-refit-audit.json").read_text())
+    audit = json.loads(
+        (ROOT / "docs/data/fu-2023-casio3-refit-audit.json").read_text(encoding="utf-8")
+    )
     expected = next(
         f
         for f in audit["sensitivity_fits"]

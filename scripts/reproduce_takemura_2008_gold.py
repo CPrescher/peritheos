@@ -237,7 +237,9 @@ def main():
     if args.check:
         check_saved(json.loads(OUTPUT.read_text(encoding="utf-8")), report)
     else:
-        OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        OUTPUT.write_bytes(
+            (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        )
     print(report["status"], report["parity_basis"])
 
 

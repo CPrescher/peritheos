@@ -33,7 +33,7 @@ def test_ledger_row_takes_the_v0_error_the_record_stores():
     record = legacy["eos_records"][0]
     saved = next(
         row
-        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        for row in json.loads(DEFAULT_JSON.read_text(encoding="utf-8"))["records"]
         if row["record_identifier"] == audit.RECORD_ID
     )
     # The bundled record's row is the saved row, whatever error it stores.
@@ -207,4 +207,6 @@ def test_bad_figure_readings_fail_validation_without_changing_the_fit(monkeypatc
 def test_saved_numerical_audit_replays():
     from scripts.bykova_replay_checks import check_report
 
-    check_report(json.loads(audit.RESULT.read_text()), audit.reproduce())
+    check_report(
+        json.loads(audit.RESULT.read_text(encoding="utf-8")), audit.reproduce()
+    )

@@ -257,7 +257,7 @@ def main():
         if OUTPUT.read_text(encoding="utf-8") != serialized:
             raise SystemExit("Peritheos/EosFit comparison is stale")
     else:
-        OUTPUT.write_text(serialized, encoding="utf-8")
+        OUTPUT.write_bytes(serialized.encode("utf-8"))
     print(
         "Maximum pressure difference (GPa):",
         max(

@@ -201,7 +201,7 @@ def main():
         if not reports_close(result, saved):
             raise SystemExit("Crichton reproduction report is stale")
     else:
-        OUTPUT.write_text(text, encoding="utf-8")
+        OUTPUT.write_bytes(text.encode("utf-8"))
         print(text)
 
 

@@ -227,7 +227,7 @@ def main() -> None:
     if args.output is None:
         print(payload, end="")
     else:
-        args.output.write_text(payload, encoding="utf-8")
+        args.output.write_bytes(payload.encode("utf-8"))
 
 
 if __name__ == "__main__":

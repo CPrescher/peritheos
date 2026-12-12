@@ -35,7 +35,7 @@ DIFFRACTION = [
 
 
 def cases():
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     return [
         dict(id=f"{n['id']}__{s['id']}", normalization=n["id"], isaak=s["id"])
         for n in plan["normalizations"]
@@ -48,7 +48,9 @@ def line_at(t, t1, v1, t2, v2):
 
 
 def denominators(mode):
-    original = json.loads((DATA / "normalization-recovery.json").read_text())["groups"]
+    original = json.loads(
+        (DATA / "normalization-recovery.json").read_text(encoding="utf-8")
+    )["groups"]
     values = {
         "milani_vt": original["milani"]["inferred_normalization_denominator"],
         "du_vt": original["du"]["inferred_normalization_denominator"],
@@ -99,7 +101,7 @@ def isaak_curves():
 
 
 def prepared_case(case):
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     rows = full_rows(scenarios()[0])
     curves = {r["source_row"]: r for r in isaak_curves()}
     old, new = denominators("plotted"), denominators(case["normalization"])
@@ -151,9 +153,9 @@ def prepared_case(case):
 def normalization_offsets(results):
     """Equivalent raw denominators for fitted calculated-volume multipliers."""
     original = denominators("plotted") | {"rodehorst_vt": 11.850**3}
-    resolution = json.loads((DATA / "normalization-recovery.json").read_text())[
-        "groups"
-    ]
+    resolution = json.loads(
+        (DATA / "normalization-recovery.json").read_text(encoding="utf-8")
+    )["groups"]
     output = []
     for result in results:
         for dataset in DIFFRACTION:
@@ -192,7 +194,7 @@ def normalization_offsets(results):
 
 
 def run():
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     all_results, summaries, residuals, native_rows = [], [], [], []
     write_csv("isaak-specimen-treatment-curves.csv", isaak_curves())
     for case in cases():
@@ -326,8 +328,8 @@ def run():
     write_csv("normalization-specimen-residuals.csv", residuals)
     write_csv("normalization-specimen-native-comparisons.csv", native_rows)
     write_csv("normalization-specimen-offsets.csv", normalization_offsets(all_results))
-    (DATA / "normalization-specimen-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "normalization-specimen-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

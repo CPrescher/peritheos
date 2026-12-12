@@ -19,7 +19,7 @@ def test_supplement_rows_errors_and_atomic_tokens_survive_public_loading():
         (
             ROOT
             / "peritheos/data/datasets/cementite-prescher-2012-table-s1-tokens.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     dataset = get_material("cementite").get_dataset("cementite_prescher_2012_table_s1")
     assert len(dataset) == len(raw["rows"]) == 19
@@ -131,7 +131,7 @@ def test_archive_working_versions_do_not_replace_final_source_observations():
     archive = json.loads(
         (
             ROOT / "peritheos/data/research/cementite/prescher-2012-archive.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     assert archive["published_fit_constraints"] is None
     assert archive["published_V0_status"].startswith("Unresolved:")

@@ -178,14 +178,14 @@ def _reasons(result):
 
 
 def _write_sidecar(root, material, sidecar):
-    (root / f"peritheos/data/audits/{material}.audit.json").write_text(
-        format_audit(sidecar)
+    (root / f"peritheos/data/audits/{material}.audit.json").write_bytes(
+        format_audit(sidecar).encode("utf-8")
     )
 
 
 def _write_record(root, material, document):
-    (root / f"peritheos/data/materials/{material}.eosmat").write_text(
-        format_eosmat(document)
+    (root / f"peritheos/data/materials/{material}.eosmat").write_bytes(
+        format_eosmat(document).encode("utf-8")
     )
 
 

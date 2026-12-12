@@ -81,12 +81,12 @@ def metrics(values):
 
 
 def audit():
-    with (DATA / ELECTRONIC).open() as stream:
+    with (DATA / ELECTRONIC).open(encoding="utf-8") as stream:
         electronic = list(csv.DictReader(stream))
     ts = np.array([float(x["temperature_k"]) for x in electronic])
     metals = {}
     for metal, s in SOURCES.items():
-        with (DATA / s["table"]).open() as stream:
+        with (DATA / s["table"]).open(encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         r, t, p = [
             np.array([float(x[k]) for x in rows])
@@ -261,8 +261,8 @@ def main():
     if args.check:
         check_reconstruction(json.loads(OUTPUT.read_text(encoding="utf-8")), report)
     else:
-        OUTPUT.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     print(
         json.dumps(

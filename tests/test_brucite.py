@@ -142,8 +142,8 @@ def test_brucite_ambient_ordered_structure_is_separate(candidate):
         hashlib.sha256(cif.read_bytes()).hexdigest()
         == structure["structure_dataset_sha256"]
     )
-    assert "0.2216(7)" in cif.read_text()
-    assert "0.4303(12)" in cif.read_text()
+    assert "0.2216(7)" in cif.read_text(encoding="utf-8")
+    assert "0.4303(12)" in cif.read_text(encoding="utf-8")
     assert structure["structure_reference"]["authors"] == ["Zigan", "Rothbauer"]
     assert structure["structure_errors"] == {
         "a_angstrom": 0.001,

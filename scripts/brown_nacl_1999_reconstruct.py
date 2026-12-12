@@ -31,7 +31,7 @@ PREF = 0.000101325  # GPa, 1 atmosphere
 
 
 def read(name):
-    with (DATA / (PREFIX + name + ".csv")).open() as f:
+    with (DATA / (PREFIX + name + ".csv")).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -596,7 +596,7 @@ def main():
     if correspondence.exists():
         evidence = json.loads(correspondence.read_text(encoding="utf-8"))
         report["author_correspondence"] = {
-            "source": str(correspondence.relative_to(ROOT)),
+            "source": correspondence.relative_to(ROOT).as_posix(),
             "source_type": evidence["source_type"],
             "author_acknowledges_published_calculation_bug": True,
             "reported_cause": "Omitted factor of three in an energy term for three vibrational modes per ion, across versions of Debye code",
@@ -632,7 +632,9 @@ def main():
         st = m.stats()
         st["comparison"], rows = comparison(m)
         report["cases"][name] = st
-        with (OUT / (name + "-brown-comparison.csv")).open("w", newline="") as f:
+        with (OUT / (name + "-brown-comparison.csv")).open(
+            "w", newline="", encoding="utf-8"
+        ) as f:
             w = csv.writer(f)
             w.writerow(
                 [
@@ -677,7 +679,9 @@ def main():
         zip(ref.v, ref.target, ref.residual, ref.groups, ref.weights)
     ):
         regularrows.append([i, g, v, y, ref.p0(v), r, w])
-    with (OUT / "natural-smoothing-reduced-data.csv").open("w", newline="") as f:
+    with (OUT / "natural-smoothing-reduced-data.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(
             [
@@ -691,7 +695,9 @@ def main():
             ]
         )
         w.writerows(regularrows)
-    with (OUT / "natural-smoothing-hugoniot.csv").open("w", newline="") as f:
+    with (OUT / "natural-smoothing-hugoniot.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(
             [
@@ -835,8 +841,8 @@ def main():
             "v03709_p300_gpa": float(m.pressure(0.3709, 300)),
             "v03709_p1200_gpa": float(m.pressure(0.3709, 1200)),
         }
-    (OUT / "reconstruction.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (OUT / "reconstruction.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     plot(models, report)
     print(

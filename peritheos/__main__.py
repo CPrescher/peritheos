@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any, Sequence
@@ -105,6 +107,28 @@ def _catalog_command(args: argparse.Namespace, parser: argparse.ArgumentParser) 
         return 2
     print(text)
     return 0
+
+
+def _utf8_output() -> None:
+    """Write redirected output as UTF-8 instead of failing on a formula or unit.
+
+    A Windows console takes Unicode, but a pipe or file there uses the ANSI
+    code page by default, which cannot encode every character of the catalog.
+    An encoding chosen with ``PYTHONIOENCODING`` is kept, and so is each
+    stream's error handler. Called only when this module runs as the command:
+    a program that calls :func:`main` keeps its own streams.
+    """
+    if os.environ.get("PYTHONIOENCODING"):
+        return
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if codecs.lookup(stream.encoding).name == "utf-8" or stream.isatty():
+                continue
+            # TextIOWrapper only; typeshed's TextIO has no reconfigure.
+            getattr(stream, "reconfigure")(encoding="utf-8", errors=stream.errors)
+        except (AttributeError, LookupError, TypeError, ValueError):
+            # A replaced, closed or detached stream stays as its owner made it.
+            continue
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -284,5 +308,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def _command() -> int:
+    """The process entry point of ``python -m peritheos``."""
+    _utf8_output()
+    return main()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_command())

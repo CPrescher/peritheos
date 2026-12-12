@@ -214,7 +214,7 @@ def main():
         if OUTPUT.read_text(encoding="utf-8") != text:
             raise SystemExit("Q-compromise comparison is stale")
     else:
-        OUTPUT.write_text(text, encoding="utf-8")
+        OUTPUT.write_bytes(text.encode("utf-8"))
     print(
         "Max difference GPa:",
         max(

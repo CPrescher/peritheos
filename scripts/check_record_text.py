@@ -139,7 +139,9 @@ def write_baseline(cases: dict[str, list[str]], path: Path = BASELINE) -> None:
         ),
         "cases": dict(sorted(cases.items())),
     }
-    path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    path.write_bytes(
+        (json.dumps(document, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

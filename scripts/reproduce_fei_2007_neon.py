@@ -78,7 +78,7 @@ def source_pressure(
 
 
 def rows(name):
-    with (DATA / name).open() as f:
+    with (DATA / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -522,7 +522,7 @@ def ledger_outcome(record):
 
 def main():
     report = reproduce()
-    OUTPUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     plot_validation(report)
     print(
         json.dumps(

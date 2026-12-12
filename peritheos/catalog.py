@@ -489,7 +489,7 @@ def write_material_overviews(path: str | PathLike[str]) -> Path:
         "materials": list(material_overviews()),
     }
     text = json.dumps(index, ensure_ascii=False, indent=1, allow_nan=False)
-    target.write_text(text + "\n", encoding="utf-8")
+    target.write_bytes((text + "\n").encode("utf-8"))
     return target
 
 

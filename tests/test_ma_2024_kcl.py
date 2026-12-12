@@ -347,7 +347,7 @@ def test_dataset_metadata_classifies_model_outputs_and_uncertainty():
             dataset["resource"]["sha256"]
             == hashlib.sha256((DATA / filename).read_bytes()).hexdigest()
         )
-        with (DATA / filename).open(newline="") as stream:
+        with (DATA / filename).open(newline="", encoding="utf-8") as stream:
             assert next(csv.reader(stream)) == columns
         assert [r["name"] for r in dataset["columns"]] == columns
         for column in dataset["columns"]:

@@ -84,7 +84,7 @@ def test_cold_control_and_thermal_discrepancy_are_distinct(result):
 
 def test_source_figure_checkpoint_does_not_depend_on_recalibrating_observations(result):
     figure = result["figure2"]
-    source = json.loads(SOURCE.read_text())["figure2"]
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))["figure2"]
     assert source["kind"] == "digitized_source_calculation_not_observation"
     assert figure["source_ratios"][-1] == pytest.approx(1.0359056, abs=3e-7)
     assert figure["comparisons"]["n7"]["calculated_ratios"][-1] > 1.052

@@ -119,7 +119,7 @@ def test_a_validity_object_without_a_bound_still_loads_and_enforces_nothing(
     assert record.validity.pressure_gpa == (-math.inf, math.inf)
     assert record.validity.notes == ("Why no range.",)
     path = tmp_path / "old.eosmat"
-    path.write_text(json.dumps(document(*records, version=version)), encoding="utf-8")
+    path.write_bytes(json.dumps(document(*records, version=version)).encode("utf-8"))
     assert load_eosmat(path)["eos_records"][0]["validity"] == {
         "notes": ["Why no range."]
     }
@@ -562,7 +562,7 @@ def test_check_fails_on_a_changed_range_unless_a_decision_lists_it(tmp_path):
         base = tmp_path / side / "peritheos/data/materials"
         base.mkdir(parents=True)
         payload = document(isothermal(validity={"pressure_gpa": bound}))
-        (base / "example_oxide.eosmat").write_text(json.dumps(payload))
+        (base / "example_oxide.eosmat").write_bytes(json.dumps(payload).encode("utf-8"))
         root[side] = tmp_path / side
     before, after = load_rows(root["before"]), load_rows(root["after"])
     rows, failures = table(before, before)

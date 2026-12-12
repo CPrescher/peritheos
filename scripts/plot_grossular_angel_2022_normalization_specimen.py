@@ -12,7 +12,9 @@ from scripts.audit_grossular_angel_2022_observations import DATA
 
 
 def plot(dark=False, preview=None):
-    report = json.loads((DATA / "normalization-specimen-refits.json").read_text())
+    report = json.loads(
+        (DATA / "normalization-specimen-refits.json").read_text(encoding="utf-8")
+    )
     colors = {
         "plotted": "#0072B2",
         "measured_room": "#E69F00",

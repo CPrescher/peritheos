@@ -36,7 +36,7 @@ def pressure(volume: Any, v0: float = 375.04, k0: float = 254.0) -> Any:
 
 def source_curve() -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Sample the archived PDF path, not a newly calculated model curve."""
-    source = json.loads(VECTOR.read_text())
+    source = json.loads(VECTOR.read_text(encoding="utf-8"))
     path = source["path"]
     start = np.array(path[1][1])
     control1, control2, end = map(np.array, path[2][1:])
@@ -95,7 +95,7 @@ def source_curve() -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
 
 
 def reproduce() -> dict[str, Any]:
-    with TABLE.open(newline="") as stream:
+    with TABLE.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     p = np.array([float(r["pressure_gpa"]) for r in rows])
     v = np.array([float(r["volume_a3_conventional_cell"]) for r in rows])
@@ -192,7 +192,7 @@ def plot(result: dict[str, Any]) -> None:
 
     from scripts.report_plot_themes import dark_svg
 
-    with TABLE.open(newline="") as stream:
+    with TABLE.open(newline="", encoding="utf-8") as stream:
         source_rows = list(csv.DictReader(stream))
     data = {
         key: np.array(
@@ -290,9 +290,11 @@ def main() -> int:
     if args.check:
         from scripts.bykova_replay_checks import check_report
 
-        check_report(json.loads(RESULT.read_text()), result)
+        check_report(json.loads(RESULT.read_text(encoding="utf-8")), result)
     else:
-        RESULT.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+        RESULT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        )
     if args.plot:
         plot(result)
     print(

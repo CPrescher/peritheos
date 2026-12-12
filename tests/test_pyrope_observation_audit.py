@@ -16,7 +16,7 @@ from scripts.audit_pyrope_angel_2022_observations import (
 
 
 def test_transcriptions_preserve_source_rows_tokens_and_missing_errors():
-    manifest = json.loads((DATA / "sources.json").read_text())
+    manifest = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
     for item, count in zip(manifest["sources"], (33, 40)):
         path = DATA / item["transcription"]
         assert (
@@ -46,7 +46,9 @@ def test_transcriptions_preserve_source_rows_tokens_and_missing_errors():
 
 def test_adiabatic_properties_match_official_console_and_pressure_derivatives():
     p, _ = source("pyrope")
-    receipt = json.loads((DATA / "eosfit-properties/checks.json").read_text())
+    receipt = json.loads(
+        (DATA / "eosfit-properties/checks.json").read_text(encoding="utf-8")
+    )
     for state in receipt["states"]:
         result = properties(
             p, state["pressure_gpa"], state["temperature_k"], receipt["gas_constant"]
@@ -94,7 +96,9 @@ def test_partial_scope_and_selections_stay_explicit():
 
 
 def test_recovered_hartwig_values_are_not_silently_repaired():
-    meta = json.loads((DATA / "hartwig-galkin-2021-source.json").read_text())
+    meta = json.loads(
+        (DATA / "hartwig-galkin-2021-source.json").read_text(encoding="utf-8")
+    )
     assert (
         hashlib.sha256((DATA / meta["transcription"]).read_bytes()).hexdigest()
         == meta["transcription_sha256"]

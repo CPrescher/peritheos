@@ -49,7 +49,7 @@ def test_protocol_pressure_scales_and_missing_errors_remain_distinct():
 
 
 def test_protocol_matrix_keeps_matched_controls_and_distinct_residual_units():
-    report = json.loads(OUTPUT.read_text())
+    report = json.loads(OUTPUT.read_text(encoding="utf-8"))
     assert len(report["groups"]) == 12
     assert "hypothetical" in report["qualification"]
     for group in report["groups"].values():

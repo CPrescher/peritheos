@@ -55,7 +55,7 @@ def test_nine_parameter_sensitivity_does_not_assert_unique_recovery():
 
 
 def test_report_preserves_all_multistarts_and_separates_original_fit():
-    report = json.loads(OUTPUT.read_text())
+    report = json.loads(OUTPUT.read_text(encoding="utf-8"))
     assert report["source_objective_reproduced"] is False
     assert report["fixed_v00_cm3_mol"] == 22.555
     assert report["parameter_uncertainties"] is None

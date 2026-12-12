@@ -79,8 +79,8 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(
-        json.dumps(replay(args.source), indent=2) + "\n", encoding="utf-8"
+    args.output.write_bytes(
+        (json.dumps(replay(args.source), indent=2) + "\n").encode("utf-8")
     )
 
 

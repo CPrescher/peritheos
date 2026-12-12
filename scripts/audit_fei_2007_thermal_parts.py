@@ -123,7 +123,7 @@ def fit(
 
 
 def read_csv(name):
-    with (DATA / name).open() as stream:
+    with (DATA / name).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -298,9 +298,10 @@ def reproduce():
 
 if __name__ == "__main__":
     result = reproduce()
-    OUTPUT.write_text(
-        json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        encoding="utf-8",
+    OUTPUT.write_bytes(
+        (json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n").encode(
+            "utf-8"
+        )
     )
     for name, data in result["materials"].items():
         diagnostic = data["q_only_diagnostic"]

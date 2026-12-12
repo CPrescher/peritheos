@@ -72,8 +72,8 @@ def test_freshness_check_retains_document_precision_within_numerical_tolerance(
     assert campaign.render_markdown(current) != document
     numerical = tmp_path / "ledger.json"
     markdown = tmp_path / "ledger.md"
-    numerical.write_text(json.dumps(saved), encoding="utf-8")
-    markdown.write_text(document, encoding="utf-8")
+    numerical.write_bytes(json.dumps(saved).encode("utf-8"))
+    markdown.write_bytes(document.encode("utf-8"))
     monkeypatch.setattr(campaign, "validate_all", lambda: current)
     monkeypatch.setattr(
         "sys.argv",

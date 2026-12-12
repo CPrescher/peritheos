@@ -103,8 +103,8 @@ def recover(pdf, output=DATA):
             "transcription": filename,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
-    (output / "figure4-recovery.json").write_text(
-        json.dumps(receipt, indent=2, allow_nan=False) + "\n"
+    (output / "figure4-recovery.json").write_bytes(
+        (json.dumps(receipt, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return receipt
 

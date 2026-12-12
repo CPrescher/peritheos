@@ -86,7 +86,7 @@ def test_csv_provenance_hashes_and_missing_errors_are_explicit():
             hashlib.sha256(path.read_bytes()).hexdigest()
             == dataset["resource"]["sha256"]
         )
-        with path.open() as handle:
+        with path.open(encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
         assert len(rows) == (12 if "figure3" in path.name else 24)
         assert all(
@@ -143,7 +143,7 @@ def test_refit_ledger_adapter_does_not_pool_duplicate_cold_markers():
 def test_stored_thermal_refit_replays_the_two_stages_from_primary_markers():
     raw = document()
     refit = next(r for r in raw["eos_records"] if r["identifier"] == REFIT_ID)
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     coefficients, cold = fit(*subset(source, 3, 300), free=(1, 2))
     coefficients, hot = fit(*subset(source, 4, 1000), free=(4,), base=coefficients)
     assert refit["eos"]["parameters"]["K0"] == pytest.approx(coefficients[1], rel=1e-6)
@@ -244,7 +244,7 @@ def test_refit_ledger_row_takes_the_errors_the_record_stores():
     record = next(r for r in document()["eos_records"] if r["identifier"] == REFIT_ID)
     saved = next(
         row
-        for row in json.loads(DEFAULT_JSON.read_text())["records"]
+        for row in json.loads(DEFAULT_JSON.read_text(encoding="utf-8"))["records"]
         if row["record_identifier"] == REFIT_ID
     )
     # The bundled record's row is the saved row, whatever errors it stores;

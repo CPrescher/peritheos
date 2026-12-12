@@ -249,6 +249,9 @@ jobs:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full)
     name: ${{ matrix.os }} / Python 3.13
     runs-on: ${{ matrix.os }}
+    # Serial, the Windows suite took three and a half hours; a broken run must
+    # not hold a runner for the six-hour default.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -273,7 +276,7 @@ jobs:
           key: python-3.13
 
       - name: Run tests
-        run: uv run --frozen pytest tests -q -W error --durations=30
+        run: uv run --frozen pytest tests -q -W error --durations=30 -n auto --dist worksteal
 
   wheel-smoke:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full)

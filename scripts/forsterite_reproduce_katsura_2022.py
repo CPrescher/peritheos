@@ -147,7 +147,7 @@ def rerun_reconstructed_input() -> dict:
         return model.pressure(v0 * ratio[mask], temperature[mask])
 
     report = {
-        "input": str(FIT_INPUT.relative_to(ROOT)),
+        "input": FIT_INPUT.relative_to(ROOT).as_posix(),
         "input_sha256": hashlib.sha256(FIT_INPUT.read_bytes()).hexdigest(),
         "objective": "Unweighted squared pressure residuals, as in author ChisqPressure; errors are not weights in that optimizer.",
         "fixed": {
@@ -581,19 +581,21 @@ def update_global_ledgers(report: dict) -> None:
         }
     if LEDGER_PARITY_POLICY not in refits["policy"]["parity"]:
         refits["policy"]["parity"] += " " + LEDGER_PARITY_POLICY
-    audit_path.write_text(
-        json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    audit_path.write_bytes(
+        (
+            json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
-    refit_path.write_text(
-        json.dumps(refits, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        encoding="utf-8",
+    refit_path.write_bytes(
+        (json.dumps(refits, indent=2, sort_keys=True, allow_nan=False) + "\n").encode(
+            "utf-8"
+        )
     )
-    (ROOT / "docs/primary-eos-refits.md").write_text(
-        render_markdown(refits), encoding="utf-8"
+    (ROOT / "docs/primary-eos-refits.md").write_bytes(
+        render_markdown(refits).encode("utf-8")
     )
-    (ROOT / "docs/paper-investigation-ledger.md").write_text(
-        render_papers(), encoding="utf-8"
+    (ROOT / "docs/paper-investigation-ledger.md").write_bytes(
+        render_papers().encode("utf-8")
     )
 
 
@@ -610,7 +612,7 @@ def main() -> None:
     serialized = json.dumps(result, indent=2) + "\n"
     if args.write_report:
         path = ROOT / "docs/data/forsterite-katsura-2022-reproduction.json"
-        path.write_text(serialized, encoding="utf-8")
+        path.write_bytes(serialized.encode("utf-8"))
     if args.update_ledgers:
         update_global_ledgers(result)
     print(serialized, end="")

@@ -1,6 +1,7 @@
 """Display-ready overviews, their text rendering and the show/list commands."""
 
 import json
+import sys
 from importlib import resources
 from pathlib import Path
 
@@ -692,3 +693,64 @@ def test_the_printed_sigma_factor_is_the_propagation_factor(confidence):
     if factor is None:
         factor = float(text.split("(")[1].split()[0])
     assert factor == pytest.approx(ndtri(0.5 * (1 + confidence)), rel=3e-3)
+
+
+def _ansi_stream(errors="strict"):
+    """A redirected stream as on Windows: cp1252 text over bytes."""
+    import io
+
+    raw = io.BytesIO()
+    return raw, io.TextIOWrapper(raw, encoding="cp1252", errors=errors)
+
+
+def test_the_command_writes_redirected_output_as_utf8(monkeypatch):
+    from peritheos import __main__ as command
+
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    raw, stdout = _ansi_stream()
+    _, stderr = _ansi_stream("backslashreplace")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    monkeypatch.setattr(sys, "stderr", stderr)
+    monkeypatch.setattr(sys, "argv", ["peritheos", "list"])
+    assert command._command() == 0
+    stdout.flush()
+    # The catalog list holds characters cp1252 cannot encode.
+    text = raw.getvalue().decode("utf-8")
+    assert "□" in text and len(text.splitlines()) > 200
+    assert (stdout.encoding, stdout.errors) == ("utf-8", "strict")
+    assert (stderr.encoding, stderr.errors) == ("utf-8", "backslashreplace")
+
+
+def test_a_program_calling_main_keeps_its_streams(monkeypatch):
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    _, stdout = _ansi_stream()
+    _, stderr = _ansi_stream("backslashreplace")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    monkeypatch.setattr(sys, "stderr", stderr)
+    assert main(["show", "mgo", "mgo_speziale_2001_bm3_2", "--json"]) == 0
+    assert (stdout.encoding, stdout.errors) == ("cp1252", "strict")
+    assert (stderr.encoding, stderr.errors) == ("cp1252", "backslashreplace")
+
+
+def test_the_command_leaves_unusual_and_chosen_streams_alone(monkeypatch):
+    from peritheos import __main__ as command
+
+    class Odd:
+        def __init__(self, encoding):
+            self.encoding = encoding
+
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    _, closed = _ansi_stream()
+    closed.close()
+    _, detached = _ansi_stream()
+    detached.detach()
+    for stream in (Odd(None), Odd(1252), Odd("no-such-codec"), closed, detached):
+        monkeypatch.setattr(sys, "stdout", stream)
+        monkeypatch.setattr(sys, "stderr", stream)
+        command._utf8_output()
+    # An encoding the user named is kept.
+    _, chosen = _ansi_stream()
+    monkeypatch.setattr(sys, "stdout", chosen)
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    command._utf8_output()
+    assert chosen.encoding == "cp1252"

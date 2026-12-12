@@ -23,14 +23,14 @@ EXPECTED = {
 
 
 def write_csv(name, rows):
-    with (OUT / name).open("w", newline="") as stream:
+    with (OUT / name).open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
 
 def write_json(name, data):
-    (OUT / name).write_text(json.dumps(data, indent=2) + "\n")
+    (OUT / name).write_bytes((json.dumps(data, indent=2) + "\n").encode("utf-8"))
 
 
 def main():

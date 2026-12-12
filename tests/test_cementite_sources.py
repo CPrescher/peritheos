@@ -53,16 +53,20 @@ def test_scott_broad_uncertainty_overlap_cannot_establish_coefficient_parity(
     assert record["parameters"]["K0"]["value"] == 175.4
     assert record["parameters"]["K0_prime"]["value"] == 5.1
     assert record["evidence"]["reproduction"]["assessment"]["status"] == "similar"
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     row = next(r for r in ledger["records"] if r["record_identifier"] == SCOTT_ID)
     assert row["status"] == "similar"
     assert_parameter_replay_close(row["parameters"], outcome["parameters"])
 
 
 def test_litasov_all_rows_errors_and_original_tokens_are_preserved():
-    with (DATA / "cementite-litasov-2013-table1.csv").open() as stream:
+    with (DATA / "cementite-litasov-2013-table1.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
-    raw = json.loads((DATA / "cementite-litasov-2013-table1-tokens.json").read_text())
+    raw = json.loads(
+        (DATA / "cementite-litasov-2013-table1-tokens.json").read_text(encoding="utf-8")
+    )
     assert len(rows) == len(raw) == 81
     assert Counter(int(r["run"]) for r in rows) == {
         1: 29,
@@ -104,7 +108,9 @@ def test_takahashi_all_rows_and_excel_error_precision_survive_loading():
     assert dataset["sio2_volume_a3"][-1] == 57.30
     assert dataset["sio2_volume_a3_error"][-1] == 0.37
     raw = json.loads(
-        (DATA / "cementite-takahashi-2019-table-s1-cells.json").read_text()
+        (DATA / "cementite-takahashi-2019-table-s1-cells.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert raw["rows"][1]["cells"]["P5"] == {"value": 121.3, "number_format": "0.00"}
     assert raw["rows"][1]["cells"]["Q5"]["value"] == "(8)"
@@ -177,7 +183,7 @@ def test_takahashi_source_density_checks_do_not_promote_conditional_refits(audit
 
 
 def test_source_checksums_and_prescher_missing_volumes_are_explicit():
-    manifest = json.loads((RESEARCH / "sources.json").read_text())
+    manifest = json.loads((RESEARCH / "sources.json").read_text(encoding="utf-8"))
     for filename, checksum in manifest["datasets"].items():
         assert hashlib.sha256((DATA / filename).read_bytes()).hexdigest() == checksum
     prescher = manifest["sources"][1]

@@ -952,7 +952,11 @@ def split_catalog() -> None:
     AUDITS.mkdir(exist_ok=True)
     init = AUDITS / "__init__.py"
     if not init.exists():
-        init.write_text('"""Bundled EOSMAT v5 audit sidecars, one per material."""\n')
+        init.write_bytes(
+            ('"""Bundled EOSMAT v5 audit sidecars, one per material."""\n').encode(
+                "utf-8"
+            )
+        )
     for path, _, record_bytes, audit_bytes in prepared:
         path.write_bytes(record_bytes)
         (AUDITS / f"{path.stem}.audit.json").write_bytes(audit_bytes)
@@ -960,7 +964,9 @@ def split_catalog() -> None:
     if after_scientific != before_scientific:
         raise ValueError("The audit split changed the scientific snapshot")
     receipt["after_scientific_sha256"] = after_scientific
-    RECEIPT.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    RECEIPT.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     verify_catalog()
     print(f"Split {len(prepared)} materials; every pre-split file recovers exactly.")
 
@@ -1193,7 +1199,7 @@ def bind_record_text_revision(
     files = _disk_files([m for m in named if m in receipt["materials"]], root)
     result = record_text_receipt(receipt, revised, files, material_text)
     if result is not None:
-        receipt_path.write_text(receipt_text(result), encoding="utf-8")
+        receipt_path.write_bytes(receipt_text(result).encode("utf-8"))
 
 
 CHECK_TEXT_REVISION = (
@@ -1254,7 +1260,7 @@ def bind_check_text_revision(revised: dict[str, list], root: Path = ROOT) -> Non
     files = _disk_files([m for m in revised if m in receipt["materials"]], root)
     result = check_text_receipt(receipt, revised, files)
     if result is not None:
-        receipt_path.write_text(receipt_text(result), encoding="utf-8")
+        receipt_path.write_bytes(receipt_text(result).encode("utf-8"))
 
 
 def _set_statement_corrections(binding: dict, indices: list[int]) -> None:
@@ -1448,7 +1454,9 @@ def split_added_materials(
     receipt["materials"] = dict(sorted(receipt["materials"].items()))
     if "superseded" in receipt:
         receipt["superseded"] = dict(sorted(receipt["superseded"].items()))
-    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    receipt_path.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     verify_catalog(root)
     return selected
 

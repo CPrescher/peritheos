@@ -35,7 +35,7 @@ def test_preserved_observations_and_literal_tokens():
         sha256(TOKENS)
         == "8171286e89547b6684b153a1f3f6a8f7f3f3a4624e2c12e66405ebb844643994"
     )
-    tokens = json.loads(TOKENS.read_text())
+    tokens = json.loads(TOKENS.read_text(encoding="utf-8"))
     assert len(tokens) == 81
     assert [r["row"] for r in tokens if r["tokens"][1] is None] == [29, 39, 47]
     assert tokens[-1]["tokens"] == [

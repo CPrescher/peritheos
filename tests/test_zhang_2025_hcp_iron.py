@@ -189,6 +189,7 @@ def test_zhang_records_are_executable_and_independent_refit_passes():
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     outcome = json.loads(completed.stdout)
     assert outcome["fits"]["1"]["observations"] == 1313

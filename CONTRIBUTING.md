@@ -45,6 +45,18 @@ command, as the routine CI job does. Tests must therefore not depend on running
 in one process or in a fixed order, and parameter lists must have a stable order
 (sort a `set` before passing it to `parametrize`).
 
+Python in `peritheos`, `scripts`, `tests` and `benchmarks` reads and writes the
+same bytes on every platform. Name `encoding="utf-8"` in every `read_text`,
+text `open` and `subprocess` text pipe, and write text as
+`path.write_bytes(text.encode("utf-8"))` (or `open(..., "w", encoding="utf-8",
+newline="\n")`; `newline=""` for `csv`): on Windows the default encoding is the
+ANSI code page and a text-mode write turns `\n` into `\r\n`. Write a
+repository path into a report, or compare it with one, as
+`path.relative_to(root).as_posix()`.
+`tests/test_audit_utf8_writes.py` checks this statically in the routine job.
+`.gitattributes` keeps project-written and generated text files at LF in every
+checkout; a new third-party file stored with CRLF needs its own `-text` rule.
+
 Profile test time with `uv run pytest --durations=30`. Unchanged numerical audit
 reports can use the `reproduce_once` fixture to compute once per test session;
 each request receives an isolated copy. Input-mutation, solver-patching, and

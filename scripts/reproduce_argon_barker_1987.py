@@ -27,7 +27,7 @@ def pixel_to_source(x, y):
 
 
 def load_rows(name):
-    with (DATA / name).open() as stream:
+    with (DATA / name).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -104,5 +104,5 @@ def audit():
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(audit(), indent=2) + "\n")
+    REPORT.write_bytes((json.dumps(audit(), indent=2) + "\n").encode("utf-8"))
     print(REPORT)

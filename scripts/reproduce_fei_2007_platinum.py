@@ -78,7 +78,7 @@ def source_pressure(volume, temperature, material="platinum", coefficients=None)
 
 
 def load_rows(identifier):
-    with (DATA / DATASETS[identifier]).open() as stream:
+    with (DATA / DATASETS[identifier]).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -242,7 +242,7 @@ def main():
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != payload:
             raise SystemExit("Fei (2007) Pt reproduction is stale")
     else:
-        OUTPUT.write_text(payload, encoding="utf-8")
+        OUTPUT.write_bytes(payload.encode("utf-8"))
     return 0
 
 

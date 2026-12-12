@@ -137,8 +137,8 @@ def extract_supplement(pdf: Path) -> None:
             ),
             "qualification": "Vector digitization retains graphical quantization. These are plotted curves, not original fit observations; neither curve is relabeled as measured 298 K data.",
         }
-        (DATA / f"{PREFIX}-extraction.json").write_text(
-            json.dumps(metadata, indent=2) + "\n"
+        (DATA / f"{PREFIX}-extraction.json").write_bytes(
+            (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
         )
 
 
@@ -373,10 +373,10 @@ def main():
     text = json.dumps(result, indent=2, allow_nan=False) + "\n"
     target = DATA / f"{PREFIX}-thermal-reduction.json"
     if args.check:
-        if target.read_text() != text:
+        if target.read_text(encoding="utf-8") != text:
             raise SystemExit("Cu reduction audit is stale")
     else:
-        target.write_text(text)
+        target.write_bytes(text.encode("utf-8"))
         _write_csv(
             DATA / f"{PREFIX}-reconstructed-298k.csv",
             [

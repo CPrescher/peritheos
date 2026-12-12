@@ -151,7 +151,7 @@ def main():
         )
     observations = []
     path = ROOT / "peritheos/data/datasets/argon-fcc-dewaele-2021-supplement.csv"
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if not row["pressure_gpa"]:
                 continue
@@ -192,7 +192,9 @@ def main():
         ],
     )
     output = ROOT / "docs/data/argon-maltby-2024-reproduction.json"
-    output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    output.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(json.dumps(report, indent=2))
 
 

@@ -47,7 +47,7 @@ def test_changed_pixel_readouts_are_rejected(tmp_path, monkeypatch):
     data = json.loads(fei_curve_readouts.READOUTS.read_bytes())
     data["neon_2007_figure5"]["points"][0]["x_pixel"] += 0.001
     path = tmp_path / "readouts.json"
-    path.write_text(json.dumps(data), encoding="utf-8")
+    path.write_bytes(json.dumps(data).encode("utf-8"))
     monkeypatch.setattr(fei_curve_readouts, "READOUTS", path)
     with pytest.raises(ValueError, match="differ from the preserved audit"):
         fei_curve_readouts.curve_readouts("neon_2007_figure5")

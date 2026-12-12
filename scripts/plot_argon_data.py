@@ -66,7 +66,7 @@ def load():
     tables = {}
     inventory = []
     for path in sorted(DATA.glob("argon*.csv")):
-        rows = list(csv.DictReader(path.open()))
+        rows = list(csv.DictReader(path.open(encoding="utf-8")))
         tables[path.name] = rows
         inventory.append(
             {
@@ -838,15 +838,15 @@ def main():
         + json.dumps([c for _, c, _ in graphs])
         + ";function show(i){document.getElementById('caption').textContent=captions[i];document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===i));Plotly.react('plot',figures[i].data,figures[i].layout,{responsive:true,displaylogo:false,toImageButtonOptions:{format:'svg',filename:'argon-data'}})}show(0);</script></main></body></html>"
     )
-    (out / "argon-data-atlas.html").write_text(page, encoding="utf-8")
+    (out / "argon-data-atlas.html").write_bytes(page.encode("utf-8"))
     fields = [k for k in records[0] if k != "original"]
-    with (out / "argon-normalized-pv.csv").open("w") as f:
+    with (out / "argon-normalized-pv.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows({k: r[k] for k in fields} for r in records)
     report = dict(
         git_revision=subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8"
         ).strip(),
         source_inventory=inventory,
         normalization="angstrom^3 per atom; fcc cell /4, hcp cell /2; Vm*1e24/NA",
@@ -864,15 +864,16 @@ def main():
         },
         note="Rows from earlier precursor/replotted Ross and adopted Grimsditch densities are non-independent, hidden initially. No source fitting or recalibration.",
     )
-    (out / "argon-data-inventory.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    (out / "argon-data-inventory.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
-    (out / "README.md").write_text(
-        "# Argon data atlas\n\nOffline interactive atlas: `argon-data-atlas.html`. Static figures are supplied as PNG, PDF and SVG.\n\n"
-        + f"{len(measured)} source compression rows and {len(neutron)} Xiao near-sublimation volume rows appear in the experimental overview. These counts include repeated measurements; they are not independent-sample counts.\n\n"
-        + f"All {len(tables)} CSV source tables are embedded in the HTML. The inventory lists source hashes and counts. Normalized P-V export also includes calculated, adopted and overlapping graphical data, with explicit role labels. Missing pressures remain blank. Volume is per atom. Original CSV tables are unchanged.\n\n"
-        + "Maltby has no newly recovered independent experimental table; its published Table 8 calculated checkpoint is available as an optional layer. Grimsditch acoustic shifts and elastic bounds have separate views. Phase observations and parameter summaries remain in the table archive.\n",
-        encoding="utf-8",
+    (out / "README.md").write_bytes(
+        (
+            "# Argon data atlas\n\nOffline interactive atlas: `argon-data-atlas.html`. Static figures are supplied as PNG, PDF and SVG.\n\n"
+            + f"{len(measured)} source compression rows and {len(neutron)} Xiao near-sublimation volume rows appear in the experimental overview. These counts include repeated measurements; they are not independent-sample counts.\n\n"
+            + f"All {len(tables)} CSV source tables are embedded in the HTML. The inventory lists source hashes and counts. Normalized P-V export also includes calculated, adopted and overlapping graphical data, with explicit role labels. Missing pressures remain blank. Volume is per atom. Original CSV tables are unchanged.\n\n"
+            + "Maltby has no newly recovered independent experimental table; its published Table 8 calculated checkpoint is available as an optional layer. Grimsditch acoustic shifts and elastic bounds have separate views. Phase observations and parameter summaries remain in the table archive.\n"
+        ).encode("utf-8")
     )
     print(json.dumps(report, indent=2))
 

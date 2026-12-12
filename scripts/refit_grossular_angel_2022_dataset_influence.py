@@ -33,7 +33,7 @@ PLAN = DATA / "dataset-influence-plan.json"
 
 
 def plan():
-    return json.loads(PLAN.read_text())
+    return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
 def group_of(row):
@@ -389,8 +389,8 @@ def run():
     write_csv("dataset-influence-profile-rows.csv", profile_rows)
     write_csv("dataset-influence-groups.csv", groups)
     write_csv("dataset-influence-conrad-native.csv", conrad_native_audit(by_id))
-    (DATA / "dataset-influence-refits.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+    (DATA / "dataset-influence-refits.json").write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return report
 

@@ -244,10 +244,10 @@ def main():
             ]
         },
     }
-    OUT.with_suffix(".json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    OUT.with_suffix(".json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
-    with OUT.with_suffix(".csv").open("w") as stream:
+    with OUT.with_suffix(".csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(
             [

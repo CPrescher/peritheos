@@ -200,7 +200,9 @@ def test_preservation_receipt_rejects_changes_to_new_or_old_scientific_values():
     )
 
     proof = json.loads(
-        (ROOT / "docs/data/garnet-angel-2022/integration-preservation.json").read_text()
+        (ROOT / "docs/data/garnet-angel-2022/integration-preservation.json").read_text(
+            encoding="utf-8"
+        )
     )
     snapshot = scientific_snapshot()
     assert_snapshot_lineage(snapshot, proof["before_scientific_sha256"])
@@ -234,7 +236,9 @@ def test_additive_source_binding_recovers_the_frozen_pyrope_document():
     from scripts.uncertainty_volume_basis_review import prior_material_document
 
     proof = json.loads(
-        (ROOT / "docs/data/garnet-angel-2022/integration-preservation.json").read_text()
+        (ROOT / "docs/data/garnet-angel-2022/integration-preservation.json").read_text(
+            encoding="utf-8"
+        )
     )
     path = "peritheos/data/materials/pyrope.eosmat"
     binding = proof["source_bindings"]["release_document"][path]
@@ -289,6 +293,6 @@ def test_later_garnet_v5_bindings_preserve_uncertainty_and_reject_tampering(
     changed["eos_records"][-1]["notes"] += " Unreviewed change."
     temporary = tmp_path / path.relative_to(ROOT)
     temporary.parent.mkdir(parents=True)
-    temporary.write_text(json.dumps(changed), encoding="utf-8")
+    temporary.write_bytes(json.dumps(changed).encode("utf-8"))
     with pytest.raises(ValueError, match="source changed"):
         prior_material_bytes(material, root=tmp_path)

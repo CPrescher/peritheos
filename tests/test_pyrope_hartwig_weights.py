@@ -15,7 +15,7 @@ from scripts.refit_pyrope_angel_2022_subset import arrays, effective_sigma
 def test_weight_multiplier_changes_only_copied_hartwig_variance():
     rows = expanded_rows(True)
     original = json.dumps(rows, sort_keys=True)
-    report = json.loads((DATA / "expanded-refits.json").read_text())
+    report = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     c = np.array([report["published_parameters"][k] for k in EXPANDED_NAMES])
     changed = weighted_rows(rows, 9)
     assert json.dumps(rows, sort_keys=True) == original
@@ -43,7 +43,9 @@ def test_invalid_multiplier_is_rejected(value):
 
 
 def test_sensitivity_manifest_and_two_start_convergence():
-    report = json.loads((DATA / "hartwig-weight-sensitivity.json").read_text())
+    report = json.loads(
+        (DATA / "hartwig-weight-sensitivity.json").read_text(encoding="utf-8")
+    )
     assert report["author_workflow_reproduced"] is False
     for name, digest in report["input_sha256"].items():
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest
@@ -52,8 +54,8 @@ def test_sensitivity_manifest_and_two_start_convergence():
         ("expanded-refits.json", "baseline_fit_sha256"),
     ]:
         assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == report[key]
-    plan = json.loads((DATA / "hartwig-weight-plan.json").read_text())
-    baseline = json.loads((DATA / "expanded-refits.json").read_text())
+    plan = json.loads((DATA / "hartwig-weight-plan.json").read_text(encoding="utf-8"))
+    baseline = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     for count in ("182", "191"):
         cases = report["cases"][count]
         assert [r["weight_multiplier"] for r in cases] == plan["weight_multipliers"]
@@ -75,9 +77,11 @@ def test_sensitivity_manifest_and_two_start_convergence():
 
 @pytest.mark.parametrize("weight", [500, 1000])
 def test_independent_weighted_fit_and_fresh_official_receipt(weight):
-    report = json.loads((DATA / "hartwig-weight-sensitivity.json").read_text())
+    report = json.loads(
+        (DATA / "hartwig-weight-sensitivity.json").read_text(encoding="utf-8")
+    )
     case = next(r for r in report["cases"]["191"] if r["weight_multiplier"] == weight)
-    baseline = json.loads((DATA / "expanded-refits.json").read_text())
+    baseline = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     fit = fit_rows(
         weighted_rows(expanded_rows(True), weight),
         [baseline["published_parameters"][key] for key in EXPANDED_NAMES],
@@ -90,7 +94,9 @@ def test_independent_weighted_fit_and_fresh_official_receipt(weight):
         rtol=1e-6,
     )
     native = json.loads(
-        (DATA / "hartwig-weight-eosfit" / str(weight) / "checks.json").read_text()
+        (DATA / "hartwig-weight-eosfit" / str(weight) / "checks.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert native["Hartwig_inverse_variance_multiplier"] == weight
     assert native["numerical_convergence_reported"]
@@ -101,7 +107,9 @@ def test_independent_weighted_fit_and_fresh_official_receipt(weight):
 
 def test_same_coefficient_equations_match_official_calculator_across_states():
     report = json.loads(
-        (DATA / "hartwig-weight-eosfit/equation-checks/checks.json").read_text()
+        (DATA / "hartwig-weight-eosfit/equation-checks/checks.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert report["n_coefficient_sets"] == 3
     assert report["n_states_per_coefficient_set"] == 9

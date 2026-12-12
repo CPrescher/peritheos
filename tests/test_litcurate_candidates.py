@@ -65,7 +65,7 @@ def test_published_litcurate_candidate_ledger_is_internally_consistent():
 
 def test_review_classification_keeps_discovery_separate_from_execution(tmp_path):
     source = tmp_path / "candidates.csv"
-    source.write_text("source fixture\n", encoding="utf-8")
+    source.write_bytes(("source fixture\n").encode("utf-8"))
     rows = [
         {
             "doi": "https://doi.org/10.1000/new",
@@ -115,7 +115,7 @@ def test_review_classification_keeps_discovery_separate_from_execution(tmp_path)
 
 def test_native_litcurate_json_export_is_flattened_and_origin_is_normalized(tmp_path):
     source = tmp_path / "database.json"
-    source.write_text(
+    source.write_bytes(
         json.dumps(
             {
                 "papers": [
@@ -175,8 +175,7 @@ def test_native_litcurate_json_export_is_flattened_and_origin_is_normalized(tmp_
                     }
                 ]
             }
-        ),
-        encoding="utf-8",
+        ).encode("utf-8")
     )
 
     rows = litcurate_candidates.load_json(source)

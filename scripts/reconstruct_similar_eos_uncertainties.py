@@ -41,7 +41,7 @@ PARAMETER_AGREEMENT_QUALIFICATIONS = {
 
 
 def table(filename):
-    with (DATA / filename).open(newline="") as stream:
+    with (DATA / filename).open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -486,14 +486,16 @@ def source_bindings(inputs):
             resource = dataset.get("resource", {})
             if "path" in resource:
                 path = ROOT / "peritheos/data" / resource["path"]
-                resources[str(path.relative_to(ROOT))] = hashlib.sha256(
+                resources[path.relative_to(ROOT).as_posix()] = hashlib.sha256(
                     path.read_bytes()
                 ).hexdigest()
-    resources[str(INPUT.relative_to(ROOT))] = hashlib.sha256(
+    resources[INPUT.relative_to(ROOT).as_posix()] = hashlib.sha256(
         INPUT.read_bytes()
     ).hexdigest()
     ma = ROOT / "docs/data/ma-2024-kcl-reproduction.json"
-    resources[str(ma.relative_to(ROOT))] = hashlib.sha256(ma.read_bytes()).hexdigest()
+    resources[ma.relative_to(ROOT).as_posix()] = hashlib.sha256(
+        ma.read_bytes()
+    ).hexdigest()
     resources["peritheos/data/pressure-calibrations.json"] = hashlib.sha256(
         (ROOT / "peritheos/data/pressure-calibrations.json").read_bytes()
     ).hexdigest()

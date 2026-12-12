@@ -27,12 +27,12 @@ from scripts.ono_mibe_2010_fe3c import (
 
 
 def plot(output_dir: Path):
-    result = json.loads((ROOT / NUMERICAL).read_text())
+    result = json.loads((ROOT / NUMERICAL).read_text(encoding="utf-8"))
     diagnostic = result["independent_diagnostic_refit"]
     refit = diagnostic["parameters_K0_K0_prime"]
     source = next(
         r
-        for r in json.loads(CARD.read_text())["eos_records"]
+        for r in json.loads(CARD.read_text(encoding="utf-8"))["eos_records"]
         if r["identifier"] == IDENTIFIER
     )
     assert {k: v["value"] for k, v in source["parameters"].items()} == {

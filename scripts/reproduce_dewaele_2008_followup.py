@@ -108,7 +108,7 @@ def continuation(p, shape, adjustment):
 def input_scale_check():
     """Test both printed coordinate-rounding intervals, excluding He gauges."""
     path = ROOT / "peritheos/data/datasets/dewaele-2008-table2-complete.csv"
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         rows = [
             r
             for r in csv.DictReader(stream)
@@ -235,7 +235,7 @@ def crosscalibration(source):
 
 
 def reproduce():
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     return {
         "format": "peritheos.dewaele-2008-followup",
         "source_pdf_sha256": source["source_pdf_sha256"],
@@ -250,7 +250,7 @@ def plot(report):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    source = json.loads(SOURCE.read_text())
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), constrained_layout=True)
     ax = axes[0]
     for name, c in source["figure4_fe_lda"]["curves"].items():
@@ -322,6 +322,8 @@ def plot(report):
 
 if __name__ == "__main__":
     result = reproduce()
-    REPORT.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(REPORT)
     print(plot(result))

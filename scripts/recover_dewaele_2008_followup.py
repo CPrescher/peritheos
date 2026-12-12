@@ -109,5 +109,7 @@ def recover(path):
 
 
 if __name__ == "__main__":
-    SOURCE.write_text(json.dumps(recover(Path(sys.argv[1])), indent=2) + "\n")
+    SOURCE.write_bytes(
+        (json.dumps(recover(Path(sys.argv[1])), indent=2) + "\n").encode("utf-8")
+    )
     print(SOURCE)

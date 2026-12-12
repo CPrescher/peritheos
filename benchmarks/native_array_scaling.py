@@ -105,7 +105,7 @@ def main() -> None:
     }
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if arguments.output is not None:
-        arguments.output.write_text(f"{rendered}\n", encoding="utf-8")
+        arguments.output.write_bytes((f"{rendered}\n").encode("utf-8"))
     print(rendered)
 
 

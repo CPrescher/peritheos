@@ -12,7 +12,7 @@ from scripts.audit_grossular_angel_2022_observations import DATA
 
 
 def plot(preview=None):
-    audit = json.loads((DATA / "observation-audit.json").read_text())
+    audit = json.loads((DATA / "observation-audit.json").read_text(encoding="utf-8"))
     colors = ["#337bb6", "#df8738", "#49a488", "#aa75bd"]
     for dark in (False, True):
         with plt.style.context("dark_background" if dark else "default"):

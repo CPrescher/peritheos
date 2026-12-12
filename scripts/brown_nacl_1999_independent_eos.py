@@ -133,7 +133,7 @@ def build():
         ]
     ]
     sources = {
-        str(p.relative_to(base.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+        p.relative_to(base.ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in files
     }
     record = dict(
@@ -221,9 +221,11 @@ def build():
             fit_statistics=m.stats(),
             pressure_at_v03709_t300_gpa=float(m.pressure(0.3709, 300)),
         )
-    DEST.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+    DEST.write_bytes(
+        (json.dumps(record, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     saved = load_eos(DEST)
-    with DEST.with_suffix(".pvt.csv").open("w", newline="") as f:
+    with DEST.with_suffix(".pvt.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["P_GPa", "T_K", "v_cm3_g", "KT_GPa", "KS_GPa", "Cp_J_g_K"])
         for T in [300.0, 500.0, 700.0, 1000.0]:

@@ -84,7 +84,9 @@ def reproduce():
                 relative_difference=(calc - v) / v,
             )
         )
-    with (ROOT / "peritheos/data/datasets/argon-fcc-xiao-2025-table5.csv").open() as f:
+    with (ROOT / "peritheos/data/datasets/argon-fcc-xiao-2025-table5.csv").open(
+        encoding="utf-8"
+    ) as f:
         data = list(csv.DictReader(f))
     # Source says pressure is slightly above sublimation; zero is only the
     # stated negligible-pressure approximation, never a measured coordinate.
@@ -126,5 +128,7 @@ def reproduce():
 
 if __name__ == "__main__":
     output = ROOT / "docs/data/argon-xiao-2025-reproduction.json"
-    output.write_text(json.dumps(reproduce(), indent=2, allow_nan=False) + "\n")
+    output.write_bytes(
+        (json.dumps(reproduce(), indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(output)

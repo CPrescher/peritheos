@@ -226,7 +226,7 @@ def test_platinum_correction_is_explicit_and_phase_holdouts_remain_withheld():
         assert start["fitted"]["a"] == pytest.approx(fit["parameters"]["a"], abs=1e-6)
         assert start["fitted"]["b"] == pytest.approx(fit["parameters"]["b"], abs=1e-5)
     check_reconstruction(json.loads(PT_OUTPUT.read_text(encoding="utf-8")), report)
-    with PT_RESIDUALS.open() as stream:
+    with PT_RESIDUALS.open(encoding="utf-8") as stream:
         archived = list(csv.DictReader(stream))
     assert len(archived) == 168
     assert [r["source_phase_annotation"] for r in archived] == [

@@ -329,7 +329,7 @@ def main() -> None:
             raise SystemExit(f"stale audit artifact: {DEFAULT_OUTPUT}")
         return
     if args.write:
-        DEFAULT_OUTPUT.write_text(rendered, encoding="utf-8")
+        DEFAULT_OUTPUT.write_bytes(rendered.encode("utf-8"))
         return
     print(rendered, end="")
 

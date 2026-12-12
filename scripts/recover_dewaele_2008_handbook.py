@@ -70,11 +70,11 @@ CELLS = """15 .993 .992 .987
 
 
 def write_json(name, value):
-    (OUT / name).write_text(json.dumps(value, indent=2) + "\n")
+    (OUT / name).write_bytes((json.dumps(value, indent=2) + "\n").encode("utf-8"))
 
 
 def write_csv(name, rows):
-    with (OUT / name).open("w", newline="") as stream:
+    with (OUT / name).open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

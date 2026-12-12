@@ -382,7 +382,7 @@ def datasets():
 
 
 def integrate():
-    original = json.loads(CARD.read_text())
+    original = json.loads(CARD.read_text(encoding="utf-8"))
     document = copy.deepcopy(original)
     if any(r["identifier"] == RECORD_ID for r in document["eos_records"]):
         raise ValueError(
@@ -401,7 +401,7 @@ def integrate():
         for key, value in original.items()
         if key not in {"eos_records", "datasets"}
     )
-    CARD.write_text(rendered, encoding="utf-8")
+    CARD.write_bytes(rendered.encode("utf-8"))
     print(
         "Appended one original-scale static Sata record; existing records, default and structure preserved"
     )

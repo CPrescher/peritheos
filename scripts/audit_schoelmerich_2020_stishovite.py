@@ -153,7 +153,7 @@ def main() -> None:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"{OUTPUT} is stale; rerun without --check")
         return
-    OUTPUT.write_text(rendered, encoding="utf-8")
+    OUTPUT.write_bytes(rendered.encode("utf-8"))
 
 
 if __name__ == "__main__":

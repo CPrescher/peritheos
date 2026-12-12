@@ -331,7 +331,7 @@ def reproduce():
         "audit_date": "2026-10-15",
         "source_doi": "10.1063/5.0248905",
         "parameter_order": ["K0_gpa", "K0_prime", "gamma0", "q"],
-        "author_inputs": str(INPUTS.relative_to(DATA.parent)),
+        "author_inputs": INPUTS.relative_to(DATA.parent).as_posix(),
         "original_eosfit_files_recovered": False,
         "author_contact": "none",
         "calibration": calibration_replay(),
@@ -363,7 +363,7 @@ def main():
     args = parser.parse_args()
     serialized = json.dumps(reproduce(), indent=2) + "\n"
     if args.output:
-        args.output.write_text(serialized, encoding="utf-8")
+        args.output.write_bytes(serialized.encode("utf-8"))
     else:
         print(serialized)
 

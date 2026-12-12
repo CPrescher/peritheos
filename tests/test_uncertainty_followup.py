@@ -58,8 +58,8 @@ def test_covariance_agrees_with_closed_weighted_linear_regression_and_units():
 
 
 def test_all_cases_have_errors_but_holds_and_source_values_survive():
-    inputs = json.loads(INPUT.read_text())
-    result = json.loads(OUTPUT.read_text())
+    inputs = json.loads(INPUT.read_text(encoding="utf-8"))
+    result = json.loads(OUTPUT.read_text(encoding="utf-8"))
     assert len(inputs["records"]) == len(result["records"]) == 63
     assert Counter(r["status"] for r in result["records"]) == {
         "parity": 63,
@@ -276,9 +276,9 @@ def test_komabayashi_propagation_matches_independent_small_noise_refits():
 
 
 def test_ma_existing_covariance_converts_both_axes():
-    source = json.loads((ROOT / "docs/data/ma-2024-kcl-reproduction.json").read_text())[
-        "fits"
-    ]["reported_errors"]
+    source = json.loads(
+        (ROOT / "docs/data/ma-2024-kcl-reproduction.json").read_text(encoding="utf-8")
+    )["fits"]["reported_errors"]
     case = saved_followup()["kcl_b2_ma_2024_bm3_mgd"]
     d = np.diag([1 / 0.602214076, 1, 1])
     expected = d @ source["diagnostic_covariance"] @ d
@@ -291,7 +291,9 @@ def test_ma_existing_covariance_converts_both_axes():
 def test_every_assessment_preserves_native_source_and_compatibility_exports():
     verify_preserved_sources()
     cases = saved_followup()
-    ledger = json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())
+    ledger = json.loads(
+        (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+    )
     ledger_rows = {r["record_identifier"]: r for r in ledger["records"]}
     for material in {r["material_identifier"] for r in cases.values()}:
         native = load_eosmat(ROOT / "peritheos/data/materials" / (material + ".eosmat"))
@@ -323,7 +325,7 @@ def test_every_assessment_preserves_native_source_and_compatibility_exports():
 
 
 def test_complete_numerical_reconstruction_is_repeatable():
-    inputs = json.loads(INPUT.read_text())["records"]
+    inputs = json.loads(INPUT.read_text(encoding="utf-8"))["records"]
     replay = [reconstruct(row) for row in inputs]
     stored = saved_followup()
     for case in replay:

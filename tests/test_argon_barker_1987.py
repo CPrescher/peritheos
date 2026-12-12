@@ -43,7 +43,7 @@ def test_liquid_table_and_pressure_diagnostic():
     assert result["status"] == "not_reproduced"
     assert not result["independent_model_reproduction"]
     assert not result["fit_performed"]
-    assert result == json.loads(REPORT.read_text())
+    assert result == json.loads(REPORT.read_text(encoding="utf-8"))
 
 
 def test_figure_preserves_theory_and_experiment_separately():
@@ -65,7 +65,9 @@ def test_figure_preserves_theory_and_experiment_separately():
 
 def test_study_assets_and_reproduction_status():
     study = json.loads(
-        (ROOT / "peritheos/data/studies/argon-barker-1987.json").read_text()
+        (ROOT / "peritheos/data/studies/argon-barker-1987.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert study["reproduction"]["status"] == "not_reproduced"
     assert study["reproduction"]["eos_record_identifiers"] == []

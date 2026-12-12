@@ -308,11 +308,21 @@ def emit_rows() -> list[dict[str, Any]]:
 def bundled_rows(tree: Path) -> dict:
     """Rows of ``tree``'s bundled catalog, read by ``tree``'s own library."""
     result = subprocess.run(
-        [sys.executable, "-I", str(Path(__file__).resolve()), "--emit", str(tree)],
+        [
+            sys.executable,
+            "-I",
+            # UTF-8 standard streams whatever the locale.
+            "-X",
+            "utf8",
+            str(Path(__file__).resolve()),
+            "--emit",
+            str(tree),
+        ],
         cwd=tree,
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
     if result.returncode != 0:
         raise SystemExit(f"reading {tree} failed:\n{result.stderr[-4000:]}")

@@ -222,7 +222,7 @@ def test_explicit_reconstruction_assessment_is_scoped_and_never_inferred():
 
 def test_installed_commands_work_outside_checkout_without_repository_scripts(tmp_path):
     path = tmp_path / "source.eosmat"
-    path.write_text(json.dumps(sample()))
+    path.write_bytes(json.dumps(sample()).encode("utf-8"))
     assert main(["validate", str(path)]) == 0
     assert main(["format", "--check", str(path)]) == 1
     assert main(["format", str(path)]) == 0
@@ -237,11 +237,12 @@ def test_installed_commands_work_outside_checkout_without_repository_scripts(tmp
         cwd=tmp_path,
         text=True,
         capture_output=True,
+        encoding="utf-8",
     )
     assert result.returncode == 0, result.stderr
     original = path.read_bytes()
     bad = tmp_path / "bad.eosmat"
-    bad.write_text("{}")
+    bad.write_bytes(("{}").encode("utf-8"))
     with pytest.raises(SystemExit):
         main(["format", str(path), str(bad)])
     assert path.read_bytes() == original

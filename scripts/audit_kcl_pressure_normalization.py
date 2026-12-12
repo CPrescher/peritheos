@@ -117,7 +117,7 @@ def main() -> None:
         if OUTPUT.read_text(encoding="utf-8") != expected:
             raise SystemExit(f"stale audit: {OUTPUT}")
     else:
-        OUTPUT.write_text(expected, encoding="utf-8")
+        OUTPUT.write_bytes(expected.encode("utf-8"))
 
 
 if __name__ == "__main__":

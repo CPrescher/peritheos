@@ -211,7 +211,7 @@ def render(report, check=False):
         if PAGE.read_text(encoding="utf-8") != content:
             raise ValueError("Stale Sakai network page")
     else:
-        PAGE.write_text(content, encoding="utf-8")
+        PAGE.write_bytes(content.encode("utf-8"))
 
 
 if __name__ == "__main__":

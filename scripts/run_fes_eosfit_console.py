@@ -267,12 +267,13 @@ def run(executable, output, *, q_compromise=False):
             name = dataset + ("-errors" if weighted else "-unit")
             folder = output / name
             folder.mkdir()
-            (folder / "input.dat").write_text(
-                "\n".join(data_lines(dataset)) + "\n", encoding="utf-8"
+            (folder / "input.dat").write_bytes(
+                ("\n".join(data_lines(dataset)) + "\n").encode("utf-8")
             )
-            (folder / "run.mcr").write_text(
-                macro(dataset, weighted, folder, q_compromise=q_compromise),
-                encoding="utf-8",
+            (folder / "run.mcr").write_bytes(
+                macro(dataset, weighted, folder, q_compromise=q_compromise).encode(
+                    "utf-8"
+                )
             )
             result = subprocess.run(
                 [str(executable)],
@@ -284,9 +285,10 @@ def run(executable, output, *, q_compromise=False):
                 capture_output=True,
                 cwd=folder,
                 timeout=120,
+                encoding="utf-8",
             )
-            (folder / "stdout.txt").write_text(result.stdout, encoding="utf-8")
-            (folder / "stderr.txt").write_text(result.stderr, encoding="utf-8")
+            (folder / "stdout.txt").write_bytes(result.stdout.encode("utf-8"))
+            (folder / "stderr.txt").write_bytes(result.stderr.encode("utf-8"))
             if result.returncode != 0 or not (folder / "fitted.eos").is_file():
                 raise RuntimeError(f"EosFit failed: {name}; inspect {folder}")
             version = re.search(r"Version:\s*([\d.]+)", result.stdout)
@@ -307,8 +309,8 @@ def run(executable, output, *, q_compromise=False):
             }
             report["cases"][name] = case
             print(name, case["refined_parameters_final_cycle"], flush=True)
-    (output / "manifest.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    (output / "manifest.json").write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )
     return report
 

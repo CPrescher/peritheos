@@ -65,8 +65,8 @@ def run_audit(
 
     with tempfile.TemporaryDirectory(prefix="peritheos-eosmat-audit-") as directory:
         temporary = Path(directory) / path.name
-        temporary.write_text(
-            json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        temporary.write_bytes(
+            (json.dumps(document, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
         )
         try:
             setattr(module, material_attribute, temporary)

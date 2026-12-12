@@ -27,7 +27,7 @@ def test_original_source_and_formulation_controls(report):
     )
     assert cases["source_unconstrained_BM3"]["max_abs_gpa"] > 12
     assert report["thermal_controls_at_300K_max_difference_gpa"] < 1e-10
-    archived = json.loads(REPORT.read_text())
+    archived = json.loads(REPORT.read_text(encoding="utf-8"))
     for name, case in cases.items():
         assert case["predicted_gpa"] == pytest.approx(
             archived["cases"][name]["predicted_gpa"], abs=1e-10
@@ -83,7 +83,7 @@ def test_recalculated_sample_coordinates_keep_source_pairs_and_pressure_bases(re
         1.225288935
     )
     assert derived["published_curve_on_recalculated_nine"]["max_abs_gpa"] > 2.47
-    with POINTS.open(newline="") as stream:
+    with POINTS.open(newline="", encoding="utf-8") as stream:
         archived = list(csv.DictReader(stream))
     assert len(archived) == 9
     assert [float(r["recalculated_pressure_gpa"]) for r in archived] == pytest.approx(

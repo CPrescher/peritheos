@@ -74,9 +74,9 @@ def test_original_parameters_adopted_anchor_and_strict_scope(
     assert a["status"] == "source_reconstruction"
     entry = next(
         row
-        for row in json.loads((ROOT / "docs/data/primary-eos-refits.json").read_text())[
-            "records"
-        ]
+        for row in json.loads(
+            (ROOT / "docs/data/primary-eos-refits.json").read_text(encoding="utf-8")
+        )["records"]
         if row["record_identifier"] == IDENTIFIER
     )
     assert a == assessment_for_record(r, entry)
@@ -139,7 +139,7 @@ def test_all_fourteen_literal_rows_and_error_tokens_are_retained():
 
 def test_source_curve_check_and_separate_conditional_refit(assert_audit_close):
     r = reproduce()
-    archived = json.loads((ROOT / NUMERICAL).read_text())
+    archived = json.loads((ROOT / NUMERICAL).read_text(encoding="utf-8"))
     assert_audit_close(
         r,
         archived,

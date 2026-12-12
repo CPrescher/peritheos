@@ -13,7 +13,7 @@ from scripts.reproduce_anderson_swenson_1975 import FACTOR, REPORT, reproduce, r
 
 def test_primary_source_diagnostics(assert_audit_close):
     result = reproduce()
-    assert_audit_close(result, json.loads(REPORT.read_text()))
+    assert_audit_close(result, json.loads(REPORT.read_text(encoding="utf-8")))
     assert (result["raw_table_cells"], result["usable_observations"]) == (394, 379)
     assert result["independent_refit_status"] == "not_reproduced"
     for check in result["isotherms"]:

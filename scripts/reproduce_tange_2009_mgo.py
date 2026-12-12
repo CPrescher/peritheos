@@ -612,7 +612,7 @@ def main() -> None:
         if not output.exists() or output.read_text(encoding="utf-8") != rendered:
             raise SystemExit(f"stale generated file: {output}")
         return
-    output.write_text(rendered, encoding="utf-8")
+    output.write_bytes(rendered.encode("utf-8"))
 
 
 if __name__ == "__main__":

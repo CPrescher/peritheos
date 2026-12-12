@@ -350,7 +350,7 @@ exclude = ["**/__pycache__/**", "**/*.pyc"]
         + project[end:]
     )
     project = re.sub(r"\[tool.uv.sources\].*?(?=\n\[|\Z)", "", project, flags=re.S)
-    (destination / "pyproject.toml").write_text(project, encoding="utf-8")
+    (destination / "pyproject.toml").write_bytes(project.encode("utf-8"))
     return destination
 
 
@@ -362,9 +362,10 @@ def stage_datasets(destination, root=ROOT):
     destination.mkdir(parents=True)
     package = destination / "peritheos_datasets"
     package.mkdir()
-    (package / "__init__.py").write_text(
-        f'"""Optional, source-scoped Peritheos observation resources."""\n__version__ = "{version(root)}"\n',
-        encoding="utf-8",
+    (package / "__init__.py").write_bytes(
+        f'"""Optional, source-scoped Peritheos observation resources."""\n__version__ = "{version(root)}"\n'.encode(
+            "utf-8"
+        )
     )
     policy = json.loads(
         (root / "packages/peritheos-datasets/datasets.json").read_text(encoding="utf-8")
@@ -529,7 +530,7 @@ def stage_datasets(destination, root=ROOT):
     shutil.copy2(
         root / "packages/peritheos-datasets/README.md", destination / "README.md"
     )
-    (destination / "pyproject.toml").write_text(
+    (destination / "pyproject.toml").write_bytes(
         f'''[build-system]
 requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
@@ -549,8 +550,7 @@ include = ["peritheos_datasets*"]
 
 [tool.setuptools.package-data]
 peritheos_datasets = ["**/*"]
-''',
-        encoding="utf-8",
+'''.encode("utf-8")
     )
     return destination
 

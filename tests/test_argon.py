@@ -21,7 +21,9 @@ class PythonDewaele(Dewaele2006):
 
 def test_fcc_identity_and_lossless_source_tables():
     doc = get_material_document("argon_fcc")
-    schema = json.loads((ROOT / "peritheos/data/eosmat-v3.schema.json").read_text())
+    schema = json.loads(
+        (ROOT / "peritheos/data/eosmat-v3.schema.json").read_text(encoding="utf-8")
+    )
     assert not list(Draft202012Validator(schema).iter_errors(doc))
     assert (doc["formula_units_per_cell"], doc["space_group_number"]) == (4, 225)
     assert doc["lattice"]["a"] == 5.0868
@@ -29,7 +31,7 @@ def test_fcc_identity_and_lossless_source_tables():
     for ds in doc["datasets"]:
         path = ROOT / "peritheos/data" / ds["resource"]["path"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == ds["resource"]["sha256"]
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             assert next(csv.reader(stream)) == [c["name"] for c in ds["columns"]]
     table = rows("argon-fcc-dewaele-2021-supplement.csv")
     assert len(table) == 288
@@ -59,7 +61,7 @@ def test_fcc_identity_and_lossless_source_tables():
 
 def test_source_reproduction_and_diagnostics(assert_audit_close, reproduce_once):
     result = reproduce_once(reproduce)
-    assert_audit_close(result, json.loads(REPORT.read_text()))
+    assert_audit_close(result, json.loads(REPORT.read_text(encoding="utf-8")))
     for key in ("dewaele_2021", "ono_2020"):
         audit = result[key]
         assert audit["native_max_difference_gpa"] < 2e-11

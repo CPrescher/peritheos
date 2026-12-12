@@ -178,8 +178,8 @@ def main() -> None:
     parser.add_argument("--plans-only", action="store_true")
     args = parser.parse_args()
     report = audit_observation_coverage(args.materials, resolve=not args.plans_only)
-    args.output.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    args.output.write_bytes(
+        (json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     print(json.dumps(report["counts"], indent=2))
 

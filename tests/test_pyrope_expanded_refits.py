@@ -52,7 +52,9 @@ def test_source_selection_tokens_and_missing_channels_are_preserved():
 
 def test_quartz_recalibration_against_official_native_calculator():
     receipt = json.loads(
-        (DATA / "expanded-eosfit/quartz-calibration/checks.json").read_text()
+        (DATA / "expanded-eosfit/quartz-calibration/checks.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert receipt["all_within_tolerance"]
     assert len(receipt["checks"]) == 22
@@ -90,7 +92,7 @@ def test_modulus_scale_direction_against_independent_physical_state():
 
 
 def test_expanded_fit_replay_and_nonparity_receipts():
-    report = json.loads((DATA / "expanded-refits.json").read_text())
+    report = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     assert report["missing_selected_channels"] == 3
     assert report["author_workflow_reproduced"] is False
     for name, digest in report["input_sha256"].items():
@@ -122,7 +124,9 @@ def test_expanded_fit_replay_and_nonparity_receipts():
             rtol=1e-6,
         )
         native = json.loads(
-            (DATA / "expanded-eosfit" / str(len(rows)) / "checks.json").read_text()
+            (DATA / "expanded-eosfit" / str(len(rows)) / "checks.json").read_text(
+                encoding="utf-8"
+            )
         )
         assert native["numerical_convergence_reported"]
         # Keep the failed, predeclared strict solver comparison visible.
@@ -132,7 +136,9 @@ def test_expanded_fit_replay_and_nonparity_receipts():
 
 
 def test_published_plot_crosschecks_preserve_unresolved_normalization():
-    checked = json.loads((DATA / "expanded-figure-crosschecks.json").read_text())
+    checked = json.loads(
+        (DATA / "expanded-figure-crosschecks.json").read_text(encoding="utf-8")
+    )
     du = checked["points"]["du_pv"]
     assert max(abs(r["figure_minus_prepared_P_gpa"]) for r in du) < 0.02
     assert max(abs(r["figure_minus_prepared_V_cm3_mol"]) for r in du) < 0.004

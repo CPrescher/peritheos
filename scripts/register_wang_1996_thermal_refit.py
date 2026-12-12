@@ -90,7 +90,7 @@ def register():
         34,
     }
     path = ROOT / "peritheos/data/datasets" / FILENAME
-    with path.open("w", newline="") as stream:
+    with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(selected)

@@ -285,7 +285,7 @@ def convention_audit():
 
 def load_observations():
     selected, excluded = [], []
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         for line, row in enumerate(csv.DictReader(stream), 2):
             row_id = f"dewaele2021_line_{line}"
             if not row["pressure_gpa"]:
@@ -497,7 +497,7 @@ def property_audit(model, observations):
 def external_ono(model):
     path = ROOT / "peritheos/data/datasets/argon-fcc-ono-2020-table1.csv"
     rows = []
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         for line, r in enumerate(csv.DictReader(stream), 2):
             if float(r["pressure_gpa"]) > 16:
                 continue
@@ -670,8 +670,10 @@ def main():
         "Geometric shell14 is absent, unlike official SI.1. The literal table worsens the sample discrepancy. No convention alternative is silently adopted.",
         "No phase-equilibrium calculation, complete multiproperty refit, calibrated covariance or native fitted EOS is claimed.",
     ]
-    OUTPUT.write_text(
-        json.dumps(report, indent=2, default=json_default, allow_nan=False) + "\n"
+    OUTPUT.write_bytes(
+        (
+            json.dumps(report, indent=2, default=json_default, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
     if args.plot:
         plot_report(report)

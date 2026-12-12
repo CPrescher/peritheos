@@ -180,7 +180,7 @@ def main():
     fig.savefig(OUTPUT.with_suffix(".png"), dpi=220)
     fig.savefig(OUTPUT.with_suffix(".pdf"))
     plt.close(fig)
-    with OUTPUT.with_suffix(".csv").open("w", newline="") as stream:
+    with OUTPUT.with_suffix(".csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(
             [

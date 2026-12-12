@@ -55,7 +55,7 @@ def pressure(volume: Any, v0: float = PARAMETERS["V0"]) -> Any:
 
 def digitized_rows() -> list[dict[str, float | int]]:
     """Convert archived pixel readings, independently of the EOS curve."""
-    source = json.loads(DIGITIZATION.read_text())
+    source = json.loads(DIGITIZATION.read_text(encoding="utf-8"))
     p_ticks = np.array(source["pressure_ticks_gpa_and_x_pixel"])
     v_ticks = np.array(source["volume_ticks_a3_per_formula_unit_and_y_pixel"])
     p_map = np.polyfit(p_ticks[:, 1], p_ticks[:, 0], 1)
@@ -95,7 +95,7 @@ def check_digitized_csv() -> None:
     """Keep archived pixels exact; compare their calculated coordinates numerically."""
     from scripts.bykova_replay_checks import check_report
 
-    saved = list(csv.DictReader(io.StringIO(FIGURE.read_text())))
+    saved = list(csv.DictReader(io.StringIO(FIGURE.read_text(encoding="utf-8"))))
     current = digitized_rows()
     if len(saved) != len(current) or not saved:
         raise ValueError("Digitized CSV row count differs")
@@ -175,7 +175,9 @@ def reproduce() -> dict[str, Any]:
 
     return {
         "record_identifier": RECORD_ID,
-        "source_pdf_sha256": json.loads(DIGITIZATION.read_text())["source_pdf_sha256"],
+        "source_pdf_sha256": json.loads(DIGITIZATION.read_text(encoding="utf-8"))[
+            "source_pdf_sha256"
+        ],
         "table_sha256": hashlib.sha256(TABLE.read_bytes()).hexdigest(),
         "stored_coefficients_unchanged": PARAMETERS,
         "fit": {
@@ -370,11 +372,11 @@ def main() -> int:
     if args.check:
         from scripts.bykova_replay_checks import check_report
 
-        check_report(json.loads(RESULT.read_text()), result)
+        check_report(json.loads(RESULT.read_text(encoding="utf-8")), result)
         check_digitized_csv()
     else:
-        RESULT.write_text(text)
-        FIGURE.write_text(digitized_csv())
+        RESULT.write_bytes(text.encode("utf-8"))
+        FIGURE.write_bytes(digitized_csv().encode("utf-8"))
     if args.plot:
         write_plot(result)
     print(json.dumps(result["figure_check"]["additional_markers_only"]))

@@ -95,7 +95,7 @@ def normalized_csv(path, table):
 
 
 def rows(table):
-    with csv_path(table).open() as stream:
+    with csv_path(table).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -218,13 +218,13 @@ def main():
         for table, filename in STEMS.items():
             content = normalized_csv(args.source_directory / filename, table)
             if args.write:
-                csv_path(table).write_text(content)
+                csv_path(table).write_bytes(content.encode("utf-8"))
             else:
-                assert content == csv_path(table).read_text(), filename
+                assert content == csv_path(table).read_text(encoding="utf-8"), filename
     result = reproduce()
     if args.write:
         path = ROOT / "docs/data/fei-2016-iron-reproduction.json"
-        path.write_text(json.dumps(result, indent=2) + "\n")
+        path.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     print(json.dumps(result, indent=2))
 
 

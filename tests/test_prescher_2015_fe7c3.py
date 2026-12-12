@@ -25,8 +25,10 @@ DATA_DIR = ROOT / "peritheos/data/datasets"
 
 
 def test_author_input_preserves_every_raw_token_and_table_s4_is_unchanged():
-    raw = (DATA_DIR / "iron-carbide-fe7c3-prescher-2015-author-input.txt").read_text()
-    with DATA.open() as stream:
+    raw = (DATA_DIR / "iron-carbide-fe7c3-prescher-2015-author-input.txt").read_text(
+        encoding="utf-8"
+    )
+    with DATA.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 28
     for row, line in zip(rows, raw.splitlines()[1:]):
@@ -150,7 +152,9 @@ def test_published_curve_is_unchanged_and_matches_independent_bm3_calculation():
 
 def test_packaged_provenance_preserves_log_discrepancy_and_raw_resource_checksums():
     source = json.loads(
-        (DATA_DIR / "iron-carbide-fe7c3-prescher-2015-source.json").read_text()
+        (DATA_DIR / "iron-carbide-fe7c3-prescher-2015-source.json").read_text(
+            encoding="utf-8"
+        )
     )
     for key in ("author_input", "author_fit_export", "normalized_csv"):
         resource = source[key]

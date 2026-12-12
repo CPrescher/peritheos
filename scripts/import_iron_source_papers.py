@@ -94,8 +94,10 @@ def dump(path, value):
     if path.suffix == ".eosmat":
         write_material(path, value)
         return
-    path.write_text(
-        json.dumps(value, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
+    path.write_bytes(
+        (
+            json.dumps(value, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
 
 
@@ -121,7 +123,7 @@ def put_number(row, name, token):
 def write_rows(stem, rows):
     p = DATA / (stem + ".csv")
     fields = list(dict.fromkeys(k for r in rows for k in r))
-    with p.open("w", newline="") as f:
+    with p.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
@@ -261,7 +263,7 @@ def extract(zotero):
 
 
 def read_rows(stem):
-    with (DATA / (stem + ".csv")).open() as f:
+    with (DATA / (stem + ".csv")).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 

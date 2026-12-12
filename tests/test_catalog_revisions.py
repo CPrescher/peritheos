@@ -52,6 +52,7 @@ from scripts.split_eosmat_audits import (
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
 from scripts.text_revisions import verify as verify_text_revisions
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPT_PATH = RECEIPT.relative_to(ROOT).as_posix()
@@ -89,7 +90,7 @@ def pristine(tmp_path_factory):
 
 
 def _tree(root: Path) -> dict[str, bytes]:
-    return {k: v.read_bytes() for k, v in tool._tree(root).items()}
+    return TreeSnapshot({k: v.read_bytes() for k, v in tool._tree(root).items()})
 
 
 def assert_tree_but_text_ledger(
@@ -104,7 +105,9 @@ def assert_tree_but_text_ledger(
     current = _tree(root)
     old = json.loads(original[TEXT_LEDGER])["revisions"]
     new = json.loads(current.pop(TEXT_LEDGER))["revisions"]
-    assert current == {k: v for k, v in original.items() if k != TEXT_LEDGER}
+    assert current == TreeSnapshot(
+        {k: v for k, v in original.items() if k != TEXT_LEDGER}
+    )
     assert new[: len(old)] == old
     assert sorted(entry["material"] for entry in new[len(old) :]) == sorted(materials)
     assert verify_text_revisions(root) == []
@@ -354,21 +357,21 @@ def test_the_bundled_ledger_verifies():
 
 
 def test_zero_revisions_change_no_check(repo):
-    (repo / LEDGER).write_text(
-        catalog_revisions.ledger_text(catalog_revisions.empty_ledger())
+    (repo / LEDGER).write_bytes(
+        catalog_revisions.ledger_text(catalog_revisions.empty_ledger()).encode("utf-8")
     )
     receipt = json.loads((repo / RECEIPT_PATH).read_bytes())
     for binding in receipt["materials"].values():
         binding.pop("catalog_revision_sha256", None)
         binding.pop(catalog_revisions.HEAD_KEY, None)
     receipt.pop(catalog_revisions.SPLIT_RECEIPT_STATEMENT[0], None)
-    (repo / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (repo / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     policy = json.loads((repo / tool.POLICY).read_bytes())
     policy.pop("catalog_revisions", None)
-    (repo / tool.POLICY).write_text(
-        json.dumps(policy, indent=2, ensure_ascii=False) + "\n"
+    (repo / tool.POLICY).write_bytes(
+        (json.dumps(policy, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     data = b"any reference"
     assert prior_revision_bytes(data, SIDERITE, repo) is data
@@ -431,7 +434,7 @@ def test_add_record_derives_its_content_and_undoes_exactly(repo):
 
     path = repo / f"peritheos/data/materials/{SIDERITE}.eosmat"
     split = path.read_bytes()
-    path.write_text(format_eosmat(merged), encoding="utf-8")
+    path.write_bytes(format_eosmat(merged).encode("utf-8"))
     with pytest.raises(ValueError, match="only for new materials"):
         split_added_materials([SIDERITE], root=repo, check_snapshot=False)
     path.write_bytes(split)
@@ -636,9 +639,10 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
     shared = None
     if _SHARED_PLANS:
         shared = _SHARED_PLANS[0] / f"{_sha(json.dumps(key).encode())}.json"
-        if shared.exists():
-            _PLANS[key] = json.loads(shared.read_bytes())
-            return _PLANS[key]
+        known = _read_shared_plan(shared)
+        if known is not None:
+            _PLANS[key] = known
+            return known
     try:
         tool.plan_revision(
             set_request("t-find", material, changes), root, derived=False
@@ -651,10 +655,81 @@ def _plans(root: Path, material: str, changes: list[dict]) -> bool:
             raise
         _PLANS[key] = False
     if shared is not None:
-        partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")
-        partial.write_bytes(json.dumps(_PLANS[key]).encode())
-        os.replace(partial, shared)
+        _publish_shared_plan(shared, _PLANS[key])
     return _PLANS[key]
+
+
+def _while_another_worker_holds_it(action, attempts=5, pause=0.02):
+    """``action()``, retried briefly while Windows refuses a file another
+    worker has open (PermissionError); that error again after the last try."""
+    for attempt in range(attempts):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(pause * (attempt + 1))
+
+
+def _read_shared_plan(shared: Path) -> bool | None:
+    """Another worker's answer, or None to compute it here.
+
+    The file appears by an atomic replace, so what is read is a whole answer.
+    A file that stays unreadable is treated as absent, never as an answer.
+    """
+    try:
+        return json.loads(_while_another_worker_holds_it(shared.read_bytes))
+    except (FileNotFoundError, PermissionError):
+        return None
+
+
+def _publish_shared_plan(shared: Path, answer: bool) -> None:
+    """Share ``answer``; give up quietly if another worker holds the file
+    (that worker computed the same answer from the same content)."""
+    partial = shared.with_name(f"{shared.stem}.{os.getpid()}.tmp")
+    partial.write_bytes(json.dumps(answer).encode())
+    try:
+        _while_another_worker_holds_it(lambda: os.replace(partial, shared))
+    except PermissionError:
+        partial.unlink(missing_ok=True)
+
+
+def test_a_shared_plan_file_another_worker_holds_is_retried_then_skipped(
+    tmp_path, monkeypatch
+):
+    shared = tmp_path / "plan.json"
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    assert _read_shared_plan(shared) is None
+    _publish_shared_plan(shared, False)
+    assert _read_shared_plan(shared) is False and list(tmp_path.iterdir()) == [shared]
+    replace, read_bytes, calls = os.replace, Path.read_bytes, []
+
+    def held(times, real):
+        def action(*arguments):
+            calls.append(real.__name__)
+            if len(calls) <= times:
+                raise PermissionError(13, "held by another process")
+            return real(*arguments)
+
+        return action
+
+    # Held twice, then free: the read and the replace both succeed.
+    monkeypatch.setattr(Path, "read_bytes", held(2, read_bytes))
+    assert _read_shared_plan(shared) is False and len(calls) == 3
+    calls.clear()
+    monkeypatch.setattr(os, "replace", held(2, replace))
+    _publish_shared_plan(shared, True)
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    assert _read_shared_plan(shared) is True and len(calls) == 3
+    # Held throughout: no answer is taken from the file and none is written.
+    calls.clear()
+    monkeypatch.setattr(Path, "read_bytes", held(99, read_bytes))
+    assert _read_shared_plan(shared) is None and len(calls) == 5
+    calls.clear()
+    monkeypatch.setattr(os, "replace", held(99, replace))
+    _publish_shared_plan(shared, False)
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    assert _read_shared_plan(shared) is True and list(tmp_path.iterdir()) == [shared]
 
 
 def bare_parameter(
@@ -982,7 +1057,7 @@ def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys)
     low, high = record["range_evidence"]["data_temperature_k"]
     widened = [min(low, record["temperature_ref"]) - 10.0, high + 10.0]
     path = tmp_path / "request.json"
-    path.write_text(
+    path.write_bytes(
         json.dumps(
             set_request(
                 "t",
@@ -996,7 +1071,7 @@ def test_a_single_form_bound_shows_the_widened_range(pristine, tmp_path, capsys)
                     )
                 ],
             )
-        )
+        ).encode("utf-8")
     )
     assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
     output = capsys.readouterr().out
@@ -1157,7 +1232,7 @@ def test_a_new_validity_object_bounds_and_contains_every_stated_range(pristine):
 @LEGACY_FORM
 def test_a_new_validity_object_shows_the_widened_range(pristine, tmp_path, capsys):
     path = tmp_path / "request.json"
-    path.write_text(json.dumps(validity_request(pristine)))
+    path.write_bytes(json.dumps(validity_request(pristine)).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=pristine, derived=False) == 0
     output = capsys.readouterr().out
     assert "validity: absent -> {" in output
@@ -1681,7 +1756,7 @@ def test_a_tampered_ledger_is_detected_everywhere(revised, tmp_path, monkeypatch
             )
         else:
             node[last] = "0" * 64
-    (root / LEDGER).write_text(catalog_revisions.ledger_text(ledger))
+    (root / LEDGER).write_bytes(catalog_revisions.ledger_text(ledger).encode("utf-8"))
     assert verify_ledger(root)
     assert tool.main(["--verify"], root=root) == 1
     with pytest.raises(ValueError):
@@ -1717,7 +1792,7 @@ def test_a_binding_without_its_ledger_fails_every_verify(
         if content is None:
             (root / LEDGER).unlink()
         else:
-            (root / LEDGER).write_text(content)
+            (root / LEDGER).write_bytes(content.encode("utf-8"))
         message = "names a catalog revision"
         with pytest.raises(ValueError, match=message):
             verify_catalog(root)
@@ -1773,8 +1848,8 @@ def test_a_hand_edited_added_record_text_is_caught(revised, tmp_path, monkeypatc
     )
     receipt = json.loads((root / RECEIPT_PATH).read_bytes())
     receipt["materials"][SIDERITE]["after_record_sha256"] = _sha(path.read_bytes())
-    (root / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (root / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     if HAS_TEXT_BASE:
         failures = record_text_failures(root)
@@ -2714,7 +2789,7 @@ def test_an_unusable_record_is_refused_without_a_traceback(
     with pytest.raises(tool.Refused):
         tool.plan_revision(request, pristine, derived=False)
     path = tmp_path / "request.json"
-    path.write_text(json.dumps(request))
+    path.write_bytes(json.dumps(request).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=pristine) == 1
     assert capsys.readouterr().out.startswith("REFUSED ")
 
@@ -2729,6 +2804,7 @@ def test_add_on_a_bundled_material_is_a_clean_refusal():
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
     assert result.returncode == 1
     assert result.stdout.startswith("REFUSED ")
@@ -2763,8 +2839,8 @@ def test_a_stale_refit_row_is_refused_with_its_difference(repo):
     entry = next(e for e in row["parameters"] if isinstance(e.get("refit"), float))
     entry["refit"] *= 1.001
     (repo / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (repo / tool.REFITS_PAGE).write_text(
-        render_markdown(ledger, root=repo), encoding="utf-8"
+    (repo / tool.REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=repo).encode("utf-8")
     )
     with pytest.raises(tool.Refused, match="refit_ledger_stale") as refusal:
         tool.plan_revision(request, repo, derived=False)
@@ -2793,8 +2869,8 @@ def _stale_row(root: Path) -> tuple[str, str, float]:
     original = entry["refit"]
     entry["refit"] *= 1.001
     (root / tool.REFITS).write_bytes(tool._json_bytes(ledger))
-    (root / tool.REFITS_PAGE).write_text(
-        render_markdown(ledger, root=root), encoding="utf-8"
+    (root / tool.REFITS_PAGE).write_bytes(
+        render_markdown(ledger, root=root).encode("utf-8")
     )
     return request["material"], identifier, original
 
@@ -2974,7 +3050,7 @@ def _hand_edit_qualifications(root: Path, material: str, identifier: str) -> Non
         "assessment"
     ]
     assessment["qualifications"] = [*assessment["qualifications"], "Edited by hand."]
-    path.write_text(format_audit(sidecar), encoding="utf-8")
+    path.write_bytes(format_audit(sidecar).encode("utf-8"))
 
 
 def test_a_revision_and_its_undo_refuse_a_hand_edited_bound_field(repo, monkeypatch):
@@ -3322,6 +3398,7 @@ def _run_in(root: Path, arguments: list[str]):
         capture_output=True,
         text=True,
         check=False,
+        encoding="utf-8",
     )
 
 
@@ -3388,8 +3465,8 @@ def test_a_hand_edited_default_is_caught_by_the_split_verify(repo):
     path.write_bytes(data)
     receipt = json.loads((repo / RECEIPT_PATH).read_bytes())
     receipt["materials"][material]["after_record_sha256"] = _sha(data)
-    (repo / RECEIPT_PATH).write_text(
-        json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
+    (repo / RECEIPT_PATH).write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
     # The recovered reference is unchanged: only the map check sees it.
     assert pre_split_bytes(material, root=repo) == pre_split_bytes(material)
@@ -3524,7 +3601,7 @@ def test_command_line_check_apply_verify_and_undo(repo, tmp_path, capsys):
     before = _tree(repo)
     path = tmp_path / "request.json"
     request = confidence_request(repo)
-    path.write_text(json.dumps(request))
+    path.write_bytes(json.dumps(request).encode("utf-8"))
     assert tool.main([str(path), "--check"], root=repo, derived=False) == 0
     output = capsys.readouterr().out
     assert "parameter_error_confidence: absent -> 0.6826894921370859" in output
@@ -3541,13 +3618,13 @@ def test_command_line_check_apply_verify_and_undo(repo, tmp_path, capsys):
 def test_bad_input_is_refused_without_a_traceback(repo, tmp_path, capsys):
     assert tool.main([str(tmp_path / "missing.json")], root=repo) == 1
     assert "REFUSED request: cannot read" in capsys.readouterr().out
-    (tmp_path / "bad.json").write_text("{")
+    (tmp_path / "bad.json").write_bytes(("{").encode("utf-8"))
     assert tool.main([str(tmp_path / "bad.json")], root=repo) == 1
     assert "not valid JSON" in capsys.readouterr().out
     request = confidence_request(repo)
-    (tmp_path / "ok.json").write_text(json.dumps(request))
+    (tmp_path / "ok.json").write_bytes(json.dumps(request).encode("utf-8"))
     ledger = (repo / LEDGER).read_bytes()
-    (repo / LEDGER).write_text("[]")
+    (repo / LEDGER).write_bytes(("[]").encode("utf-8"))
     assert tool.main([str(tmp_path / "ok.json")], root=repo, derived=False) == 1
     assert "REFUSED" in capsys.readouterr().out
     (repo / LEDGER).write_bytes(ledger)

@@ -489,8 +489,8 @@ def main() -> None:
         write_normalized()
         result = reproduce()
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        args.output.write_bytes(
+            (json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8")
         )
     else:
         print(json.dumps(reproduce(), indent=2, sort_keys=True))

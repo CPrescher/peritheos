@@ -150,7 +150,7 @@ def main():
             from scripts.eosmat_io import render_material
 
             document["peaks"] = peaks
-            path.write_text(render_material(document), encoding="utf-8")
+            path.write_bytes(render_material(document).encode("utf-8"))
         print(f"{material}: {len(peaks)} calculated lines; cell contents {contents}")
 
 

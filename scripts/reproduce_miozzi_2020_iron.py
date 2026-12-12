@@ -248,4 +248,4 @@ if __name__ == "__main__":
         if OUTPUT.read_text(encoding="utf-8") != text:
             raise SystemExit("Miozzi reproduction output is stale")
     else:
-        OUTPUT.write_text(text, encoding="utf-8")
+        OUTPUT.write_bytes(text.encode("utf-8"))

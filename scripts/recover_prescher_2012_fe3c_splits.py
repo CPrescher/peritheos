@@ -362,10 +362,12 @@ def parameter_assessments(cases):
 def replay():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
     previous = json.loads(
-        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text()
+        (ROOT / "docs/data/prescher-2012-fe3c-recovery.json").read_text(
+            encoding="utf-8"
+        )
     )
-    graph = json.loads(VECTORS.read_text())
-    strain = json.loads(STRAIN.read_text())
+    graph = json.loads(VECTORS.read_text(encoding="utf-8"))
+    strain = json.loads(STRAIN.read_text(encoding="utf-8"))
     refs = {
         "free_V0": None,
         "drawn_full_curve_V0": previous["source_drawn_curve_reconstruction"][
@@ -384,13 +386,13 @@ def replay():
     origins = json.loads(
         (
             ROOT / "peritheos/data/research/cementite/prescher-2012-archive.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )["origin_projects"][0]["finite_observation_rows"]
     own_cifs = json.loads(
         (
             ROOT
             / "peritheos/data/research/cementite/prescher-2012-own-shelx-cells.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )["rows"]
     inputs = {
         "table_19": (table["pressure_gpa"], table["volume_a3"]),
@@ -548,10 +550,16 @@ if __name__ == "__main__":
     parser.add_argument("--extract-pdf", type=Path)
     args = parser.parse_args()
     if args.extract_pdf:
-        STRAIN.write_text(json.dumps(extract_strain(args.extract_pdf), indent=2) + "\n")
+        STRAIN.write_bytes(
+            (json.dumps(extract_strain(args.extract_pdf), indent=2) + "\n").encode(
+                "utf-8"
+            )
+        )
         print(STRAIN)
     else:
         report = replay()
-        REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        REPORT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        )
         print(REPORT)
         print("All-four rounding matches:", report["four_quantity_rounding_matches"])

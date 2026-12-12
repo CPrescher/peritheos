@@ -337,15 +337,17 @@ def run(
                 name = f"{calibration}-{'errors' if weighted else 'unit'}-{variant}"
                 folder = output / name
                 folder.mkdir()
-                (folder / "cold.dat").write_text(
-                    input_data(data, pressures, True, molar_volume_multiplier),
-                    encoding="utf-8",
+                (folder / "cold.dat").write_bytes(
+                    input_data(data, pressures, True, molar_volume_multiplier).encode(
+                        "utf-8"
+                    )
                 )
-                (folder / "all.dat").write_text(
-                    input_data(data, pressures, False, molar_volume_multiplier),
-                    encoding="utf-8",
+                (folder / "all.dat").write_bytes(
+                    input_data(data, pressures, False, molar_volume_multiplier).encode(
+                        "utf-8"
+                    )
                 )
-                (folder / "run.mcr").write_text(
+                (folder / "run.mcr").write_bytes(
                     macro(
                         folder,
                         weighted,
@@ -354,8 +356,7 @@ def run(
                         switch_to_full,
                         atoms,
                         molar_volume_multiplier,
-                    ),
-                    encoding="utf-8",
+                    ).encode("utf-8")
                 )
                 try:
                     result = subprocess.run(
@@ -365,9 +366,10 @@ def run(
                         capture_output=True,
                         cwd=folder,
                         timeout=50,
+                        encoding="utf-8",
                     )
-                    (folder / "stdout.txt").write_text(result.stdout, encoding="utf-8")
-                    (folder / "stderr.txt").write_text(result.stderr, encoding="utf-8")
+                    (folder / "stdout.txt").write_bytes(result.stdout.encode("utf-8"))
+                    (folder / "stderr.txt").write_bytes(result.stderr.encode("utf-8"))
                     stages = parse_stages(
                         result.stdout,
                         folder,
@@ -412,9 +414,10 @@ def run(
                     for p in sorted(folder.iterdir())
                 }
                 report["cases"][name] = case
-                (output / "report.json").write_text(
-                    json.dumps(report, indent=2, allow_nan=False) + "\n",
-                    encoding="utf-8",
+                (output / "report.json").write_bytes(
+                    (json.dumps(report, indent=2, allow_nan=False) + "\n").encode(
+                        "utf-8"
+                    )
                 )
                 print(
                     name,

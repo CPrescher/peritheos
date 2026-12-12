@@ -55,7 +55,7 @@ def hcp_pressure(cell_volume, temperature, reference="density_text"):
 
 def calibration_checks():
     """Compare against independent printed outputs, not Campbell fit targets."""
-    with CHECKPOINTS.open(newline="") as stream:
+    with CHECKPOINTS.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     out = {}
     for source in sorted({row["source"] for row in rows}):
@@ -90,7 +90,7 @@ def reconstructed_rows(assignments):
         ROOT
         / "peritheos/data/datasets/feo-seagle-2008-supplement-volume-temperature.csv"
     )
-    with source.open(newline="") as stream:
+    with source.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     nominal = {r["source_row"]: r["nominal_pressure_gpa"] for r in assignments}
     result = []

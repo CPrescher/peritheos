@@ -44,8 +44,8 @@ def prepare(output):
                     row["sT"] or 0,
                 )
                 lines += [" ".join(f"{value:.17g}" for value in values)]
-        (output / f"{name}.dat").write_text("\n".join(lines) + "\n")
-    text = (DATA.parent / "sources/pyrope-official.eos").read_text()
+        (output / f"{name}.dat").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    text = (DATA.parent / "sources/pyrope-official.eos").read_text(encoding="utf-8")
     text = re.sub(
         r"(?m)^Title =.*",
         "Title =DIAGNOSTIC recovered subset; not original author fit",
@@ -66,8 +66,10 @@ def prepare(output):
             lambda m: m[1] + f"{value:<16.7f}(Sca {index - 50}, {label})",
             text,
         )
-    (output / "initial.eos").write_text(text)
-    (output / "row-map.json").write_text(json.dumps(rows, indent=2) + "\n")
+    (output / "initial.eos").write_bytes(text.encode("utf-8"))
+    (output / "row-map.json").write_bytes(
+        (json.dumps(rows, indent=2) + "\n").encode("utf-8")
+    )
     commands = [f"log {output / 'run.log'}", f"load {output / 'initial.eos'}"]
     for i, name in enumerate(("milani_vt", "hartwig_vt", "zou_pv", "zou_ks")):
         commands += [f"read {output / (name + '.dat')}"]
@@ -79,7 +81,7 @@ def prepare(output):
     commands += ["y", "y", "y", "", "y", "n"]
     commands += [f"save {output / 'joint-fitted.eos'}", "y", "exit"]
     macro = "\n".join(commands) + "\n"
-    (output / "commands.txt").write_text(macro)
+    (output / "commands.txt").write_bytes(macro.encode("utf-8"))
     return macro
 
 
@@ -92,9 +94,10 @@ def run(executable, output):
         capture_output=True,
         cwd=output,
         timeout=60,
+        encoding="utf-8",
     )
-    (output / "stdout.txt").write_text(process.stdout)
-    (output / "stderr.txt").write_text(process.stderr)
+    (output / "stdout.txt").write_bytes(process.stdout.encode("utf-8"))
+    (output / "stderr.txt").write_bytes(process.stderr.encode("utf-8"))
     if process.returncode or not (output / "joint-fitted.eos").exists():
         raise ValueError(
             "Official console did not complete/save the constructed subset fit"
@@ -104,16 +107,16 @@ def run(executable, output):
 
 def compare(executable, output):
     """Compare saved output, retaining finite printed parameter precision."""
-    stdout = (output / "stdout.txt").read_text()
-    text = (output / "joint-fitted.eos").read_text()
+    stdout = (output / "stdout.txt").read_text(encoding="utf-8")
+    text = (output / "joint-fitted.eos").read_text(encoding="utf-8")
     tokens = {
         int(i): value
         for i, value in re.findall(r"^Param =\s*(\d+)\s+(\S+)", text, re.M)
     }
     parameters = {i: float(value) for i, value in tokens.items()}
-    reference = json.loads((DATA / "subset-refits.json").read_text())["cases"][
-        "joint_recovered"
-    ]["refit"]
+    reference = json.loads((DATA / "subset-refits.json").read_text(encoding="utf-8"))[
+        "cases"
+    ]["joint_recovered"]["refit"]
     fit_names = NAMES[:4] + NAMES[4:]
     actual = dict(zip(fit_names, [parameters[i] for i in (2, 3, 11, 18, 51, 52)]))
     deltas = {key: actual[key] - reference["parameters"][key] for key in fit_names}
@@ -166,7 +169,9 @@ def compare(executable, output):
         raise ValueError(
             "Official/independent constructed-subset fits exceed comparison tolerances"
         )
-    (output / "checks.json").write_text(json.dumps(checked, indent=2) + "\n")
+    (output / "checks.json").write_bytes(
+        (json.dumps(checked, indent=2) + "\n").encode("utf-8")
+    )
     return checked
 
 

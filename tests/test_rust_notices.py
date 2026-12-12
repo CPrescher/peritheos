@@ -55,10 +55,9 @@ def test_committed_notices_are_complete_and_hash_bound():
     } == expected
     # These obligations are easy to miss when copying only root LICENSE files.
     assert (OUTPUT / "licenses/rand-0.8.8/COPYRIGHT").is_file()
-    assert (
-        "Alexander Huszagh"
-        in (OUTPUT / "source-notices/serde_json-1.0.151.txt").read_text()
-    )
+    assert "Alexander Huszagh" in (
+        OUTPUT / "source-notices/serde_json-1.0.151.txt"
+    ).read_text(encoding="utf-8")
     assert (OUTPUT / "licenses/unicode-ident-1.0.24/LICENSE-UNICODE").is_file()
 
 

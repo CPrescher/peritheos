@@ -59,7 +59,7 @@ UPPER = Parameters(1.0, 220.0, 8.0, 4.0, 1.0, 12.0, 300.0)
 
 @lru_cache(maxsize=1)
 def electronic_nodes():
-    with (DATA / ELECTRONIC).open() as stream:
+    with (DATA / ELECTRONIC).open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     return (
         np.array([float(row["temperature_k"]) for row in rows]),
@@ -471,7 +471,7 @@ def main():
         return
     if args.check:
         check_reconstruction(json.loads(OUTPUT.read_text(encoding="utf-8")), result)
-        with RESIDUALS.open() as stream:
+        with RESIDUALS.open(encoding="utf-8") as stream:
             archived_rows = list(csv.DictReader(stream))
         assert len(archived_rows) == len(result["states"])
         for archived, current in zip(archived_rows, result["states"]):
@@ -482,10 +482,10 @@ def main():
                 else:
                     assert archived[name] == str(value)
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
-        with RESIDUALS.open("w", newline="") as stream:
+        with RESIDUALS.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(result["states"][0]))
             writer.writeheader()
             writer.writerows(result["states"])

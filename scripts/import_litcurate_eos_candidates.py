@@ -660,9 +660,10 @@ def main() -> None:
         candidate_backlog_dois=backlog_dois(args.backlog),
     )
     args.destination.parent.mkdir(parents=True, exist_ok=True)
-    args.destination.write_text(
-        json.dumps(ledger, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    args.destination.write_bytes(
+        (
+            json.dumps(ledger, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
     summary = ledger["summary"]
     print(

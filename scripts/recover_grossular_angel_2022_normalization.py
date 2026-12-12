@@ -26,7 +26,7 @@ def recover(pdf):
         raise ValueError("Extraction qualified only for the recorded final PDF")
     with fitz.open(pdf) as document:
         drawings = document[7].get_drawings()
-    axes = json.loads((DATA / "figure4-recovery.json").read_text())
+    axes = json.loads((DATA / "figure4-recovery.json").read_text(encoding="utf-8"))
     tc, vc = axes["temperature_axis"], axes["volume_axis"]
     groups = [
         (
@@ -151,8 +151,8 @@ def recover(pdf):
         writer = csv.DictWriter(stream, fieldnames=extracted[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(extracted)
-    (DATA / "normalization-recovery.json").write_text(
-        json.dumps(receipt, indent=2, allow_nan=False) + "\n"
+    (DATA / "normalization-recovery.json").write_bytes(
+        (json.dumps(receipt, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return receipt
 

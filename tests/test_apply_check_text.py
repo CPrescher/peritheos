@@ -30,6 +30,7 @@ from scripts.split_eosmat_audits import (
     verify_catalog,
 )
 from scripts.text_revisions import LEDGER as TEXT_LEDGER
+from tests.conftest import TreeSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = ROOT / "peritheos/data/materials"
@@ -73,7 +74,9 @@ def root(tmp_path):
         )
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     # The catalog revisions of these materials, whichever they have, so a
@@ -109,7 +112,7 @@ def _write_ledger(root, materials):
         r for r in ledger["revisions"] if r["material"] in set(materials)
     ]
     (root / LEDGER).parent.mkdir(parents=True, exist_ok=True)
-    (root / LEDGER).write_text(ledger_text(ledger), encoding="utf-8")
+    (root / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
 
 
 def files(root, material):
@@ -234,7 +237,7 @@ def test_dry_run_writes_nothing(root, tmp_path, capsys):
     assert {m: files(root, m) for m in snapshot} == snapshot
     # The command line dry run on the bundled catalog changes no file.
     batch = tmp_path / "batch.json"
-    batch.write_text(json.dumps(BATCH))
+    batch.write_bytes(json.dumps(BATCH).encode("utf-8"))
     bundled = {m: files(ROOT, m) for m in snapshot}
     receipt = RECEIPT.read_bytes()
     assert tool.main([str(batch), "--check"]) == 0
@@ -352,7 +355,9 @@ def test_added_inline_file_with_the_fields_splits_and_recovers(root, monkeypatch
     # file splits and recovers.
     receipt = json.loads(receipt_path.read_bytes())
     del receipt["materials"]["mgal2o4_cati2o4"]
-    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    receipt_path.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     _write_ledger(root, ["coesite_iv"])
     assert split_added_materials(
         ["mgal2o4_cati2o4"], root=root, check_snapshot=False
@@ -379,11 +384,13 @@ def test_check_record_text_counts_notes_and_reasons(root):
 
 
 def _tree(root):
-    return {
-        path.relative_to(root): path.read_bytes()
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
+    return TreeSnapshot(
+        {
+            path.relative_to(root): path.read_bytes()
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+        }
+    )
 
 
 def test_a_failure_on_a_later_material_writes_nothing(root):
@@ -396,7 +403,9 @@ def test_a_failure_on_a_later_material_writes_nothing(root):
     # The other key-order layout renders a different file, whether recovery
     # checks the original file or the reference a catalog revision pins.
     binding["layout"] = "v4" if binding.get("layout") is None else None
-    receipt_path.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    receipt_path.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     before = _tree(root)
     result = plan(BATCH, root)
     assert list(result.changes) == ["coesite_iv", "mgal2o4_cati2o4"]
@@ -407,7 +416,9 @@ def test_a_failure_on_a_later_material_writes_nothing(root):
 
 def test_dry_run_refuses_a_file_outside_the_canonical_layout(root, capsys):
     audit = root / "peritheos/data/audits/coesite_iv.audit.json"
-    audit.write_text(json.dumps(json.loads(audit.read_bytes()), indent=4) + "\n")
+    audit.write_bytes(
+        (json.dumps(json.loads(audit.read_bytes()), indent=4) + "\n").encode("utf-8")
+    )
     result = plan(BATCH, root)
     assert refusals(result) == {(BYKOVA_REF, "not_canonical")}
     assert list(result.changes) == ["mgal2o4_cati2o4"]
@@ -522,7 +533,9 @@ def usage_root(tmp_path):
         )
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     shutil.copy2(ROOT / LEDGER, tmp_path / LEDGER)
@@ -556,8 +569,8 @@ def _usage_tree(root):
         for m in ("argon_hcp", "ca_perovskite")
         for kind, suffix in (("materials", ".eosmat"), ("audits", ".audit.json"))
     ]
-    names += [str(RECEIPT.relative_to(ROOT)), LEDGER, LEDGER_MARKDOWN, REVISIONS]
-    return {name: (root / name).read_bytes() for name in names}
+    names += [RECEIPT.relative_to(ROOT).as_posix(), LEDGER, LEDGER_MARKDOWN, REVISIONS]
+    return TreeSnapshot({name: (root / name).read_bytes() for name in names})
 
 
 def _merged(root, material):
@@ -805,7 +818,9 @@ def test_usage_recommendation_refusals(usage_root):
     ledger = json.loads((root / LEDGER).read_bytes())
     row = next(r for r in ledger["records"] if r["record_identifier"] == ARGON)
     row["recommendation_reason"] = row["qualification"] = "Another reason."
-    (root / LEDGER).write_text(json.dumps(ledger, indent=2, ensure_ascii=False) + "\n")
+    (root / LEDGER).write_bytes(
+        (json.dumps(ledger, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     entry = sidecar["records"][ARGON]
     entry["evidence"]["scientific_validation"]["recommendation_reason"] = (
         "Another reason."
@@ -814,14 +829,16 @@ def test_usage_recommendation_refusals(usage_root):
     entry["evidence"]["reproduction"]["assessment"]["qualifications"] = (
         assessment_for_record(record, row)["qualifications"]
     )
-    path.write_text(format_audit(sidecar), encoding="utf-8")
+    path.write_bytes(format_audit(sidecar).encode("utf-8"))
     batch = {"argon_hcp": {ARGON: USAGE_BATCH["argon_hcp"][ARGON]}}
     assert refusals(plan(batch, root)) == {(ARGON, "recommendation_reason_present")}
 
 
 def test_dry_run_prints_the_resulting_warning(tmp_path, capsys):
     batch = tmp_path / "batch.json"
-    batch.write_text(json.dumps({"argon_hcp": USAGE_BATCH["argon_hcp"]}))
+    batch.write_bytes(
+        json.dumps({"argon_hcp": USAGE_BATCH["argon_hcp"]}).encode("utf-8")
+    )
     bundled = _usage_tree(ROOT)
     assert tool.main([str(batch), "--check"]) == 0
     out = capsys.readouterr().out
@@ -882,7 +899,9 @@ def stale_root(tmp_path):
     receipt = generated_check_receipt(receipt, files)
     target = tmp_path / RECEIPT.relative_to(ROOT)
     target.parent.mkdir(parents=True)
-    target.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n")
+    target.write_bytes(
+        (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    )
     # The text ledger binding the current wording of the reworded fields.
     shutil.copy2(ROOT / TEXT_LEDGER, target.parent / Path(TEXT_LEDGER).name)
     _write_ledger(tmp_path, REFRESH_MATERIALS)
@@ -926,7 +945,7 @@ def test_refresh_why_refuses_any_other_change(stale_root):
     path = stale_root / "peritheos/data/materials/fe3s.eosmat"
     document = json.loads(path.read_bytes())
     document["eos_records"][0]["check"]["compared"] = "none"
-    path.write_text(format_eosmat(document), encoding="utf-8")
+    path.write_bytes(format_eosmat(document).encode("utf-8"))
     before = _tree(stale_root)
     with pytest.raises(ValueError, match=r"fe3s/.*check \['compared'\] would change"):
         tool.apply_refresh(stale_root)

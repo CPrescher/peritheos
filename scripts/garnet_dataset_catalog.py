@@ -136,7 +136,7 @@ def declaration(
 
 def author_tables():
     path = AUDIT / "pyrope/author-2026-11-14-inputs.csv"
-    rows = list(csv.DictReader(io.StringIO(path.read_text())))
+    rows = list(csv.DictReader(io.StringIO(path.read_text(encoding="utf-8"))))
     result = []
     for kind, identifier, quantity, value, unit in [
         ("V", PYROPE_IDS[0], "molar_volume", "molar_volume_cm3_mol", "cm^3/mol"),
@@ -249,7 +249,7 @@ def author_tables():
             }
             for label in dict.fromkeys(r["dataset"] for r in rows if r["kind"] == kind)
         ]
-        result.append((ds, payload, [str(path.relative_to(ROOT))]))
+        result.append((ds, payload, [path.relative_to(ROOT).as_posix()]))
     return result
 
 
@@ -527,7 +527,7 @@ def source_tables():
                 "vs_km_s": "source-derived from length/transit time",
                 "ks_gpa": "source-derived acoustic modulus; correlated inputs",
             }
-        result.append((ds, payload, [str(source.relative_to(ROOT))]))
+        result.append((ds, payload, [source.relative_to(ROOT).as_posix()]))
     # Numerical figure coordinates only: omit PDF-space geometry and artwork.
     sources = [
         AUDIT / "grossular" / f"figure4-thieblot-{suffix}.csv"
@@ -542,7 +542,7 @@ def source_tables():
     rows = [
         [r["temperature_k"], r["molar_volume_cm3_mol"], selection, r["drawing_index"]]
         for source, selection in zip(sources, ["selected", "excluded_visible"])
-        for r in csv.DictReader(io.StringIO(source.read_text()))
+        for r in csv.DictReader(io.StringIO(source.read_text(encoding="utf-8")))
     ]
     payload = csv_bytes([c["name"] for c in cols], rows)
     identifier = "grossular_thieblot_1998_angel_2022_figure4"
@@ -566,7 +566,7 @@ def source_tables():
             "covariance": "not_recovered",
         },
     )
-    result.append((ds, payload, [str(s.relative_to(ROOT)) for s in sources]))
+    result.append((ds, payload, [s.relative_to(ROOT).as_posix() for s in sources]))
     return result
 
 

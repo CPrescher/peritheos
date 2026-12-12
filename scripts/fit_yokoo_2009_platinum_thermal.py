@@ -43,7 +43,7 @@ BOUNDS = {
 
 @lru_cache(maxsize=1)
 def electronic_nodes():
-    with (DATA / ELECTRONIC).open() as stream:
+    with (DATA / ELECTRONIC).open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     return (
         np.array([float(r["temperature_k"]) for r in rows]),
@@ -378,10 +378,10 @@ def main():
     if args.check:
         check_reconstruction(json.loads(OUTPUT.read_text(encoding="utf-8")), report)
     else:
-        OUTPUT.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
-        with RESIDUALS.open("w", newline="") as stream:
+        with RESIDUALS.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(report["states"][0]))
             writer.writeheader()
             writer.writerows(report["states"])

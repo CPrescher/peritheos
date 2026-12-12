@@ -170,7 +170,9 @@ def workbook_audit(rows):
                     else float(value.text)
                 )
         raw = json.loads(
-            (DATA / "cementite-takahashi-2019-table-s1-cells.json").read_text()
+            (DATA / "cementite-takahashi-2019-table-s1-cells.json").read_text(
+                encoding="utf-8"
+            )
         )
         styles = ET.fromstring(archive.read("xl/styles.xml"))
         formats = {
@@ -260,7 +262,9 @@ def parity_ledger_outcome(record, previous):
     scale = "kbr" if "_kbr_" in record["identifier"] else "mgo"
     rows = list(
         csv.DictReader(
-            (DATA / "cementite-takahashi-2019-table-s1.csv").read_text().splitlines()
+            (DATA / "cementite-takahashi-2019-table-s1.csv")
+            .read_text(encoding="utf-8")
+            .splitlines()
         )
     )
     v = np.array([float(r["volume_a3"]) for r in rows])
@@ -364,7 +368,9 @@ def main():
     OUT.mkdir(exist_ok=True, parents=True)
     rows = list(
         csv.DictReader(
-            (DATA / "cementite-takahashi-2019-table-s1.csv").read_text().splitlines()
+            (DATA / "cementite-takahashi-2019-table-s1.csv")
+            .read_text(encoding="utf-8")
+            .splitlines()
         )
     )
     v = np.array([float(r["volume_a3"]) for r in rows])
@@ -384,7 +390,7 @@ def main():
         },
         "workbook": workbook_audit(rows),
         "input_sha256": {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [
                 DATA / "cementite-takahashi-2019-table-s1.csv",
                 DATA / "cementite-takahashi-2019-table-s1-cells.json",
@@ -689,8 +695,10 @@ def main():
                 flush=True,
             )
     serialized = json.dumps(report, indent=2, allow_nan=False) + "\n"
-    (OUT / "results.json").write_text(serialized)
-    (ROOT / "docs/data/takahashi-2019-parity.json").write_text(serialized)
+    (OUT / "results.json").write_bytes(serialized.encode("utf-8"))
+    (ROOT / "docs/data/takahashi-2019-parity.json").write_bytes(
+        serialized.encode("utf-8")
+    )
     plot(report)
 
 

@@ -154,8 +154,8 @@ def ledger_outcome(record):
 
 if __name__ == "__main__":
     payload = reproduce()
-    (FOLDER / "audit.json").write_text(
-        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+    (FOLDER / "audit.json").write_bytes(
+        (json.dumps(payload, indent=2) + "\n").encode("utf-8")
     )
     for name, record in payload["records"].items():
         print(

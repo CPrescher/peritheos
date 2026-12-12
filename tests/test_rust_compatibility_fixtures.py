@@ -33,7 +33,7 @@ THERMAL_FIXTURE = FIXTURE_DIRECTORY / "thermal_compatibility_cases.json"
 
 
 def test_isothermal_compatibility_fixture_matches_python_oracle():
-    document = json.loads(FIXTURE.read_text())
+    document = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert document["schema_version"] == 1
     assert document["source_commit"] == "12d033378418cfd6c9ece6050c550fc748ffe02a"
     tolerance = document["relative_tolerance"]
@@ -114,7 +114,7 @@ def _thermal_fixture_models():
 
 
 def test_thermal_compatibility_fixture_matches_python_oracle():
-    document = json.loads(THERMAL_FIXTURE.read_text())
+    document = json.loads(THERMAL_FIXTURE.read_text(encoding="utf-8"))
     assert document["schema_version"] == 1
     tolerance = document["relative_tolerance"]
     sokolova_derivative_tolerance = document["sokolova_derivative_relative_tolerance"]

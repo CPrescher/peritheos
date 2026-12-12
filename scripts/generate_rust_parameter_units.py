@@ -94,13 +94,15 @@ def main(argv: list[str] | None = None) -> int:
     current = TARGET.read_text(encoding="utf-8") if TARGET.exists() else None
     if arguments.check:
         if current != text:
-            print(f"{TARGET.relative_to(ROOT)} is out of date; run this script.")
+            print(
+                f"{TARGET.relative_to(ROOT).as_posix()} is out of date; run this script."
+            )
             return 1
-        print(f"{TARGET.relative_to(ROOT)} is current.")
+        print(f"{TARGET.relative_to(ROOT).as_posix()} is current.")
         return 0
     if current != text:
-        TARGET.write_text(text, encoding="utf-8")
-        print(f"Wrote {TARGET.relative_to(ROOT)}.")
+        TARGET.write_bytes(text.encode("utf-8"))
+        print(f"Wrote {TARGET.relative_to(ROOT).as_posix()}.")
     return 0
 
 

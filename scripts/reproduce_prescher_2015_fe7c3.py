@@ -111,7 +111,10 @@ def ledger_outcome(record):
     status, comparisons = _compare(record, result, False, 1.0)
     source = BM3(**record["eos"]["parameters"])
     p, v = rows["pressure_gpa"], rows["unit_cell_volume_a3"]
-    archived = [float(x) for x in EXPORT.read_text().splitlines()[1].split("\t")[3:9]]
+    archived = [
+        float(x)
+        for x in EXPORT.read_text(encoding="utf-8").splitlines()[1].split("\t")[3:9]
+    ]
     reconstructed = [
         value
         for name in result.free_parameters

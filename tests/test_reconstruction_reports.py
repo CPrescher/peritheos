@@ -261,7 +261,7 @@ def test_invalid_navigation_fields_are_rejected_by_schema_and_python(field, valu
 def test_supporting_reports_use_only_explicit_existing_local_references(tmp_path):
     directory = tmp_path / "docs/literature-reproductions"
     directory.mkdir(parents=True)
-    (directory / "existing.md").write_text("# Explicit report\n", encoding="utf-8")
+    (directory / "existing.md").write_bytes(("# Explicit report\n").encode("utf-8"))
     record = {
         "notes": "See docs/literature-reproductions/existing.md and literature-reproductions/missing.md"
     }
@@ -275,11 +275,11 @@ def test_illustrated_reports_match_exact_identifiers_without_guessing_from_a_mat
 ):
     directory = tmp_path / "docs/literature-reproductions"
     directory.mkdir(parents=True)
-    (directory / "exact.md").write_text(
-        "# Existing plot\n`example_bm3`\n![Recorded plot](plot.png)", encoding="utf-8"
+    (directory / "exact.md").write_bytes(
+        ("# Existing plot\n`example_bm3`\n![Recorded plot](plot.png)").encode("utf-8")
     )
-    (directory / "different.md").write_text(
-        "# Other EOS\n`example_bm3_thermal`\n![Other plot](other.png)", encoding="utf-8"
+    (directory / "different.md").write_bytes(
+        ("# Other EOS\n`example_bm3_thermal`\n![Other plot](other.png)").encode("utf-8")
     )
     assert illustrated_mentions("example_bm3", tmp_path) == [
         "literature-reproductions/exact.md"

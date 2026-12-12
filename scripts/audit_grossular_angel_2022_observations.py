@@ -204,6 +204,6 @@ def audit():
 
 
 if __name__ == "__main__":
-    (DATA / "observation-audit.json").write_text(
-        json.dumps(audit(), indent=2, allow_nan=False) + "\n"
+    (DATA / "observation-audit.json").write_bytes(
+        (json.dumps(audit(), indent=2, allow_nan=False) + "\n").encode("utf-8")
     )

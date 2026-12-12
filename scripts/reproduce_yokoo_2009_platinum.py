@@ -62,7 +62,7 @@ def bm3(ratio, cold_volume_ratio):
 
 
 def table_rows():
-    with (DATA / TABLE).open() as stream:
+    with (DATA / TABLE).open(encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -89,7 +89,7 @@ def reproduce():
     expected = source_vinet(grid)
     native = get_eos_record(RECORD).pressure(grid)
     thermal = []
-    with (DATA / ELECTRONIC).open() as stream:
+    with (DATA / ELECTRONIC).open(encoding="utf-8") as stream:
         electronic_rows = list(csv.DictReader(stream))
     electronic_by_temperature = {
         float(r["temperature_k"]): float(r["platinum_electronic_pressure_gpa"])
@@ -115,7 +115,9 @@ def reproduce():
             }
         )
     # Holmes rows remain shock states; independently check their momentum reduction.
-    with (DATA / "platinum-holmes-1989-table3-shock.csv").open() as stream:
+    with (DATA / "platinum-holmes-1989-table3-shock.csv").open(
+        encoding="utf-8"
+    ) as stream:
         shock = list(csv.DictReader(stream))
     shock_checks = [
         {
@@ -142,9 +144,13 @@ def reproduce():
             and upper >= check["source_pressure_gpa"] - 0.05
         )
     paired = []
-    with (DATA / "platinum-dewaele-2004-table1-compression.csv").open() as stream:
+    with (DATA / "platinum-dewaele-2004-table1-compression.csv").open(
+        encoding="utf-8"
+    ) as stream:
         static_pt = list(csv.DictReader(stream))
-    with (DATA / "gold-dewaele-2004-table1-compression.csv").open() as stream:
+    with (DATA / "gold-dewaele-2004-table1-compression.csv").open(
+        encoding="utf-8"
+    ) as stream:
         static_au = list(csv.DictReader(stream))
     au_by_pressure = {
         (row["ruby_pressure_classical_gpa"], row["ruby_pressure_revised_gpa"]): (
@@ -296,8 +302,8 @@ def main():
         saved = json.loads(OUTPUT.read_text(encoding="utf-8"))
         check_saved(saved, result)
     else:
-        OUTPUT.write_text(
-            json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     print(
         json.dumps(

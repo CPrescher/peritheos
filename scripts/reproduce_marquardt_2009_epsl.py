@@ -25,7 +25,7 @@ def bm3_pressure(volume, v0, k0, kp):
 
 def reproduce():
     path = ROOT / "peritheos/data/datasets/mg090fe010o-marquardt-2009-table2-pv.csv"
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     hs = [row for row in rows if float(row["pressure_gpa"]) < 45]
     p = np.array([float(row["pressure_gpa"]) for row in hs])
@@ -73,13 +73,15 @@ def reproduce():
 def reproduce_supplement():
     """Check Table S1's LS models against observations and derived KT outputs."""
     data = ROOT / "peritheos/data/datasets"
-    with (data / "mg090fe010o-marquardt-2009-table2-pv.csv").open(newline="") as stream:
+    with (data / "mg090fe010o-marquardt-2009-table2-pv.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         rows = [r for r in csv.DictReader(stream) if float(r["pressure_gpa"]) > 63]
     p = np.array([float(r["pressure_gpa"]) for r in rows])
     v = np.array([float(r["volume_a3_conventional_cell"]) for r in rows])
     sigma = np.array([float(r["volume_sigma_a3"]) for r in rows])
     with (data / "mg090fe010o-marquardt-2009-table-s1-ls-models.csv").open(
-        newline=""
+        newline="", encoding="utf-8"
     ) as stream:
         models = [r for r in csv.DictReader(stream) if r["source_row"].isdigit()]
     results = []

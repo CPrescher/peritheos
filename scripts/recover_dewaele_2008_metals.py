@@ -115,7 +115,7 @@ def word_rows(page):
 
 
 def write_csv(path, rows):
-    with path.open("w", newline="") as stream:
+    with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -404,8 +404,8 @@ def recover(pdf_path):
             "Alpha-Fe LDA has no separately identifiable with-semicore finite-compression curve in Figure 4; preserve its two theory coefficient sets as deferred candidates pending an independent benchmark.",
         ],
     }
-    (DATA / "dewaele-2008-source.json").write_text(
-        json.dumps(manifest, indent=2) + "\n"
+    (DATA / "dewaele-2008-source.json").write_bytes(
+        (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     )
     print(
         f"Recovered {len(observations)} material observations, {len(iron)} Fe rows, {len(checkpoints)} vector vertices, 54 theory triplets"

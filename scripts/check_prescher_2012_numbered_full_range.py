@@ -105,7 +105,7 @@ def fixed_odr_check(p, v, sp, sv, v0=FIXED_V0):
 
 def replay():
     table = np.genfromtxt(TABLE, delimiter=",", names=True)
-    with AUDIT.open() as stream:
+    with AUDIT.open(encoding="utf-8") as stream:
         audit = list(csv.DictReader(stream))
     assert len(table) == 19
     assert [row["run"] for row in audit[:19]] == [f"p{n}" for n in range(1, 20)]
@@ -212,7 +212,9 @@ def replay():
         "numpy_version": np.__version__,
         "scipy_version": scipy.__version__,
         "input_sha256": {
-            str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+            path.relative_to(ROOT).as_posix(): hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
             for path in (TABLE, AUDIT)
         },
         "protocol": {
@@ -302,12 +304,14 @@ def write_note(report):
         "Repository-only replay: `.venv/bin/python -m scripts.check_prescher_2012_numbered_full_range`.",
         "",
     ]
-    NOTE.write_text("\n".join(lines))
+    NOTE.write_bytes("\n".join(lines).encode("utf-8"))
 
 
 if __name__ == "__main__":
     report = replay()
-    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    REPORT.write_bytes(
+        (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     write_note(report)
     print(REPORT)
     for name, case in report["cases"].items():

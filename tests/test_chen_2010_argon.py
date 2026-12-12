@@ -46,7 +46,7 @@ def test_supporting_study_datasets_load_without_an_invented_eos():
             hashlib.sha256(path.read_bytes()).hexdigest()
             == dataset["resource"]["sha256"]
         )
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             assert next(csv.reader(stream)) == [c["name"] for c in dataset["columns"]]
         assert material.get_dataset(dataset["identifier"]).checksum_verified
     obs = material.get_dataset("argon_fcc_chen_2010_figure5_brillouin")

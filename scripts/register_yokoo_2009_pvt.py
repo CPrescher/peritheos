@@ -42,7 +42,7 @@ def record_definition(metal, document, report):
     with (
         ROOT
         / "peritheos/data/datasets/tsuchiya-kawamura-2002-table1-electronic-pressure.csv"
-    ).open() as stream:
+    ).open(encoding="utf-8") as stream:
         electronic = list(csv.DictReader(stream))
     column = (
         "gold_corrected_electronic_pressure_gpa"
@@ -251,9 +251,10 @@ def register():
         "records": len(audit["records"]),
         **dict(sorted(Counter(r["status"] for r in audit["records"]).items())),
     }
-    audit_path.write_text(
-        json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    audit_path.write_bytes(
+        (
+            json.dumps(audit, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
     documents = [read_material(path) for path in MATERIALS.glob("*.eosmat")]
     records = [r for d in documents for r in d["eos_records"]]
@@ -273,9 +274,10 @@ def register():
             ).items()
         )
     )
-    path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
-        encoding="utf-8",
+    path.write_bytes(
+        (
+            json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+        ).encode("utf-8")
     )
 
 
@@ -382,8 +384,8 @@ def main():
 
         check_reconstruction(json.loads(OUTPUT.read_text(encoding="utf-8")), report)
     else:
-        OUTPUT.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        OUTPUT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
         )
     print(json.dumps(report, indent=2))
 

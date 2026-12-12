@@ -74,7 +74,7 @@ def test_lineage_input_change_fails_closed(tmp_path):
     config = json.loads(lineage.SOURCE.read_bytes())
     config["sources"]["sakai_s1"]["sha256"] = "0" * 64
     path = tmp_path / "modified.json"
-    path.write_text(json.dumps(config))
+    path.write_bytes(json.dumps(config).encode("utf-8"))
     with pytest.raises(ValueError, match="Changed lineage input"):
         lineage.generate(source=path)
 

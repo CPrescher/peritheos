@@ -158,7 +158,7 @@ def test_saved_reproduction_retains_qualifications():
         Path(__file__).resolve().parents[1]
         / "docs/data/sakai-2011-nacl-b2-reproduction.json"
     )
-    stored = json.loads(path.read_text())
+    stored = json.loads(path.read_text(encoding="utf-8"))
     assert set(stored["records"]) == {r["identifier"] for r in source_records()}
     assert (
         stored["independent_published_comparisons"][
@@ -254,7 +254,7 @@ def test_saved_scale_matrix_retains_all_published_variants_and_controls():
         Path(__file__).resolve().parents[1]
         / "docs/data/sakai-2011-pressure-scale-comparison.json"
     )
-    result = json.loads(path.read_text())
+    result = json.loads(path.read_text(encoding="utf-8"))
     assert len(result["comparisons"]) == 20
     assert {
         c["published_target_eos_record"] for c in result["comparisons"].values()

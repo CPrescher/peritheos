@@ -81,7 +81,7 @@ def derived_rows():
     ):
         path = DATA / name
         hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             original = list(csv.DictReader(stream))
         for number, row in enumerate(original, 1):
             # Preserve source numeric strings and missing widths; calculated
@@ -549,8 +549,10 @@ def main():
         p = np.array([float(r["pressure_gpa"]) for r in rows])
         np.testing.assert_allclose(predicted - p, report["residuals_gpa"], atol=1e-8)
     else:
-        REPORT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-        CSV.write_text(table)
+        REPORT.write_bytes(
+            (json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        )
+        CSV.write_bytes(table.encode("utf-8"))
         if args.register:
             before = MATERIAL.read_text(encoding="utf-8")
             record, dataset = catalog_objects(report)
@@ -566,7 +568,7 @@ def main():
             assert MATERIAL.read_text(encoding="utf-8") == before, (
                 "Concurrent gold edit; retry"
             )
-            MATERIAL.write_text(after)
+            MATERIAL.write_bytes(after.encode("utf-8"))
     print(
         f"{RECORD_ID}: cold Kprime={report['cold_stage']['parameters'][0]:.8f}; thermal MAE={report['thermal_stage']['pressure_mae_gpa']:.6f} GPa"
     )

@@ -37,7 +37,7 @@ def test_extension_changes_only_declared_rows_scales_and_weight_assumptions():
     for r in rows[95:]:
         assert r["KS"] and r["scale"] == 7 and r["sT"] is None
         assert r["sY"] == 0.008 * r["Y"] and r["sP"] == 0.007 * r["P"]
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
     assert "not recovered independent one-sigma" in plan["gwanmesia_coordinate_widths"]
     assert plan["selection"]["total"] == 147
     assert plan["free_parameters"][-1] == "scale_gwanmesia_ks"
@@ -45,7 +45,7 @@ def test_extension_changes_only_declared_rows_scales_and_weight_assumptions():
 
 def test_new_scale_and_ks_inversion_agree_with_independent_forward_quadrature():
     p, _ = source("grossular")
-    report = json.loads((DATA / "expanded-refits.json").read_text())
+    report = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     for c in (
         [p[2], p[3], p[11], p[18], 1, 1, p[53], p[54]],
         list(report["fits"][0]["parameters"].values()),
@@ -62,8 +62,8 @@ def test_new_scale_and_ks_inversion_agree_with_independent_forward_quadrature():
 
 
 def test_expanded_fit_replays_from_declared_start_without_rewriting_sources():
-    plan = json.loads(PLAN.read_text())
-    report = json.loads((DATA / "expanded-refits.json").read_text())
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    report = json.loads((DATA / "expanded-refits.json").read_text(encoding="utf-8"))
     assert report["plan_sha256"] == hashlib.sha256(PLAN.read_bytes()).hexdigest()
     assert report["channels"] == 147
     assert not report["source_coefficients_changed"]
@@ -100,7 +100,9 @@ def test_expanded_fit_replays_from_declared_start_without_rewriting_sources():
     assert comparison["K0_prime"]["absolute_distance_decreased"]
     assert comparison["gamma0"]["absolute_distance_decreased"]
     assert not comparison["theta0_k"]["absolute_distance_decreased"]
-    with (DATA / "expanded-native-comparisons.csv").open(newline="") as stream:
+    with (DATA / "expanded-native-comparisons.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         native = list(csv.DictReader(stream))
     assert len(native) == 147
     for name, summary in report["native_residual_comparison"]["groups"].items():

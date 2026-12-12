@@ -211,7 +211,7 @@ def reproduce():
             "kind": "recalculated_pressure_coordinates",
             "scope": "Nine Sata Fe3C points only, using measured paired MgO volumes, fixed published Speziale BM3 coefficients and unchanged Fe3C volumes at 300 K. Li points are not recalculated.",
             "qualification": "Shown alongside original observations. Recalculated pressures are derived quantities, not independently measured pressures or established corrections to the publication. No total recalculated-pressure uncertainties are inferred; source widths remain identified with their original quantities. No Fe3C refit, coefficient replacement or change to catalog recommendation/parity.",
-            "csv": str(POINTS.relative_to(ROOT)),
+            "csv": POINTS.relative_to(ROOT).as_posix(),
             "rows": recalculated_sample_points(),
             "published_curve_on_original_nine": statistics(
                 pressure(np.array([r["volume_a3"] for r in rows])) - p
@@ -243,10 +243,12 @@ def main():
     args = parser.parse_args()
     report = reproduce()
     if args.write:
-        REPORT.write_text(json.dumps(report, indent=2) + "\n")
-        POINTS.write_text(points_csv(report["recalculated_fe3c_coordinates"]["rows"]))
+        REPORT.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
+        POINTS.write_bytes(
+            points_csv(report["recalculated_fe3c_coordinates"]["rows"]).encode("utf-8")
+        )
     elif args.check:
-        archived = json.loads(REPORT.read_text())
+        archived = json.loads(REPORT.read_text(encoding="utf-8"))
 
         # Optimizer last digits may vary between BLAS/SciPy builds.
         def close(a, b):
@@ -260,7 +262,7 @@ def main():
 
         if not close(report, archived):
             raise SystemExit("Sata MgO pressure-check report needs regeneration")
-        if POINTS.read_text() != points_csv(
+        if POINTS.read_text(encoding="utf-8") != points_csv(
             report["recalculated_fe3c_coordinates"]["rows"]
         ):
             raise SystemExit("Sata recalculated-coordinate CSV needs regeneration")

@@ -552,6 +552,7 @@ def check_fukui_pdf():
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     # The embedded font maps the printed minus on the first pressure to ')'.
     # This single visually verified substitution does not alter other tokens.
@@ -591,6 +592,7 @@ def check_structure_and_phase_pdfs():
                 check=True,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
             )
             for token in (
                 "3.14771(3)",

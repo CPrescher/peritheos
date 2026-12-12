@@ -27,7 +27,7 @@ from scripts.reproduce_chidester_2018_tho2 import (
 )
 def test_complete_official_rows_and_errors(material, index, count, selected):
     folder = ROOT / "peritheos/data/datasets/chidester_2018_sources"
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     for entry in manifest["files"]:
         if not (folder / entry["path"]).is_file():
             assert entry["path"] == "AM-18-56212.zip"
@@ -48,7 +48,7 @@ def test_complete_official_rows_and_errors(material, index, count, selected):
         )
     )[4:]
     path = ROOT / f"peritheos/data/datasets/chidester_2018_{material}_pvt.csv"
-    with path.open() as stream:
+    with path.open(encoding="utf-8") as stream:
         reader = csv.reader(stream)
         next(reader)
         rows = list(reader)

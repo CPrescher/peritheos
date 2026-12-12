@@ -325,7 +325,7 @@ def main():
     args = parser.parse_args()
     result = reproduce()
     if args.output:
-        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        args.output.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     else:
         print(json.dumps(result, indent=2))
 

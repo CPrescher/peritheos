@@ -485,7 +485,7 @@ def main():
         check_report(report, json.loads(REPORT.read_text(encoding="utf-8")))
         print("Brucite V0 audit report is current.")
     else:
-        REPORT.write_text(payload, encoding="utf-8")
+        REPORT.write_bytes(payload.encode("utf-8"))
     if args.plot:
         plot(report)
     for r in report["isotherms"]:

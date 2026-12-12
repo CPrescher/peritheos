@@ -665,7 +665,7 @@ def main(argv: list[str] | None = None) -> int:
         ledger = read_ledger(ROOT)
         if ledger["scope"] != SCOPE:
             ledger["scope"] = SCOPE
-            (ROOT / LEDGER).write_text(ledger_text(ledger), encoding="utf-8")
+            (ROOT / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
             print(f"Rewrote the scope of {LEDGER}; no entry changed.")
         failures = verify(ROOT)
     elif arguments.backfill:
@@ -674,7 +674,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as error:
             print(f"FAILED {error}; nothing was written.")
             return 1
-        (ROOT / LEDGER).write_text(ledger_text(ledger), encoding="utf-8")
+        (ROOT / LEDGER).write_bytes(ledger_text(ledger).encode("utf-8"))
         fields = sum(len(entry["fields"]) for entry in ledger["revisions"])
         print(
             f"Bound {fields} reworded fields of {len(ledger['revisions'])} "

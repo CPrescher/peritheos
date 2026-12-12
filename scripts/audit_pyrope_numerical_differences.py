@@ -25,13 +25,15 @@ LOCAL_SIGMA = model.effective_sigma
 
 
 def inputs():
-    audit = json.loads((DATA / (PREFIX + "-audit.json")).read_text())
+    audit = json.loads((DATA / (PREFIX + "-audit.json")).read_text(encoding="utf-8"))
     # Prepared input coordinates, not calculated checkpoints from the old fit.
     keys = ["dataset", "row", "kind", "P", "T", "Y", "sP", "sT", "sY", "scale_index"]
     rows = [{k: row[k] for k in keys} for row in audit["independent_fits"][0]["rows"]]
-    with (DATA / (STEM + "-native-kernel.csv")).open() as f:
+    with (DATA / (STEM + "-native-kernel.csv")).open(encoding="utf-8") as f:
         captured = [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
-    evidence = json.loads((DATA / (STEM + "-evidence.json")).read_text())
+    evidence = json.loads(
+        (DATA / (STEM + "-evidence.json")).read_text(encoding="utf-8")
+    )
     return rows, model.arrays(rows), captured, evidence, audit
 
 
@@ -253,7 +255,9 @@ def run():
                 native_weight=float(wn[i]),
             )
         )
-    with (DATA / (STEM + "-row-comparison.csv")).open("w", newline="") as f:
+    with (DATA / (STEM + "-row-comparison.csv")).open(
+        "w", newline="", encoding="utf-8"
+    ) as f:
         writer = csv.DictWriter(f, fieldnames=comparison_rows[0])
         writer.writeheader()
         writer.writerows(comparison_rows)
@@ -297,7 +301,9 @@ def run():
         library_default_changed=False,
         author_contacted=False,
     )
-    (DATA / (STEM + "-analysis.json")).write_text(json.dumps(report, indent=2) + "\n")
+    (DATA / (STEM + "-analysis.json")).write_bytes(
+        (json.dumps(report, indent=2) + "\n").encode("utf-8")
+    )
     print(
         json.dumps(
             {

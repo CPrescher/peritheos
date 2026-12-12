@@ -40,7 +40,9 @@ def sha256(path):
 
 
 def rows():
-    with (DATA / "table1-source-tokens.csv").open(newline="") as stream:
+    with (DATA / "table1-source-tokens.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
         raw = list(csv.DictReader(stream))
     normalized = []
     for row in raw:
@@ -273,7 +275,7 @@ def axial_fits():
 
 
 def graphical_checkpoints():
-    raw = json.loads((DATA / "figure2-curve-readings.json").read_text())
+    raw = json.loads((DATA / "figure2-curve-readings.json").read_text(encoding="utf-8"))
     c = raw["calibration_pixels"]
     output = []
     for r in raw["readings"]:
@@ -338,7 +340,7 @@ def reproduce():
         },
         "normalized_rows": norm,
         "input_sha256": {
-            str(x.relative_to(ROOT)): sha256(x)
+            x.relative_to(ROOT).as_posix(): sha256(x)
             for x in sorted(DATA.glob("*"))
             if x.is_file()
         },
@@ -370,7 +372,9 @@ def reproduce():
 
 def main():
     result = reproduce()
-    OUTPUT.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(OUTPUT.relative_to(ROOT))
     for name, f in result["fits"].items():
         print(name, f["parameters"], f["conditional_absolute_widths"])

@@ -31,7 +31,7 @@ def test_complete_paired_primary_table_and_uncertainties():
     document = get_material_document("gold")
     raw = next(d for d in document["datasets"] if d["identifier"] == dataset.identifier)
     assert hashlib.sha256(DATA.read_bytes()).hexdigest() == raw["resource"]["sha256"]
-    with DATA.open() as stream:
+    with DATA.open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 21
     assert [sum(r["run"] == str(i) for r in rows) for i in (1, 2, 3)] == [9, 4, 8]

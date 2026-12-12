@@ -280,7 +280,7 @@ def identifiability(v, p, pixels_per_ratio=2580, pixels_per_gpa=6.9):
 
 
 def run():
-    with CSV.open() as stream:
+    with CSV.open(encoding="utf-8") as stream:
         rows = [
             {k: float(v) if v else np.nan for k, v in row.items()}
             for row in csv.DictReader(stream)
@@ -486,8 +486,8 @@ def run():
         "digitization_sensitivity": perturbations,
         "graphical_stationarity_test": identifiability(v, p),
     }
-    EXTRACTION.write_text(json.dumps(evidence, indent=2) + "\n")
-    REPORT.write_text(json.dumps(result, indent=2) + "\n")
+    EXTRACTION.write_bytes((json.dumps(evidence, indent=2) + "\n").encode("utf-8"))
+    REPORT.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     return result, evidence
 
 

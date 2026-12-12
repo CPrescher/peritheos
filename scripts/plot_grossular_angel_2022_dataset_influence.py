@@ -30,7 +30,9 @@ LABELS = {
 
 
 def plot(dark=False, preview=None):
-    report = json.loads((DATA / "dataset-influence-refits.json").read_text())
+    report = json.loads(
+        (DATA / "dataset-influence-refits.json").read_text(encoding="utf-8")
+    )
     by_id = {r["id"]: r["fits"][0]["parameters"]["K0_prime"] for r in report["cases"]}
     order = list(LABELS)
     bg, fg = ("#20242c", "#f1f3f5") if dark else ("white", "#20242c")

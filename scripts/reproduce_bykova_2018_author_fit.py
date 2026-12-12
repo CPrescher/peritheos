@@ -412,7 +412,7 @@ def replay(source: dict[str, Any]) -> dict[str, Any]:
 
 def author_rows() -> list[list[Any]]:
     """Literal DAT numbers plus explicit row-kind and source-address columns."""
-    source = json.loads(INPUT.read_text())
+    source = json.loads(INPUT.read_text(encoding="utf-8"))
     rows = []
     for point in source["points"]:
         p, v, sp, sv = map(float, point["tokens"])
@@ -594,7 +594,7 @@ def ledger_outcome(record: dict[str, Any]) -> dict[str, Any]:
             k: record["parameters"][k]["value"] for k in ("V0", "K0", "K0_prime")
         }
     assert parameters == {"V0": 547.2, "K0": 103.0, "K0_prime": 3.02}
-    source = json.loads(INPUT.read_text())
+    source = json.loads(INPUT.read_text(encoding="utf-8"))
     result = replay(source)
     fit = result["author_protocol_pressure_weighted_replay"]
     p = np.array([float(r["tokens"][0]) for r in source["points"]])
@@ -802,17 +802,19 @@ def main() -> None:
     args = parser.parse_args()
     if args.extract:
         source = extract()
-        INPUT.write_text(json.dumps(source, indent=2, ensure_ascii=False) + "\n")
+        INPUT.write_bytes(
+            (json.dumps(source, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        )
         print("Original-file transcription written; source files unchanged.")
         return
-    source = json.loads(INPUT.read_text())
+    source = json.loads(INPUT.read_text(encoding="utf-8"))
     result = replay(source)
     if args.write:
-        RESULT.write_text(json.dumps(result, indent=2) + "\n")
+        RESULT.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
     if args.check:
         from scripts.audit_bykova_2018_other_eos import compare
 
-        compare(result, json.loads(RESULT.read_text()))
+        compare(result, json.loads(RESULT.read_text(encoding="utf-8")))
         print(
             "Author export replay and saved evidence agree; published central-value parity confirmed."
         )

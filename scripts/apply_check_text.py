@@ -833,11 +833,11 @@ def apply_plan(
         record_path.write_bytes(record_bytes)
         audit_path.write_bytes(audit_bytes)
     if new_receipt is not None:
-        (root / RECEIPT.relative_to(ROOT)).write_text(
-            receipt_text(new_receipt), encoding="utf-8"
+        (root / RECEIPT.relative_to(ROOT)).write_bytes(
+            receipt_text(new_receipt).encode("utf-8")
         )
     for path, text in ledger_texts.items():
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
     return warnings
 
 
@@ -921,8 +921,8 @@ def apply_refresh(root: Path = ROOT) -> dict[str, dict]:
     for material, (record_bytes, _) in files.items():
         _paths(root, material)[0].write_bytes(record_bytes)
     if new_receipt is not None:
-        (root / RECEIPT.relative_to(ROOT)).write_text(
-            receipt_text(new_receipt), encoding="utf-8"
+        (root / RECEIPT.relative_to(ROOT)).write_bytes(
+            receipt_text(new_receipt).encode("utf-8")
         )
     return changes
 
@@ -1091,20 +1091,21 @@ def main(argv: list[str] | None = None) -> int:
         f"{len(plan.allowed)} overrides."
     )
     if arguments.report:
-        arguments.report.write_text(
-            json.dumps(
-                {
-                    "changes": plan.changes,
-                    "warnings": warnings,
-                    "refusals": [r.__dict__ for r in plan.refusals],
-                    "allowed": plan.allowed,
-                    "notices": plan.notices,
-                },
-                indent=2,
-                ensure_ascii=False,
-            )
-            + "\n",
-            encoding="utf-8",
+        arguments.report.write_bytes(
+            (
+                json.dumps(
+                    {
+                        "changes": plan.changes,
+                        "warnings": warnings,
+                        "refusals": [r.__dict__ for r in plan.refusals],
+                        "allowed": plan.allowed,
+                        "notices": plan.notices,
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            ).encode("utf-8")
         )
     return 1 if plan.refusals else 0
 

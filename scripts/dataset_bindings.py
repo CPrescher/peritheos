@@ -86,7 +86,7 @@ def scan_texts(root: Path) -> dict[str, str]:
     """Each searched file's text by repository path."""
     paths = sorted({p for pattern in SCAN_GLOBS for p in root.glob(pattern)})
     return {
-        str(p.relative_to(root)): p.read_text(encoding="utf-8")
+        p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
         for p in paths
         if p.is_file()
     }

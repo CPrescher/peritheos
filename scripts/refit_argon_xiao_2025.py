@@ -41,7 +41,7 @@ def model(parameters):
 def recovered_data():
     def read(name):
         path = ROOT / "peritheos/data/datasets" / name
-        with path.open() as stream:
+        with path.open(encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         return rows, {
             "path": path.relative_to(ROOT).as_posix(),
@@ -322,5 +322,7 @@ def reproduce(starts=5, max_nfev=300):
 
 
 if __name__ == "__main__":
-    OUTPUT.write_text(json.dumps(reproduce(), indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_bytes(
+        (json.dumps(reproduce(), indent=2, allow_nan=False) + "\n").encode("utf-8")
+    )
     print(OUTPUT)
