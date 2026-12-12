@@ -955,8 +955,12 @@ impl LoadedEos {
 /// The record's source, parameters, stated `validity` range and every
 /// extension field are available from [`Self::document`]. The `validity`
 /// object (`pressure_gpa`, `temperature_k`, `volume_ratio`, `notes`) is the
-/// calibration or data range stated by the source; evaluation does not
-/// enforce it.
+/// record's stated range; evaluation does not enforce it.
+///
+/// Isothermal records ignore the `temperature` argument of the evaluation
+/// methods and return the isotherm's value at any temperature. The Python
+/// package raises an error instead when the temperature differs from
+/// `temperature_ref`; check it yourself when that matters.
 ///
 /// ```
 /// let material = peritheos::load_eosmat_str(
@@ -1272,8 +1276,9 @@ impl EosRecord {
     /// Pressure in `GPa` at the conventional-cell `volume` in `angstrom^3` and
     /// `temperature` in kelvin.
     ///
-    /// Isothermal records ignore `temperature`. Hugoniot records require the
-    /// coordinate to equal their precursor-state temperature.
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`). Hugoniot records require
+    /// the coordinate to equal their precursor-state temperature.
     ///
     /// # Errors
     ///
@@ -1300,7 +1305,8 @@ impl EosRecord {
     /// Isothermal bulk modulus in `GPa` at the conventional-cell `volume` in
     /// `angstrom^3` and `temperature` in kelvin.
     ///
-    /// Isothermal records ignore `temperature`.
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`).
     ///
     /// # Errors
     ///
@@ -1322,8 +1328,9 @@ impl EosRecord {
     /// Conventional-cell volume in `angstrom^3` at a pressure in `GPa` and a
     /// temperature in kelvin.
     ///
-    /// Isothermal records ignore `temperature`. The root is the one on the
-    /// invertible branch nearest the reference volume.
+    /// Isothermal records ignore `temperature` (the Python package raises an
+    /// error when it differs from `temperature_ref`). The root is the one on
+    /// the invertible branch nearest the reference volume.
     ///
     /// # Errors
     ///

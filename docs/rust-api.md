@@ -352,6 +352,11 @@ restriction; an isothermal or Hugoniot record accepts only its
 example also reads a file from disk, evaluates pressure, volume, bulk modulus
 and thermal pressure and writes a format-3 copy.
 
+Isothermal records ignore the temperature passed to `pressure`, `volume` and
+`bulk_modulus` and return the isotherm's value at any temperature, whereas
+the Python `EOSRecord` raises an error when it differs from `temperature_ref`.
+Check the temperature yourself when that distinction matters.
+
 ## What the Rust crate does not include
 
 The crate is the numerical core and the `.eosmat` reader. These parts of the
@@ -362,6 +367,7 @@ read the data files directly.
 | --- | --- |
 | Bundled catalog: `get_material`, `list_materials`, `search_materials`, families | Not bundled. `load_eosmat(path)` reads a material file of the repository or the installed Python package, with its audit sidecars |
 | Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check (the `eosmat_file` example shows one) |
+| An isothermal record evaluated away from `temperature_ref` raises `MaterialError` | The temperature is ignored and the isotherm's value is returned |
 | `fit_rt_eos`, `fit_thermal_eos`, `fit_joint_eos` with parameters fixed by name and a `FitResult` | `fit::fit_isothermal_eos`, `fit_thermal_eos`, `fit_joint_eos` with a model factory; a parameter is fixed inside the factory |
 | `fit_linear_us_up`, `fit_acoustic_finite_strain`, finite-strain diagnostics | Not available; `fit::least_squares` accepts custom residuals |
 | `EOSUncertainty`, `ParameterUncertainty`, `PredictionUncertainty` objects | `fit::propagate_model_uncertainty` and `monte_carlo_model_uncertainty` on flat row-major covariance |
