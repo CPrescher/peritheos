@@ -361,10 +361,25 @@ would reject, so the example evaluates the `HugoniotModel` itself. The
 example also reads a file from disk, evaluates pressure, volume, bulk modulus
 and thermal pressure and writes a format-3 copy.
 
-Isothermal records ignore the temperature passed to `pressure`, `volume` and
-`bulk_modulus` and return the isotherm's value at any temperature, whereas
-the Python `EOSRecord` raises an error when it differs from `temperature_ref`.
-Check the temperature yourself when that distinction matters.
+An isothermal record has no thermal correction. As in the Python
+`EOSRecord`, its `pressure`, `volume` and `bulk_modulus` accept only its
+`temperature_ref` (within `ISOTHERMAL_TEMPERATURE_TOLERANCE_K`, 1e-8 K) and
+return `EosError::InvalidState` (field `temperature`) for any other
+temperature, including NaN and negative values; pass
+`record.reference_temperature` or choose a record whose `eos.is_thermal()`.
+Before 0.19 the Rust record ignored the temperature and returned the
+isotherm's value. A thermal record accepts a finite temperature greater
+than zero (0 K only for `AsymptoticDebyeTabulatedPressure`), and a Hugoniot
+record only its finite initial-state temperature.
+
+The reader rejects a parameter that the record's model does not take, such
+as `K0_double_prime` on a `BM3` record or an unknown name in a thermal
+component, instead of ignoring it, and a `temperature_ref` that is `null`.
+
+`scripts/compare_rust_python_acceptance.py` (repository only; it needs a
+Rust toolchain) evaluates every bundled record and a set of synthetic
+documents through both implementations and lists the inputs one accepts and
+the other rejects.
 
 ## What the Rust crate does not include
 
@@ -376,7 +391,6 @@ read the data files directly.
 | --- | --- |
 | Bundled catalog: `get_material`, `list_materials`, `search_materials`, families | Not bundled. `load_eosmat(path)` reads a material file of the repository or the installed Python package, with its audit sidecars |
 | Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check (the `eosmat_file` example shows one) |
-| An isothermal record evaluated away from `temperature_ref` raises `MaterialError` | The temperature is ignored and the isotherm's value is returned |
 | `fit_rt_eos`, `fit_thermal_eos`, `fit_joint_eos` with parameters fixed by name and a `FitResult` | `fit::fit_isothermal_eos`, `fit_thermal_eos`, `fit_joint_eos` with a model factory; a parameter is fixed inside the factory |
 | `fit_linear_us_up`, `fit_acoustic_finite_strain`, finite-strain diagnostics | Not available; `fit::least_squares` accepts custom residuals |
 | `EOSUncertainty`, `ParameterUncertainty`, `PredictionUncertainty` objects | `fit::propagate_model_uncertainty` and `monte_carlo_model_uncertainty` on flat row-major covariance |

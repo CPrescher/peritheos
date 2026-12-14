@@ -853,7 +853,9 @@ fn canonical_document_loads_as_an_executable_model_and_preserves_extensions() {
     assert_eq!(record.eos.thermal_model_identifier(), None);
     assert_eq!(record.document["record_extension"], 42);
     assert!((record.reference_volume() - 10.0).abs() < f64::EPSILON);
-    assert!(record.pressure(10.0, 900.0).unwrap().abs() < f64::EPSILON);
+    assert!(record.pressure(10.0, 300.0).unwrap().abs() < f64::EPSILON);
+    // An isothermal record has no thermal correction for another temperature.
+    assert!(record.pressure(10.0, 900.0).is_err());
     assert!(record.pressure(9.0, 300.0).unwrap() > 0.0);
 
     let pressure = record.pressure(8.5, 300.0).unwrap();
@@ -965,6 +967,10 @@ fn canonical_hugoniot_record_loads_as_an_executable_eos_path() {
     assert!((record.reference_temperature - 298.15).abs() < f64::EPSILON);
     let pressure = record.pressure(8.0, 298.15).unwrap();
     assert!(record.pressure(8.0, 300.0).is_err());
+    // An infinite temperature once passed the relative comparison.
+    assert!(record.pressure(8.0, f64::INFINITY).is_err());
+    assert!(record.volume(pressure, f64::INFINITY).is_err());
+    assert!(record.pressure(8.0, f64::NAN).is_err());
     assert!(pressure > 0.0);
     assert!((record.volume(pressure, 298.15).unwrap() - 8.0).abs() < 1.0e-10);
     assert!(record.bulk_modulus(8.0, 298.15).is_err());

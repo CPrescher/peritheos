@@ -7,6 +7,35 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Rust crate
 
+- **Behaviour change:** `EosRecord` and the `.eosmat` reader now reject the
+  inputs that the Python package rejects for the same record and call; each
+  of these calls previously returned a value. Code that relied on them must
+  pass a valid temperature or correct the file. No accepted value changes.
+  - An isothermal record's `pressure`, `volume` and `bulk_modulus` return
+    `EosError::InvalidState` (field `temperature`) for a temperature other
+    than `temperature_ref`, within the new
+    `ISOTHERMAL_TEMPERATURE_TOLERANCE_K` (1e-8 K, Python's tolerance), and for
+    a NaN, infinite or negative temperature. They previously ignored the
+    temperature and returned the isotherm's value. Pass
+    `record.reference_temperature`, or choose a record whose
+    `eos.is_thermal()`.
+  - A thermal record rejects a temperature that is not finite and greater
+    than zero in every evaluation method (0 K remains valid for the
+    asymptotic Debye model with tabulated pressures, as in Python). The
+    `double_debye_helmholtz` and `double_debye_log_moment_helmholtz` records
+    previously returned a value at 0 K.
+  - A Hugoniot record rejects an infinite temperature, which previously
+    passed the comparison with the initial-state temperature.
+  - The reader rejects a parameter that the record's model does not take
+    (for example `K0_double_prime` on `BM3`, or an unknown thermal
+    parameter), which it previously ignored, and a `temperature_ref` of
+    `null`, which it previously replaced by the default.
+
+  The Rust API is outside the Python stability contract; this pre-1.0 minor
+  release makes the change without a deprecation period.
+  `scripts/compare_rust_python_acceptance.py` (repository only) lists the
+  remaining accept/reject differences over every bundled record.
+
 - Document every public item of the `peritheos` crate and enable
   `missing_docs`. The crate, `isothermal`, `thermal` and
   `pressure_calibration` overviews and the main entry points

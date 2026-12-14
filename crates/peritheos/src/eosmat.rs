@@ -24,7 +24,8 @@ pub use audit::{
     RECORD_NOTE_MAX_LENGTH, WARNING_REASON_MAX_LENGTH, WHY_MAX_LENGTH,
 };
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap};
 use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 use std::fs::File;
@@ -57,6 +58,10 @@ use crate::{EosError, EosResult, IsothermalEos, ThermalEos};
 pub const EOSMAT_FORMAT: &str = "peritheos.material";
 /// Current canonical `.eosmat` format version.
 pub const EOSMAT_FORMAT_VERSION: u64 = 5;
+/// Largest difference in kelvin between the temperature passed to an
+/// isothermal [`EosRecord`] and its `temperature_ref`, as in the Python
+/// `EOSRecord`. A larger difference is an [`EosError::InvalidState`].
+pub const ISOTHERMAL_TEMPERATURE_TOLERANCE_K: f64 = 1.0e-8;
 const PREVIOUS_FORMAT_VERSION: u64 = 3;
 const LEGACY_FORMAT_VERSION: u64 = 2;
 const CELL_ANGSTROM3_TO_FORMULA_MOLAR_J_PER_BAR: f64 = 0.060_221_407_6;
@@ -956,10 +961,10 @@ impl LoadedEos {
 /// object (`pressure_gpa`, `temperature_k`, `volume_ratio`, `notes`) is the
 /// record's stated range; evaluation does not enforce it.
 ///
-/// Isothermal records ignore the `temperature` argument of the evaluation
-/// methods and return the isotherm's value at any temperature. The Python
-/// package raises an error instead when the temperature differs from
-/// `temperature_ref`; check it yourself when that matters.
+/// An isothermal record has no thermal correction: its evaluation methods
+/// accept only `temperature_ref`, within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`],
+/// and return [`EosError::InvalidState`] for any other temperature, as the
+/// Python `EOSRecord` does.
 ///
 /// ```
 /// let material = peritheos::load_eosmat_str(
@@ -1275,9 +1280,9 @@ impl EosRecord {
     /// Pressure in `GPa` at the conventional-cell `volume` in `angstrom^3` and
     /// `temperature` in kelvin.
     ///
-    /// Isothermal records ignore `temperature` (the Python package raises an
-    /// error when it differs from `temperature_ref`). Hugoniot records require
-    /// the coordinate to equal their precursor-state temperature.
+    /// Isothermal records require `temperature` to equal `temperature_ref`
+    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]); Hugoniot records
+    /// require it to equal their precursor-state temperature.
     ///
     /// # Errors
     ///
@@ -1285,9 +1290,18 @@ impl EosRecord {
     pub fn pressure(&self, volume: f64, temperature: f64) -> EosResult<f64> {
         let volume = volume * self.volume_scale;
         match &self.eos {
-            LoadedEos::Isothermal(model) => model.pressure(volume),
-            LoadedEos::Thermal(model) => model.pressure(volume, temperature),
-            LoadedEos::Maltby2024(model) => model.pressure(volume, temperature),
+            LoadedEos::Isothermal(model) => {
+                self.validate_isothermal_temperature(temperature)?;
+                model.pressure(volume)
+            }
+            LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
+                model.pressure(volume, temperature)
+            }
+            LoadedEos::Maltby2024(model) => {
+                validate_maltby_temperature(temperature)?;
+                model.pressure(volume, temperature)
+            }
             LoadedEos::Hugoniot(model) => {
                 self.validate_hugoniot_temperature(temperature)?;
                 self.as_hugoniot()
@@ -1304,8 +1318,8 @@ impl EosRecord {
     /// Isothermal bulk modulus in `GPa` at the conventional-cell `volume` in
     /// `angstrom^3` and `temperature` in kelvin.
     ///
-    /// Isothermal records ignore `temperature` (the Python package raises an
-    /// error when it differs from `temperature_ref`).
+    /// Isothermal records require `temperature` to equal `temperature_ref`
+    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]).
     ///
     /// # Errors
     ///
@@ -1314,9 +1328,18 @@ impl EosRecord {
     pub fn bulk_modulus(&self, volume: f64, temperature: f64) -> EosResult<f64> {
         let volume = volume * self.volume_scale;
         match &self.eos {
-            LoadedEos::Isothermal(model) => model.bulk_modulus(volume),
-            LoadedEos::Thermal(model) => model.bulk_modulus(volume, temperature),
-            LoadedEos::Maltby2024(model) => model.bulk_modulus(volume, temperature, 1e-5),
+            LoadedEos::Isothermal(model) => {
+                self.validate_isothermal_temperature(temperature)?;
+                model.bulk_modulus(volume)
+            }
+            LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
+                model.bulk_modulus(volume, temperature)
+            }
+            LoadedEos::Maltby2024(model) => {
+                validate_maltby_temperature(temperature)?;
+                model.bulk_modulus(volume, temperature, 1e-5)
+            }
             LoadedEos::Hugoniot(_) => Err(EosError::InvalidState {
                 name: "eos",
                 reason: "must be an equilibrium isothermal or thermal EOS",
@@ -1327,18 +1350,28 @@ impl EosRecord {
     /// Conventional-cell volume in `angstrom^3` at a pressure in `GPa` and a
     /// temperature in kelvin.
     ///
-    /// Isothermal records ignore `temperature` (the Python package raises an
-    /// error when it differs from `temperature_ref`). The root is the one on
+    /// Isothermal records require `temperature` to equal `temperature_ref`
+    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]). The root is the one on
     /// the invertible branch nearest the reference volume.
     ///
     /// # Errors
     ///
-    /// Returns an error when inversion fails on the supported branch.
+    /// Returns an error for an invalid temperature or when inversion fails on
+    /// the supported branch.
     pub fn volume(&self, pressure: f64, temperature: f64) -> EosResult<f64> {
         let model_volume = match &self.eos {
-            LoadedEos::Isothermal(model) => model.volume(pressure)?,
-            LoadedEos::Thermal(model) => model.volume(pressure, temperature)?,
-            LoadedEos::Maltby2024(model) => model.volume(pressure, temperature)?,
+            LoadedEos::Isothermal(model) => {
+                self.validate_isothermal_temperature(temperature)?;
+                model.volume(pressure)?
+            }
+            LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
+                model.volume(pressure, temperature)?
+            }
+            LoadedEos::Maltby2024(model) => {
+                validate_maltby_temperature(temperature)?;
+                model.volume(pressure, temperature)?
+            }
             LoadedEos::Hugoniot(model) => {
                 self.validate_hugoniot_temperature(temperature)?;
                 let volume = model.volume(pressure)?;
@@ -1354,8 +1387,29 @@ impl EosRecord {
         Ok(model_volume / self.volume_scale)
     }
 
+    /// An isothermal record has no thermal correction, so its only valid
+    /// temperature is its `temperature_ref`, within
+    /// [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]. This matches the Python
+    /// `EOSRecord`.
+    fn validate_isothermal_temperature(&self, temperature: f64) -> EosResult<()> {
+        if !temperature.is_finite() || temperature < 0.0 {
+            return Err(EosError::InvalidState {
+                name: "temperature",
+                reason: "must be finite and nonnegative",
+            });
+        }
+        if (temperature - self.reference_temperature).abs() > ISOTHERMAL_TEMPERATURE_TOLERANCE_K {
+            return Err(EosError::InvalidState {
+                name: "temperature",
+                reason: "must equal temperature_ref: an isothermal record has no thermal \
+                         correction; choose a thermal record for another temperature",
+            });
+        }
+        Ok(())
+    }
+
     fn validate_hugoniot_temperature(&self, temperature: f64) -> EosResult<()> {
-        if nearly_equal(temperature, self.reference_temperature) {
+        if temperature.is_finite() && nearly_equal(temperature, self.reference_temperature) {
             Ok(())
         } else {
             Err(EosError::InvalidState {
@@ -1375,8 +1429,14 @@ impl EosRecord {
     pub fn thermal_pressure_increment(&self, volume: f64, temperature: f64) -> EosResult<f64> {
         let volume = volume * self.volume_scale;
         match &self.eos {
-            LoadedEos::Thermal(model) => model.thermal_pressure_increment(volume, temperature),
-            LoadedEos::Maltby2024(model) => model.thermal_pressure_increment(volume, temperature),
+            LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
+                model.thermal_pressure_increment(volume, temperature)
+            }
+            LoadedEos::Maltby2024(model) => {
+                validate_maltby_temperature(temperature)?;
+                model.thermal_pressure_increment(volume, temperature)
+            }
             LoadedEos::Isothermal(_) | LoadedEos::Hugoniot(_) => Err(EosError::InvalidState {
                 name: "eos",
                 reason: "must be thermal",
@@ -1403,7 +1463,10 @@ impl EosRecord {
                 name: "eos",
                 reason: "DAC confinement is not supported for Maltby2024",
             }),
-            LoadedEos::Thermal(model) => model.dac_thermal_pressure(volume, temperature, f_dac),
+            LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
+                model.dac_thermal_pressure(volume, temperature, f_dac)
+            }
             LoadedEos::Isothermal(_) | LoadedEos::Hugoniot(_) => Err(EosError::InvalidState {
                 name: "eos",
                 reason: "must be thermal",
@@ -1432,6 +1495,7 @@ impl EosRecord {
                 })
             }
             LoadedEos::Thermal(model) => {
+                validate_thermal_temperature(model, temperature)?;
                 model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)?
             }
             LoadedEos::Isothermal(_) | LoadedEos::Hugoniot(_) => {
@@ -1442,6 +1506,40 @@ impl EosRecord {
             }
         };
         Ok(model_volume / self.volume_scale)
+    }
+}
+
+/// A thermal record's temperature must be finite and greater than zero; 0 K
+/// is accepted only by a model defined there (the asymptotic Debye model with
+/// tabulated pressures). The Python `EOSRecord` applies the same rule before
+/// evaluating any thermal model.
+fn validate_thermal_temperature(model: &ThermalModel, temperature: f64) -> EosResult<()> {
+    let allows_zero = matches!(model, ThermalModel::AsymptoticDebyeTabulatedPressure(_));
+    if temperature.is_finite() && (temperature > 0.0 || (allows_zero && temperature == 0.0)) {
+        Ok(())
+    } else if allows_zero {
+        Err(EosError::InvalidState {
+            name: "temperature",
+            reason: "must be finite and nonnegative",
+        })
+    } else {
+        Err(EosError::InvalidState {
+            name: "temperature",
+            reason: "must be finite and greater than zero for a thermal record",
+        })
+    }
+}
+
+/// The Maltby (2024) record accepts any finite, nonnegative temperature at
+/// the record level, as in Python; the model applies its own limits.
+fn validate_maltby_temperature(temperature: f64) -> EosResult<()> {
+    if temperature.is_finite() && temperature >= 0.0 {
+        Ok(())
+    } else {
+        Err(EosError::InvalidState {
+            name: "temperature",
+            reason: "must be finite and nonnegative",
+        })
     }
 }
 
@@ -1653,6 +1751,9 @@ struct RawComponent {
     bulk_modulus_law: Option<String>,
     #[serde(default)]
     configuration: HashMap<String, Value>,
+    /// Parameter names the model builder read, to reject unused ones.
+    #[serde(skip)]
+    read_parameters: RefCell<BTreeSet<String>>,
 }
 
 /// Load an `.eosmat` file and construct every EOS record through the built-in registry.
@@ -3422,6 +3523,7 @@ fn build_record(
             );
         }
         let model = build_hugoniot(reference_component, volume_scale)?;
+        reject_unused_parameters(reference_component)?;
         if !nearly_equal(initial_pressure, model.initial_pressure()) {
             return Err("initial_state.pressure_gpa must match eos.parameters.P0".to_owned());
         }
@@ -3533,11 +3635,19 @@ fn build_record(
             ));
         }
         let reference = build_isothermal(reference_component, volume_scale)?;
+        reject_unused_parameters(reference_component)?;
         match raw.thermal.as_ref() {
             None => LoadedEos::Isothermal(reference),
-            Some(thermal) => LoadedEos::Thermal(build_thermal(thermal, reference)?),
+            Some(thermal) => {
+                let model = build_thermal(thermal, reference)?;
+                reject_unused_parameters(thermal)?;
+                LoadedEos::Thermal(model)
+            }
         }
     };
+    if document.get("temperature_ref").is_some_and(Value::is_null) {
+        return Err("temperature_ref must be a number; omit it to use the default".to_owned());
+    }
     let reference_temperature = raw.temperature_ref.unwrap_or_else(|| match &eos {
         LoadedEos::Isothermal(_) | LoadedEos::Maltby2024(_) => 300.0,
         LoadedEos::Thermal(model) => model.reference_temperature(),
@@ -3610,12 +3720,47 @@ fn is_molar_volume_model(model: &str) -> bool {
 }
 
 fn parameter(component: &RawComponent, name: &str) -> Result<f64, String> {
-    component
-        .parameters
-        .get(name)
-        .copied()
-        .flatten()
+    optional_parameter(component, name)
         .ok_or_else(|| format!("model {:?} is missing parameter {name}", component.model))
+}
+
+/// Read an optional parameter and record that the model takes it.
+fn optional_parameter(component: &RawComponent, name: &str) -> Option<f64> {
+    component
+        .read_parameters
+        .borrow_mut()
+        .insert(name.to_owned());
+    component.parameters.get(name).copied().flatten()
+}
+
+/// Reject parameters that the model builder did not read.
+///
+/// A parameter the selected model does not take would otherwise be silently
+/// ignored, for example a `K0_double_prime` given to `BM3`. The Python reader
+/// rejects such a record, and so does this one.
+fn reject_unused_parameters(component: &RawComponent) -> Result<(), String> {
+    let read = component.read_parameters.borrow();
+    let mut unused: Vec<&str> = component
+        .parameters
+        .keys()
+        .map(String::as_str)
+        .filter(|name| !read.contains(*name))
+        .collect();
+    if unused.is_empty() {
+        return Ok(());
+    }
+    unused.sort_unstable();
+    let taken: Vec<&str> = read.iter().map(String::as_str).collect();
+    Err(format!(
+        "model {:?} does not take parameter(s) {}; it takes {}",
+        component
+            .model
+            .as_deref()
+            .or(component.model_type.as_deref())
+            .unwrap_or("?"),
+        unused.join(", "),
+        taken.join(", ")
+    ))
 }
 
 fn component_model_identifier(component: &RawComponent, thermal: bool) -> Result<&str, String> {
@@ -3893,7 +4038,7 @@ fn build_thermal(
                 p("phi0")?,
             )
             .map_err(|error| error.to_string())?;
-            if let Some(tr) = component.parameters.get("Tr").copied().flatten() {
+            if let Some(tr) = optional_parameter(component, "Tr") {
                 model = model
                     .with_reference_temperature(tr)
                     .map_err(|error| error.to_string())?;
@@ -3919,7 +4064,7 @@ fn build_thermal(
                 p("phi0")?,
             )
             .map_err(|error| error.to_string())?;
-            if let Some(tr) = component.parameters.get("Tr").copied().flatten() {
+            if let Some(tr) = optional_parameter(component, "Tr") {
                 model = model
                     .with_reference_temperature(tr)
                     .map_err(|error| error.to_string())?;
@@ -4070,24 +4215,12 @@ fn build_thermal(
                 p("Tr")?,
                 p("alpha0")?,
                 p("dK_dT")?,
-                component
-                    .parameters
-                    .get("alpha1")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(0.0),
+                optional_parameter(component, "alpha1").unwrap_or(0.0),
                 expansion_law,
                 volume_law,
             )
             .and_then(|model| {
-                let beta = |name| {
-                    component
-                        .parameters
-                        .get(name)
-                        .copied()
-                        .flatten()
-                        .unwrap_or(0.0)
-                };
+                let beta = |name| optional_parameter(component, name).unwrap_or(0.0);
                 let coefficients = match configuration(component, "bulk_modulus_law")
                     .unwrap_or("linear_temperature")
                 {
@@ -4200,7 +4333,7 @@ fn build_thermal(
                 p("gamma0")?,
                 p("q")?,
                 p("n")?,
-                component.parameters.get("Cvmax").copied().flatten(),
+                optional_parameter(component, "Cvmax"),
                 law,
                 pressure_reference,
             )
@@ -4282,48 +4415,13 @@ fn build_thermal(
                 m: p("m")?,
                 g: p("g")?,
                 e_0: p("e_0")?,
-                beta: component
-                    .parameters
-                    .get("beta")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(0.0),
-                qbo: component
-                    .parameters
-                    .get("QBo")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(1.0),
-                d: component
-                    .parameters
-                    .get("d")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(1.0),
-                mb: component
-                    .parameters
-                    .get("mb")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(0.0),
-                qb1o: component
-                    .parameters
-                    .get("QB1o")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(1.0),
-                d1: component
-                    .parameters
-                    .get("d1")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(1.0),
-                mb1: component
-                    .parameters
-                    .get("mb1")
-                    .copied()
-                    .flatten()
-                    .unwrap_or(0.0),
+                beta: optional_parameter(component, "beta").unwrap_or(0.0),
+                qbo: optional_parameter(component, "QBo").unwrap_or(1.0),
+                d: optional_parameter(component, "d").unwrap_or(1.0),
+                mb: optional_parameter(component, "mb").unwrap_or(0.0),
+                qb1o: optional_parameter(component, "QB1o").unwrap_or(1.0),
+                d1: optional_parameter(component, "d1").unwrap_or(1.0),
+                mb1: optional_parameter(component, "mb1").unwrap_or(0.0),
             };
             MultiOscillatorGruneisen::new_with_atom_count(reference, parameters, p("n")?)
                 .map(ThermalModel::MultiOscillatorGruneisen)
