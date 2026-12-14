@@ -1,6 +1,6 @@
 {
   "schema": "peritheos.rust-notices.v1",
-  "cargo_lock_lf_sha256": "f96a82c34f8ef63d44e1c7c0d204950938b8e1a488a99085af358aa7d0d77be8",
+  "cargo_lock_lf_sha256": "e3f8ed97898d283b727a6b36b6515c2e7aba8982d248a4949462ee362fe73d83",
   "targets": [
     "aarch64-apple-darwin",
     "aarch64-unknown-linux-gnu",
@@ -1343,10 +1343,10 @@
     },
     {
       "crate": "serde_json",
-      "version": "1.0.151",
+      "version": "1.0.157",
       "license_expression": "MIT OR Apache-2.0",
-      "archive_sha256": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
-      "source": "https://crates.io/crates/serde_json/1.0.151",
+      "archive_sha256": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "source": "https://crates.io/crates/serde_json/1.0.157",
       "target_roles": {
         "aarch64-apple-darwin": [
           "target-library"
@@ -1366,15 +1366,15 @@
       },
       "notice_files": [
         {
-          "path": "licenses/serde_json-1.0.151/LICENSE-APACHE",
+          "path": "licenses/serde_json-1.0.157/LICENSE-APACHE",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         },
         {
-          "path": "licenses/serde_json-1.0.151/LICENSE-MIT",
+          "path": "licenses/serde_json-1.0.157/LICENSE-MIT",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         },
         {
-          "path": "source-notices/serde_json-1.0.151.txt",
+          "path": "source-notices/serde_json-1.0.157.txt",
           "sha256": "cf39584ce1742d14d4c321d38d1f66c39714c8b23162ba08c0898661ea5d0080"
         }
       ]
