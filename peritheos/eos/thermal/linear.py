@@ -48,12 +48,11 @@ class LinearThermalPressure(ThermalEOS):
             )
 
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native"):
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "thermal_pressure", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = self.alpha_KT * (temperatures - self.Tr)
         # Broadcast against volume even though the equation is V-independent.
         result = np.broadcast_to(result, volumes.shape)
@@ -104,12 +103,11 @@ class LogVolumeThermalPressure(ThermalEOS):
             )
 
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native"):
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "thermal_pressure", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         slope = self.alpha_KT_ref + self.dK_dT_V * np.log(self.rt_eos.V0 / volumes)
         result = slope * (temperatures - self.Tr)
         return self._scalar_or_array(np.asarray(result, dtype=float))
@@ -184,12 +182,11 @@ class SecondOrderTaylorThermalPressure(ThermalEOS):
 
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
         """Return the absolute non-cold pressure contribution in GPa."""
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native"):
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "thermal_pressure", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         delta_eta = 1.0 - volumes / self.rt_eos.V0 - self.eta0
         delta_temperature = temperatures - self.Tr
         result = (
@@ -454,12 +451,11 @@ class ThermalReferenceStateEOS(ThermalEOS):
         return self.rt_eos.with_parameters(**parameters)
 
     def pressure(self, V: NumericType, T: NumericType) -> NumericType:
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native"):
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "pressure", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = np.fromiter(
             (
                 float(self._state_eos(float(temperature)).pressure(float(volume)))
@@ -471,12 +467,11 @@ class ThermalReferenceStateEOS(ThermalEOS):
         return self._scalar_or_array(result)
 
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native"):
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "thermal_pressure", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = np.asarray(
             self.pressure(volumes, temperatures), dtype=float
         ) - np.asarray(self.rt_eos.pressure(volumes), dtype=float)
@@ -488,12 +483,11 @@ class ThermalReferenceStateEOS(ThermalEOS):
         # Keep the common ThermalEOS method contract even though this model can
         # delegate the derivative analytically to its temperature-shifted curve.
         validate_positive_scalar(relative_step, "relative_step")
+        volumes, temperatures = self._broadcast_state(V, T)
         if hasattr(self, "_native") and relative_step == 1.0e-6:
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 self._native, "bulk_modulus", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = np.fromiter(
             (
                 float(self._state_eos(float(temperature)).bulk_modulus(float(volume)))

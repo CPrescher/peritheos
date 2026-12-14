@@ -943,12 +943,11 @@ class ThermalEOS(EosBase):
         """Return the isothermal bulk modulus ``-V (dP/dV)_T`` in GPa."""
         relative_step = validate_positive_scalar(relative_step, "relative_step")
         native = _native_for_exact_model(self)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None and relative_step == 1.0e-6:
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 native, "bulk_modulus", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         steps = relative_step * volumes
         derivative = (
             self.pressure(volumes + steps, temperatures)
@@ -977,12 +976,11 @@ class ThermalEOS(EosBase):
         """
         relative_step = validate_positive_scalar(relative_step, "relative_step")
         native = _native_for_exact_model(self)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None and relative_step == 1.0e-5:
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 native, "thermal_expansivity", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         steps = np.minimum(relative_step * temperatures, 0.49 * temperatures)
         pressure_derivative = (
             self.pressure(volumes, temperatures + steps)
@@ -1002,12 +1000,11 @@ class ThermalEOS(EosBase):
     def molar_heat_capacity_p(self, V: NumericType, T: NumericType) -> NumericType:
         """Return constant-pressure molar heat capacity in J mol^-1 K^-1."""
         native = _native_for_exact_model(self)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 native, "molar_heat_capacity_p", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         cv = np.asarray(self.molar_heat_capacity_v(volumes, temperatures), dtype=float)
         alpha = np.asarray(self.thermal_expansivity(volumes, temperatures), dtype=float)
         bulk_modulus = np.asarray(self.bulk_modulus(volumes, temperatures), dtype=float)
@@ -1035,12 +1032,11 @@ class ThermalEOS(EosBase):
     def adiabatic_bulk_modulus(self, V: NumericType, T: NumericType) -> NumericType:
         """Return adiabatic bulk modulus ``K_S = K_T C_P / C_V`` in GPa."""
         native = _native_for_exact_model(self)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return _native_thermal_evaluate(
                 native, "adiabatic_bulk_modulus", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         kt = np.asarray(self.bulk_modulus(volumes, temperatures), dtype=float)
         cv = np.asarray(self.molar_heat_capacity_v(volumes, temperatures), dtype=float)
         cp = np.asarray(self.molar_heat_capacity_p(volumes, temperatures), dtype=float)
