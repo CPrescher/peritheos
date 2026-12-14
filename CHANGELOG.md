@@ -14,22 +14,31 @@ All notable changes to Peritheos are documented here. The project follows
   - An isothermal record's `pressure`, `volume` and `bulk_modulus` return
     `EosError::InvalidState` (field `temperature`) for a temperature other
     than `temperature_ref`, within the new
-    `ISOTHERMAL_TEMPERATURE_TOLERANCE_K` (1e-8 K, Python's tolerance), and for
-    a NaN, infinite or negative temperature. They previously ignored the
-    temperature and returned the isotherm's value. Pass
+    `REFERENCE_TEMPERATURE_TOLERANCE_K` (1e-8 K, the tolerance Python's
+    `EOSRecord` applies to the temperature of its record methods; Python
+    has no record `bulk_modulus`), and for a NaN, infinite or negative
+    temperature. They previously ignored the temperature and returned the
+    isotherm's value. Pass
     `record.reference_temperature`, or choose a record whose
     `eos.is_thermal()`.
   - A thermal record rejects a temperature that is not finite and greater
-    than zero in every evaluation method (0 K remains valid for the
-    asymptotic Debye model with tabulated pressures, as in Python). The
+    than zero in every evaluation method. As in Python, 0 K remains valid
+    for `AsymptoticDebyeTabulatedPressure` records, and a `Maltby2024` record
+    accepts any finite, nonnegative temperature (its model applies its own
+    limits). The
     `double_debye_helmholtz` and `double_debye_log_moment_helmholtz` records
     previously returned a value at 0 K.
-  - A Hugoniot record rejects an infinite temperature, which previously
-    passed the comparison with the initial-state temperature.
+  - A Hugoniot record compares its temperature with the initial-state
+    temperature within the same absolute 1e-8 K, as Python and the Rust
+    guide state, instead of a 1e-12 relative tolerance: a temperature up to
+    1e-8 K away is now accepted, and an infinite one, which previously
+    passed the relative comparison, is rejected. The load-time comparison
+    of the initial state with the EOS parameters is unchanged.
   - The reader rejects a parameter that the record's model does not take
     (for example `K0_double_prime` on `BM3`, or an unknown thermal
-    parameter), which it previously ignored, and a `temperature_ref` of
-    `null`, which it previously replaced by the default.
+    parameter), which it previously ignored, also in legacy Dioptas
+    format-2 files, and a `temperature_ref` of `null`, which it previously
+    replaced by the default.
 
   The Rust API is outside the Python stability contract; this pre-1.0 minor
   release makes the change without a deprecation period.
@@ -536,8 +545,10 @@ All notable changes to Peritheos are documented here. The project follows
 - `validate_eosmat_document` and `Material.from_eosmat` reject a record's
   `temperature_ref` that is not a number (`null`, a string such as `"300"`
   or a boolean), negative, or 0 K on a thermal or Hugoniot record, as the
-  EOSMAT reference and the Rust reader already required. The Python reader
-  previously converted a numeric string and accepted a negative value.
+  EOSMAT reference requires. The Python reader previously converted a
+  numeric string and accepted a negative value; the Rust reader already
+  rejected strings, booleans, negative values and 0 K on a thermal record,
+  and now also rejects `null`, which it previously replaced by the default.
 - `python -m peritheos` writes output redirected to a file or pipe as UTF-8
   when the stream's encoding is another one, keeping its error handler. On
   Windows `python -m peritheos list > materials.txt` failed with

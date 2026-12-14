@@ -363,18 +363,24 @@ and thermal pressure and writes a format-3 copy.
 
 An isothermal record has no thermal correction. As in the Python
 `EOSRecord`, its `pressure`, `volume` and `bulk_modulus` accept only its
-`temperature_ref` (within `ISOTHERMAL_TEMPERATURE_TOLERANCE_K`, 1e-8 K) and
+`temperature_ref` (within `REFERENCE_TEMPERATURE_TOLERANCE_K`, 1e-8 K) and
 return `EosError::InvalidState` (field `temperature`) for any other
 temperature, including NaN and negative values; pass
 `record.reference_temperature` or choose a record whose `eos.is_thermal()`.
 Before 0.19 the Rust record ignored the temperature and returned the
 isotherm's value. A thermal record accepts a finite temperature greater
-than zero (0 K only for `AsymptoticDebyeTabulatedPressure`), and a Hugoniot
-record only its finite initial-state temperature.
+than zero; 0 K is also accepted by `AsymptoticDebyeTabulatedPressure` and
+`Maltby2024` records, as in Python. A Hugoniot record accepts only its
+initial-state temperature, within the same 1e-8 K.
 
 The reader rejects a parameter that the record's model does not take, such
 as `K0_double_prime` on a `BM3` record or an unknown name in a thermal
-component, instead of ignoring it, and a `temperature_ref` that is `null`.
+component, instead of ignoring it, also in legacy Dioptas format-2 files,
+and a `temperature_ref` that is `null`.
+
+A material may have no EOS records: a document-only card such as the
+bundled `coesite_v.eosmat` loads with `eos_records` empty, and
+`default_equilibrium_record()` returns `None`.
 
 `scripts/compare_rust_python_acceptance.py` (repository only; it needs a
 Rust toolchain) evaluates every bundled record and a set of synthetic

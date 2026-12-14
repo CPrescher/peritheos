@@ -59,9 +59,9 @@ pub const EOSMAT_FORMAT: &str = "peritheos.material";
 /// Current canonical `.eosmat` format version.
 pub const EOSMAT_FORMAT_VERSION: u64 = 5;
 /// Largest difference in kelvin between the temperature passed to an
-/// isothermal [`EosRecord`] and its `temperature_ref`, as in the Python
-/// `EOSRecord`. A larger difference is an [`EosError::InvalidState`].
-pub const ISOTHERMAL_TEMPERATURE_TOLERANCE_K: f64 = 1.0e-8;
+/// isothermal or Hugoniot [`EosRecord`] and its `temperature_ref`, as in the
+/// Python `EOSRecord`. A larger difference is an [`EosError::InvalidState`].
+pub const REFERENCE_TEMPERATURE_TOLERANCE_K: f64 = 1.0e-8;
 const PREVIOUS_FORMAT_VERSION: u64 = 3;
 const LEGACY_FORMAT_VERSION: u64 = 2;
 const CELL_ANGSTROM3_TO_FORMULA_MOLAR_J_PER_BAR: f64 = 0.060_221_407_6;
@@ -962,7 +962,7 @@ impl LoadedEos {
 /// record's stated range; evaluation does not enforce it.
 ///
 /// An isothermal record has no thermal correction: its evaluation methods
-/// accept only `temperature_ref`, within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`],
+/// accept only `temperature_ref`, within [`REFERENCE_TEMPERATURE_TOLERANCE_K`],
 /// and return [`EosError::InvalidState`] for any other temperature, as the
 /// Python `EOSRecord` does.
 ///
@@ -1281,8 +1281,8 @@ impl EosRecord {
     /// `temperature` in kelvin.
     ///
     /// Isothermal records require `temperature` to equal `temperature_ref`
-    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]); Hugoniot records
-    /// require it to equal their precursor-state temperature.
+    /// and Hugoniot records require it to equal their precursor-state
+    /// temperature, both within [`REFERENCE_TEMPERATURE_TOLERANCE_K`].
     ///
     /// # Errors
     ///
@@ -1319,7 +1319,7 @@ impl EosRecord {
     /// `angstrom^3` and `temperature` in kelvin.
     ///
     /// Isothermal records require `temperature` to equal `temperature_ref`
-    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]).
+    /// (within [`REFERENCE_TEMPERATURE_TOLERANCE_K`]).
     ///
     /// # Errors
     ///
@@ -1351,7 +1351,7 @@ impl EosRecord {
     /// temperature in kelvin.
     ///
     /// Isothermal records require `temperature` to equal `temperature_ref`
-    /// (within [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]). The root is the one on
+    /// (within [`REFERENCE_TEMPERATURE_TOLERANCE_K`]). The root is the one on
     /// the invertible branch nearest the reference volume.
     ///
     /// # Errors
@@ -1389,7 +1389,7 @@ impl EosRecord {
 
     /// An isothermal record has no thermal correction, so its only valid
     /// temperature is its `temperature_ref`, within
-    /// [`ISOTHERMAL_TEMPERATURE_TOLERANCE_K`]. This matches the Python
+    /// [`REFERENCE_TEMPERATURE_TOLERANCE_K`]. This matches the Python
     /// `EOSRecord`.
     fn validate_isothermal_temperature(&self, temperature: f64) -> EosResult<()> {
         if !temperature.is_finite() || temperature < 0.0 {
@@ -1398,7 +1398,7 @@ impl EosRecord {
                 reason: "must be finite and nonnegative",
             });
         }
-        if (temperature - self.reference_temperature).abs() > ISOTHERMAL_TEMPERATURE_TOLERANCE_K {
+        if (temperature - self.reference_temperature).abs() > REFERENCE_TEMPERATURE_TOLERANCE_K {
             return Err(EosError::InvalidState {
                 name: "temperature",
                 reason: "must equal temperature_ref: an isothermal record has no thermal \
@@ -1409,7 +1409,11 @@ impl EosRecord {
     }
 
     fn validate_hugoniot_temperature(&self, temperature: f64) -> EosResult<()> {
-        if temperature.is_finite() && nearly_equal(temperature, self.reference_temperature) {
+        // The absolute tolerance of Python's `EOSRecord`; `nearly_equal`
+        // remains the load-time comparison of the initial state.
+        if temperature.is_finite()
+            && (temperature - self.reference_temperature).abs() <= REFERENCE_TEMPERATURE_TOLERANCE_K
+        {
             Ok(())
         } else {
             Err(EosError::InvalidState {

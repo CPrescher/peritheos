@@ -389,14 +389,7 @@ def known_call_difference(
     case: dict[str, Any], python: dict[str, Any], native: dict[str, Any]
 ) -> str:
     """Name a documented call difference, or return an empty string."""
-    if (
-        case["kind"] == "hugoniot"
-        and "T=ref+1e-9" in case["labels"]
-        and (python["outcome"], native["outcome"]) == ("ok", "error")
-    ):
-        # Rust compares a Hugoniot temperature with a 1e-12 relative tolerance,
-        # Python with 1e-8 K. Left unchanged: it would loosen the Rust check.
-        return "Hugoniot temperature within 1e-8 K: Rust rejects (1e-12 relative)"
+    del case, python, native  # no call difference is currently documented
     return ""
 
 

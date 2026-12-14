@@ -110,7 +110,7 @@ def test_static_zero_kelvin_isothermal_record_is_accepted():
 
 def test_isothermal_record_rejects_a_temperature_other_than_its_reference():
     record = _record(ISOTHERMAL)
-    tolerance = 1.0e-8  # Rust: ISOTHERMAL_TEMPERATURE_TOLERANCE_K
+    tolerance = 1.0e-8  # Rust: REFERENCE_TEMPERATURE_TOLERANCE_K
     for temperature in (300.0, 300.0 + 0.5 * tolerance, 300.0 - 0.5 * tolerance):
         pressure = record.pressure(70.0, temperature)
         assert pressure == record.pressure(70.0, 300.0)

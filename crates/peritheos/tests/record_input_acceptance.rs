@@ -5,7 +5,7 @@
 //! two implementations over every bundled record; these are its reduced cases.
 
 use peritheos::{
-    load_eosmat_str, EosErrorKind, EosmatErrorKind, ISOTHERMAL_TEMPERATURE_TOLERANCE_K,
+    load_eosmat_str, EosErrorKind, EosmatErrorKind, REFERENCE_TEMPERATURE_TOLERANCE_K,
 };
 use serde_json::{json, Value};
 
@@ -52,7 +52,7 @@ fn load(document: &Value) -> Result<peritheos::Material, peritheos::EosmatError>
 fn isothermal_record_rejects_a_temperature_other_than_its_reference() {
     let material = load(&isothermal(300.0)).unwrap();
     let record = &material.eos_records[0];
-    let tolerance = ISOTHERMAL_TEMPERATURE_TOLERANCE_K;
+    let tolerance = REFERENCE_TEMPERATURE_TOLERANCE_K;
     for temperature in [300.0, 300.0 + 0.5 * tolerance, 300.0 - 0.5 * tolerance] {
         let pressure = record.pressure(70.0, temperature).unwrap();
         assert_eq!(pressure, record.pressure(70.0, 300.0).unwrap());
@@ -197,4 +197,79 @@ fn zero_kelvin_model_still_accepts_zero_kelvin() {
     assert!(record.pressure(volume, 0.0).unwrap().is_finite());
     assert!(record.pressure(volume, -1.0).is_err());
     assert!(record.pressure(volume, f64::NAN).is_err());
+}
+
+fn hugoniot() -> Value {
+    json!({
+        "format": "peritheos.material",
+        "format_version": 3,
+        "identifier": "shock_test",
+        "name": "Shock test",
+        "formula": "X",
+        "phase": "alpha",
+        "formula_units_per_cell": 1.0,
+        "units": {
+            "pressure": "GPa",
+            "temperature": "K",
+            "volume": "angstrom^3/conventional_unit_cell"
+        },
+        "eos_records": [{
+            "identifier": "shock_alpha",
+            "label": "Alpha principal Hugoniot",
+            "equation_kind": "hugoniot",
+            "loading_path": "principal",
+            "branch_kind": "untransformed",
+            "initial_state": {
+                "phase": "alpha",
+                "material_identifier": "shock_test",
+                "temperature_k": 298.15,
+                "pressure_gpa": 0.0,
+                "density_g_cm3": 8.0
+            },
+            "volume_basis": {
+                "kind": "formula_units",
+                "formula_units": 1.0,
+                "molar_mass_g_mol": 48.177_126_08
+            },
+            "branch_domain": {
+                "particle_velocity_km_s": [0.0, 3.0],
+                "kind": "phase_stability",
+                "boundary_status": "reported_exactly"
+            },
+            "reference": "Synthetic acceptance case",
+            "eos": {
+                "type": "LinearUsUpHugoniot",
+                "model": "linear_us_up_hugoniot",
+                "parameters": {"V0": 10.0, "rho0": 8.0, "c0": 4.0, "s": 1.5, "P0": 0.0}
+            },
+            "parameter_errors": {},
+            "fixed_parameters": [],
+            "scientific_validation": {"status": "primary_source_validated"}
+        }]
+    })
+}
+
+#[test]
+fn hugoniot_record_uses_the_absolute_reference_temperature_tolerance() {
+    let material = load(&hugoniot()).unwrap();
+    let record = &material.eos_records[0];
+    let reference = record.reference_temperature;
+    let pressure = record.pressure(8.0, reference).unwrap();
+    for offset in [1.0e-10, 5.0e-9, -5.0e-9] {
+        assert_eq!(record.pressure(8.0, reference + offset).unwrap(), pressure);
+        record.volume(pressure, reference + offset).unwrap();
+    }
+    for temperature in [
+        reference + 2.0e-8,
+        reference - 2.0e-8,
+        f64::INFINITY,
+        f64::NAN,
+    ] {
+        for error in [
+            record.pressure(8.0, temperature).unwrap_err(),
+            record.volume(pressure, temperature).unwrap_err(),
+        ] {
+            assert_eq!(error.field(), Some("temperature"), "{temperature}");
+        }
+    }
 }

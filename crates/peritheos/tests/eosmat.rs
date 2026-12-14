@@ -890,6 +890,14 @@ fn legacy_dioptas_format_two_is_accepted_and_identifiers_are_generated() {
     );
     assert!((material.eos_records[0].reference_volume() - 12.0).abs() < f64::EPSILON);
     assert!((material.eos_records[0].pressure(12.0, 500.0).unwrap() - 1.0).abs() < 1.0e-12);
+
+    // A parameter the model does not take is rejected in legacy files too.
+    let extra = source.replace(
+        "\"K0_prime\": 4.2",
+        "\"K0_prime\": 4.2, \"K0_double_prime\": 0.0",
+    );
+    let error = load_eosmat_str(&extra).unwrap_err().to_string();
+    assert!(error.contains("K0_double_prime"), "{error}");
 }
 
 #[test]

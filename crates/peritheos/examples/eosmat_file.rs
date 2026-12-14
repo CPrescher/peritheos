@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use peritheos::hugoniot::Hugoniot;
 use peritheos::{
     export_eosmat_v3, load_eosmat, save_eosmat, EosRecord, EosmatError, LoadedEos,
-    ISOTHERMAL_TEMPERATURE_TOLERANCE_K,
+    REFERENCE_TEMPERATURE_TOLERANCE_K,
 };
 use serde_json::Value;
 
@@ -57,7 +57,7 @@ fn inside_stated_range(
     temperature: f64,
 ) -> Result<bool, Box<dyn std::error::Error>> {
     let at_reference =
-        (temperature - record.reference_temperature).abs() <= ISOTHERMAL_TEMPERATURE_TOLERANCE_K;
+        (temperature - record.reference_temperature).abs() <= REFERENCE_TEMPERATURE_TOLERANCE_K;
     if !record.eos.is_thermal() && !at_reference {
         return Err(format!(
             "{} is not a thermal record; its temperature must equal temperature_ref = {} K, \
