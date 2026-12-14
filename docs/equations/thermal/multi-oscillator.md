@@ -11,9 +11,10 @@
 `MultiOscillatorGruneisenThermalEOS` combines an independently selected
 reference isotherm, volume-dependent oscillator temperatures, and quadratic
 anharmonic and electronic pressure terms. It needs pressure, bulk modulus, and
-$dK/dP$ from the reference component. `EosBase` supplies the last quantity by
-central numerical differentiation when the selected isotherm has no specialized
-implementation. The published Sokolova et al. catalog records compose the
+$K_TK_T'=-V\,dK_T/dV$ from the reference component. For Holzapfel this is the
+exact derivative given below; for another isotherm it is $K_T$ times its
+`bulk_modulus_derivative`, which `EosBase` supplies by central numerical
+differentiation when the isotherm has no specialized implementation. The published Sokolova et al. catalog records compose the
 thermal correction with Holzapfel; another reference isotherm is a valid API
 composition, but a new scientific model rather than the published scale.
 
@@ -29,9 +30,22 @@ The differences relevant to this implementation are:
 
 - The printed expression for the pressure derivative of the Holzapfel bulk
   modulus (paper equation 5) is not used directly because it does not reproduce
-  the workbook values. Peritheos obtains $K_T'=\partial K_T/\partial P$
-  numerically from the implemented Holzapfel pressure and bulk modulus, matching
-  the spreadsheet-derived regression values.
+  the workbook values. Peritheos differentiates the implemented Holzapfel bulk
+  modulus exactly, which matches the spreadsheet-derived regression values.
+  With $y=(V/V_0)^{1/3}$ and the Holzapfel coefficients $c_0$ and $c_2$,
+  \[
+  K_TK_T'=-V\frac{dK_T}{dV}=\frac{K_0}{3}\,y^{-5}e^{c_0(1-y)}\,Q(y),
+  \]
+  \[
+  \begin{aligned}
+  Q(y)={}&25+(9c_0+16c_2-16)\,y+(c_0^2+7c_0c_2-7c_0-18c_2)\,y^2\\
+  &+(c_0^2c_2-c_0^2-10c_0c_2+4c_2)\,y^3+(3c_0c_2-2c_0^2c_2)\,y^4+c_0^2c_2\,y^5,
+  \end{aligned}
+  \]
+  which equals $K_0K_0'$ at $V_0$. Releases up to 0.18.0 approximated
+  $K_T'$ by a central difference with a relative volume step of $10^{-6}$,
+  whose rounding error (up to about $10^{-9}$ relative in the thermal
+  pressure, more towards the pole described below) the exact form removes.
 - The characteristic temperatures are not evaluated by inserting the printed
   equations 9 and 10 as a closed-form expression. The workbook calculation
   constructs the volume multiplier from the integral
@@ -127,6 +141,29 @@ The optional Bose-mode multiplicities default to zero, which recovers the
 reduced configuration. This class provides mechanical thermal pressure but not
 a complete caloric potential; consequently it does not expose $C_V$, $C_P$,
 or $K_S$.
+
+## Numerical evaluation
+
+On expansion $3K_T-2P\widetilde t$ or $K_T$ reaches zero near the reference
+isotherm's spinodal. Beyond the first such volume ratio $x_p$ the Gruneisen
+parameter has a pole and $I_\gamma$ is undefined, so a volume at or beyond it
+raises `EosValidationError`; the check runs on the state and on every
+quadrature node between $V_0$ and $V$. Where $3K_T-2P\widetilde t$ vanishes,
+the integrand grows as $1/(u-x_p)$ towards the lower limit and $I_\gamma$
+diverges logarithmically as $x\to x_p$; where $K_T$ vanishes first it stays
+finite.
+
+$I_\gamma$ is integrated with a globally adaptive 21-point Gauss-Kronrod rule,
+identical in Python and Rust: the interval with the largest error estimate
+$|K_{21}-G_{10}|$ is bisected until the summed estimate is at most
+$10^{-12}\max(1,|I_\gamma|)$, or for at most 200 intervals, after which the
+estimate is kept. Away from the pole one rule of 21 points usually suffices,
+and a state $10^{-7}$ below it takes about 8000 evaluations, about a
+millisecond. Close to the pole the double-precision integrand is itself
+ill-conditioned, because its denominator cancels: compared with a 30-digit
+evaluation of the same model, the relative error of the thermal pressure of
+the Sokolova records is at most $4\times10^{-15}$ between 0.6 and 1.25 $V_0$
+and grows roughly as $4\times10^{-16}/(1-x/x_p)$ near the pole.
 
 ---
 
