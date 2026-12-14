@@ -1,5 +1,6 @@
 """Complete-pair coverage, convention ambiguity and diagnostic Au recalibration."""
 
+import copy
 import csv
 import hashlib
 import io
@@ -111,6 +112,24 @@ def test_recalibration_is_systematic_and_changes_gold_thermal_fits(result):
     assert result[0]["historical_reducer_identified"] is False
 
 
+# Differences of two separately optimised curves carry optimiser termination
+# noise that differs by platform BLAS (2.3e-6 GPa seen); compare them absolutely.
+CURVE_SHIFT = "refitted_curve_shift_from_reported_refit"
+CURVE_SHIFT_ATOL_GPA = 1e-5
+
+
+def without_curve_shifts(report):
+    """``report`` without the curve-shift diagnostics, and those diagnostics."""
+    rest = copy.deepcopy(report)
+    shifts = {
+        (name, label): fit.pop(CURVE_SHIFT)
+        for name, refit in rest["diagnostic_au_refits"].items()
+        for label, fit in refit["fits"].items()
+        if CURVE_SHIFT in fit
+    }
+    return rest, shifts
+
+
 def test_source_hashes_archive_and_parenthetical_widths_are_preserved(result):
     report, residuals = result
     for name, digest in report["source_hashes"].items():
@@ -124,7 +143,17 @@ def test_source_hashes_archive_and_parenthetical_widths_are_preserved(result):
         is None
     )
     saved = json.loads(REPORT.read_text(encoding="utf-8"))
-    check_saved(saved, report)
+    saved_rest, saved_shifts = without_curve_shifts(saved)
+    report_rest, report_shifts = without_curve_shifts(report)
+    check_saved(saved_rest, report_rest)
+    assert saved_shifts.keys() == report_shifts.keys() and report_shifts
+    for key, shift in report_shifts.items():
+        assert saved_shifts[key].keys() == shift.keys()
+        assert saved_shifts[key]["rows"] == shift["rows"]
+        for metric, value in shift.items():
+            assert np.isclose(
+                saved_shifts[key][metric], value, rtol=0, atol=CURVE_SHIFT_ATOL_GPA
+            ), (key, metric, saved_shifts[key][metric], value)
     for name, refit in report["diagnostic_au_refits"].items():
         for target, fit in refit["fits"].items():
             for parameter, value in fit["parameters"].items():
