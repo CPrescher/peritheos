@@ -660,7 +660,7 @@ All notable changes to Peritheos are documented here. The project follows
   | Volume ratio `x` | Thermal pressure, hot: before | now | near `T_ref`: before | now | `bulk_modulus`: before | now |
   |---|---|---|---|---|---|---|
   | 0.6 to 1 | 6.6e-10 | 1.9e-15 | 4.5e-12 | 1.5e-15 | 1.4e-5 | 4.5e-10 |
-  | 1 to 1.25 | 7.4e-10 | 3.3e-15 | 1.4e-11 | 1.5e-15 | 8.7e-4 | 3.8e-9 |
+  | 1 to 1.25 | 7.4e-10 | 3.3e-15 | 1.4e-11 | 1.5e-15 | 1.1e-3 | 3.8e-9 |
   | `1e-2 <= 1 - x/x_p <= 1e-1` | 6.5e-9 | 2.6e-14 | 7.2e-10 | 7.1e-15 | 4.9e-3 | 3.0e-8 |
   | `1e-4 <= 1 - x/x_p < 1e-2` | 8.6e-7 | 2.7e-12 | 7.5e-8 | 2.8e-12 | 1.5e-2 | 1.0e-6 |
   | `1e-7 <= 1 - x/x_p < 1e-4` | 1.6e-3 | 3.6e-9 | 2.7e-4 | 3.6e-9 | | |
