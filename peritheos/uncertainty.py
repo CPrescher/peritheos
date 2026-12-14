@@ -151,19 +151,6 @@ class ParameterUncertainty:
         result.assumptions = tuple(dict.fromkeys(assumptions))
         return result
 
-    @classmethod
-    def _from_matrix(
-        cls,
-        parameter_names: Sequence[str],
-        covariance: Any,
-        assumptions: Sequence[str],
-    ) -> ParameterUncertainty:
-        return cls(
-            parameter_names=parameter_names,
-            covariance=covariance,
-            assumptions=assumptions,
-        )
-
 
 @dataclass(frozen=True)
 class PredictionUncertainty:
@@ -251,10 +238,10 @@ class EOSUncertainty:
         assume_blocks_independent: bool = False,
     ) -> EOSUncertainty:
         """Create uncertainty from a fit covariance and optional reference block."""
-        uncertainty = ParameterUncertainty._from_matrix(
-            fit_result.free_parameters,
-            fit_result.covariance,
-            ("parameter covariance obtained from EOS fit",),
+        uncertainty = ParameterUncertainty(
+            parameter_names=fit_result.free_parameters,
+            covariance=fit_result.covariance,
+            assumptions=("parameter covariance obtained from EOS fit",),
         )
         if additional is None:
             return cls._from_parameter_uncertainty(fit_result.model, uncertainty)
@@ -293,7 +280,9 @@ class EOSUncertainty:
             + additional.parameter_uncertainty.assumptions
             + ("thermal and reference-EOS covariance blocks treated as independent",)
         )
-        combined = ParameterUncertainty._from_matrix(names, covariance, assumptions)
+        combined = ParameterUncertainty(
+            parameter_names=names, covariance=covariance, assumptions=assumptions
+        )
         return cls._from_parameter_uncertainty(fit_result.model, combined)
 
     @property
