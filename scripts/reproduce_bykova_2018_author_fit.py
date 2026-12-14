@@ -15,6 +15,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
+from scripts.report_plot_themes import save_figure
+
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "output/bykova-2018-author-files-2026-10-25"
 INPUT = ROOT / "docs/data/bykova-2018-author-fit-inputs.json"
@@ -787,7 +789,7 @@ def plot(source: dict[str, Any], result: dict[str, Any]) -> None:
     )
     fig.tight_layout(rect=(0, 0.035, 1, 1))
     PLOT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(PLOT)
+    save_figure(fig, PLOT)
     ARCHIVE.mkdir(parents=True, exist_ok=True)
     fig.savefig(ARCHIVE / "author-fit-check.png", dpi=150)
     plt.close(fig)

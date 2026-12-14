@@ -8,7 +8,7 @@ import matplotlib
 import numpy as np
 
 from scripts.audit_pyrope_angel_2022_observations import DATA
-from scripts.report_plot_themes import dark_svg
+from scripts.report_plot_themes import dark_svg, save_figure
 
 
 def plot():
@@ -113,7 +113,7 @@ def save(fig, name):
     import matplotlib.pyplot as plt
 
     path = DATA / f"{name}.svg"
-    fig.savefig(path, metadata={"Date": None})
+    save_figure(fig, path, metadata={"Date": None})
     (DATA / f"{name}-dark.svg").write_bytes(dark_svg(path.read_bytes()))
     output = DATA.parents[3] / "output/pyrope-full-fit-2026-11-12"
     output.mkdir(parents=True, exist_ok=True)

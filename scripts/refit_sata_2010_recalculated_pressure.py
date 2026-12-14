@@ -25,7 +25,7 @@ from scripts.audit_sata_2010_fe3c import (
     statistics,
 )
 from scripts.audit_sata_2010_mgo_pressure import recalculated_sample_points
-from scripts.report_plot_themes import dark_path, dark_svg
+from scripts.report_plot_themes import dark_path, dark_svg, save_figure
 
 REPORT = ROOT / "docs/data/sata-2010-fe3c-recalculated-pressure-refit.json"
 INPUTS = ROOT / "docs/data/sata-2010-fe3c-recalculated-refit-inputs.csv"
@@ -285,8 +285,10 @@ def plot(report, preview=None):
             fontsize=8,
         )
         fig.get_layout_engine().set(rect=(0, 0.085, 1, 0.915))
-        fig.savefig(
-            FIGURE, metadata={"Date": None, "Description": report["scope_restriction"]}
+        save_figure(
+            fig,
+            FIGURE,
+            metadata={"Date": None, "Description": report["scope_restriction"]},
         )
         FIGURE.with_name(Path(dark_path(FIGURE.name)).name).write_bytes(
             dark_svg(FIGURE.read_bytes())

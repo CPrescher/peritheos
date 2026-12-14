@@ -13,7 +13,7 @@ import numpy as np
 
 from scripts.audit_sata_2010_fe3c import pressure
 from scripts.audit_sata_2010_mgo_pressure import ROOT, recalculated_sample_points
-from scripts.report_plot_themes import dark_path, dark_svg
+from scripts.report_plot_themes import dark_path, dark_svg, save_figure
 
 FIGURE = (
     ROOT
@@ -135,7 +135,8 @@ def plot(preview: Path | None = None):
         )
         fig.get_layout_engine().set(rect=(0, 0.09, 1, 0.91))
         FIGURE.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(
+        save_figure(
+            fig,
             FIGURE,
             metadata={
                 "Date": None,

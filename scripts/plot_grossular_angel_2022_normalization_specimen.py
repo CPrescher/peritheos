@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 
 def plot(dark=False, preview=None):
@@ -120,7 +121,7 @@ def plot(dark=False, preview=None):
             if dark
             else "normalization-specimen-effects.svg"
         )
-        fig.savefig(DATA / name)
+        save_figure(fig, DATA / name)
         plt.close(fig)
 
 

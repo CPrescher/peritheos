@@ -7,7 +7,7 @@ import json
 import matplotlib
 
 from scripts.audit_pyrope_angel_2022_observations import DATA
-from scripts.report_plot_themes import dark_svg
+from scripts.report_plot_themes import dark_svg, save_figure
 
 
 def plot():
@@ -114,7 +114,7 @@ def plot():
         )
         fig.tight_layout(rect=(0, 0.04, 1, 0.96))
         path = DATA / "hartwig-weight-sensitivity.svg"
-        fig.savefig(path, metadata={"Date": None})
+        save_figure(fig, path, metadata={"Date": None})
         (DATA / "hartwig-weight-sensitivity-dark.svg").write_bytes(
             dark_svg(path.read_bytes())
         )

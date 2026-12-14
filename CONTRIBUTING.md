@@ -50,9 +50,11 @@ same bytes on every platform. Name `encoding="utf-8"` in every `read_text`,
 text `open` and `subprocess` text pipe, and write text as
 `path.write_bytes(text.encode("utf-8"))` (or `open(..., "w", encoding="utf-8",
 newline="\n")`; `newline=""` for `csv`): on Windows the default encoding is the
-ANSI code page and a text-mode write turns `\n` into `\r\n`. Write a
-repository path into a report, or compare it with one, as
-`path.relative_to(root).as_posix()`.
+ANSI code page and a text-mode write turns `\n` into `\r\n`. Matplotlib
+writes an SVG file in text mode, so save a figure with
+`scripts.report_plot_themes.save_figure(figure, path, ...)` rather than
+`figure.savefig(path)`. Write a repository path into a report, or compare it
+with one, as `path.relative_to(root).as_posix()`.
 `tests/test_audit_utf8_writes.py` checks this statically in the routine job.
 `.gitattributes` keeps project-written and generated text files at LF in every
 checkout; a new third-party file stored with CRLF needs its own `-text` rule.

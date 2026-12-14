@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 
 def plot(dark=False, preview=None):
@@ -128,7 +129,7 @@ def plot(dark=False, preview=None):
             ha="center",
             fontsize=9,
         )
-        fig.savefig(DATA / ("du-bosenick-dark.svg" if dark else "du-bosenick.svg"))
+        save_figure(fig, DATA / ("du-bosenick-dark.svg" if dark else "du-bosenick.svg"))
         if preview:
             fig.savefig(preview, dpi=145)
         plt.close(fig)

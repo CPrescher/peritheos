@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 LABELS = {
     "baseline": "All 219 rows",
@@ -109,8 +110,8 @@ def plot(dark=False, preview=None):
             ha="center",
             fontsize=9,
         )
-        fig.savefig(
-            DATA / ("theta-influence-dark.svg" if dark else "theta-influence.svg")
+        save_figure(
+            fig, DATA / ("theta-influence-dark.svg" if dark else "theta-influence.svg")
         )
         if preview:
             fig.savefig(preview, dpi=150)

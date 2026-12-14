@@ -31,6 +31,7 @@ from scipy.optimize import brentq, least_squares
 
 from peritheos.eos.rt import BM3, Vinet
 from peritheos.fitting import fit_rt_eos
+from scripts.report_plot_themes import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = (
@@ -410,7 +411,7 @@ def plot_report(report, destination):
     fig.tight_layout(rect=(0, 0.065, 1, 0.96))
     destination.mkdir(parents=True, exist_ok=True)
     fig.savefig(destination / "frost-pd-audit.png", dpi=180)
-    fig.savefig(destination / "frost-pd-audit.svg")
+    save_figure(fig, destination / "frost-pd-audit.svg")
     plt.close(fig)
 
 

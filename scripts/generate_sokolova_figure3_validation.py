@@ -12,6 +12,7 @@ from scipy.optimize import brentq
 
 from peritheos.eos.thermal.multi_oscillator import I_gamV
 from peritheos.materials import MGO_SOKOLOVA_2013
+from scripts.report_plot_themes import svg_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs" / "data" / "sokolova-2016-figure3-kt-digitized.csv"
@@ -224,13 +225,12 @@ def main():
     residual_axis.legend(frameon=False, loc="lower left", ncol=2)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(
-        OUTPUT_PATH,
+    svg = svg_bytes(
+        figure,
         bbox_inches="tight",
         metadata={"Date": None, "Creator": "Peritheos equation audit"},
-    )
+    ).decode("utf-8")
     plt.close(figure)
-    svg = OUTPUT_PATH.read_text(encoding="utf-8")
     OUTPUT_PATH.write_bytes(
         ("\n".join(line.rstrip() for line in svg.splitlines()) + "\n").encode("utf-8")
     )

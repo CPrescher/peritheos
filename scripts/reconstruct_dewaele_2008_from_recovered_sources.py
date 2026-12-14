@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import brentq, least_squares
 
+from scripts.report_plot_themes import save_figure
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "output/dewaele-2008-ruby-construction"
 OUT = BASE / "source-reconstruction"
@@ -594,7 +596,7 @@ def make_plots(
         fontsize=8.5,
     )
     for suffix in ("png", "svg"):
-        fig.savefig(OUT / f"calibration-reconstruction.{suffix}", dpi=190)
+        save_figure(fig, OUT / f"calibration-reconstruction.{suffix}", dpi=190)
     plt.close(fig)
 
     fig, axes = plt.subplots(2, 5, figsize=(16, 7), layout="constrained")
@@ -631,7 +633,7 @@ def make_plots(
         fontsize=13,
     )
     for suffix in ("png", "svg"):
-        fig.savefig(OUT / f"per-metal-source-comparison.{suffix}", dpi=170)
+        save_figure(fig, OUT / f"per-metal-source-comparison.{suffix}", dpi=170)
     plt.close(fig)
 
 
