@@ -361,10 +361,31 @@ would reject, so the example evaluates the `HugoniotModel` itself. The
 example also reads a file from disk, evaluates pressure, volume, bulk modulus
 and thermal pressure and writes a format-3 copy.
 
-Isothermal records ignore the temperature passed to `pressure`, `volume` and
-`bulk_modulus` and return the isotherm's value at any temperature, whereas
-the Python `EOSRecord` raises an error when it differs from `temperature_ref`.
-Check the temperature yourself when that distinction matters.
+An isothermal record has no thermal correction. As in the Python
+`EOSRecord`, its `pressure`, `volume` and `bulk_modulus` accept only its
+`temperature_ref` (within `REFERENCE_TEMPERATURE_TOLERANCE_K`, 1e-8 K) and
+return `EosError::InvalidState` (field `temperature`) for any other
+temperature, including NaN and negative values; pass
+`record.reference_temperature` or choose a record whose `eos.is_thermal()`.
+Before 0.19 the Rust record ignored the temperature and returned the
+isotherm's value. A thermal record accepts a finite temperature greater
+than zero; 0 K is also accepted by `AsymptoticDebyeTabulatedPressure` and
+`Maltby2024` records, as in Python. A Hugoniot record accepts only its
+initial-state temperature, within the same 1e-8 K.
+
+The reader rejects a parameter that the record's model does not take, such
+as `K0_double_prime` on a `BM3` record or an unknown name in a thermal
+component, instead of ignoring it, also in legacy Dioptas format-2 files,
+and a `temperature_ref` that is `null`.
+
+A material may have no EOS records: a document-only card such as the
+bundled `coesite_v.eosmat` loads with `eos_records` empty, and
+`default_equilibrium_record()` returns `None`.
+
+`scripts/compare_rust_python_acceptance.py` (repository only; it needs a
+Rust toolchain) evaluates every bundled record and a set of synthetic
+documents through both implementations and lists the inputs one accepts and
+the other rejects.
 
 ## What the Rust crate does not include
 
@@ -376,7 +397,6 @@ read the data files directly.
 | --- | --- |
 | Bundled catalog: `get_material`, `list_materials`, `search_materials`, families | Not bundled. `load_eosmat(path)` reads a material file of the repository or the installed Python package, with its audit sidecars |
 | Typed `EOSRecord.validity` (`ValidityRange.contains`) | `record.document["validity"]` as JSON; no typed range and no check (the `eosmat_file` example shows one) |
-| An isothermal record evaluated away from `temperature_ref` raises `MaterialError` | The temperature is ignored and the isotherm's value is returned |
 | `fit_rt_eos`, `fit_thermal_eos`, `fit_joint_eos` with parameters fixed by name and a `FitResult` | `fit::fit_isothermal_eos`, `fit_thermal_eos`, `fit_joint_eos` with a model factory; a parameter is fixed inside the factory |
 | `fit_linear_us_up`, `fit_acoustic_finite_strain`, finite-strain diagnostics | Not available; `fit::least_squares` accepts custom residuals |
 | `EOSUncertainty`, `ParameterUncertainty`, `PredictionUncertainty` objects | `fit::propagate_model_uncertainty` and `monte_carlo_model_uncertainty` on flat row-major covariance |
