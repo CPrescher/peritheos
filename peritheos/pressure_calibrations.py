@@ -38,6 +38,14 @@ def _as_finite_array(value: ArrayLike, name: str) -> NDArray[np.float64]:
     return array
 
 
+def _reference_value(calibration: Any, name: str, override: float | None) -> float:
+    """Return *override*, else the stored *name*; either must be finite and positive."""
+    reference = getattr(calibration, name) if override is None else float(override)
+    if not np.isfinite(reference) or reference <= 0.0:
+        raise ValidationError(f"{name} must be finite and positive", field=name)
+    return reference
+
+
 def _result(value: NDArray[np.float64]) -> NumericResult:
     if value.ndim == 0:
         return float(value)
@@ -129,16 +137,9 @@ class RubyFluorescenceCalibration:
     ) -> NumericResult:
         """Return pressure from a temperature-corrected R1 wavelength."""
         wavelength = _as_finite_array(wavelength_nm, "wavelength_nm")
-        reference = (
-            self.reference_wavelength_nm
-            if reference_wavelength_nm is None
-            else float(reference_wavelength_nm)
+        reference = _reference_value(
+            self, "reference_wavelength_nm", reference_wavelength_nm
         )
-        if not np.isfinite(reference) or reference <= 0.0:
-            raise ValidationError(
-                "reference_wavelength_nm must be finite and positive",
-                field="reference_wavelength_nm",
-            )
         return self.pressure_from_ratio(wavelength / reference)
 
     def pressure_from_shift(
@@ -149,16 +150,9 @@ class RubyFluorescenceCalibration:
     ) -> NumericResult:
         """Return pressure from a temperature-corrected R1 wavelength shift."""
         shift = _as_finite_array(wavelength_shift_nm, "wavelength_shift_nm")
-        reference = (
-            self.reference_wavelength_nm
-            if reference_wavelength_nm is None
-            else float(reference_wavelength_nm)
+        reference = _reference_value(
+            self, "reference_wavelength_nm", reference_wavelength_nm
         )
-        if not np.isfinite(reference) or reference <= 0.0:
-            raise ValidationError(
-                "reference_wavelength_nm must be finite and positive",
-                field="reference_wavelength_nm",
-            )
         return self.pressure_from_ratio(1.0 + shift / reference)
 
     def wavelength_from_pressure(
@@ -168,16 +162,9 @@ class RubyFluorescenceCalibration:
         reference_wavelength_nm: float | None = None,
     ) -> NumericResult:
         """Return the corrected R1 wavelength implied by pressure."""
-        reference = (
-            self.reference_wavelength_nm
-            if reference_wavelength_nm is None
-            else float(reference_wavelength_nm)
+        reference = _reference_value(
+            self, "reference_wavelength_nm", reference_wavelength_nm
         )
-        if not np.isfinite(reference) or reference <= 0.0:
-            raise ValidationError(
-                "reference_wavelength_nm must be finite and positive",
-                field="reference_wavelength_nm",
-            )
         return _result(np.asarray(self.wavelength_ratio(pressure_gpa)) * reference)
 
 
@@ -255,16 +242,9 @@ class DiamondRamanCalibration:
     ) -> NumericResult:
         """Return pressure from the measured diamond-edge wavenumber."""
         wavenumber = _as_finite_array(wavenumber_cm1, "wavenumber_cm1")
-        reference = (
-            self.reference_wavenumber_cm1
-            if reference_wavenumber_cm1 is None
-            else float(reference_wavenumber_cm1)
+        reference = _reference_value(
+            self, "reference_wavenumber_cm1", reference_wavenumber_cm1
         )
-        if not np.isfinite(reference) or reference <= 0.0:
-            raise ValidationError(
-                "reference_wavenumber_cm1 must be finite and positive",
-                field="reference_wavenumber_cm1",
-            )
         return self.pressure_from_ratio(wavenumber / reference)
 
     def wavenumber_from_pressure(
@@ -274,16 +254,9 @@ class DiamondRamanCalibration:
         reference_wavenumber_cm1: float | None = None,
     ) -> NumericResult:
         """Return the diamond-edge wavenumber implied by pressure."""
-        reference = (
-            self.reference_wavenumber_cm1
-            if reference_wavenumber_cm1 is None
-            else float(reference_wavenumber_cm1)
+        reference = _reference_value(
+            self, "reference_wavenumber_cm1", reference_wavenumber_cm1
         )
-        if not np.isfinite(reference) or reference <= 0.0:
-            raise ValidationError(
-                "reference_wavenumber_cm1 must be finite and positive",
-                field="reference_wavenumber_cm1",
-            )
         return _result(np.asarray(self.wavenumber_ratio(pressure_gpa)) * reference)
 
 
