@@ -16,7 +16,8 @@ below), the Birch-Murnaghan orders, Murnaghan and Vinet this is the exact
 derivative. Any other isotherm uses the fourth-order central difference
 $[8(K(V+h)-K(V-h))-(K(V+2h)-K(V-2h))]/(12h)$ with $h=2\times10^{-4}V$,
 accurate to about $10^{-12}$ relative; Python evaluates it one scalar volume
-at a time, so an isotherm that accepts only scalars works. The published Sokolova et al. catalog records compose the
+at a time, so an isotherm that accepts only scalars works. The reference's
+`bulk_modulus_derivative` (`dK/dP`), and any override of it, is not used. The published Sokolova et al. catalog records compose the
 thermal correction with Holzapfel; another reference isotherm is a valid API
 composition, but a new scientific model rather than the published scale.
 
@@ -175,13 +176,19 @@ Its relative error grows roughly as $4\times10^{-16}/(1-x/x_p)$ towards the
 pole. Python and Rust agree to the same level.
 
 `bulk_modulus` is a central difference of the total pressure with a relative
-volume step of $10^{-6}$, accurate to a few $10^{-9}$ relative between 0.6 and
-1.25 $V_0$. Where the pole is $3K_T-2P\widetilde t=0$ (records with $t<0$) its
-relative error grows as about $(10^{-6}/(1-x/x_p))^2$: $10^{-6}$ at
-$10^{-3}$ below the pole, 1% at $10^{-5}$, and meaningless within about
-$2\times10^{-6}$. It raises `EosValidationError` only when a difference step
-reaches the pole. Where $K_T=0$ comes first (records with $t>0$) it stays
-within about $3\times10^{-8}$ up to the pole.
+volume step $h=10^{-6}$, accurate to a few $10^{-9}$ relative between 0.6 and
+1.25 $V_0$. Where the pole is $3K_T-2P\widetilde t=0$ (records with $t<0$) the
+thermal pressure grows as $1/(x_p-x)$, so the difference has a relative
+truncation error of about $(h/(1-x/x_p))^2$: $10^{-6}$ at $10^{-3}$ below the
+pole, 1% at $10^{-5}$. `bulk_modulus` therefore raises `EosValidationError`
+when the pole is within 100 difference steps, which bounds that error near
+$10^{-4}$ and excludes a band of about $10^{-4}x_p$, physically negligible. The
+distance is estimated from $D=3K_T-2P\widetilde t$ of the reference isotherm at
+the two difference points $V\pm h$ as $h+D(V+h)/|dD/dV|$; the native,
+Python and Rust paths apply the same rule, and so do the quantities derived
+from the bulk modulus. Where $K_T=0$ comes first (records with $t>0$) $D$
+stays large, nothing is refused, and the bulk modulus stays within about
+$3\times10^{-8}$ up to the pole.
 
 ---
 
