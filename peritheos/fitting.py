@@ -50,6 +50,31 @@ def _strict_json(data: Any, path: str | Path | None, indent: int | None) -> str:
     return serialized
 
 
+def _diagnostics_and_solver(result: Any) -> dict[str, dict[str, Any]]:
+    """Return the ``diagnostics`` and ``solver`` sections of a fit's ``to_dict()``."""
+    return {
+        "diagnostics": {
+            "chi_square": result.chi_square,
+            "reduced_chi_square": result.reduced_chi_square,
+            "degrees_of_freedom": result.degrees_of_freedom,
+            "aic": result.aic,
+            "bic": result.bic,
+        },
+        "solver": {
+            "success": result.success,
+            "status": result.status,
+            "message": result.message,
+            "loss": result.loss,
+            "f_scale": result.f_scale,
+            "max_nfev": result.max_nfev,
+            "nfev": result.nfev,
+            "njev": result.njev,
+            "cost": result.cost,
+            "optimality": result.optimality,
+        },
+    }
+
+
 def _validated_precision(precision: Any) -> int:
     """Return a fit-summary precision, which must be a positive integer."""
     if isinstance(precision, bool) or not isinstance(precision, (int, np.integer)):
@@ -212,25 +237,7 @@ class FitResult:
             "adjusted_temperature": self.adjusted_temperature,
             "volume_corrections": self.volume_corrections,
             "temperature_corrections": self.temperature_corrections,
-            "diagnostics": {
-                "chi_square": self.chi_square,
-                "reduced_chi_square": self.reduced_chi_square,
-                "degrees_of_freedom": self.degrees_of_freedom,
-                "aic": self.aic,
-                "bic": self.bic,
-            },
-            "solver": {
-                "success": self.success,
-                "status": self.status,
-                "message": self.message,
-                "loss": self.loss,
-                "f_scale": self.f_scale,
-                "max_nfev": self.max_nfev,
-                "nfev": self.nfev,
-                "njev": self.njev,
-                "cost": self.cost,
-                "optimality": self.optimality,
-            },
+            **_diagnostics_and_solver(self),
         }
         return _json_safe(result)
 
@@ -301,25 +308,7 @@ class HugoniotFitResult:
                 "weighted_residuals": self.weighted_residuals,
                 "adjusted_particle_velocity": self.adjusted_particle_velocity,
                 "particle_velocity_corrections": self.particle_velocity_corrections,
-                "diagnostics": {
-                    "chi_square": self.chi_square,
-                    "reduced_chi_square": self.reduced_chi_square,
-                    "degrees_of_freedom": self.degrees_of_freedom,
-                    "aic": self.aic,
-                    "bic": self.bic,
-                },
-                "solver": {
-                    "success": self.success,
-                    "status": self.status,
-                    "message": self.message,
-                    "loss": self.loss,
-                    "f_scale": self.f_scale,
-                    "max_nfev": self.max_nfev,
-                    "nfev": self.nfev,
-                    "njev": self.njev,
-                    "cost": self.cost,
-                    "optimality": self.optimality,
-                },
+                **_diagnostics_and_solver(self),
             }
         )
 
@@ -387,25 +376,7 @@ class AcousticFitResult:
                 "weighted_residuals": self.weighted_residuals,
                 "adjusted_density": self.adjusted_density,
                 "density_corrections": self.density_corrections,
-                "diagnostics": {
-                    "chi_square": self.chi_square,
-                    "reduced_chi_square": self.reduced_chi_square,
-                    "degrees_of_freedom": self.degrees_of_freedom,
-                    "aic": self.aic,
-                    "bic": self.bic,
-                },
-                "solver": {
-                    "success": self.success,
-                    "status": self.status,
-                    "message": self.message,
-                    "loss": self.loss,
-                    "f_scale": self.f_scale,
-                    "max_nfev": self.max_nfev,
-                    "nfev": self.nfev,
-                    "njev": self.njev,
-                    "cost": self.cost,
-                    "optimality": self.optimality,
-                },
+                **_diagnostics_and_solver(self),
             }
         )
 
