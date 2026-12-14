@@ -15,7 +15,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
-from scripts.report_plot_themes import save_figure
+try:
+    from scripts.report_plot_themes import save_figure
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "output/bykova-2018-author-files-2026-10-25"

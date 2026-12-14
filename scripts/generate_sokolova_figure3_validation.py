@@ -12,7 +12,11 @@ from scipy.optimize import brentq
 
 from peritheos.eos.thermal.multi_oscillator import I_gamV
 from peritheos.materials import MGO_SOKOLOVA_2013
-from scripts.report_plot_themes import svg_bytes
+
+try:
+    from scripts.report_plot_themes import svg_bytes
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import svg_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs" / "data" / "sokolova-2016-figure3-kt-digitized.csv"

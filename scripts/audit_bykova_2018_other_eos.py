@@ -17,7 +17,11 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 
 from peritheos.eos.rt.bm import BM3
-from scripts.report_plot_themes import save_figure
+
+try:
+    from scripts.report_plot_themes import save_figure
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "peritheos/data/datasets"

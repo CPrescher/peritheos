@@ -31,7 +31,11 @@ from scipy.optimize import brentq, least_squares
 
 from peritheos.eos.rt import BM3, Vinet
 from peritheos.fitting import fit_rt_eos
-from scripts.report_plot_themes import save_figure
+
+try:
+    from scripts.report_plot_themes import save_figure
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = (

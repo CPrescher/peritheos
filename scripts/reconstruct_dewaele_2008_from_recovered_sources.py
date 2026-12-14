@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 
 import numpy as np
 from scipy.optimize import brentq, least_squares
-
-from scripts.report_plot_themes import save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "output/dewaele-2008-ruby-construction"
@@ -521,6 +520,17 @@ def run():
         curves,
     )
     print(json.dumps({"fits": fits, "verification": verification}, indent=2))
+
+
+def save_figure(fig, path: Path, **options) -> None:
+    """Save ``fig``; an SVG goes through bytes so it has ``\\n`` line ends on
+    every platform (``savefig(path)`` writes SVG in text mode)."""
+    if path.suffix == ".svg":
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format="svg", **options)
+        path.write_bytes(buffer.getvalue())
+    else:
+        fig.savefig(path, **options)
 
 
 def make_plots(
