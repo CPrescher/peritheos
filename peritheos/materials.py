@@ -1444,14 +1444,18 @@ class HugoniotRecord(EOSRecord):
             )
         return result
 
+    def _branch_volume(self, volume: NumericType, check_domain: bool) -> NumericType:
+        """Return *volume* in model units, checking the branch domain if asked."""
+        internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
+        if check_domain:
+            self._validate_branch_domain(self.eos.particle_velocity(internal_volume))
+        return internal_volume
+
     def shock_velocity(
         self, volume: NumericType, *, check_domain: bool = True
     ) -> NumericType:
         """Return shock velocity in km/s for a state on this branch."""
-        internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
-        if check_domain:
-            self._validate_branch_domain(self.eos.particle_velocity(internal_volume))
-        return self.eos.shock_velocity(internal_volume)
+        return self.eos.shock_velocity(self._branch_volume(volume, check_domain))
 
     def particle_velocity(
         self, volume: NumericType, *, check_domain: bool = True
@@ -1466,28 +1470,21 @@ class HugoniotRecord(EOSRecord):
 
     def density(self, volume: NumericType, *, check_domain: bool = True) -> NumericType:
         """Return Hugoniot density in g/cm^3 for a state on this branch."""
-        internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
-        if check_domain:
-            self._validate_branch_domain(self.eos.particle_velocity(internal_volume))
-        return self.eos.density(internal_volume)
+        return self.eos.density(self._branch_volume(volume, check_domain))
 
     def specific_internal_energy_change(
         self, volume: NumericType, *, check_domain: bool = True
     ) -> NumericType:
         """Return the Hugoniot internal-energy increase in MJ/kg."""
-        internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
-        if check_domain:
-            self._validate_branch_domain(self.eos.particle_velocity(internal_volume))
-        return self.eos.specific_internal_energy_change(internal_volume)
+        return self.eos.specific_internal_energy_change(
+            self._branch_volume(volume, check_domain)
+        )
 
     def tangent_modulus(
         self, volume: NumericType, *, check_domain: bool = True
     ) -> NumericType:
         """Return ``-V dP_H/dV`` along this branch in GPa."""
-        internal_volume = np.asarray(volume, dtype=float) * self.volume_scale
-        if check_domain:
-            self._validate_branch_domain(self.eos.particle_velocity(internal_volume))
-        return self.eos.tangent_modulus(internal_volume)
+        return self.eos.tangent_modulus(self._branch_volume(volume, check_domain))
 
     def state_from_particle_velocity(
         self, up: Any, *, check_domain: bool = True

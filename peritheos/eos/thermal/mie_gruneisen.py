@@ -134,10 +134,9 @@ class _MieGruneisenBase(ThermalEOS, ABC):
     def molar_heat_capacity_v(self, V: NumericType, T: NumericType) -> NumericType:
         """Return vibrational ``C_V`` in J mol^-1 K^-1."""
         native = getattr(self, "_native", None)
-        if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
-            return self._native_evaluate("molar_heat_capacity_v", volumes, temperatures)
         volumes, temperatures = self._broadcast_state(V, T)
+        if native is not None:
+            return self._native_evaluate("molar_heat_capacity_v", volumes, temperatures)
         steps = 1.0e-5 * temperatures
         result = (
             self.thermal_energy(volumes, temperatures + steps)
@@ -162,10 +161,9 @@ class _MieGruneisenBase(ThermalEOS, ABC):
     def vibrational_pressure(self, V: NumericType, T: NumericType) -> NumericType:
         """Return the unreferenced vibrational pressure in GPa."""
         native = getattr(self, "_native", None)
-        if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
-            return self._native_evaluate("vibrational_pressure", volumes, temperatures)
         volumes, temperatures = self._broadcast_state(V, T)
+        if native is not None:
+            return self._native_evaluate("vibrational_pressure", volumes, temperatures)
         pressure = (
             self.gruneisen_parameter(volumes)
             * np.asarray(self.thermal_energy(volumes, temperatures), dtype=float)
@@ -182,12 +180,11 @@ class _MieGruneisenBase(ThermalEOS, ABC):
         Zero-point and static reference energies are omitted.
         """
         native = getattr(self, "_native", None)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return self._native_evaluate(
                 "thermal_helmholtz_free_energy", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = np.asarray(
             self.thermal_energy(volumes, temperatures), dtype=float
         ) - temperatures * np.asarray(
@@ -198,10 +195,9 @@ class _MieGruneisenBase(ThermalEOS, ABC):
     def thermal_enthalpy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return the vibrational enthalpy contribution in J mol^-1."""
         native = getattr(self, "_native", None)
-        if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
-            return self._native_evaluate("thermal_enthalpy", volumes, temperatures)
         volumes, temperatures = self._broadcast_state(V, T)
+        if native is not None:
+            return self._native_evaluate("thermal_enthalpy", volumes, temperatures)
         result = (
             np.asarray(self.thermal_energy(volumes, temperatures), dtype=float)
             + np.asarray(self.vibrational_pressure(volumes, temperatures), dtype=float)
@@ -213,12 +209,11 @@ class _MieGruneisenBase(ThermalEOS, ABC):
     def thermal_gibbs_free_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return the vibrational Gibbs-energy contribution in J mol^-1."""
         native = getattr(self, "_native", None)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return self._native_evaluate(
                 "thermal_gibbs_free_energy", volumes, temperatures
             )
-        volumes, temperatures = self._broadcast_state(V, T)
         result = (
             np.asarray(
                 self.thermal_helmholtz_free_energy(volumes, temperatures), dtype=float
@@ -454,10 +449,9 @@ class MieGruneisenDebye(_MieGruneisenBase):
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye vibrational entropy in J mol^-1 K^-1."""
         native = getattr(self, "_native", None)
-        if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
-            return self._native_evaluate("thermal_entropy", volumes, temperatures)
         volumes, temperatures = self._broadcast_state(V, T)
+        if native is not None:
+            return self._native_evaluate("thermal_entropy", volumes, temperatures)
         ratio = self.characteristic_temperature(volumes) / temperatures
         log_term = np.log(-np.expm1(-ratio))
         entropy = (self.Cvmax / 3.0) * (4.0 * _debye_function_3(ratio) - 3.0 * log_term)
@@ -864,10 +858,9 @@ class MieGruneisenEinstein(_MieGruneisenBase):
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Einstein vibrational entropy in J mol^-1 K^-1."""
         native = getattr(self, "_native", None)
-        if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
-            return self._native_evaluate("thermal_entropy", volumes, temperatures)
         volumes, temperatures = self._broadcast_state(V, T)
+        if native is not None:
+            return self._native_evaluate("thermal_entropy", volumes, temperatures)
         ratio = self.characteristic_temperature(volumes) / temperatures
         occupation = np.exp(-ratio) / (-np.expm1(-ratio))
         entropy = 3.0 * self.n * R * (ratio * occupation - np.log(-np.expm1(-ratio)))

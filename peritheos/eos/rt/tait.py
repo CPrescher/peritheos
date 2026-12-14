@@ -1,7 +1,5 @@
 """Modified Tait equation of state."""
 
-import numpy as np
-
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -74,19 +72,9 @@ class ModifiedTait(EosBase):
                 "K0_prime and K0_double_prime produce a singular modified Tait EOS"
             )
 
-        self._a = one_plus_prime / numerator_c
-        self._b = self.K0_prime / self.K0 - self.K0_double_prime / one_plus_prime
-        self._c = numerator_c / denominator_c
         self._native = _rust.RtEos.modified_tait(
             self.V0, self.K0, self.K0_prime, self.K0_double_prime
         )
-
-    def _compression_base(self, V: NumericType) -> tuple[NumericType, NumericType]:
-        relative_volume = V / self.V0
-        base = (relative_volume + self._a - 1.0) / self._a
-        if np.any(base <= 0.0):
-            raise EosValidationError("Volume is outside the modified Tait EOS domain")
-        return relative_volume, base
 
     def pressure(self, V: NumericType) -> NumericType:
         """Return pressure at volume *V* in the same units as ``K0``."""

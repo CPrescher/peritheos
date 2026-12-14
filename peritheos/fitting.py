@@ -42,6 +42,81 @@ def _json_safe(value: Any) -> Any:
     return value
 
 
+def _strict_json(data: Any, path: str | Path | None, indent: int | None) -> str:
+    """Serialize a fit result's ``to_dict()``; write it with a newline to *path*."""
+    serialized = json.dumps(data, indent=indent, sort_keys=True, allow_nan=False)
+    if path is not None:
+        Path(path).write_bytes((serialized + "\n").encode("utf-8"))
+    return serialized
+
+
+def _diagnostics_and_solver(result: Any) -> dict[str, dict[str, Any]]:
+    """Return the ``diagnostics`` and ``solver`` sections of a fit's ``to_dict()``."""
+    return {
+        "diagnostics": {
+            "chi_square": result.chi_square,
+            "reduced_chi_square": result.reduced_chi_square,
+            "degrees_of_freedom": result.degrees_of_freedom,
+            "aic": result.aic,
+            "bic": result.bic,
+        },
+        "solver": {
+            "success": result.success,
+            "status": result.status,
+            "message": result.message,
+            "loss": result.loss,
+            "f_scale": result.f_scale,
+            "max_nfev": result.max_nfev,
+            "nfev": result.nfev,
+            "njev": result.njev,
+            "cost": result.cost,
+            "optimality": result.optimality,
+        },
+    }
+
+
+def _validated_precision(precision: Any) -> int:
+    """Return a fit-summary precision, which must be a positive integer."""
+    if isinstance(precision, bool) or not isinstance(precision, (int, np.integer)):
+        raise FitValidationError("precision must be a positive integer")
+    if precision <= 0:
+        raise FitValidationError("precision must be a positive integer")
+    return int(precision)
+
+
+def _compact_summary(result: Any, title: str, precision: Any) -> str:
+    """Return the parameter and chi-square report of a Hugoniot or acoustic fit."""
+    precision = _validated_precision(precision)
+
+    def formatted(value: float) -> str:
+        return f"{float(value):.{precision}g}"
+
+    free = set(result.free_parameters)
+    lines = [
+        title,
+        f"Success: {result.success} (status {result.status})",
+        f"Message: {result.message}",
+        "",
+        "Parameters:",
+    ]
+    for name, value in result.parameters.items():
+        lines.append(
+            f"  {name}: {formatted(value)} +/- "
+            f"{formatted(result.standard_errors[name])} "
+            f"({'free' if name in free else 'fixed'})"
+        )
+    lines.extend(
+        [
+            "",
+            "Diagnostics:",
+            f"  chi-square: {formatted(result.chi_square)}",
+            f"  reduced chi-square: {formatted(result.reduced_chi_square)}",
+            f"  degrees of freedom: {result.degrees_of_freedom}",
+        ]
+    )
+    return "\n".join(lines)
+
+
 @dataclass(frozen=True)
 class FitResult:
     """Result of an EOS fit.
@@ -96,11 +171,7 @@ class FitResult:
 
     def summary(self, *, precision: int = 6) -> str:
         """Return a compact, human-readable fit report."""
-        if isinstance(precision, bool) or not isinstance(precision, (int, np.integer)):
-            raise FitValidationError("precision must be a positive integer")
-        if precision <= 0:
-            raise FitValidationError("precision must be a positive integer")
-        precision = int(precision)
+        precision = _validated_precision(precision)
 
         def formatted(value: float) -> str:
             return f"{float(value):.{precision}g}"
@@ -166,36 +237,13 @@ class FitResult:
             "adjusted_temperature": self.adjusted_temperature,
             "volume_corrections": self.volume_corrections,
             "temperature_corrections": self.temperature_corrections,
-            "diagnostics": {
-                "chi_square": self.chi_square,
-                "reduced_chi_square": self.reduced_chi_square,
-                "degrees_of_freedom": self.degrees_of_freedom,
-                "aic": self.aic,
-                "bic": self.bic,
-            },
-            "solver": {
-                "success": self.success,
-                "status": self.status,
-                "message": self.message,
-                "loss": self.loss,
-                "f_scale": self.f_scale,
-                "max_nfev": self.max_nfev,
-                "nfev": self.nfev,
-                "njev": self.njev,
-                "cost": self.cost,
-                "optimality": self.optimality,
-            },
+            **_diagnostics_and_solver(self),
         }
         return _json_safe(result)
 
     def to_json(self, path: str | Path | None = None, *, indent: int | None = 2) -> str:
         """Return strict JSON and optionally write it to *path*."""
-        serialized = json.dumps(
-            self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
-        )
-        if path is not None:
-            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
-        return serialized
+        return _strict_json(self.to_dict(), path, indent)
 
 
 @dataclass(frozen=True)
@@ -236,38 +284,9 @@ class HugoniotFitResult:
 
     def summary(self, *, precision: int = 6) -> str:
         """Return a compact human-readable fit report."""
-        if isinstance(precision, bool) or not isinstance(precision, (int, np.integer)):
-            raise FitValidationError("precision must be a positive integer")
-        if precision <= 0:
-            raise FitValidationError("precision must be a positive integer")
-
-        def formatted(value: float) -> str:
-            return f"{float(value):.{int(precision)}g}"
-
-        lines = [
-            "HugoniotFitResult (LinearUsUpHugoniot)",
-            f"Success: {self.success} (status {self.status})",
-            f"Message: {self.message}",
-            "",
-            "Parameters:",
-        ]
-        free = set(self.free_parameters)
-        for name, value in self.parameters.items():
-            lines.append(
-                f"  {name}: {formatted(value)} +/- "
-                f"{formatted(self.standard_errors[name])} "
-                f"({'free' if name in free else 'fixed'})"
-            )
-        lines.extend(
-            [
-                "",
-                "Diagnostics:",
-                f"  chi-square: {formatted(self.chi_square)}",
-                f"  reduced chi-square: {formatted(self.reduced_chi_square)}",
-                f"  degrees of freedom: {self.degrees_of_freedom}",
-            ]
+        return _compact_summary(
+            self, "HugoniotFitResult (LinearUsUpHugoniot)", precision
         )
-        return "\n".join(lines)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a versioned, JSON-safe representation of the Hugoniot fit."""
@@ -289,36 +308,13 @@ class HugoniotFitResult:
                 "weighted_residuals": self.weighted_residuals,
                 "adjusted_particle_velocity": self.adjusted_particle_velocity,
                 "particle_velocity_corrections": self.particle_velocity_corrections,
-                "diagnostics": {
-                    "chi_square": self.chi_square,
-                    "reduced_chi_square": self.reduced_chi_square,
-                    "degrees_of_freedom": self.degrees_of_freedom,
-                    "aic": self.aic,
-                    "bic": self.bic,
-                },
-                "solver": {
-                    "success": self.success,
-                    "status": self.status,
-                    "message": self.message,
-                    "loss": self.loss,
-                    "f_scale": self.f_scale,
-                    "max_nfev": self.max_nfev,
-                    "nfev": self.nfev,
-                    "njev": self.njev,
-                    "cost": self.cost,
-                    "optimality": self.optimality,
-                },
+                **_diagnostics_and_solver(self),
             }
         )
 
     def to_json(self, path: str | Path | None = None, *, indent: int | None = 2) -> str:
         """Return strict JSON and optionally write it to *path*."""
-        serialized = json.dumps(
-            self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
-        )
-        if path is not None:
-            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
-        return serialized
+        return _strict_json(self.to_dict(), path, indent)
 
 
 @dataclass(frozen=True)
@@ -354,38 +350,9 @@ class AcousticFitResult:
 
     def summary(self, *, precision: int = 6) -> str:
         """Return a compact human-readable acoustic fit report."""
-        if isinstance(precision, bool) or not isinstance(precision, (int, np.integer)):
-            raise FitValidationError("precision must be a positive integer")
-        if precision <= 0:
-            raise FitValidationError("precision must be a positive integer")
-
-        def formatted(value: float) -> str:
-            return f"{float(value):.{int(precision)}g}"
-
-        free = set(self.free_parameters)
-        lines = [
-            "AcousticFitResult (EulerianFiniteStrainAcoustic)",
-            f"Success: {self.success} (status {self.status})",
-            f"Message: {self.message}",
-            "",
-            "Parameters:",
-        ]
-        for name, value in self.parameters.items():
-            lines.append(
-                f"  {name}: {formatted(value)} +/- "
-                f"{formatted(self.standard_errors[name])} "
-                f"({'free' if name in free else 'fixed'})"
-            )
-        lines.extend(
-            [
-                "",
-                "Diagnostics:",
-                f"  chi-square: {formatted(self.chi_square)}",
-                f"  reduced chi-square: {formatted(self.reduced_chi_square)}",
-                f"  degrees of freedom: {self.degrees_of_freedom}",
-            ]
+        return _compact_summary(
+            self, "AcousticFitResult (EulerianFiniteStrainAcoustic)", precision
         )
-        return "\n".join(lines)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a versioned, JSON-safe representation of the acoustic fit."""
@@ -409,36 +376,13 @@ class AcousticFitResult:
                 "weighted_residuals": self.weighted_residuals,
                 "adjusted_density": self.adjusted_density,
                 "density_corrections": self.density_corrections,
-                "diagnostics": {
-                    "chi_square": self.chi_square,
-                    "reduced_chi_square": self.reduced_chi_square,
-                    "degrees_of_freedom": self.degrees_of_freedom,
-                    "aic": self.aic,
-                    "bic": self.bic,
-                },
-                "solver": {
-                    "success": self.success,
-                    "status": self.status,
-                    "message": self.message,
-                    "loss": self.loss,
-                    "f_scale": self.f_scale,
-                    "max_nfev": self.max_nfev,
-                    "nfev": self.nfev,
-                    "njev": self.njev,
-                    "cost": self.cost,
-                    "optimality": self.optimality,
-                },
+                **_diagnostics_and_solver(self),
             }
         )
 
     def to_json(self, path: str | Path | None = None, *, indent: int | None = 2) -> str:
         """Return strict JSON and optionally write it to *path*."""
-        serialized = json.dumps(
-            self.to_dict(), indent=indent, sort_keys=True, allow_nan=False
-        )
-        if path is not None:
-            Path(path).write_bytes((serialized + "\n").encode("utf-8"))
-        return serialized
+        return _strict_json(self.to_dict(), path, indent)
 
 
 def _validated_observations(pressure: Any) -> NDArray[np.float64]:
