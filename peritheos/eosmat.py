@@ -549,6 +549,17 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
             raise EosmatError(
                 f"{location}.equation_kind must be {expected_equilibrium_kind!r}"
             )
+        if "temperature_ref" in record:
+            temperature_ref = _finite_number(
+                record["temperature_ref"], f"{location}.temperature_ref"
+            )
+            if temperature_ref < 0.0 or (
+                temperature_ref == 0.0 and equation_kind != "isothermal"
+            ):
+                raise EosmatError(
+                    f"{location}.temperature_ref must be greater than zero, "
+                    "except 0 K for a static isothermal record"
+                )
         if "temperature_ref_provenance" in record:
             provenance = record["temperature_ref_provenance"]
             if (

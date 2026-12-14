@@ -533,6 +533,11 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `validate_eosmat_document` and `Material.from_eosmat` reject a record's
+  `temperature_ref` that is not a number (`null`, a string such as `"300"`
+  or a boolean), negative, or 0 K on a thermal or Hugoniot record, as the
+  EOSMAT reference and the Rust reader already required. The Python reader
+  previously converted a numeric string and accepted a negative value.
 - `python -m peritheos` writes output redirected to a file or pipe as UTF-8
   when the stream's encoding is another one, keeping its error handler. On
   Windows `python -m peritheos list > materials.txt` failed with
