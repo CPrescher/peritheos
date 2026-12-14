@@ -36,7 +36,10 @@ P=3K_0\exp[c_0(1-x)]
 \]
 
 `bulk_modulus_derivative(V)` evaluates $\partial K_T/\partial P$ numerically
-and is used by `MultiOscillatorGruneisenThermalEOS`.
+(central difference with relative volume step `eps`, default $10^{-6}$).
+`MultiOscillatorGruneisenThermalEOS` does not use it: it needs
+$K_TK_T'=-V\,dK_T/dV$, which it evaluates in the exact closed form given on
+the [multi-oscillator page](../thermal/multi-oscillator.md#paper-versus-spreadsheet).
 
 ---
 

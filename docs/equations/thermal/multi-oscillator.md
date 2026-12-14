@@ -11,10 +11,12 @@
 `MultiOscillatorGruneisenThermalEOS` combines an independently selected
 reference isotherm, volume-dependent oscillator temperatures, and quadratic
 anharmonic and electronic pressure terms. It needs pressure, bulk modulus, and
-$K_TK_T'=-V\,dK_T/dV$ from the reference component. For Holzapfel this is the
-exact derivative given below; for another isotherm it is $K_T$ times its
-`bulk_modulus_derivative`, which `EosBase` supplies by central numerical
-differentiation when the isotherm has no specialized implementation. The published Sokolova et al. catalog records compose the
+$K_TK_T'=-V\,dK_T/dV$ from the reference component. For Holzapfel (given
+below), the Birch-Murnaghan orders, Murnaghan and Vinet this is the exact
+derivative. Any other isotherm uses the fourth-order central difference
+$[8(K(V+h)-K(V-h))-(K(V+2h)-K(V-2h))]/(12h)$ with $h=2\times10^{-4}V$,
+accurate to about $10^{-12}$ relative; Python evaluates it one scalar volume
+at a time, so an isotherm that accepts only scalars works. The published Sokolova et al. catalog records compose the
 thermal correction with Holzapfel; another reference isotherm is a valid API
 composition, but a new scientific model rather than the published scale.
 
@@ -156,14 +158,30 @@ finite.
 $I_\gamma$ is integrated with a globally adaptive 21-point Gauss-Kronrod rule,
 identical in Python and Rust: the interval with the largest error estimate
 $|K_{21}-G_{10}|$ is bisected until the summed estimate is at most
-$10^{-12}\max(1,|I_\gamma|)$, or for at most 200 intervals, after which the
-estimate is kept. Away from the pole one rule of 21 points usually suffices,
-and a state $10^{-7}$ below it takes about 8000 evaluations, about a
-millisecond. Close to the pole the double-precision integrand is itself
-ill-conditioned, because its denominator cancels: compared with a 30-digit
-evaluation of the same model, the relative error of the thermal pressure of
-the Sokolova records is at most $4\times10^{-15}$ between 0.6 and 1.25 $V_0$
-and grows roughly as $4\times10^{-16}/(1-x/x_p)$ near the pole.
+$10^{-12}\max(1,|I_\gamma|)$, or for at most 200 intervals. At that cap the
+current estimate is returned rather than an error: the cap is reached only
+within about $10^{-6}$ of the pole, where the estimate is still far more
+accurate than the double-precision integrand allows (below), and a noisy
+user-supplied isotherm should degrade gracefully rather than fail. Away from
+the pole one to three rules of 21 points suffice, and a state $10^{-7}$ below
+it takes at most 8379 evaluations, under a millisecond in Rust.
+
+Close to the pole the double-precision integrand is itself ill-conditioned,
+because its denominator cancels. Compared with a 34-digit evaluation of the
+same model for every Sokolova record, between 0.6 and 1.25 $V_0$ the thermal
+pressure is within $4\times10^{-15}$ relative at 1000 and 2000 K and within
+$2\times10^{-15}$ GPa absolute at 298.15 and 300 K, where it is close to zero.
+Its relative error grows roughly as $4\times10^{-16}/(1-x/x_p)$ towards the
+pole. Python and Rust agree to the same level.
+
+`bulk_modulus` is a central difference of the total pressure with a relative
+volume step of $10^{-6}$, accurate to a few $10^{-9}$ relative between 0.6 and
+1.25 $V_0$. Where the pole is $3K_T-2P\widetilde t=0$ (records with $t<0$) its
+relative error grows as about $(10^{-6}/(1-x/x_p))^2$: $10^{-6}$ at
+$10^{-3}$ below the pole, 1% at $10^{-5}$, and meaningless within about
+$2\times10^{-6}$. It raises `EosValidationError` only when a difference step
+reaches the pole. Where $K_T=0$ comes first (records with $t>0$) it stays
+within about $3\times10^{-8}$ up to the pole.
 
 ---
 

@@ -111,7 +111,9 @@ $10^{-4}$ converts thermal pressure to GPa.
 The [multi-oscillator Gruneisen model](equations/thermal/multi-oscillator.md#numerical-evaluation)
 integrates its Gruneisen parameter with the same globally adaptive 21-point
 Gauss-Kronrod rule, evaluation order and tolerance in Python and Rust, so the
-two paths agree to rounding of the integrand.
+two paths agree to rounding of the integrand. Its `K K'` is the exact
+`-V dK/dV` of the reference isotherm where one is implemented, otherwise a
+fourth-order difference accurate to about 1e-12.
 
 ## Numerical inversion
 
