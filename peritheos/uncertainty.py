@@ -661,6 +661,35 @@ class EOSUncertainty:
             )
         raise ValidationError("method must be 'linear' or 'monte_carlo'")
 
+    def _evaluate_state(
+        self,
+        quantity: str,
+        state_value: Any,
+        T: Any | None,
+        state_sigma: Any | None,
+        temperature_sigma: Any | None,
+        options: dict[str, Any],
+    ) -> PredictionUncertainty:
+        """Evaluate ``quantity(state_value[, T])`` with optional state errors."""
+        if isinstance(self.eos, ThermalEOS):
+            if T is None:
+                raise ValidationError("Temperature is required for a thermal EOS")
+            state_values, temperatures = np.broadcast_arrays(
+                np.asarray(state_value, dtype=float), np.asarray(T, dtype=float)
+            )
+            sigmas = {
+                index: sigma
+                for index, sigma in enumerate((state_sigma, temperature_sigma))
+                if sigma is not None
+            }
+            return self.evaluate(
+                quantity, state_values, temperatures, argument_sigmas=sigmas, **options
+            )
+        if T is not None or temperature_sigma is not None:
+            raise ValidationError("Temperature is only valid for a thermal EOS")
+        sigmas = {} if state_sigma is None else {0: state_sigma}
+        return self.evaluate(quantity, state_value, argument_sigmas=sigmas, **options)
+
     def pressure(
         self,
         V: Any,
@@ -671,24 +700,9 @@ class EOSUncertainty:
         **options: Any,
     ) -> PredictionUncertainty:
         """Return pressure and propagated uncertainty."""
-        if isinstance(self.eos, ThermalEOS):
-            if T is None:
-                raise ValidationError("Temperature is required for a thermal EOS")
-            volumes, temperatures = np.broadcast_arrays(
-                np.asarray(V, dtype=float), np.asarray(T, dtype=float)
-            )
-            sigmas = {
-                index: sigma
-                for index, sigma in enumerate((volume_sigma, temperature_sigma))
-                if sigma is not None
-            }
-            return self.evaluate(
-                "pressure", volumes, temperatures, argument_sigmas=sigmas, **options
-            )
-        if T is not None or temperature_sigma is not None:
-            raise ValidationError("Temperature is only valid for a thermal EOS")
-        sigmas = {} if volume_sigma is None else {0: volume_sigma}
-        return self.evaluate("pressure", V, argument_sigmas=sigmas, **options)
+        return self._evaluate_state(
+            "pressure", V, T, volume_sigma, temperature_sigma, options
+        )
 
     def volume(
         self,
@@ -700,24 +714,9 @@ class EOSUncertainty:
         **options: Any,
     ) -> PredictionUncertainty:
         """Return volume and propagated uncertainty."""
-        if isinstance(self.eos, ThermalEOS):
-            if T is None:
-                raise ValidationError("Temperature is required for a thermal EOS")
-            pressures, temperatures = np.broadcast_arrays(
-                np.asarray(P, dtype=float), np.asarray(T, dtype=float)
-            )
-            sigmas = {
-                index: sigma
-                for index, sigma in enumerate((pressure_sigma, temperature_sigma))
-                if sigma is not None
-            }
-            return self.evaluate(
-                "volume", pressures, temperatures, argument_sigmas=sigmas, **options
-            )
-        if T is not None or temperature_sigma is not None:
-            raise ValidationError("Temperature is only valid for a thermal EOS")
-        sigmas = {} if pressure_sigma is None else {0: pressure_sigma}
-        return self.evaluate("volume", P, argument_sigmas=sigmas, **options)
+        return self._evaluate_state(
+            "volume", P, T, pressure_sigma, temperature_sigma, options
+        )
 
     def bulk_modulus(
         self,
@@ -729,28 +728,9 @@ class EOSUncertainty:
         **options: Any,
     ) -> PredictionUncertainty:
         """Return bulk modulus and propagated uncertainty."""
-        if isinstance(self.eos, ThermalEOS):
-            if T is None:
-                raise ValidationError("Temperature is required for a thermal EOS")
-            volumes, temperatures = np.broadcast_arrays(
-                np.asarray(V, dtype=float), np.asarray(T, dtype=float)
-            )
-            sigmas = {
-                index: sigma
-                for index, sigma in enumerate((volume_sigma, temperature_sigma))
-                if sigma is not None
-            }
-            return self.evaluate(
-                "bulk_modulus",
-                volumes,
-                temperatures,
-                argument_sigmas=sigmas,
-                **options,
-            )
-        if T is not None or temperature_sigma is not None:
-            raise ValidationError("Temperature is only valid for a thermal EOS")
-        sigmas = {} if volume_sigma is None else {0: volume_sigma}
-        return self.evaluate("bulk_modulus", V, argument_sigmas=sigmas, **options)
+        return self._evaluate_state(
+            "bulk_modulus", V, T, volume_sigma, temperature_sigma, options
+        )
 
 
 __all__ = ["EOSUncertainty", "ParameterUncertainty", "PredictionUncertainty"]
