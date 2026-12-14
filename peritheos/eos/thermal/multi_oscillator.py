@@ -66,8 +66,11 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
 
         The reference isotherm is an independent component and may be any
         :class:`~peritheos.eos.EosBase` that provides pressure and bulk
-        modulus. The generic EOS interface supplies ``dK/dP`` numerically when
-        a reference EOS does not implement a specialized form.
+        modulus. ``K K'`` in the Gruneisen parameter is ``-V dK/dV``: exact for
+        a built-in Holzapfel, Birch-Murnaghan, Murnaghan or Vinet reference,
+        otherwise a fourth-order difference of the reference's
+        ``bulk_modulus``. A ``bulk_modulus_derivative`` override of the
+        reference is not used.
 
         The optional ``beta`` and Bose-mode parameters reproduce the complete
         pressure expression in the original calculation model. Their defaults
@@ -271,6 +274,25 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
             volume_terms, temperature
         )
 
+    def bulk_modulus(
+        self, V: NumericType, T: NumericType, relative_step: float = 1.0e-6
+    ) -> NumericType:
+        """Return the isothermal bulk modulus ``-V (dP/dV)_T`` in GPa.
+
+        The central difference of :class:`~peritheos.eos.ThermalEOS`, refused
+        with ``EosValidationError`` where a pole of the Gruneisen parameter at
+        ``3K - 2Pt = 0`` is within 100 steps, so that its truncation error
+        ``(h / d)^2`` would exceed about 1e-4. The native model applies the
+        same rule.
+        """
+        relative_step = validate_positive_scalar(relative_step, "relative_step")
+        if _native_for_exact_model(self) is None or relative_step != 1.0e-6:
+            volumes, _ = self._broadcast_state(V, T)
+            _check_difference_distance(
+                self.rt_eos, self.t, self.beta, volumes, relative_step * volumes
+            )
+        return super().bulk_modulus(V, T, relative_step)
+
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
         """Calculate the multi-oscillator thermal pressure.
 
@@ -350,15 +372,7 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
 
         def f_gamV_x(x):
             volume = x * V0
-            if native is not None:
-                Px_x = np.asarray(native.pressure_array(volume), dtype=float)
-                KT_x = np.asarray(native.bulk_modulus_array(volume), dtype=float)
-            else:
-                # A Python isotherm may accept scalars only.
-                Px_x = np.array([float(rt_eos.pressure(v)) for v in volume.tolist()])
-                KT_x = np.array(
-                    [float(rt_eos.bulk_modulus(v)) for v in volume.tolist()]
-                )
+            Px_x, KT_x = _reference_pressure_and_bulk_modulus(rt_eos, native, volume)
             _check_reference_spinodal(x_i, x, Px_x, KT_x, t, beta)
             kkx_x = _bulk_modulus_times_derivative(rt_eos, volume)
             generalized_t = t - beta * np.cbrt(x)
@@ -384,6 +398,63 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
     if integrals.ndim == 0:
         return float(integrals)
     return integrals
+
+
+def _reference_pressure_and_bulk_modulus(rt_eos, native, volumes):
+    """Reference pressure and bulk modulus at a 1-D array of volumes.
+
+    A Python isotherm without a native model is called one scalar volume at a
+    time, so one that accepts only scalars works.
+    """
+    if native is not None:
+        return (
+            np.asarray(native.pressure_array(volumes), dtype=float),
+            np.asarray(native.bulk_modulus_array(volumes), dtype=float),
+        )
+    return (
+        np.array([_as_scalar(rt_eos.pressure(v)) for v in volumes.tolist()]),
+        np.array([_as_scalar(rt_eos.bulk_modulus(v)) for v in volumes.tolist()]),
+    )
+
+
+def _as_scalar(value):
+    """Return a one-element result of a user isotherm as a float."""
+    return float(np.asarray(value, dtype=float).reshape(()))
+
+
+def _check_difference_distance(rt_eos, t, beta, volumes, steps):
+    """Refuse a bulk-modulus difference within 100 steps of a ``3K - 2Pt`` pole.
+
+    Mirrors ``MultiOscillatorGruneisen::check_difference_distance`` in Rust:
+    the thermal pressure grows as ``1 / (x_p - x)`` there, so a central
+    difference with step ``h`` at distance ``d`` errs by about ``(h / d)^2``;
+    100 steps bounds that near 1e-4. The distance is the secant estimate
+    ``h + D(V + h) / |dD/dV|`` from ``D = 3K - 2Pt`` at the two points.
+    """
+    volumes = np.atleast_1d(np.asarray(volumes, dtype=float)).ravel()
+    steps = np.broadcast_to(np.asarray(steps, dtype=float), volumes.shape).ravel()
+    native = _native_for_exact_model(rt_eos)
+
+    def denominator(points):
+        pressure, bulk_modulus = _reference_pressure_and_bulk_modulus(
+            rt_eos, native, points
+        )
+        generalized_t = t - beta * np.cbrt(points / rt_eos.V0)
+        return 3.0 * bulk_modulus - 2.0 * pressure * generalized_t
+
+    upper = denominator(volumes + steps)
+    lower = denominator(volumes - steps)
+    slope = (upper - lower) / (2.0 * steps)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        far = (slope >= 0.0) | (steps + upper / -slope >= 100.0 * steps)
+    valid = (upper > 0.0) & far
+    if not np.all(valid):
+        ratio = float(volumes[~valid][0] / rt_eos.V0)
+        raise EosValidationError(
+            f"Volume ratio V/V0 = {ratio:.6g} is within 100 difference steps of "
+            "the pole of the Gruneisen parameter where 3K - 2Pt = 0, where the "
+            "finite-difference bulk modulus would be wrong by more than about 1e-4"
+        )
 
 
 def _bulk_modulus_times_derivative(rt_eos, volume):
@@ -415,10 +486,10 @@ def _bulk_modulus_volume_difference(rt_eos, volume):
     in Rust; truncation and rounding are both about 1e-12 relative.
     """
     step = 2.0e-4 * volume
-    near = float(rt_eos.bulk_modulus(volume + step)) - float(
+    near = _as_scalar(rt_eos.bulk_modulus(volume + step)) - _as_scalar(
         rt_eos.bulk_modulus(volume - step)
     )
-    far = float(rt_eos.bulk_modulus(volume + 2.0 * step)) - float(
+    far = _as_scalar(rt_eos.bulk_modulus(volume + 2.0 * step)) - _as_scalar(
         rt_eos.bulk_modulus(volume - 2.0 * step)
     )
     return (8.0 * near - far) / (12.0 * step)

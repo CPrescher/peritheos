@@ -1101,8 +1101,9 @@ fn sokolova_near_pole_thermal_pressure_matches_high_precision_values() {
     // Gruneisen parameter (aluminum: 3K - 2Pt = 0 near 1.39396 V0; gold: K = 0
     // near 1.37589 V0), from a 30-digit mpmath evaluation with the exact
     // Holzapfel K K'. The Python test of the same values documents them. Near
-    // the pole the double-precision integrand itself is ill-conditioned, so
-    // the tolerance grows as 2e-15 / d.
+    // the pole the double-precision integrand itself is ill-conditioned: the
+    // error grows as about 4e-16 / d, and the tolerance allows 50 times that
+    // for platform differences in libm and fused multiply-add.
     let aluminum = Sokolova2016::new(
         Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap(),
         SokolovaParameters::reduced(
@@ -1153,8 +1154,36 @@ fn sokolova_near_pole_thermal_pressure_matches_high_precision_values() {
         let pressure = model
             .thermal_pressure(ratio * model.rt_eos.v0, 2000.0)
             .unwrap();
-        assert_close(pressure, expected, (2.0e-15 / distance).max(1.0e-13));
+        assert_close(pressure, expected, (2.0e-14 / distance).max(1.0e-13));
     }
+    // The bulk modulus is a central difference with relative step 1e-6, whose
+    // truncation error grows as (1e-6 / d)^2 towards a 3K - 2Pt pole
+    // (aluminum). It is refused within 100 steps of it (d below about 1e-4)
+    // and returned at 1e-3, within 10 times that law of the 34-digit value
+    // at 300 K. Gold's pole is K = 0, where the pressure stays smooth: it is
+    // never refused and stays within 10 times the observed 3e-8.
+    let bulk = |model: &Sokolova2016, ratio: f64| {
+        model.bulk_modulus(ratio * model.rt_eos.v0, 300.0, 1.0e-6)
+    };
+    assert_close(
+        bulk(&aluminum, 1.392_567_061_448_785).unwrap(),
+        -1_649.574_162_116_591_4,
+        10.0 * (1.0e-6_f64 / 1.0e-3).powi(2),
+    );
+    for ratio in [1.393_947_082_861_031_6, 1.393_959_628_510_233_8] {
+        assert!(matches!(
+            bulk(&aluminum, ratio),
+            Err(EosError::InvalidState { name: "volume", .. })
+        ));
+        assert!(aluminum
+            .isothermal_compressibility(ratio * aluminum.rt_eos.v0, 300.0)
+            .is_err());
+    }
+    assert_close(
+        bulk(&gold, 1.375_891_835_806_916_8).unwrap(),
+        -51.157_860_148_966_25,
+        3.0e-7,
+    );
     // A tensile target far below the reachable range is rejected; the search
     // that bisects towards the pole used to take minutes.
     assert!(matches!(

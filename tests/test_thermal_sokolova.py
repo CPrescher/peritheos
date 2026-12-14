@@ -594,73 +594,93 @@ def test_near_pole_thermal_pressure_matches_high_precision_values(
         expected *= PYTHON_GAS_CONSTANT_RATIO
     volume = float.fromhex(ratio) * model.rt_eos.V0
     # Close to the pole the double-precision integrand is ill-conditioned
-    # (its denominator 3K - 2Pt cancels), so the tolerance grows as 2e-15 / d.
-    tolerance = max(2e-15 / distance, 1e-13)
+    # (its denominator 3K - 2Pt cancels): the error grows as about 4e-16 / d,
+    # and the tolerance allows 50 times that for platform libm and FMA
+    # differences.
+    tolerance = max(2e-14 / distance, 1e-13)
     assert model.thermal_pressure(volume, 2000.0) == pytest.approx(
         expected, rel=tolerance
     )
 
 
 # Bulk modulus near the pole at 300 K from the same 34-digit evaluation
-# (mpmath differentiation of the total pressure). ``bulk_modulus`` is a central
-# difference with relative step 1e-6: where the pole is 3K - 2Pt = 0
-# (aluminum) its error grows as about (1e-6 / d)^2; where K = 0 comes first
-# (gold) the pressure stays smooth and it stays within about 3e-8.
+# (mpmath differentiation of the total pressure), with the relative distance d
+# below the pole. ``bulk_modulus`` is a central difference with relative step
+# h = 1e-6. Where the pole is 3K - 2Pt = 0 (aluminum) its truncation error
+# grows as about (h / d)^2, so the tolerance is 10 (h / d)^2; it is refused
+# within 100 steps of the pole. Where K = 0 comes first (gold) the pressure
+# stays smooth: the error stays near 3e-8 and nothing is refused. Every
+# tolerance includes 3e-7, 10 times that rounding level.
 _NEAR_POLE_BULK_MODULUS = [
     (
         "aluminum_sokolova_2013_holzapfel_2",
+        1e-2,
         "0x1.6149155160ee8p+0",
         -8.2104048446101913,
-        2e-8,
     ),
     (
         "aluminum_sokolova_2013_holzapfel_2",
+        1e-3,
         "0x1.647f466268cb7p+0",
         -1649.5741621165914,
-        2e-6,
-    ),
-    (
-        "aluminum_sokolova_2013_holzapfel_2",
-        "0x1.64d17e7db6618p+0",
-        -165826.45792768078,
-        2e-4,
-    ),
-    (
-        "aluminum_sokolova_2013_holzapfel_2",
-        "0x1.64d9b74d3e23cp+0",
-        -16584849.070379929,
-        2e-2,
     ),
     (
         "gold_sokolova_2013_holzapfel_4",
+        1e-3,
         "0x1.5fe05df2b183bp+0",
         -36.718830262154446,
-        5e-8,
     ),
     (
         "gold_sokolova_2013_holzapfel_4",
+        1e-6,
         "0x1.603a72859fc5ap+0",
         -51.157860148966249,
-        5e-8,
     ),
 ]
 
 
-@pytest.mark.parametrize("native", [True, False], ids=["native", "python"])
-@pytest.mark.parametrize(
-    ("identifier", "ratio", "expected", "tolerance"), _NEAR_POLE_BULK_MODULUS
-)
-def test_near_pole_bulk_modulus_matches_high_precision_values(
-    native, identifier, ratio, expected, tolerance
-):
+def _near_pole_model(identifier, native):
     from peritheos import get_eos_record
 
     model = get_eos_record(identifier).eos
     if not native:
         model = copy.copy(model)
         del model._native
+    return model
+
+
+@pytest.mark.parametrize("native", [True, False], ids=["native", "python"])
+@pytest.mark.parametrize(
+    ("identifier", "distance", "ratio", "expected"), _NEAR_POLE_BULK_MODULUS
+)
+def test_near_pole_bulk_modulus_matches_high_precision_values(
+    native, identifier, distance, ratio, expected
+):
+    model = _near_pole_model(identifier, native)
     volume = float.fromhex(ratio) * model.rt_eos.V0
+    tolerance = 3e-7
+    if identifier.startswith("aluminum"):
+        tolerance += 10 * (1e-6 / distance) ** 2
     assert model.bulk_modulus(volume, 300.0) == pytest.approx(expected, rel=tolerance)
+
+
+@pytest.mark.parametrize("native", [True, False], ids=["native", "python"])
+@pytest.mark.parametrize("ratio", ["0x1.64d9b74d3e23cp+0", "0x1.64da89c86550cp+0"])
+def test_bulk_modulus_is_refused_close_to_a_gruneisen_denominator_pole(native, ratio):
+    # Aluminum 1e-5 and 1e-6 below its 3K - 2Pt = 0 pole, where the
+    # difference would be about 1 % and orders of magnitude wrong.
+    model = _near_pole_model("aluminum_sokolova_2013_holzapfel_2", native)
+    volume = float.fromhex(ratio) * model.rt_eos.V0
+    for quantity in ("bulk_modulus", "isothermal_compressibility"):
+        with pytest.raises(EosValidationError, match="difference steps"):
+            getattr(model, quantity)(volume, 300.0)
+    with pytest.raises(EosValidationError, match="difference steps"):
+        model.bulk_modulus(np.array([1.2 * model.rt_eos.V0, volume]), 300.0)
+    # A larger step is refused farther out; the thermal pressure itself is not.
+    assert np.isfinite(model.thermal_pressure(volume, 300.0))
+    far = float.fromhex("0x1.647f466268cb7p+0") * model.rt_eos.V0
+    with pytest.raises(EosValidationError, match="difference steps"):
+        model.bulk_modulus(far, 300.0, relative_step=1e-5)
 
 
 def _gruneisen_pole_ratio(model):
@@ -702,8 +722,10 @@ def test_python_and_native_paths_agree_to_rounding_up_to_the_pole():
             volume = ratio * model.rt_eos.V0
             native = model.thermal_pressure(volume, 2000.0)
             python = fallback.thermal_pressure(volume, 2000.0)
+            # Rounding differences are amplified as 1 / d towards the pole.
+            distance = max(1 - ratio / pole, 1e-6)
             assert python == pytest.approx(
-                native * PYTHON_GAS_CONSTANT_RATIO, rel=1e-13
+                native * PYTHON_GAS_CONSTANT_RATIO, rel=max(1e-13, 4e-15 / distance)
             ), (
                 record.identifier,
                 ratio,
@@ -762,3 +784,37 @@ def test_python_and_native_paths_agree_for_other_reference_isotherms(reference):
                 model.thermal_pressure(volume, temperature) * PYTHON_GAS_CONSTANT_RATIO,
                 rel=1e-13,
             )
+
+
+class _OneElementArrayHolzapfel(Holzapfel):
+    """A user isotherm that returns one-element arrays for scalar volumes."""
+
+    def pressure(self, V):
+        return np.atleast_1d(super().pressure(float(V)))
+
+    def bulk_modulus(self, V):
+        return np.atleast_1d(super().bulk_modulus(float(V)))
+
+
+def test_one_element_array_reference_isotherm_converts_without_warning():
+    # Run under -W error: a NumPy DeprecationWarning for converting an array
+    # with ndim > 0 to a scalar would fail here.
+    reference = Holzapfel(V0, K0, K0_prime, n, z)
+    model = MultiOscillatorGruneisenThermalEOS(
+        _OneElementArrayHolzapfel(V0, K0, K0_prime, n, z),
+        Tr,
+        Theta_1,
+        m1,
+        Theta_2,
+        m2,
+        delta,
+        t,
+        a_0,
+        m,
+        g,
+        e_0,
+    )
+    assert I_gamV(1.2, delta, t, rt_eos=model.rt_eos) == pytest.approx(
+        I_gamV(1.2, delta, t, rt_eos=reference), rel=1e-11
+    )
+    assert np.isfinite(model.bulk_modulus(1.2 * V0, 2000.0))

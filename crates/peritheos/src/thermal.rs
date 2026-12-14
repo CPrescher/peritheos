@@ -3417,6 +3417,41 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
         )
     }
 
+    /// Refuse a pressure difference with volume `step` about `volume` that
+    /// comes within 100 steps of a pole where the Gruneisen denominator
+    /// `D = 3K - 2Pt` of the reference isotherm reaches zero.
+    ///
+    /// The thermal pressure grows as `1 / (x_p - x)` towards such a pole, so a
+    /// central difference with step `h` has a relative truncation error of
+    /// about `(h / d)^2` at a distance `d`; 100 steps bounds it near 1e-4.
+    /// The distance is the secant estimate from `D` at the two difference
+    /// points, `h + D(V + h) / |dD/dV|`. Where `K` reaches zero first
+    /// (`t > 0`) `D` stays large and nothing is refused.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`EosError::InvalidState`] for `volume` when the estimated
+    /// distance is under 100 steps or `D` is not positive at `V + h`.
+    pub fn check_difference_distance(&self, volume: f64, step: f64) -> EosResult<()> {
+        let denominator = |volume: f64| -> EosResult<f64> {
+            let x = volume / self.rt_eos.reference_volume();
+            let generalized_t = self.parameters.t - self.parameters.beta * x.cbrt();
+            Ok(3.0 * self.rt_eos.bulk_modulus(volume)?
+                - 2.0 * self.rt_eos.pressure(volume)? * generalized_t)
+        };
+        let upper = denominator(volume + step)?;
+        let lower = denominator(volume - step)?;
+        let slope = (upper - lower) / (2.0 * step);
+        if upper > 0.0 && (slope >= 0.0 || step + upper / -slope >= 100.0 * step) {
+            Ok(())
+        } else {
+            Err(EosError::InvalidState {
+                name: "volume",
+                reason: "is within 100 difference steps of the pole of the Gruneisen parameter where 3K - 2Pt = 0, where the finite-difference bulk modulus would be wrong by more than about 1e-4",
+            })
+        }
+    }
+
     fn volume_terms(&self, volume: f64) -> EosResult<SokolovaVolumeTerms> {
         let volume = positive_state(volume, "volume")?;
         let x = volume / self.rt_eos.reference_volume();
@@ -3525,6 +3560,21 @@ impl<R: IsothermalEos> ThermalEos for MultiOscillatorGruneisen<R> {
 
     fn thermal_pressure(&self, volume: f64, temperature: f64) -> EosResult<f64> {
         self.thermal_pressure_from_terms(self.volume_terms(volume)?, temperature)
+    }
+
+    /// The central difference of the trait default, refused where its
+    /// truncation error near a pole of the Gruneisen parameter exceeds about
+    /// 1e-4 (see [`MultiOscillatorGruneisen::check_difference_distance`]).
+    fn bulk_modulus(&self, volume: f64, temperature: f64, relative_step: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let temperature = positive_state(temperature, "temperature")?;
+        let relative_step = positive_state(relative_step, "relative_step")?;
+        let step = relative_step * volume;
+        self.check_difference_distance(volume, step)?;
+        let derivative = (self.pressure(volume + step, temperature)?
+            - self.pressure(volume - step, temperature)?)
+            / (2.0 * step);
+        finite_result(-volume * derivative)
     }
 
     fn temperature(&self, pressure: f64, volume: f64) -> EosResult<f64> {
