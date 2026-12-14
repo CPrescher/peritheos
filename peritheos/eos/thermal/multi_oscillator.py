@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import R
-from scipy.integrate import quad
 
 from peritheos.errors import EosValidationError
 
@@ -18,6 +17,7 @@ from .. import (
     validate_positive_scalar,
     validate_volume,
 )
+from ._gauss_kronrod import integrate_gauss_kronrod
 
 
 class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
@@ -31,15 +31,11 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
 
     On expansion the Gruneisen parameter has a pole where the reference bulk
     modulus or ``3K - 2Pt`` stops being positive; a volume at or beyond that
-    point raises ``EosValidationError``. Close to it the native (Rust)
-    integral of the Gruneisen parameter is slow, because its integrand uses a
-    finite-difference ``K'`` that is noisier than the quadrature tolerance:
-    a single evaluation within about 1e-5 of the pole can take up to about
-    10 s, and a volume inversion whose root lies within a few hundredths of
-    V0 of the pole, or that fails because the target is below the reachable
-    range, can take tens of seconds. The Python implementation (QUADPACK)
-    integrates the same function in milliseconds; the two differ there by up
-    to about 3e-8 relative.
+    point raises ``EosValidationError``. ``K K'`` in the Gruneisen parameter
+    is the exact ``-V dK/dV`` of a :class:`~peritheos.eos.rt.Holzapfel`
+    reference, otherwise ``K`` times its ``bulk_modulus_derivative``. The
+    Python and native paths integrate it with the same adaptive Gauss-Kronrod
+    rule.
     """
 
     def __init__(
@@ -189,13 +185,13 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
         KT = self.rt_eos.bulk_modulus(volume)
         # Reject a volume past the spinodal before integrating towards it.
         _check_reference_spinodal(x, x, Px, KT, self.t, self.beta)
-        kkx = self.rt_eos.bulk_modulus_derivative(volume)
+        kkx = _bulk_modulus_times_derivative(self.rt_eos, volume, KT)
 
         # Equation (10), following the original calculation model.
         generalized_t = self.t - self.beta * np.cbrt(x)
-        gamV = (
-            -3 * KT + 2 * Px * generalized_t + 9 * KT * kkx - 6 * generalized_t * KT
-        ) / 6 / (3 * KT - 2 * Px * generalized_t) + self.delta
+        gamV = (-3 * KT + 2 * Px * generalized_t + 9 * kkx - 6 * generalized_t * KT) / (
+            6 * (3 * KT - 2 * Px * generalized_t)
+        ) + self.delta
 
         # Exponent in equation (9), obtained by integrating gamma(V) / V.
         expp = np.exp(I_gamV(x, self.delta, self.t, self.rt_eos, self.beta))
@@ -352,13 +348,24 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
             return 0.0
 
         def f_gamV_x(x):
-            Px_x = rt_eos.pressure(x * V0)
-            KT_x = rt_eos.bulk_modulus(x * V0)
+            volume = x * V0
+            Px_x = np.asarray(rt_eos.pressure(volume), dtype=float)
+            KT_x = np.asarray(rt_eos.bulk_modulus(volume), dtype=float)
             _check_reference_spinodal(x_i, x, Px_x, KT_x, t, beta)
-            kkx_x = rt_eos.bulk_modulus_derivative(x * V0)
-            return f_gamV(x, Px_x, KT_x, kkx_x, delta, t, beta)
+            kkx_x = _bulk_modulus_times_derivative(rt_eos, volume, KT_x)
+            generalized_t = t - beta * np.cbrt(x)
+            return (
+                delta
+                + (
+                    -3 * KT_x
+                    + 2 * Px_x * generalized_t
+                    + 9 * kkx_x
+                    - 6 * generalized_t * KT_x
+                )
+                / (6 * (3 * KT_x - 2 * Px_x * generalized_t))
+            ) / x
 
-        return quad(f_gamV_x, x_i, 1)[0]
+        return integrate_gauss_kronrod(f_gamV_x, x_i, 1.0)
 
     x_values = np.asarray(x, dtype=float)
     if not np.all(np.isfinite(x_values)) or np.any(x_values <= 0):
@@ -369,6 +376,23 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
     if integrals.ndim == 0:
         return float(integrals)
     return integrals
+
+
+def _bulk_modulus_times_derivative(rt_eos, volume, KT):
+    """Return ``K dK/dP = -V dK/dV`` of the reference isotherm.
+
+    A Holzapfel reference has the exact closed form; another reference uses
+    ``K`` times its ``bulk_modulus_derivative``, as the native model does.
+    """
+    native = _native_for_exact_model(rt_eos)
+    if native is not None and native.model_name == "Holzapfel":
+        volumes = np.asarray(volume, dtype=float)
+        derivative = np.asarray(
+            native.bulk_modulus_volume_derivative_array(np.atleast_1d(volumes)),
+            dtype=float,
+        ).reshape(volumes.shape)
+        return -volumes * derivative
+    return KT * rt_eos.bulk_modulus_derivative(volume)
 
 
 def _check_reference_spinodal(x_state, x, Px, KT, t, beta):

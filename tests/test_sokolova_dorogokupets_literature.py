@@ -19,7 +19,10 @@ from peritheos.eos.thermal import (
     MieGruneisenEinstein,
     MultiOscillatorGruneisenThermalEOS,
 )
-from peritheos.eos.thermal.multi_oscillator import I_gamV
+from peritheos.eos.thermal.multi_oscillator import (
+    I_gamV,
+    _bulk_modulus_times_derivative,
+)
 from peritheos.materials import (
     AG_SOKOLOVA_2013,
     AL_SOKOLOVA_2013,
@@ -396,12 +399,15 @@ def _paper_pressure(model, ratio, temperature):
     volume = ratio * rt_eos.V0
     reference_pressure = rt_eos.pressure(volume)
     bulk_modulus = rt_eos.bulk_modulus(volume)
-    bulk_modulus_derivative = rt_eos.bulk_modulus_derivative(volume)
+    # K K' as the model evaluates it (exact for Holzapfel).
+    bulk_modulus_times_derivative = _bulk_modulus_times_derivative(
+        rt_eos, volume, bulk_modulus
+    )
     generalized_t = model.t - model.beta * np.cbrt(ratio)
     gamma = (
         -3.0 * bulk_modulus
         + 2.0 * reference_pressure * generalized_t
-        + 9.0 * bulk_modulus * bulk_modulus_derivative
+        + 9.0 * bulk_modulus_times_derivative
         - 6.0 * generalized_t * bulk_modulus
     ) / (6.0 * (3.0 * bulk_modulus - 2.0 * reference_pressure * generalized_t))
     gamma += model.delta
@@ -521,8 +527,8 @@ def test_sokolova_2013_corrected_mgo_parameters_do_not_reproduce_table_6():
     )
 
     calculated = _paper_pressure(eos, 1.0, 3500.0)
-    assert calculated == pytest.approx(18.4998333829, abs=1.0e-9)
-    assert 19.100 - calculated == pytest.approx(0.6001666171, abs=1.0e-9)
+    assert calculated == pytest.approx(18.4998333862, abs=1.0e-9)
+    assert 19.100 - calculated == pytest.approx(0.6001666138, abs=1.0e-9)
 
 
 def test_2016_workbook_and_printed_anharmonic_equation_diverge_for_mgo():
@@ -532,8 +538,8 @@ def test_2016_workbook_and_printed_anharmonic_equation_diverge_for_mgo():
     workbook_pressure = eos.pressure(volume, 3000.0)
     printed_equation_pressure = _paper_pressure(eos, 1.0, 3000.0)
 
-    assert workbook_pressure == pytest.approx(16.2788956245, abs=1.0e-9)
-    assert printed_equation_pressure == pytest.approx(19.5843501770, abs=1.0e-9)
+    assert workbook_pressure == pytest.approx(16.2788956269, abs=1.0e-9)
+    assert printed_equation_pressure == pytest.approx(19.5843501794, abs=1.0e-9)
     assert printed_equation_pressure - workbook_pressure == pytest.approx(
         3.3054545525, abs=1.0e-9
     )

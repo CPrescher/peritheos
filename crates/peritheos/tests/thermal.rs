@@ -915,6 +915,106 @@ fn reduced_sokolova() -> Sokolova2016 {
 }
 
 #[test]
+fn holzapfel_closed_form_bulk_modulus_volume_derivative() {
+    // Aluminum, Sokolova et al. (2013): -V dK/dV is K0 K0' at V0 and agrees
+    // with a central difference of K away from the spinodal.
+    let model = Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap();
+    let at_v0 = model
+        .bulk_modulus_volume_derivative(model.v0)
+        .unwrap()
+        .unwrap();
+    assert_close(-model.v0 * at_v0, 72.8 * 4.51, 1.0e-14);
+    for ratio in [0.6, 0.9, 1.2] {
+        let volume = ratio * model.v0;
+        let step = 1.0e-4 * volume;
+        let difference = (model.bulk_modulus(volume + step).unwrap()
+            - model.bulk_modulus(volume - step).unwrap())
+            / (2.0 * step);
+        let exact = model
+            .bulk_modulus_volume_derivative(volume)
+            .unwrap()
+            .unwrap();
+        assert_close(exact, difference, 1.0e-7);
+    }
+    assert!(matches!(
+        model.bulk_modulus_volume_derivative(-1.0),
+        Some(Err(EosError::InvalidState { .. }))
+    ));
+    assert!(BM3::new(1.0, 160.0, 4.0)
+        .unwrap()
+        .bulk_modulus_volume_derivative(1.0)
+        .is_none());
+}
+
+#[test]
+fn sokolova_near_pole_thermal_pressure_matches_high_precision_values() {
+    // Thermal pressure at 2000 K a relative distance d below the pole of the
+    // Gruneisen parameter (aluminum: 3K - 2Pt = 0 near 1.39396 V0; gold: K = 0
+    // near 1.37589 V0), from a 30-digit mpmath evaluation with the exact
+    // Holzapfel K K'. The Python test of the same values documents them. Near
+    // the pole the double-precision integrand itself is ill-conditioned, so
+    // the tolerance grows as 2e-15 / d.
+    let aluminum = Sokolova2016::new(
+        Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap(),
+        SokolovaParameters::reduced(
+            298.15, 381.0, 1.5, 202.0, 1.5, -0.242, -0.958, 0.0, 0.0, 0.33, 64.1,
+        ),
+    )
+    .unwrap();
+    let gold = Sokolova2016::new(
+        Holzapfel::new(1.021_499_874_478_207, 167.0, 5.9, 1.0, 79.0).unwrap(),
+        SokolovaParameters::reduced(
+            298.15, 179.5, 1.5, 83.0, 1.5, 0.134, 0.087, 0.0, 0.0, 0.0, 0.0,
+        ),
+    )
+    .unwrap();
+    for (model, distance, ratio, expected) in [
+        (
+            &aluminum,
+            1.0e-2_f64,
+            1.380_021_412_246_543_7,
+            155.561_723_787_248_43,
+        ),
+        (
+            &aluminum,
+            1.0e-4,
+            1.393_821_626_369_009,
+            15_259.846_374_826_074,
+        ),
+        (
+            &aluminum,
+            1.0e-6,
+            1.393_959_628_510_233_8,
+            1_525_690.529_614_237_9,
+        ),
+        (&gold, 1.0e-2, 1.362_134_279_583_127, 101.529_475_922_298_57),
+        (
+            &gold,
+            1.0e-4,
+            1.375_755_622_378_958_4,
+            267.097_598_762_836_8,
+        ),
+        (
+            &gold,
+            1.0e-6,
+            1.375_891_835_806_916_8,
+            271.676_614_311_781_37,
+        ),
+    ] {
+        let pressure = model
+            .thermal_pressure(ratio * model.rt_eos.v0, 2000.0)
+            .unwrap();
+        assert_close(pressure, expected, (2.0e-15 / distance).max(1.0e-13));
+    }
+    // A tensile target far below the reachable range is rejected; the search
+    // that bisects towards the pole used to take minutes.
+    assert!(matches!(
+        gold.volume(-1.0e4, 298.15),
+        Err(EosError::OutsideInvertibleRange)
+    ));
+}
+
+#[test]
 fn sokolova_reduced_pressure_and_integral_regressions_match() {
     let model = reduced_sokolova();
     assert_close(

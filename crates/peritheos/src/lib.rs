@@ -275,6 +275,23 @@ pub trait IsothermalEos {
         )
     }
 
+    /// Closed-form volume derivative of the bulk modulus, `dK/dV`, in `GPa`
+    /// per unit of `V0`, or `None` when the model provides none (the
+    /// default).
+    ///
+    /// `-V dK/dV` equals `K dK/dP`. Where it is available,
+    /// [`thermal::MultiOscillatorGruneisen`] uses it in place of the
+    /// finite-difference [`Self::bulk_modulus_derivative`].
+    ///
+    /// # Errors
+    ///
+    /// The returned result is an error for an invalid volume or a
+    /// non-finite derivative.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> Option<EosResult<f64>> {
+        let _ = volume;
+        None
+    }
+
     /// Volume, in the unit of `V0`, at a pressure in `GPa` on the invertible
     /// branch nearest the reference volume.
     ///

@@ -2,6 +2,7 @@ import copy
 
 import numpy as np
 import pytest
+from scipy.constants import R
 
 import peritheos.eos.thermal.multi_oscillator as multi_oscillator_module
 from peritheos.eos.rt.holzapfel import Holzapfel
@@ -39,6 +40,11 @@ Tr = 298.15  # in K - Reference temperature
 V = V0 * 0.9
 T = 3000  # in K
 x = V / V0
+
+# The thermal pressure is proportional to the gas constant. The native model
+# uses the exact SI value; the Python path uses SciPy's, which older SciPy
+# releases round to 8.314462618 (1.8e-11 relative lower).
+PYTHON_GAS_CONSTANT_RATIO = R / 8.31446261815324
 
 
 def test_neutral_class_accepts_an_independent_reference_isotherm():
@@ -424,15 +430,17 @@ def test_thermal_pressure_is_stable_at_low_temperature():
     assert np.isfinite(sokolova_eos.thermal_pressure(V, 1.0))
 
 
-# Run in a child process so that a regression to the old behaviour (the
-# quadrature halving every panel near the pole for tens of seconds) fails on the
-# timeout instead of stalling the suite.
+# Run in a child process so that a regression to a slow quadrature near the
+# pole (formerly tens of seconds per state) fails on the timeout instead of
+# stalling the suite.
 _EXPANDED_STATES = """
-import json, time
+import copy, json, time
 from peritheos import get_eos_record
 from peritheos.errors import EosValidationError
 
 eos = get_eos_record("gold_sokolova_2013_holzapfel_4").eos
+python_path = copy.copy(eos)
+del python_path._native
 V0 = eos.rt_eos.V0
 results = {}
 for name, call in [
@@ -442,6 +450,8 @@ for name, call in [
     ("volume 0 GPa 6000 K", lambda: eos.volume(0.0, 6000.0)),
     ("volume -10 GPa", lambda: eos.volume(-10.0, 300.0)),
     ("volume -20 GPa", lambda: eos.volume(-20.0, 298.15)),
+    ("volume -1e4 GPa", lambda: eos.volume(-1.0e4, 298.15)),
+    ("python volume -1e4 GPa", lambda: python_path.volume(-1.0e4, 298.15)),
 ]:
     start = time.perf_counter()
     try:
@@ -474,16 +484,22 @@ def test_expanded_states_past_the_reference_spinodal_fail_fast():
     kind, message, _ = results["pressure 1.4 V0"]
     assert kind == "error"
     assert "volume ratio" in message and "spinodal" in message
-    # Just before the spinodal the finite-difference integrand is noisier than
-    # the quadrature tolerance; its depth-limited estimate is kept, as before.
+    # Just before the spinodal; -20.08664615159380 GPa from a 30-digit
+    # evaluation with the exact Holzapfel K K'.
     kind, pressure, _ = results["pressure 1.36 V0"]
-    assert kind == "value" and pressure == pytest.approx(-20.0866461523, rel=1e-9)
+    assert kind == "value" and pressure == pytest.approx(-20.0866461516, rel=1e-11)
     kind, ratio, _ = results["volume -20 GPa"]
     assert kind == "value" and ratio == pytest.approx(1.319286, abs=1e-6)
     # A tensile target below the reachable range, and a high-temperature
-    # isotherm that never reaches zero pressure, are outside the range. The
-    # former bisects towards the pole through slow evaluations (about 5 s).
-    for name in ("volume -30 GPa", "volume 0 GPa 6000 K"):
+    # isotherm that never reaches zero pressure, are outside the range.
+    # The native -1e4 GPa search bisected towards the pole through slow
+    # evaluations for minutes.
+    for name in (
+        "volume -30 GPa",
+        "volume 0 GPa 6000 K",
+        "volume -1e4 GPa",
+        "python volume -1e4 GPa",
+    ):
         kind, message, _ = results[name]
         assert kind == "error" and "invertible" in message, name
     kind, ratio, _ = results["volume -10 GPa"]
@@ -510,5 +526,121 @@ def test_python_path_rejects_volumes_past_the_reference_spinodal():
         model.thermal_pressure(1.7 * V0, 300.0)
     # Inside the evaluable range both paths agree.
     assert fallback.thermal_pressure(1.2 * V0, 1000.0) == pytest.approx(
-        model.thermal_pressure(1.2 * V0, 1000.0), rel=1e-7
+        model.thermal_pressure(1.2 * V0, 1000.0) * PYTHON_GAS_CONSTANT_RATIO,
+        rel=1e-13,
     )
+
+
+# Thermal pressure at 2000 K a relative distance d below the pole of the
+# Gruneisen parameter (aluminum: 3K - 2Pt = 0 near 1.39396 V0; gold: K = 0 near
+# 1.37589 V0), from a 30-digit mpmath evaluation of the workbook model with the
+# exact Holzapfel K K' = -V dK/dV and the integral split geometrically towards
+# the pole. Volume ratios are stored exactly as hexadecimal floats.
+_NEAR_POLE_REFERENCE = [
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        1e-2,
+        "0x1.6149155160ee8p+0",
+        155.56172378724843,
+    ),
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        1e-4,
+        "0x1.64d17e7db6618p+0",
+        15259.846374826074,
+    ),
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        1e-6,
+        "0x1.64da89c86550cp+0",
+        1525690.5296142379,
+    ),
+    (
+        "gold_sokolova_2013_holzapfel_4",
+        1e-2,
+        "0x1.5cb4d50791eeep+0",
+        101.52947592229857,
+    ),
+    (
+        "gold_sokolova_2013_holzapfel_4",
+        1e-4,
+        "0x1.6031853d67df6p+0",
+        267.09759876283682,
+    ),
+    (
+        "gold_sokolova_2013_holzapfel_4",
+        1e-6,
+        "0x1.603a72859fc5ap+0",
+        271.67661431178137,
+    ),
+]
+
+
+@pytest.mark.parametrize("native", [True, False], ids=["native", "python"])
+@pytest.mark.parametrize(
+    ("identifier", "distance", "ratio", "expected"), _NEAR_POLE_REFERENCE
+)
+def test_near_pole_thermal_pressure_matches_high_precision_values(
+    native, identifier, distance, ratio, expected
+):
+    from peritheos import get_eos_record
+
+    model = get_eos_record(identifier).eos
+    if not native:
+        model = copy.copy(model)
+        del model._native
+        expected *= PYTHON_GAS_CONSTANT_RATIO
+    volume = float.fromhex(ratio) * model.rt_eos.V0
+    # Close to the pole the double-precision integrand is ill-conditioned
+    # (its denominator 3K - 2Pt cancels), so the tolerance grows as 2e-15 / d.
+    tolerance = max(2e-15 / distance, 1e-13)
+    assert model.thermal_pressure(volume, 2000.0) == pytest.approx(
+        expected, rel=tolerance
+    )
+
+
+def _gruneisen_pole_ratio(model):
+    """Bisect for the first ratio above 1 where K or 3K - 2Pt stops being positive."""
+    rt_eos = model.rt_eos
+
+    def positive(ratio):
+        volume = ratio * rt_eos.V0
+        bulk_modulus = rt_eos.bulk_modulus(volume)
+        generalized_t = model.t - model.beta * np.cbrt(ratio)
+        denominator = 3 * bulk_modulus - 2 * rt_eos.pressure(volume) * generalized_t
+        return bulk_modulus > 0 and denominator > 0
+
+    lower, upper = 1.0, 1.0
+    while positive(upper):
+        lower, upper = upper, upper + 0.05
+    for _ in range(60):
+        middle = 0.5 * (lower + upper)
+        lower, upper = (middle, upper) if positive(middle) else (lower, middle)
+    return lower
+
+
+def test_python_and_native_paths_agree_to_rounding_up_to_the_pole():
+    from scripts.sweep_numerical_consistency import bundled_records
+
+    records = [
+        record
+        for record in bundled_records()
+        if type(record.eos) is MultiOscillatorGruneisenThermalEOS
+    ]
+    assert records
+    for record in records:
+        model = record.eos
+        fallback = copy.copy(model)
+        del fallback._native
+        pole = _gruneisen_pole_ratio(model)
+        ratios = [0.6, 0.9, 1.1, 1.25] + [pole * (1 - d) for d in (1e-2, 1e-4, 1e-6)]
+        for ratio in ratios:
+            volume = ratio * model.rt_eos.V0
+            native = model.thermal_pressure(volume, 2000.0)
+            python = fallback.thermal_pressure(volume, 2000.0)
+            assert python == pytest.approx(
+                native * PYTHON_GAS_CONSTANT_RATIO, rel=1e-13
+            ), (
+                record.identifier,
+                ratio,
+            )

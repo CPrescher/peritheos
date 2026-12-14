@@ -46,7 +46,7 @@ use crate::isothermal::{
     NaturalStrain3, NaturalStrain4, OddInversePower, ReferenceEnergyEos, RydbergStacey,
     SecondOrderMurnaghan, SunMorse3, SunMorse4, Vinet, Vinet3, BM2, BM3, BM4,
 };
-use crate::quadrature::{integrate, integrate_with, DepthLimit};
+use crate::quadrature::{integrate, integrate_gauss_kronrod};
 use crate::root::solve_temperature_function;
 use crate::validation::{
     finite_parameter, finite_result, finite_state, positive_parameter, positive_state,
@@ -3299,13 +3299,10 @@ impl SokolovaParameters {
 ///
 /// On expansion the Gruneisen parameter has a pole where the reference bulk
 /// modulus or `3K - 2Pt` stops being positive; a volume at or beyond that
-/// point is an [`EosError::InvalidState`]. Close to it evaluation is slow: the
-/// integrand of [`Self::gruneisen_integral`] uses a finite-difference `K'`
-/// that is noisier than the adaptive Simpson tolerance, so panels are halved
-/// to the depth limit. A single evaluation within about 1e-5 of the pole can
-/// take up to about 10 s, and a volume inversion whose root lies within a few
-/// hundredths of `V0` of the pole, or that fails because the target is out of
-/// reach, can take tens of seconds.
+/// point is an [`EosError::InvalidState`]. `K K'` in the Gruneisen parameter
+/// is `-V dK/dV` from [`IsothermalEos::bulk_modulus_volume_derivative`] where
+/// the reference isotherm has a closed form (Holzapfel does), otherwise `K`
+/// times the finite-difference [`IsothermalEos::bulk_modulus_derivative`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MultiOscillatorGruneisen<R> {
     /// Freely chosen reference isotherm.
@@ -3394,22 +3391,22 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
     /// for `volume ratio`.
     pub fn gruneisen_integral(&self, x: f64) -> EosResult<f64> {
         let x = positive_state(x, "volume ratio")?;
-        // Near the spinodal the bulk modulus is small and the integrand, which
-        // uses a finite-difference K', is noisier than the quadrature
-        // tolerance. The depth-limited estimate is accurate to that noise; the
-        // pole itself is excluded by `sokolova_reference_check`.
-        integrate_with(
+        // Adaptive Gauss-Kronrod resolves the `1 / (3K - 2Pt)` growth of the
+        // integrand towards a pole just beyond `x` by bisection; the pole
+        // itself is excluded by `sokolova_reference_check`.
+        integrate_gauss_kronrod(
             |ratio| {
                 let volume = ratio * self.rt_eos.reference_volume();
                 let pressure = self.rt_eos.pressure(volume)?;
                 let bulk_modulus = self.rt_eos.bulk_modulus(volume)?;
                 sokolova_reference_check(ratio, pressure, bulk_modulus, self.parameters)?;
-                let derivative = self.rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?;
+                let bulk_modulus_times_derivative =
+                    reference_bulk_modulus_times_derivative(&self.rt_eos, volume, bulk_modulus)?;
                 sokolova_gruneisen_integrand(
                     ratio,
                     pressure,
                     bulk_modulus,
-                    derivative,
+                    bulk_modulus_times_derivative,
                     self.parameters.delta,
                     self.parameters.t,
                     self.parameters.beta,
@@ -3417,7 +3414,6 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
             },
             x,
             1.0,
-            DepthLimit::BestEstimate,
         )
     }
 
@@ -3428,11 +3424,12 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
         let bulk_modulus = self.rt_eos.bulk_modulus(volume)?;
         // Reject a volume past the spinodal before integrating towards it.
         sokolova_reference_check(x, pressure, bulk_modulus, self.parameters)?;
-        let derivative = self.rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?;
+        let bulk_modulus_times_derivative =
+            reference_bulk_modulus_times_derivative(&self.rt_eos, volume, bulk_modulus)?;
         let generalized_t = self.parameters.t - self.parameters.beta * x.cbrt();
         let gamma = (-3.0 * bulk_modulus
             + 2.0 * pressure * generalized_t
-            + 9.0 * bulk_modulus * derivative
+            + 9.0 * bulk_modulus_times_derivative
             - 6.0 * generalized_t * bulk_modulus)
             / (6.0 * (3.0 * bulk_modulus - 2.0 * pressure * generalized_t))
             + self.parameters.delta;
@@ -3579,11 +3576,24 @@ fn sokolova_reference_check(
     }
 }
 
+/// `K dK/dP = -V dK/dV` of a reference isotherm: the closed form where the
+/// model has one, otherwise `K` times the finite-difference `dK/dP`.
+fn reference_bulk_modulus_times_derivative<R: IsothermalEos>(
+    rt_eos: &R,
+    volume: f64,
+    bulk_modulus: f64,
+) -> EosResult<f64> {
+    match rt_eos.bulk_modulus_volume_derivative(volume) {
+        Some(derivative) => finite_result(-volume * derivative?),
+        None => finite_result(bulk_modulus * rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?),
+    }
+}
+
 fn sokolova_gruneisen_integrand(
     x: f64,
     pressure: f64,
     bulk_modulus: f64,
-    bulk_modulus_derivative: f64,
+    bulk_modulus_times_derivative: f64,
     delta: f64,
     t: f64,
     beta: f64,
@@ -3593,7 +3603,7 @@ fn sokolova_gruneisen_integrand(
         (delta
             + (-3.0 * bulk_modulus
                 + 2.0 * pressure * generalized_t
-                + 9.0 * bulk_modulus * bulk_modulus_derivative
+                + 9.0 * bulk_modulus_times_derivative
                 - 6.0 * generalized_t * bulk_modulus)
                 / (6.0 * (3.0 * bulk_modulus - 2.0 * pressure * generalized_t)))
             / x,

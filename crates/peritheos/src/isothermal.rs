@@ -999,6 +999,24 @@ impl IsothermalEos for Holzapfel {
     fn bulk_modulus_derivative(&self, volume: f64, relative_step: f64) -> EosResult<f64> {
         Holzapfel::bulk_modulus_derivative(self, volume, relative_step)
     }
+
+    /// Exact `dK/dV` of [`Self::bulk_modulus`]. With `x = (V/V0)^(1/3)`,
+    /// `-V dK/dV = K0/3 x^-5 exp[c0(1 - x)] Q(x)`, where `Q` is the
+    /// fifth-degree polynomial below; it equals `K0 K0'` at `V0`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> Option<EosResult<f64>> {
+        Some(positive_state(volume, "volume").and_then(|volume| {
+            let x = (volume / self.v0).cbrt();
+            let (c0, c2) = (self.c0, self.c2);
+            let polynomial = 25.0
+                + x * ((9.0 * c0 + 16.0 * c2 - 16.0)
+                    + x * ((c0 * c0 + 7.0 * c0 * c2 - 7.0 * c0 - 18.0 * c2)
+                        + x * ((c0 * c0 * c2 - c0 * c0 - 10.0 * c0 * c2 + 4.0 * c2)
+                            + x * ((3.0 * c0 * c2 - 2.0 * c0 * c0 * c2) + x * (c0 * c0 * c2)))));
+            finite_result(
+                -self.k0 / 3.0 * x.powi(-5) * (self.c0 * (1.0 - x)).exp() * polynomial / volume,
+            )
+        }))
+    }
 }
 
 /// Evaluate the legacy Sokolova-workbook analytical Holzapfel derivative.
