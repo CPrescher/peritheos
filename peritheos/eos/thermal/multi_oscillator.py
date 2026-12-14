@@ -32,10 +32,10 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
     On expansion the Gruneisen parameter has a pole where the reference bulk
     modulus or ``3K - 2Pt`` stops being positive; a volume at or beyond that
     point raises ``EosValidationError``. ``K K'`` in the Gruneisen parameter
-    is the exact ``-V dK/dV`` of a :class:`~peritheos.eos.rt.Holzapfel`
-    reference, otherwise ``K`` times its ``bulk_modulus_derivative``. The
-    Python and native paths integrate it with the same adaptive Gauss-Kronrod
-    rule.
+    is ``-V dK/dV`` of the reference: exact for Holzapfel, the
+    Birch-Murnaghan orders, Murnaghan and Vinet, otherwise a fourth-order
+    difference of its bulk modulus accurate to about 1e-12. The Python and
+    native paths integrate it with the same adaptive Gauss-Kronrod rule.
     """
 
     def __init__(
@@ -185,7 +185,7 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
         KT = self.rt_eos.bulk_modulus(volume)
         # Reject a volume past the spinodal before integrating towards it.
         _check_reference_spinodal(x, x, Px, KT, self.t, self.beta)
-        kkx = _bulk_modulus_times_derivative(self.rt_eos, volume, KT)
+        kkx = _bulk_modulus_times_derivative(self.rt_eos, volume)
 
         # Equation (10), following the original calculation model.
         generalized_t = self.t - self.beta * np.cbrt(x)
@@ -342,6 +342,7 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
     """
 
     V0 = rt_eos.V0
+    native = _native_for_exact_model(rt_eos)
 
     def integral(x_i):
         if np.isclose(x_i, 1.0, rtol=0.0, atol=8 * np.finfo(float).eps):
@@ -349,10 +350,17 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
 
         def f_gamV_x(x):
             volume = x * V0
-            Px_x = np.asarray(rt_eos.pressure(volume), dtype=float)
-            KT_x = np.asarray(rt_eos.bulk_modulus(volume), dtype=float)
+            if native is not None:
+                Px_x = np.asarray(native.pressure_array(volume), dtype=float)
+                KT_x = np.asarray(native.bulk_modulus_array(volume), dtype=float)
+            else:
+                # A Python isotherm may accept scalars only.
+                Px_x = np.array([float(rt_eos.pressure(v)) for v in volume.tolist()])
+                KT_x = np.array(
+                    [float(rt_eos.bulk_modulus(v)) for v in volume.tolist()]
+                )
             _check_reference_spinodal(x_i, x, Px_x, KT_x, t, beta)
-            kkx_x = _bulk_modulus_times_derivative(rt_eos, volume, KT_x)
+            kkx_x = _bulk_modulus_times_derivative(rt_eos, volume)
             generalized_t = t - beta * np.cbrt(x)
             return (
                 delta
@@ -378,21 +386,42 @@ def I_gamV(x, delta, t, rt_eos, beta=0.0):
     return integrals
 
 
-def _bulk_modulus_times_derivative(rt_eos, volume, KT):
+def _bulk_modulus_times_derivative(rt_eos, volume):
     """Return ``K dK/dP = -V dK/dV`` of the reference isotherm.
 
-    A Holzapfel reference has the exact closed form; another reference uses
-    ``K`` times its ``bulk_modulus_derivative``, as the native model does.
+    A built-in isotherm uses the native ``dK/dV``: exact where the model has a
+    closed form (Holzapfel, the Birch-Murnaghan orders, Murnaghan, Vinet),
+    otherwise the fourth-order difference below. Any other isotherm uses that
+    difference of its ``bulk_modulus``, one scalar volume at a time.
     """
+    volumes = np.asarray(volume, dtype=float)
     native = _native_for_exact_model(rt_eos)
-    if native is not None and native.model_name == "Holzapfel":
-        volumes = np.asarray(volume, dtype=float)
+    if native is not None:
         derivative = np.asarray(
             native.bulk_modulus_volume_derivative_array(np.atleast_1d(volumes)),
             dtype=float,
         ).reshape(volumes.shape)
-        return -volumes * derivative
-    return KT * rt_eos.bulk_modulus_derivative(volume)
+    else:
+        derivative = np.array(
+            [_bulk_modulus_volume_difference(rt_eos, v) for v in volumes.flat]
+        ).reshape(volumes.shape)
+    return -volumes * derivative
+
+
+def _bulk_modulus_volume_difference(rt_eos, volume):
+    """Fourth-order central difference of ``dK/dV`` with step ``2e-4 V``.
+
+    The same stencil as the default ``IsothermalEos::bulk_modulus_volume_derivative``
+    in Rust; truncation and rounding are both about 1e-12 relative.
+    """
+    step = 2.0e-4 * volume
+    near = float(rt_eos.bulk_modulus(volume + step)) - float(
+        rt_eos.bulk_modulus(volume - step)
+    )
+    far = float(rt_eos.bulk_modulus(volume + 2.0 * step)) - float(
+        rt_eos.bulk_modulus(volume - 2.0 * step)
+    )
+    return (8.0 * near - far) / (12.0 * step)
 
 
 def _check_reference_spinodal(x_state, x, Px, KT, t, beta):

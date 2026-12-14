@@ -3300,9 +3300,9 @@ impl SokolovaParameters {
 /// On expansion the Gruneisen parameter has a pole where the reference bulk
 /// modulus or `3K - 2Pt` stops being positive; a volume at or beyond that
 /// point is an [`EosError::InvalidState`]. `K K'` in the Gruneisen parameter
-/// is `-V dK/dV` from [`IsothermalEos::bulk_modulus_volume_derivative`] where
-/// the reference isotherm has a closed form (Holzapfel does), otherwise `K`
-/// times the finite-difference [`IsothermalEos::bulk_modulus_derivative`].
+/// is `-V dK/dV` from [`IsothermalEos::bulk_modulus_volume_derivative`]: exact
+/// for Holzapfel and the other isotherms with a closed form, otherwise a
+/// fourth-order difference accurate to about 1e-12.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MultiOscillatorGruneisen<R> {
     /// Freely chosen reference isotherm.
@@ -3401,7 +3401,7 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
                 let bulk_modulus = self.rt_eos.bulk_modulus(volume)?;
                 sokolova_reference_check(ratio, pressure, bulk_modulus, self.parameters)?;
                 let bulk_modulus_times_derivative =
-                    reference_bulk_modulus_times_derivative(&self.rt_eos, volume, bulk_modulus)?;
+                    reference_bulk_modulus_times_derivative(&self.rt_eos, volume)?;
                 sokolova_gruneisen_integrand(
                     ratio,
                     pressure,
@@ -3425,7 +3425,7 @@ impl<R: IsothermalEos> MultiOscillatorGruneisen<R> {
         // Reject a volume past the spinodal before integrating towards it.
         sokolova_reference_check(x, pressure, bulk_modulus, self.parameters)?;
         let bulk_modulus_times_derivative =
-            reference_bulk_modulus_times_derivative(&self.rt_eos, volume, bulk_modulus)?;
+            reference_bulk_modulus_times_derivative(&self.rt_eos, volume)?;
         let generalized_t = self.parameters.t - self.parameters.beta * x.cbrt();
         let gamma = (-3.0 * bulk_modulus
             + 2.0 * pressure * generalized_t
@@ -3576,17 +3576,13 @@ fn sokolova_reference_check(
     }
 }
 
-/// `K dK/dP = -V dK/dV` of a reference isotherm: the closed form where the
-/// model has one, otherwise `K` times the finite-difference `dK/dP`.
+/// `K dK/dP = -V dK/dV` of a reference isotherm, from
+/// [`IsothermalEos::bulk_modulus_volume_derivative`].
 fn reference_bulk_modulus_times_derivative<R: IsothermalEos>(
     rt_eos: &R,
     volume: f64,
-    bulk_modulus: f64,
 ) -> EosResult<f64> {
-    match rt_eos.bulk_modulus_volume_derivative(volume) {
-        Some(derivative) => finite_result(-volume * derivative?),
-        None => finite_result(bulk_modulus * rt_eos.bulk_modulus_derivative(volume, 1.0e-6)?),
-    }
+    finite_result(-volume * rt_eos.bulk_modulus_volume_derivative(volume)?)
 }
 
 fn sokolova_gruneisen_integrand(

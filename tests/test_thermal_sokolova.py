@@ -5,7 +5,9 @@ import pytest
 from scipy.constants import R
 
 import peritheos.eos.thermal.multi_oscillator as multi_oscillator_module
+from peritheos.eos.rt.bm import BM3
 from peritheos.eos.rt.holzapfel import Holzapfel
+from peritheos.eos.rt.natural_strain import NaturalStrain3
 from peritheos.eos.rt.vinet import Vinet
 from peritheos.eos.thermal import MultiOscillatorGruneisenThermalEOS
 from peritheos.eos.thermal.sokolova2016 import (
@@ -599,6 +601,68 @@ def test_near_pole_thermal_pressure_matches_high_precision_values(
     )
 
 
+# Bulk modulus near the pole at 300 K from the same 34-digit evaluation
+# (mpmath differentiation of the total pressure). ``bulk_modulus`` is a central
+# difference with relative step 1e-6: where the pole is 3K - 2Pt = 0
+# (aluminum) its error grows as about (1e-6 / d)^2; where K = 0 comes first
+# (gold) the pressure stays smooth and it stays within about 3e-8.
+_NEAR_POLE_BULK_MODULUS = [
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        "0x1.6149155160ee8p+0",
+        -8.2104048446101913,
+        2e-8,
+    ),
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        "0x1.647f466268cb7p+0",
+        -1649.5741621165914,
+        2e-6,
+    ),
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        "0x1.64d17e7db6618p+0",
+        -165826.45792768078,
+        2e-4,
+    ),
+    (
+        "aluminum_sokolova_2013_holzapfel_2",
+        "0x1.64d9b74d3e23cp+0",
+        -16584849.070379929,
+        2e-2,
+    ),
+    (
+        "gold_sokolova_2013_holzapfel_4",
+        "0x1.5fe05df2b183bp+0",
+        -36.718830262154446,
+        5e-8,
+    ),
+    (
+        "gold_sokolova_2013_holzapfel_4",
+        "0x1.603a72859fc5ap+0",
+        -51.157860148966249,
+        5e-8,
+    ),
+]
+
+
+@pytest.mark.parametrize("native", [True, False], ids=["native", "python"])
+@pytest.mark.parametrize(
+    ("identifier", "ratio", "expected", "tolerance"), _NEAR_POLE_BULK_MODULUS
+)
+def test_near_pole_bulk_modulus_matches_high_precision_values(
+    native, identifier, ratio, expected, tolerance
+):
+    from peritheos import get_eos_record
+
+    model = get_eos_record(identifier).eos
+    if not native:
+        model = copy.copy(model)
+        del model._native
+    volume = float.fromhex(ratio) * model.rt_eos.V0
+    assert model.bulk_modulus(volume, 300.0) == pytest.approx(expected, rel=tolerance)
+
+
 def _gruneisen_pole_ratio(model):
     """Bisect for the first ratio above 1 where K or 3K - 2Pt stops being positive."""
     rt_eos = model.rt_eos
@@ -643,4 +707,58 @@ def test_python_and_native_paths_agree_to_rounding_up_to_the_pole():
             ), (
                 record.identifier,
                 ratio,
+            )
+
+
+class _ScalarOnlyHolzapfel(Holzapfel):
+    """A user isotherm whose methods accept one volume at a time."""
+
+    def pressure(self, V):
+        return super().pressure(float(V))
+
+    def bulk_modulus(self, V):
+        return super().bulk_modulus(float(V))
+
+
+def test_python_path_accepts_a_scalar_only_reference_isotherm():
+    reference = Holzapfel(V0, K0, K0_prime, n, z)
+    scalar_only = _ScalarOnlyHolzapfel(V0, K0, K0_prime, n, z)
+    with pytest.raises(TypeError):
+        scalar_only.pressure(np.array([V0, V0]))
+    # The subclass has no native model, so K K' is the fourth-order difference
+    # of its bulk modulus, about 1e-12 from the exact Holzapfel form.
+    for ratio in (0.7, 1.2, 1.5):
+        assert I_gamV(ratio, delta, t, rt_eos=scalar_only) == pytest.approx(
+            I_gamV(ratio, delta, t, rt_eos=reference), rel=1e-11
+        )
+    model = MultiOscillatorGruneisenThermalEOS(
+        scalar_only, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
+    )
+    assert not hasattr(model, "_native")
+    native = MultiOscillatorGruneisenThermalEOS(
+        reference, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
+    )
+    assert model.thermal_pressure(1.2 * V0, 2000.0) == pytest.approx(
+        native.thermal_pressure(1.2 * V0, 2000.0) * PYTHON_GAS_CONSTANT_RATIO,
+        rel=1e-11,
+    )
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [Vinet(V0, K0, K0_prime), BM3(V0, K0, K0_prime), NaturalStrain3(V0, K0, K0_prime)],
+    ids=["Vinet", "BM3", "NaturalStrain3"],
+)
+def test_python_and_native_paths_agree_for_other_reference_isotherms(reference):
+    model = MultiOscillatorGruneisenThermalEOS(
+        reference, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0, n=1.0
+    )
+    fallback = copy.copy(model)
+    del fallback._native
+    for ratio in (0.6, 0.9, 1.1, 1.3):
+        for temperature in (1000.0, 3000.0):
+            volume = ratio * V0
+            assert fallback.thermal_pressure(volume, temperature) == pytest.approx(
+                model.thermal_pressure(volume, temperature) * PYTHON_GAS_CONSTANT_RATIO,
+                rel=1e-13,
             )

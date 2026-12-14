@@ -275,21 +275,28 @@ pub trait IsothermalEos {
         )
     }
 
-    /// Closed-form volume derivative of the bulk modulus, `dK/dV`, in `GPa`
-    /// per unit of `V0`, or `None` when the model provides none (the
-    /// default).
+    /// Volume derivative of the bulk modulus, `dK/dV`, in `GPa` per unit of
+    /// `V0`; `-V dK/dV` equals `K dK/dP`.
     ///
-    /// `-V dK/dV` equals `K dK/dP`. Where it is available,
-    /// [`thermal::MultiOscillatorGruneisen`] uses it in place of the
-    /// finite-difference [`Self::bulk_modulus_derivative`].
+    /// The default is the fourth-order central difference
+    /// `[8(K(V+h) - K(V-h)) - (K(V+2h) - K(V-2h))] / (12h)` with
+    /// `h = 2e-4 V`, accurate to about 1e-12 relative for a smooth isotherm
+    /// (truncation and rounding are both near that level). `Holzapfel`, `BM2`,
+    /// `BM2Reference`, `BM3`, `BM4`, `Murnaghan` and `Vinet` override it with
+    /// their exact derivative. [`thermal::MultiOscillatorGruneisen`] uses it
+    /// for `K K'` in its Gruneisen parameter.
     ///
     /// # Errors
     ///
-    /// The returned result is an error for an invalid volume or a
-    /// non-finite derivative.
-    fn bulk_modulus_volume_derivative(&self, volume: f64) -> Option<EosResult<f64>> {
-        let _ = volume;
-        None
+    /// Returns an error for an invalid volume, a volume within `2h` of where
+    /// the model cannot be evaluated, or a non-finite derivative.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = validation::positive_state(volume, "volume")?;
+        let step = 2.0e-4 * volume;
+        let near = self.bulk_modulus(volume + step)? - self.bulk_modulus(volume - step)?;
+        let far =
+            self.bulk_modulus(volume + 2.0 * step)? - self.bulk_modulus(volume - 2.0 * step)?;
+        validation::finite_result((8.0 * near - far) / (12.0 * step))
     }
 
     /// Volume, in the unit of `V0`, at a pressure in `GPa` on the invertible

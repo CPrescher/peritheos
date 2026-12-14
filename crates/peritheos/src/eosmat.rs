@@ -332,6 +332,14 @@ impl IsothermalEos for IsothermalModel {
     fn bulk_modulus(&self, volume: f64) -> EosResult<f64> {
         dispatch_isothermal!(self, model => model.bulk_modulus(volume))
     }
+
+    fn bulk_modulus_derivative(&self, volume: f64, relative_step: f64) -> EosResult<f64> {
+        dispatch_isothermal!(self, model => model.bulk_modulus_derivative(volume, relative_step))
+    }
+
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        dispatch_isothermal!(self, model => model.bulk_modulus_volume_derivative(volume))
+    }
 }
 
 impl ReferenceEnergyEos for IsothermalModel {

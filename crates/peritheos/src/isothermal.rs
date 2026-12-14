@@ -82,6 +82,13 @@ impl IsothermalEos for BM2 {
         let (strain, eta5, _) = eulerian_terms(self.v0, volume);
         finite_result(self.k0 * (1.0 + 7.0 * strain) * eta5)
     }
+
+    /// Exact `dK/dV`: `-V dK/dV = K0 eta^5 (12 + 49 f) / 3`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let (strain, eta5, _) = eulerian_terms(self.v0, volume);
+        finite_result(-self.k0 * eta5 * (12.0 + 49.0 * strain) / 3.0 / volume)
+    }
 }
 
 /// Second-order Birch--Murnaghan referred to an explicit pressure `p0`.
@@ -122,6 +129,10 @@ impl IsothermalEos for BM2Reference {
 
     fn bulk_modulus(&self, volume: f64) -> EosResult<f64> {
         BM2::new(self.v0, self.k0)?.bulk_modulus(volume)
+    }
+
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        BM2::new(self.v0, self.k0)?.bulk_modulus_volume_derivative(volume)
     }
 }
 
@@ -169,6 +180,19 @@ impl IsothermalEos for BM3 {
             eta5 * (self.k0
                 + (3.0 * self.k0 * self.k0_prime - 5.0 * self.k0) * strain
                 + 13.5 * (self.k0 * self.k0_prime - 4.0 * self.k0) * strain * strain),
+        )
+    }
+
+    /// Exact `dK/dV`. With `K = eta^5 (K0 + a f + b f^2)` and `eta^2 = 1 + 2f`,
+    /// `-V dK/dV = eta^5 [5 (K0 + a f + b f^2) + eta^2 (a + 2 b f)] / 3`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let (strain, eta5, eta7) = eulerian_terms(self.v0, volume);
+        let linear = 3.0 * self.k0 * self.k0_prime - 5.0 * self.k0;
+        let quadratic = 13.5 * (self.k0 * self.k0_prime - 4.0 * self.k0);
+        let polynomial = self.k0 + linear * strain + quadratic * strain * strain;
+        finite_result(
+            -(5.0 * eta5 * polynomial + eta7 * (linear + 2.0 * quadratic * strain)) / 3.0 / volume,
         )
     }
 }
@@ -236,6 +260,26 @@ impl IsothermalEos for BM4 {
         let derivative = 1.0 - 4.0 * zeta * strain + 12.0 * xi * strain * strain;
         finite_result(5.0 * strain * self.k0 * eta5 * correction + self.k0 * eta7 * derivative)
     }
+
+    /// Exact `dK/dV`, from `-V dK/dV = (eta / 3) dK/deta` with
+    /// `df/deta = eta`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let (strain, eta5, eta7) = eulerian_terms(self.v0, volume);
+        let eta2 = eta7 / eta5;
+        let (zeta, xi) = self.coefficients();
+        let correction = 1.0 - 2.0 * zeta * strain + 4.0 * xi * strain * strain;
+        let derivative = 1.0 - 4.0 * zeta * strain + 12.0 * xi * strain * strain;
+        // eta d/deta of each factor.
+        let correction_rate = (-2.0 * zeta + 8.0 * xi * strain) * eta2;
+        let derivative_rate = (-4.0 * zeta + 24.0 * xi * strain) * eta2;
+        let first = 5.0
+            * self.k0
+            * eta5
+            * (eta2 * correction + 5.0 * strain * correction + strain * correction_rate);
+        let second = self.k0 * eta7 * (7.0 * derivative + derivative_rate);
+        finite_result(-(first + second) / 3.0 / volume)
+    }
 }
 
 /// Murnaghan equation of state, including its continuous zero-derivative limit.
@@ -284,6 +328,11 @@ impl IsothermalEos for Murnaghan {
     fn bulk_modulus(&self, volume: f64) -> EosResult<f64> {
         let volume = positive_state(volume, "volume")?;
         finite_result(self.k0 * (self.k0_prime * (self.v0 / volume).ln()).exp())
+    }
+
+    /// Exact `dK/dV`: `-V dK/dV = K0' K`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        finite_result(-self.k0_prime * self.bulk_modulus(volume)? / volume)
     }
 }
 
@@ -835,6 +884,24 @@ impl IsothermalEos for Vinet {
                 * (eta * (1.0 - compression)).exp(),
         )
     }
+
+    /// Exact `dK/dV`. With `c = (V/V0)^(1/3)` and
+    /// `g = 2 + (eta - 1) c - eta c^2`,
+    /// `-V dK/dV = K0 c^-2 exp[eta (1 - c)] [2g - c g' + eta c g] / 3`.
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let compression = (volume / self.v0).cbrt();
+        let eta = 1.5 * (self.k0_prime - 1.0);
+        let shape = 1.0 + (eta * compression + 1.0) * (1.0 - compression);
+        let shape_rate = (eta - 1.0) - 2.0 * eta * compression;
+        finite_result(
+            -self.k0 / compression.powi(2)
+                * (eta * (1.0 - compression)).exp()
+                * (2.0 * shape - compression * shape_rate + eta * compression * shape)
+                / 3.0
+                / volume,
+        )
+    }
 }
 
 /// Generalized Rydberg--Stacey equation of state.
@@ -1003,19 +1070,18 @@ impl IsothermalEos for Holzapfel {
     /// Exact `dK/dV` of [`Self::bulk_modulus`]. With `x = (V/V0)^(1/3)`,
     /// `-V dK/dV = K0/3 x^-5 exp[c0(1 - x)] Q(x)`, where `Q` is the
     /// fifth-degree polynomial below; it equals `K0 K0'` at `V0`.
-    fn bulk_modulus_volume_derivative(&self, volume: f64) -> Option<EosResult<f64>> {
-        Some(positive_state(volume, "volume").and_then(|volume| {
-            let x = (volume / self.v0).cbrt();
-            let (c0, c2) = (self.c0, self.c2);
-            let polynomial = 25.0
-                + x * ((9.0 * c0 + 16.0 * c2 - 16.0)
-                    + x * ((c0 * c0 + 7.0 * c0 * c2 - 7.0 * c0 - 18.0 * c2)
-                        + x * ((c0 * c0 * c2 - c0 * c0 - 10.0 * c0 * c2 + 4.0 * c2)
-                            + x * ((3.0 * c0 * c2 - 2.0 * c0 * c0 * c2) + x * (c0 * c0 * c2)))));
-            finite_result(
-                -self.k0 / 3.0 * x.powi(-5) * (self.c0 * (1.0 - x)).exp() * polynomial / volume,
-            )
-        }))
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        let volume = positive_state(volume, "volume")?;
+        let x = (volume / self.v0).cbrt();
+        let (c0, c2) = (self.c0, self.c2);
+        let polynomial = 25.0
+            + x * ((9.0 * c0 + 16.0 * c2 - 16.0)
+                + x * ((c0 * c0 + 7.0 * c0 * c2 - 7.0 * c0 - 18.0 * c2)
+                    + x * ((c0 * c0 * c2 - c0 * c0 - 10.0 * c0 * c2 + 4.0 * c2)
+                        + x * ((3.0 * c0 * c2 - 2.0 * c0 * c0 * c2) + x * (c0 * c0 * c2)))));
+        finite_result(
+            -self.k0 / 3.0 * x.powi(-5) * (self.c0 * (1.0 - x)).exp() * polynomial / volume,
+        )
     }
 }
 

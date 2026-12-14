@@ -400,9 +400,7 @@ def _paper_pressure(model, ratio, temperature):
     reference_pressure = rt_eos.pressure(volume)
     bulk_modulus = rt_eos.bulk_modulus(volume)
     # K K' as the model evaluates it (exact for Holzapfel).
-    bulk_modulus_times_derivative = _bulk_modulus_times_derivative(
-        rt_eos, volume, bulk_modulus
-    )
+    bulk_modulus_times_derivative = _bulk_modulus_times_derivative(rt_eos, volume)
     generalized_t = model.t - model.beta * np.cbrt(ratio)
     gamma = (
         -3.0 * bulk_modulus

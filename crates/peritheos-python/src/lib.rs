@@ -175,7 +175,32 @@ impl IsothermalEos for RtModel {
         }
     }
 
-    fn bulk_modulus_volume_derivative(&self, volume: f64) -> Option<EosResult<f64>> {
+    fn bulk_modulus_derivative(&self, volume: f64, relative_step: f64) -> EosResult<f64> {
+        match self {
+            Self::Baonza(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::DensityPolynomial3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM2(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM2Reference(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Morse3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Murnaghan(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SecondOrderMurnaghan(model) => {
+                model.bulk_modulus_derivative(volume, relative_step)
+            }
+            Self::ModifiedTait(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain2(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::RydbergStacey(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SunMorse3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SunMorse4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Vinet(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Holzapfel(model) => model.bulk_modulus_derivative(volume, relative_step),
+        }
+    }
+
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
         match self {
             Self::Baonza(model) => model.bulk_modulus_volume_derivative(volume),
             Self::DensityPolynomial3(model) => model.bulk_modulus_volume_derivative(volume),
@@ -526,15 +551,8 @@ impl PyRtEos {
         py: Python<'py>,
         volumes: PyReadonlyArrayDyn<'py, f64>,
     ) -> PyResult<Bound<'py, PyArrayDyn<f64>>> {
-        let RtModel::Holzapfel(model) = self.model else {
-            return Err(python_unsupported_error(
-                "closed-form dK/dV is only defined for Holzapfel",
-            ));
-        };
         map_array(py, volumes, PARALLEL_ELEMENTWISE_THRESHOLD, |volume| {
-            model
-                .bulk_modulus_volume_derivative(volume)
-                .unwrap_or(Err(EosError::NonFiniteResult))
+            self.model.bulk_modulus_volume_derivative(volume)
         })
     }
 

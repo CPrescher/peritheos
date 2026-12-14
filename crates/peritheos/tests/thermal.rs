@@ -914,36 +914,185 @@ fn reduced_sokolova() -> Sokolova2016 {
     Sokolova2016::new(reference, parameters).unwrap()
 }
 
-#[test]
-fn holzapfel_closed_form_bulk_modulus_volume_derivative() {
-    // Aluminum, Sokolova et al. (2013): -V dK/dV is K0 K0' at V0 and agrees
-    // with a central difference of K away from the spinodal.
-    let model = Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap();
-    let at_v0 = model
-        .bulk_modulus_volume_derivative(model.v0)
-        .unwrap()
-        .unwrap();
-    assert_close(-model.v0 * at_v0, 72.8 * 4.51, 1.0e-14);
-    for ratio in [0.6, 0.9, 1.2] {
-        let volume = ratio * model.v0;
-        let step = 1.0e-4 * volume;
-        let difference = (model.bulk_modulus(volume + step).unwrap()
-            - model.bulk_modulus(volume - step).unwrap())
-            / (2.0 * step);
-        let exact = model
+/// The default `bulk_modulus_volume_derivative` (fourth-order difference) of
+/// a model, by hiding its closed form.
+struct DefaultDerivative<R>(R);
+
+impl<R: IsothermalEos> IsothermalEos for DefaultDerivative<R> {
+    fn reference_volume(&self) -> f64 {
+        self.0.reference_volume()
+    }
+    fn pressure(&self, volume: f64) -> peritheos::EosResult<f64> {
+        self.0.pressure(volume)
+    }
+    fn bulk_modulus(&self, volume: f64) -> peritheos::EosResult<f64> {
+        self.0.bulk_modulus(volume)
+    }
+}
+
+/// Counts reference-isotherm pressure evaluations and forwards everything.
+struct Counting<R> {
+    model: R,
+    pressures: std::cell::Cell<usize>,
+}
+
+impl<R: IsothermalEos> IsothermalEos for Counting<R> {
+    fn reference_volume(&self) -> f64 {
+        self.model.reference_volume()
+    }
+    fn pressure(&self, volume: f64) -> peritheos::EosResult<f64> {
+        self.pressures.set(self.pressures.get() + 1);
+        self.model.pressure(volume)
+    }
+    fn bulk_modulus(&self, volume: f64) -> peritheos::EosResult<f64> {
+        self.model.bulk_modulus(volume)
+    }
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> peritheos::EosResult<f64> {
+        self.model.bulk_modulus_volume_derivative(volume)
+    }
+}
+
+fn check_closed_form<R: IsothermalEos + Copy>(model: R, k0: f64, k0_prime: f64) {
+    // -V dK/dV is K0 K0' at V0 and agrees with the fourth-order difference
+    // (accurate to about 1e-12) from strong compression to expansion.
+    let v0 = model.reference_volume();
+    let at_v0 = model.bulk_modulus_volume_derivative(v0).unwrap();
+    assert_close(-v0 * at_v0, k0 * k0_prime, 1.0e-13);
+    for ratio in [0.5, 0.7, 0.9, 1.1, 1.25] {
+        let volume = ratio * v0;
+        let exact = model.bulk_modulus_volume_derivative(volume).unwrap();
+        let difference = DefaultDerivative(model)
             .bulk_modulus_volume_derivative(volume)
-            .unwrap()
             .unwrap();
-        assert_close(exact, difference, 1.0e-7);
+        assert!(
+            (exact - difference).abs() <= 1.0e-10 * exact.abs(),
+            "{ratio}: {exact:e} {difference:e}"
+        );
     }
     assert!(matches!(
         model.bulk_modulus_volume_derivative(-1.0),
-        Some(Err(EosError::InvalidState { .. }))
+        Err(EosError::InvalidState { .. })
     ));
-    assert!(BM3::new(1.0, 160.0, 4.0)
-        .unwrap()
-        .bulk_modulus_volume_derivative(1.0)
-        .is_none());
+}
+
+#[test]
+fn closed_form_bulk_modulus_volume_derivatives_match_the_default() {
+    // Aluminum, Sokolova et al. (2013).
+    check_closed_form(
+        Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap(),
+        72.8,
+        4.51,
+    );
+    check_closed_form(BM2::new(11.2, 160.0).unwrap(), 160.0, 4.0);
+    check_closed_form(
+        peritheos::isothermal::BM2Reference::new(11.2, 160.0, 2.0).unwrap(),
+        160.0,
+        4.0,
+    );
+    check_closed_form(BM3::new(11.2, 160.0, 4.6).unwrap(), 160.0, 4.6);
+    check_closed_form(BM4::new(11.2, 160.0, 4.6, -0.04).unwrap(), 160.0, 4.6);
+    check_closed_form(
+        peritheos::isothermal::Murnaghan::new(11.2, 160.0, 4.6).unwrap(),
+        160.0,
+        4.6,
+    );
+    check_closed_form(Vinet::new(11.2, 160.0, 5.6).unwrap(), 160.0, 5.6);
+}
+
+/// Reference-isotherm pressure evaluations for the Gruneisen integral at four
+/// volume ratios.
+fn count_pressure_evaluations<R: IsothermalEos>(model: R, parameters: SokolovaParameters) -> usize {
+    let counting = Counting {
+        model,
+        pressures: std::cell::Cell::new(0),
+    };
+    let thermal = MultiOscillatorGruneisen::new_with_atom_count(counting, parameters, 1.0).unwrap();
+    for ratio in [0.6, 0.9, 1.1, 1.25] {
+        thermal.gruneisen_integral(ratio).unwrap();
+    }
+    thermal.rt_eos.pressures.get()
+}
+
+#[test]
+fn gruneisen_integral_needs_few_evaluations_for_every_reference_kind() {
+    // At most two bisections (105 evaluations) per integral away from the
+    // pole, for closed-form and default-derivative references alike; a noisy
+    // K K' (formerly the finite-difference K') runs to the 200-interval cap,
+    // 8379 evaluations.
+    let parameters = SokolovaParameters::reduced(
+        298.15, 179.5, 1.5, 83.0, 1.5, 0.134, 0.087, 0.0, 0.0, 0.0, 0.0,
+    );
+    let holzapfel = Holzapfel::new(1.021_499_874_478_207, 167.0, 5.9, 1.0, 79.0).unwrap();
+    let vinet = Vinet::new(1.0215, 167.0, 5.9).unwrap();
+    let bm3 = BM3::new(1.0215, 167.0, 5.9).unwrap();
+    for (name, evaluations) in [
+        (
+            "Holzapfel",
+            count_pressure_evaluations(holzapfel, parameters),
+        ),
+        ("Vinet", count_pressure_evaluations(vinet, parameters)),
+        ("BM3", count_pressure_evaluations(bm3, parameters)),
+        (
+            "default derivative",
+            count_pressure_evaluations(DefaultDerivative(bm3), parameters),
+        ),
+        (
+            "natural strain",
+            count_pressure_evaluations(
+                peritheos::isothermal::NaturalStrain3::new(1.0215, 167.0, 5.9).unwrap(),
+                parameters,
+            ),
+        ),
+    ] {
+        assert!(evaluations <= 4 * 105, "{name}: {evaluations}");
+    }
+}
+
+#[test]
+fn records_loaded_from_eosmat_match_the_directly_built_model_bit_for_bit() {
+    for (file, identifier) in [
+        ("aluminum", "aluminum_sokolova_2013_holzapfel_2"),
+        ("gold", "gold_sokolova_2013_holzapfel_4"),
+    ] {
+        let path = format!(
+            "{}/../../peritheos/data/materials/{file}.eosmat",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let material = peritheos::load_eosmat(path).unwrap();
+        let record = material
+            .eos_records
+            .iter()
+            .find(|record| record.identifier == identifier)
+            .unwrap();
+        let peritheos::LoadedEos::Thermal(peritheos::ThermalModel::MultiOscillatorGruneisen(
+            loaded,
+        )) = &record.eos
+        else {
+            panic!("{identifier} is not a multi-oscillator record");
+        };
+        let peritheos::IsothermalModel::Holzapfel(reference) = loaded.rt_eos else {
+            panic!("{identifier} does not use a Holzapfel reference");
+        };
+        let direct =
+            MultiOscillatorGruneisen::new_with_atom_count(reference, loaded.parameters, loaded.n)
+                .unwrap();
+        for ratio in [0.6, 0.9, 1.0, 1.2, 1.3] {
+            let volume = ratio * reference.v0;
+            for temperature in [300.0, 2000.0] {
+                assert_eq!(
+                    loaded
+                        .thermal_pressure(volume, temperature)
+                        .unwrap()
+                        .to_bits(),
+                    direct
+                        .thermal_pressure(volume, temperature)
+                        .unwrap()
+                        .to_bits(),
+                    "{identifier} {ratio} {temperature}"
+                );
+            }
+        }
+    }
 }
 
 #[test]
