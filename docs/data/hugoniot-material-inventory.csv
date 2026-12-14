@@ -82,6 +82,7 @@ geo2_rutile,GeO2,GeO2,GeO2,material name plus crystal structure,TETRAGONAL,P42/m
 goethite,Goethite,FeOOH,Goethite,material name plus crystal structure,ORTHORHOMBIC,Pbnm,4,thermal,1,peritheos/data/materials/goethite.eosmat
 gold,Gold,Au,Gold,material name plus crystal structure,CUBIC,Fm-3m,4,isothermal;thermal,23,peritheos/data/materials/gold.eosmat
 graphite,Graphite,C,Graphite,material name plus crystal structure,HEXAGONAL,P63/mmc,4,isothermal,1,peritheos/data/materials/graphite.eosmat
+grossular,Grossular,Ca3Al2Si3O12,cubic grossular garnet endmember,top-level phase field,CUBIC,Ia-3d,8,thermal,1,peritheos/data/materials/grossular.eosmat
 hydrous_silica_cacl2_nisr_2017,Hydrous silica CaCl2 type (Nisr 2017),Si0.954O2H0.184,CaCl2-type hydrous silica; Si-O framework assignment,top-level phase field,ORTHORHOMBIC,Pnnm,2,isothermal,1,peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat
 hydrous_stishovite_nisr_2017,Hydrous stishovite (Nisr 2017),Si0.954O2H0.184,"stishovite, rutile-type hydrous silica",top-level phase field,TETRAGONAL,P42/mnm,2,isothermal,1,peritheos/data/materials/hydrous_stishovite_nisr_2017.eosmat
 ice_vi,Ice VI,H2O,Ice VI,material name plus crystal structure,TETRAGONAL,P42/nmc,10,thermal,1,peritheos/data/materials/ice_vi.eosmat
@@ -189,7 +190,7 @@ phase_h,Phase H,MgSiO4H2,ordered model-1 phase H,top-level phase field,MONOCLINI
 platinum,Platinum,Pt,Platinum,material name plus crystal structure,CUBIC,Fm-3m,4,isothermal;thermal,21,peritheos/data/materials/platinum.eosmat
 praseodymium_dioxide,Praseodymium dioxide (fluorite),PrO2,Praseodymium dioxide (fluorite),material name plus crystal structure,CUBIC,Fm-3m,4,isothermal,1,peritheos/data/materials/praseodymium_dioxide.eosmat
 pseudowollastonite,Pseudowollastonite,CaSiO3,monoclinic pseudowollastonite,top-level phase field,MONOCLINIC,C2/c,12,isothermal,1,peritheos/data/materials/pseudowollastonite.eosmat
-pyrope,Pyrope,Mg3Al2Si3O12,Pyrope,material name plus crystal structure,CUBIC,Ia-3d,8,isothermal,1,peritheos/data/materials/pyrope.eosmat
+pyrope,Pyrope,Mg3Al2Si3O12,Pyrope,material name plus crystal structure,CUBIC,Ia-3d,8,isothermal;thermal,2,peritheos/data/materials/pyrope.eosmat
 qandilite,Synthetic qandilite (Lv 2016),Mg2.00Ti1.00O4,cubic inverse spinel,top-level phase field,CUBIC,F d -3 m:2,8,isothermal,2,peritheos/data/materials/qandilite.eosmat
 rbbr,Rubidium bromide (B2),RbBr,"B2 (CsCl-type), cubic Pm-3m",top-level phase field,CUBIC,Pm-3m,1,thermal,1,peritheos/data/materials/rbbr.eosmat
 rbcl,Rubidium chloride (B2),RbCl,"B2 (CsCl-type), cubic Pm-3m",top-level phase field,CUBIC,Pm-3m,1,isothermal;thermal,2,peritheos/data/materials/rbcl.eosmat
@@ -199,7 +200,7 @@ rhodium,Rhodium,Rh,Rhodium,material name plus crystal structure,CUBIC,Fm-3m,4,is
 ringwoodite,Ringwoodite,Mg2SiO4,Ringwoodite,material name plus crystal structure,CUBIC,Fd-3m,8,isothermal,1,peritheos/data/materials/ringwoodite.eosmat
 ruthenium,Ruthenium,Ru,Ruthenium,material name plus crystal structure,HEXAGONAL,P63/mmc,2,isothermal,1,peritheos/data/materials/ruthenium.eosmat
 seifertite,Seifertite,SiO2,Seifertite,material name plus crystal structure,ORTHORHOMBIC,Pbcn,4,thermal;isothermal,2,peritheos/data/materials/seifertite.eosmat
-siderite_fe095mn005,Siderite (Fe0.95Mn0.05CO3),Fe0.95Mn0.05CO3,"Natural high-spin calcite-type siderite, R-3c",top-level phase field,HEXAGONAL,R-3c,6,isothermal;thermal,2,peritheos/data/materials/siderite_fe095mn005.eosmat
+siderite_fe095mn005,Siderite (Fe0.95Mn0.05CO3),Fe0.95Mn0.05CO3,"Natural high-spin calcite-type siderite, R-3c",top-level phase field,HEXAGONAL,R-3c,6,isothermal;thermal,3,peritheos/data/materials/siderite_fe095mn005.eosmat
 silica_cacl2,Silica (CaCl2-type),SiO2,Silica (CaCl2-type),material name plus crystal structure,ORTHORHOMBIC,Pnnm,2,thermal,1,peritheos/data/materials/silica_cacl2.eosmat
 silicon,"Silicon (Si-I, diamond cubic)",Si,"Silicon (Si-I, diamond cubic)",material name plus crystal structure,CUBIC,Fd-3m,8,isothermal,1,peritheos/data/materials/silicon.eosmat
 silicon_carbide_b1,Silicon carbide (B1 rock salt),SiC,Silicon carbide (B1 rock salt),material name plus crystal structure,CUBIC,Fm-3m,4,isothermal,1,peritheos/data/materials/silicon_carbide_b1.eosmat
