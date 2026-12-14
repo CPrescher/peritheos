@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 
 def plot(preview=None):
@@ -86,7 +87,9 @@ def plot(preview=None):
             )
             fig.suptitle("Grossular: unchanged Angel (2022) coefficients", fontsize=13)
             suffix = "-dark" if dark else ""
-            fig.savefig(DATA / f"source-residuals{suffix}.svg", metadata={"Date": None})
+            save_figure(
+                fig, DATA / f"source-residuals{suffix}.svg", metadata={"Date": None}
+            )
             if preview is not None and not dark:
                 fig.savefig(preview, dpi=160)
             plt.close(fig)

@@ -12,13 +12,14 @@ The strongest records are:
 2. **Liquid Cu, above completion of melting**: a directly published liquid-branch fit with a covariance matrix; it requires a liquid-Cu material/phase representation rather than attaching the curve to the existing fcc document.
 
 The repository inventory is in [`docs/data/hugoniot-material-inventory.csv`](../data/hugoniot-material-inventory.csv).
-It was refreshed on 2026-10-16 to 230 stored material documents and 658 EOS
-records, including three Hugoniot records. The [generated coverage overview](../catalog-coverage.md)
+It lists every stored material document with its equation kinds and record
+count. The [generated coverage overview](../catalog-coverage.md)
 distinguishes stored records from executable availability and reports their
 current equation kinds. The candidate assessment below retains its original
 2026-09-04 research scope; those historical recommendations are not newly audited
 by refreshing the inventory. Regenerate the CSV with
-`python -m scripts.generate_hugoniot_material_inventory`.
+`python -m scripts.generate_hugoniot_material_inventory` (repository only);
+`--check` reports a stale file without writing it.
 
 ## Interpretation and acceptance rules
 

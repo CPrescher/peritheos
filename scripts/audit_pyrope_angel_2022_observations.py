@@ -317,7 +317,7 @@ def plot(report):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from scripts.report_plot_themes import dark_svg
+    from scripts.report_plot_themes import dark_svg, save_figure
 
     with plt.rc_context({"svg.hashsalt": "pyrope-observation-audit", "font.size": 10}):
         fig, axes = plt.subplots(1, 2, figsize=(10, 3.9))
@@ -372,7 +372,7 @@ def plot(report):
         )
         fig.tight_layout(rect=(0, 0.06, 1, 1))
         path = DATA / "observation-residuals.svg"
-        fig.savefig(path, metadata={"Date": None})
+        save_figure(fig, path, metadata={"Date": None})
         (DATA / "observation-residuals-dark.svg").write_bytes(
             dark_svg(path.read_bytes())
         )

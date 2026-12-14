@@ -92,6 +92,19 @@ def test_source_audit_index_is_complete_and_current():
     )
 
 
+def test_hugoniot_material_inventory_is_current():
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "scripts.generate_hugoniot_material_inventory",
+            "--check",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+
+
 def test_reference_dois_are_clickable():
     references = (ROOT / "docs/references.md").read_text(encoding="utf-8")
     for line in references.splitlines():

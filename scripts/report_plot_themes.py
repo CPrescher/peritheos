@@ -1,10 +1,39 @@
-"""Light/dark report images using Material for MkDocs' palette selectors."""
+"""Light/dark report images using Material for MkDocs' palette selectors.
+
+``save_figure`` writes an SVG with the same UTF-8 bytes and ``\\n`` line ends on
+every platform; ``Figure.savefig(path)`` opens an SVG file in text mode, which
+writes ``\\r\\n`` on Windows.
+"""
 
 from __future__ import annotations
 
 import hashlib
+import io
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+
+def svg_bytes(figure: Any, **savefig_options: Any) -> bytes:
+    """The SVG bytes of a Matplotlib ``figure``; options go to ``savefig``."""
+    if str(savefig_options.pop("format", "svg")).casefold() != "svg":
+        raise ValueError("svg_bytes writes SVG only")
+    buffer = io.BytesIO()
+    figure.savefig(buffer, format="svg", **savefig_options)
+    return buffer.getvalue()
+
+
+def save_figure(figure: Any, path: str | Path, **savefig_options: Any) -> None:
+    """``figure.savefig(path)``, writing an SVG as bytes instead of text.
+
+    The format is ``format`` if given, otherwise the path's suffix, as in
+    ``savefig``."""
+    kind = savefig_options.get("format") or Path(path).suffix.lstrip(".")
+    if str(kind).casefold() == "svg":
+        Path(path).write_bytes(svg_bytes(figure, **savefig_options))
+    else:
+        figure.savefig(path, **savefig_options)
+
 
 # Match the documentation's slate background; retain distinct source/refit hues.
 # Transform paint only: paths, coordinates, labels, IDs and scientific values

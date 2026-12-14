@@ -27,6 +27,7 @@ from scripts.hu_2019_fe3c import (
     observations,
     shock_velocity,
 )
+from scripts.report_plot_themes import save_figure
 
 
 def specific_volume(pressure, coefficients):
@@ -287,7 +288,7 @@ def plot(output_dir: Path):
         paths = []
         for extension in ("png", "svg", "pdf"):
             path = output_dir / ("hu-2019-six-shot-comparison." + extension)
-            fig.savefig(path, dpi=180, facecolor="white")
+            save_figure(fig, path, dpi=180, facecolor="white")
             paths.append(path)
         plt.close(fig)
     print("\n".join(str(p) for p in paths))

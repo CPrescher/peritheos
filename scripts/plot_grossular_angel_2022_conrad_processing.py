@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 LABELS = {
     "baseline": "Baseline formal errors",
@@ -78,8 +79,9 @@ def plot(dark=False, preview=None):
         fig.legend(
             loc="upper center", bbox_to_anchor=(0.65, 0.98), frameon=False, fontsize=10
         )
-        fig.savefig(
-            DATA / ("conrad-processing-dark.svg" if dark else "conrad-processing.svg")
+        save_figure(
+            fig,
+            DATA / ("conrad-processing-dark.svg" if dark else "conrad-processing.svg"),
         )
         if preview:
             fig.savefig(preview, dpi=150)

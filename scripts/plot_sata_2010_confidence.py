@@ -17,7 +17,7 @@ from scipy.stats import t as t_distribution
 
 from scripts.audit_sata_2010_fe3c import ROOT, VR, csv_text, modified_pressure, pressure
 from scripts.refit_sata_2010_recalculated_pressure import REPORT as FIT_REPORT
-from scripts.report_plot_themes import dark_path, dark_svg
+from scripts.report_plot_themes import dark_path, dark_svg, save_figure
 
 REPORT = ROOT / "docs/data/sata-2010-fe3c-confidence.json"
 ELLIPSES = ROOT / "docs/data/sata-2010-fe3c-confidence-ellipses.csv"
@@ -317,7 +317,8 @@ def plot(report, ellipse_rows, band_rows, preview_dir=None):
             )
             fig.get_layout_engine().set(rect=(0, 0.11, 1, 0.89))
             path = ASSETS / f"sata-2010-fe3c-confidence-{name}.svg"
-            fig.savefig(
+            save_figure(
+                fig,
                 path,
                 metadata={
                     "Date": None,

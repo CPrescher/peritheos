@@ -22,6 +22,11 @@ import matplotlib.pyplot as plt
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
 
+try:
+    from scripts.report_plot_themes import save_figure
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import save_figure
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "peritheos/data/datasets"
 NA = 6.02214076e23
@@ -454,7 +459,7 @@ def main():
         left=0.075, right=0.96, top=0.88, bottom=0.105, wspace=0.25, hspace=0.33
     )
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(out / f"argon-experimental-overview.{ext}", dpi=190)
+        save_figure(fig, out / f"argon-experimental-overview.{ext}", dpi=190)
     plt.close(fig)
 
     # Companion figure: distinct physical quantities and explicitly calculated states.
@@ -573,7 +578,7 @@ def main():
         left=0.075, right=0.96, top=0.88, bottom=0.105, wspace=0.23, hspace=0.33
     )
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(out / f"argon-supporting-data.{ext}", dpi=190)
+        save_figure(fig, out / f"argon-supporting-data.{ext}", dpi=190)
     plt.close(fig)
 
     def trace(rs, label, mode="markers", symbol="circle", visible=True):

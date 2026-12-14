@@ -12,7 +12,7 @@ import matplotlib
 import numpy as np
 
 from scripts.audit_garnet_angel_2022 import FOLDER, independent_pressure, source
-from scripts.report_plot_themes import dark_svg
+from scripts.report_plot_themes import dark_svg, save_figure
 
 
 def plot():
@@ -68,7 +68,7 @@ def plot():
         )
         fig.tight_layout()
         path = FOLDER / "calculated-comparison.svg"
-        fig.savefig(path, metadata={"Date": None})
+        save_figure(fig, path, metadata={"Date": None})
         (FOLDER / "calculated-comparison-dark.svg").write_bytes(
             dark_svg(path.read_bytes())
         )

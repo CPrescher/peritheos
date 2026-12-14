@@ -197,6 +197,138 @@ def _is_relative_path(node):
     )
 
 
+_SCOPES = (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def _scope_bindings(scope):
+    """name -> expressions assigned to it in ``scope``, not in nested functions.
+
+    A loop or comprehension variable is bound to its iterable, a ``with``
+    target to its context expression."""
+    bindings = {}
+
+    def bind(target, value):
+        for name in ast.walk(target):
+            if isinstance(name, ast.Name):
+                bindings.setdefault(name.id, []).append(value)
+
+    pending = list(ast.iter_child_nodes(scope))
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (*_SCOPES, ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                bind(target, node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            if node.value is not None:
+                bind(node.target, node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            bind(node.target, node.iter)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            bind(node.optional_vars, node.context_expr)
+        pending.extend(ast.iter_child_nodes(node))
+    return bindings
+
+
+def _reachable(node, scopes, seen=None):
+    """The nodes of ``node`` and of the expressions its names are bound to."""
+    seen = set() if seen is None else seen
+    for child in ast.walk(node):
+        yield child
+        if isinstance(child, ast.Name) and child.id not in seen:
+            seen.add(child.id)
+            for bindings in scopes:
+                for value in bindings.get(child.id, ()):
+                    yield from _reachable(value, scopes, seen)
+
+
+def _is_svg_name(text):
+    """A file name or suffix that is SVG ("figure.svg", ".svg", "svg")."""
+    return text.casefold() == "svg" or text.casefold().endswith(".svg")
+
+
+def _in_memory_or_binary(node):
+    """A ``BytesIO`` or a file opened with a literal binary mode."""
+    if getattr(node, "attr", getattr(node, "id", None)) == "BytesIO":
+        return True
+    function = getattr(node, "func", None)
+    if getattr(function, "attr", getattr(function, "id", None)) != "open":
+        return False
+    method = isinstance(node.func, ast.Attribute)
+    position = 0 if method and getattr(node.func.value, "id", None) != "io" else 1
+    mode = node.args[position] if len(node.args) > position else None
+    for keyword in node.keywords:
+        if keyword.arg == "mode":
+            mode = keyword.value
+    return (
+        isinstance(mode, ast.Constant)
+        and isinstance(mode.value, str)
+        and "b" in mode.value
+    )
+
+
+def _svg_savefig_findings(tree):
+    """``savefig`` calls that write an SVG file: Matplotlib opens it in text
+    mode, which writes ``\\r\\n`` on Windows. A target counts when it, or
+    what its names are bound to (in the same function or at module level),
+    has a string naming an SVG file or suffix, or when ``format="svg"`` is
+    passed. A ``BytesIO`` or a file opened in binary mode does not count, and
+    ``path.with_suffix(".png")`` is judged by its suffix alone."""
+    findings = []
+    module = _scope_bindings(tree)
+    for scope in ast.walk(tree):
+        if not isinstance(scope, _SCOPES):
+            continue
+        scopes = [module] if scope is tree else [_scope_bindings(scope), module]
+        pending = list(ast.iter_child_nodes(scope))
+        while pending:
+            node = pending.pop()
+            if isinstance(node, _SCOPES):
+                continue
+            pending.extend(ast.iter_child_nodes(node))
+            if not (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "savefig"
+            ):
+                continue
+            target = node.args[0] if node.args else None
+            for keyword in node.keywords:
+                if keyword.arg == "fname":
+                    target = keyword.value
+            if target is None:  # only **options: not seen
+                continue
+            reached = list(_reachable(target, scopes))
+            if any(_in_memory_or_binary(n) for n in reached):
+                continue
+            suffix = (
+                target.args[0]
+                if isinstance(target, ast.Call)
+                and getattr(target.func, "attr", None) == "with_suffix"
+                and target.args
+                else None
+            )
+            named_svg = any(
+                isinstance(n, ast.Constant)
+                and isinstance(n.value, str)
+                and _is_svg_name(n.value)
+                for n in ([suffix] if isinstance(suffix, ast.Constant) else reached)
+            )
+            format_svg = any(
+                k.arg == "format"
+                and isinstance(k.value, ast.Constant)
+                and isinstance(k.value.value, str)
+                and k.value.value.casefold() == "svg"
+                for k in node.keywords
+            )
+            if named_svg or format_svg:
+                findings.append(
+                    (node.lineno, "savefig() of an SVG file translates line ends")
+                )
+    return findings
+
+
 def text_io_findings(source: str) -> list[tuple[int, str]]:
     """(line, problem) of every text read, write or pipe in Python ``source``
     that takes the platform's encoding, line ends or path separator.
@@ -204,10 +336,12 @@ def text_io_findings(source: str) -> list[tuple[int, str]]:
     On Windows the default encoding is the ANSI code page and a text-mode
     write turns ``\\n`` into ``\\r\\n``; both change bytes this repository pins.
     A relative path written into a report or compared with a repository path
-    is ``as_posix()``.
+    is ``as_posix()``. Matplotlib writes an SVG file in text mode, so a figure
+    is saved with ``scripts.report_plot_themes.save_figure``.
 
-    Not seen: ``open(path, mode)`` with a mode that is not a literal, and
-    files a library opens itself (``savefig``, ``np.savetxt``).
+    Not seen: ``open(path, mode)`` with a mode that is not a literal, an SVG
+    path that comes from an argument or another module, and other files a
+    library opens itself (``np.savetxt``).
     """
     findings = []
     tree = ast.parse(source)
@@ -264,6 +398,7 @@ def text_io_findings(source: str) -> list[tuple[int, str]]:
                 problem = "text open() for writing without newline"
         if problem:
             findings.append((node.lineno, problem))
+    findings.extend(_svg_savefig_findings(tree))
     return sorted(findings)
 
 
@@ -318,6 +453,94 @@ open(p, mode)
         (28, "text open() for writing without newline"),
         (31, "f-string of path.relative_to() has backslashes on Windows"),
     ]
+
+
+def test_the_text_io_guard_sees_svg_files_saved_by_matplotlib():
+    source = """
+PLOT = ROOT / "figure.svg"
+fig.savefig(PLOT)
+fig.savefig(ROOT / "figure.png", dpi=150)
+def light(fig, dark):
+    path = DATA / ("a-dark.svg" if dark else "a.svg")
+    fig.savefig(path, metadata={"Date": None})
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="svg")
+    fig.savefig(io.BytesIO(), format="svg")
+    for extension in ("png", "svg"):
+        fig.savefig(out / f"figure.{extension}", dpi=180)
+    fig.savefig(target, format="svg")
+    fig.savefig(fname=out / "b.svg")
+    save_figure(fig, PLOT)
+def other(fig, path):
+    fig.savefig(path)
+    fig.savefig(path.with_suffix(".png"))
+    fig.savefig(**options)
+    fig.savefig(path, format="SVG")
+    with open(path, "wb") as stream:
+        fig.savefig(stream, format="svg")
+    fig.savefig(ROOT / "svg-figures" / "plot.png")
+    fig.savefig(path.with_suffix(".svg"))
+    svg_path = ROOT / "figure.svg"
+    fig.savefig(svg_path.with_suffix(".png"))
+"""
+    problem = "savefig() of an SVG file translates line ends"
+    assert text_io_findings(source) == [
+        (3, problem),
+        (7, problem),
+        (12, problem),
+        (13, problem),
+        (14, problem),
+        (20, problem),
+        (24, problem),
+    ]
+
+
+@pytest.mark.parametrize(
+    "name, options",
+    [
+        ("figure.svg", {}),
+        ("figure.svg", {"format": "svg"}),
+        ("figure.SVG", {}),
+        ("figure.dat", {"format": "svg"}),
+    ],
+)
+def test_save_figure_writes_svg_as_lf_bytes(name, options, tmp_path, monkeypatch):
+    """An SVG never reaches Matplotlib's text-mode file writer."""
+    import matplotlib
+    from matplotlib.figure import Figure
+
+    from scripts.report_plot_themes import save_figure, svg_bytes
+
+    monkeypatch.setitem(matplotlib.rcParams, "svg.hashsalt", "save-figure-test")
+    figure = Figure()
+    figure.subplots().set_title("α —\nβ")
+    expected = svg_bytes(figure, metadata={"Date": None})
+    original = Figure.savefig
+
+    def binary_only(self, fname, **kwargs):
+        assert hasattr(fname, "getvalue"), "an SVG path went to savefig"
+        return original(self, fname, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", binary_only)
+    path = tmp_path / name
+    save_figure(figure, path, metadata={"Date": None}, **options)
+    assert path.read_bytes() == expected
+    assert b"\r\n" not in expected and "α —".encode("utf-8") in expected
+
+
+def test_save_figure_passes_other_formats_to_savefig(tmp_path):
+    from matplotlib.figure import Figure
+
+    from scripts.report_plot_themes import save_figure, svg_bytes
+
+    figure = Figure()
+    figure.subplots()
+    save_figure(figure, tmp_path / "figure.png")
+    save_figure(figure, tmp_path / "figure.svg", format="png")
+    for name in ("figure.png", "figure.svg"):
+        assert (tmp_path / name).read_bytes().startswith(b"\x89PNG")
+    with pytest.raises(ValueError):
+        svg_bytes(figure, format="png")
 
 
 # Python files a receipt fingerprints byte for byte, with one such receipt:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -521,6 +522,17 @@ def run():
     print(json.dumps({"fits": fits, "verification": verification}, indent=2))
 
 
+def save_figure(fig, path: Path, **options) -> None:
+    """Save ``fig``; an SVG goes through bytes so it has ``\\n`` line ends on
+    every platform (``savefig(path)`` writes SVG in text mode)."""
+    if path.suffix == ".svg":
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format="svg", **options)
+        path.write_bytes(buffer.getvalue())
+    else:
+        fig.savefig(path, **options)
+
+
 def make_plots(
     p_published, p04_eval, curves, grid, per_metal, literal_metal, graph, dac, source
 ):
@@ -594,7 +606,7 @@ def make_plots(
         fontsize=8.5,
     )
     for suffix in ("png", "svg"):
-        fig.savefig(OUT / f"calibration-reconstruction.{suffix}", dpi=190)
+        save_figure(fig, OUT / f"calibration-reconstruction.{suffix}", dpi=190)
     plt.close(fig)
 
     fig, axes = plt.subplots(2, 5, figsize=(16, 7), layout="constrained")
@@ -631,7 +643,7 @@ def make_plots(
         fontsize=13,
     )
     for suffix in ("png", "svg"):
-        fig.savefig(OUT / f"per-metal-source-comparison.{suffix}", dpi=170)
+        save_figure(fig, OUT / f"per-metal-source-comparison.{suffix}", dpi=170)
     plt.close(fig)
 
 

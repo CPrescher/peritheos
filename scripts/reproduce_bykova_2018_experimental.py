@@ -190,7 +190,7 @@ def plot(result: dict[str, Any]) -> None:
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
 
-    from scripts.report_plot_themes import dark_svg
+    from scripts.report_plot_themes import dark_svg, save_figure
 
     with TABLE.open(newline="", encoding="utf-8") as stream:
         source_rows = list(csv.DictReader(stream))
@@ -272,7 +272,7 @@ def plot(result: dict[str, Any]) -> None:
             ROOT
             / "docs/literature-reproductions/assets/coesite-iv-v-bykova-2018-experimental.svg"
         )
-        fig.savefig(dest, metadata={"Date": None})
+        save_figure(fig, dest, metadata={"Date": None})
         dest.with_name(dest.stem + "-dark.svg").write_bytes(dark_svg(dest.read_bytes()))
         fig.savefig(
             ROOT / "output/coesite-iv-v-experimental-2026-10-24/experimental-check.png",

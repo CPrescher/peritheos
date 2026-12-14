@@ -24,6 +24,7 @@ from scripts.ono_mibe_2010_fe3c import (
     observations,
     volume,
 )
+from scripts.report_plot_themes import save_figure
 
 
 def plot(output_dir: Path):
@@ -236,7 +237,7 @@ def plot(output_dir: Path):
         paths = []
         for extension in ("png", "svg", "pdf"):
             path = output_dir / ("ono-mibe-2010-pv-comparison." + extension)
-            fig.savefig(path, dpi=180, facecolor="white")
+            save_figure(fig, path, dpi=180, facecolor="white")
             paths.append(path)
         plt.close(fig)
     print("\n".join(str(p) for p in paths))

@@ -280,7 +280,7 @@ def write_plot(result: dict[str, Any]) -> None:
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
 
-    from scripts.report_plot_themes import dark_svg
+    from scripts.report_plot_themes import dark_svg, save_figure
 
     with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": RECORD_ID}):
         fig, axes = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
@@ -352,7 +352,7 @@ def write_plot(result: dict[str, Any]) -> None:
             ROOT
             / "docs/literature-reproductions/assets/coesite-iv-bykova-2018-figure6-check.svg"
         )
-        fig.savefig(path, metadata={"Date": None})
+        save_figure(fig, path, metadata={"Date": None})
         path.with_name(path.stem + "-dark.svg").write_bytes(dark_svg(path.read_bytes()))
         preview = (
             ROOT / "output/coesite-iv-bykova-2018-audit-2026-10-23/figure6-check.png"

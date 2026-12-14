@@ -13,6 +13,7 @@ import numpy as np
 from matplotlib.patches import Rectangle
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 
 def plot(dark=False, preview=None):
@@ -96,7 +97,7 @@ def plot(dark=False, preview=None):
         )
         if preview:
             fig.savefig(preview, dpi=160)
-        fig.savefig(DATA / name)
+        save_figure(fig, DATA / name)
         plt.close(fig)
 
 

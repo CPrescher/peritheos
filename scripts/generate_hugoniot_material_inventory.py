@@ -1,8 +1,14 @@
-"""Regenerate the repository-wide material/Hugoniot inventory CSV."""
+"""Regenerate the repository-wide material/Hugoniot inventory CSV.
+
+Run as ``python -m scripts.generate_hugoniot_material_inventory`` (repository
+only); ``--check`` is read-only and exits non-zero when the file is stale.
+"""
 
 from __future__ import annotations
 
+import argparse
 import csv
+import io
 from pathlib import Path
 
 from scripts.eosmat_io import read_material
@@ -34,7 +40,8 @@ def equation_kind(record: dict) -> str:
     return "thermal" if record.get("thermal") is not None else "isothermal"
 
 
-def main() -> None:
+def render() -> str:
+    """The inventory CSV for the material files in the checkout."""
     rows = []
     for input_path in sorted(MATERIALS.glob("*.eosmat")):
         document = read_material(input_path)
@@ -60,11 +67,32 @@ def main() -> None:
             }
         )
 
-    with OUTPUT.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="exit non-zero if the CSV on disk is stale; write nothing",
+    )
+    args = parser.parse_args()
+    expected = render().encode("utf-8")
+    if args.check:
+        if not OUTPUT.exists() or OUTPUT.read_bytes() != expected:
+            raise SystemExit(
+                f"{OUTPUT.relative_to(ROOT).as_posix()} is stale; regenerate it with "
+                "python -m scripts.generate_hugoniot_material_inventory"
+            )
+    else:
+        OUTPUT.write_bytes(expected)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

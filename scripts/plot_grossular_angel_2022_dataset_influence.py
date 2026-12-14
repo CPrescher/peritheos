@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.audit_grossular_angel_2022_observations import DATA
+from scripts.report_plot_themes import save_figure
 
 LABELS = {
     "baseline": "All 219 rows",
@@ -89,7 +90,7 @@ def plot(dark=False, preview=None):
             loc="upper center", bbox_to_anchor=(0.64, 0.98), frameon=False, fontsize=10
         )
         name = "dataset-influence-dark.svg" if dark else "dataset-influence.svg"
-        fig.savefig(DATA / name)
+        save_figure(fig, DATA / name)
         if preview:
             fig.savefig(preview, dpi=150)
         plt.close(fig)

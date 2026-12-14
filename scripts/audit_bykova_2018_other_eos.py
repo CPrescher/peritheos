@@ -18,6 +18,11 @@ from scipy.optimize import brentq, least_squares
 
 from peritheos.eos.rt.bm import BM3
 
+try:
+    from scripts.report_plot_themes import save_figure
+except ModuleNotFoundError:  # direct execution from scripts/
+    from report_plot_themes import save_figure
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "peritheos/data/datasets"
 READINGS = ROOT / "docs/data/bykova-2018-other-eos-readings.json"
@@ -378,7 +383,7 @@ def plot(result: dict[str, Any]) -> None:
     PLOT.parent.mkdir(parents=True, exist_ok=True)
     preview = ROOT / "output/bykova-2018-other-eos-audit-2026-10-24/checks.png"
     preview.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(PLOT)
+    save_figure(fig, PLOT)
     fig.savefig(preview, dpi=150)
     plt.close(fig)
 
