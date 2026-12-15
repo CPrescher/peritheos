@@ -619,7 +619,7 @@ impl ThermalModel {
                     .map_err(FitError::from)?,
                 )
             }
-            Self::Sokolova2016(model) => {
+            Self::MultiOscillatorGruneisen(model) => {
                 ensure_names(
                     names,
                     &[
@@ -651,7 +651,7 @@ impl ThermalModel {
                     d1: value(names, values, "d1", current.d1),
                     mb1: value(names, values, "mb1", current.mb1),
                 };
-                Self::Sokolova2016(
+                Self::MultiOscillatorGruneisen(
                     MultiOscillatorGruneisen::new_with_atom_count(
                         reference,
                         parameters,
@@ -1030,7 +1030,7 @@ mod tests {
         let current = SokolovaParameters::reduced(
             298.15, 684.0, 0.564, 1561.0, 2.436, -0.506, 1.085, 0.0, 0.0, 0.0, 0.0,
         );
-        let model = ThermalModel::Sokolova2016(
+        let model = ThermalModel::MultiOscillatorGruneisen(
             MultiOscillatorGruneisen::new_with_atom_count(
                 IsothermalModel::Holzapfel(reference),
                 current,
@@ -1043,7 +1043,7 @@ mod tests {
             &[700.0, 0.6, 500.0, 1200.0, 0.4],
         )
         .unwrap();
-        let ThermalModel::Sokolova2016(model) = model else {
+        let ThermalModel::MultiOscillatorGruneisen(model) = model else {
             panic!("model variant changed")
         };
         assert_eq!(model.parameters.qe1o, 700.0);

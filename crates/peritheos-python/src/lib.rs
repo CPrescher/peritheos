@@ -20,7 +20,7 @@ macro_rules! dispatch_thermal {
             ThermalModel::MieGruneisenEinstein($model) => $expression,
             ThermalModel::HollandPowellThermalPressure($model) => $expression,
             ThermalModel::ThermalModifiedTait($model) => $expression,
-            ThermalModel::Sokolova2016($model) => $expression,
+            ThermalModel::MultiOscillatorGruneisen($model) => $expression,
             ThermalModel::ThermalReferenceState($model) => $expression,
         }
     };
@@ -415,7 +415,7 @@ enum ThermalModel {
     MieGruneisenEinstein(MieGruneisenEinstein<IsothermalModel>),
     HollandPowellThermalPressure(HollandPowellThermalPressure<IsothermalModel>),
     ThermalModifiedTait(ThermalModifiedTait),
-    Sokolova2016(MultiOscillatorGruneisen<IsothermalModel>),
+    MultiOscillatorGruneisen(MultiOscillatorGruneisen<IsothermalModel>),
     ThermalReferenceState(ThermalReferenceState<IsothermalModel>),
 }
 
@@ -469,7 +469,7 @@ impl ThermalModel {
             Self::MieGruneisenEinstein(_) => "MieGruneisenEinstein",
             Self::HollandPowellThermalPressure(_) => "HollandPowellThermalPressure",
             Self::ThermalModifiedTait(_) => "ThermalModifiedTait",
-            Self::Sokolova2016(_) => "MultiOscillatorGruneisenThermalEOS",
+            Self::MultiOscillatorGruneisen(_) => "MultiOscillatorGruneisenThermalEOS",
             Self::ThermalReferenceState(_) => "ThermalReferenceStateEOS",
         }
     }
@@ -528,7 +528,9 @@ impl ThermalModel {
             Self::ThermalModifiedTait(model) => {
                 evaluate_caloric_quantity(&model, quantity, first, second)
             }
-            Self::Sokolova2016(model) => evaluate_thermal_quantity(&model, quantity, first, second),
+            Self::MultiOscillatorGruneisen(model) => {
+                evaluate_thermal_quantity(&model, quantity, first, second)
+            }
             Self::ThermalReferenceState(model) => {
                 evaluate_thermal_quantity(&model, quantity, first, second)
             }
@@ -1064,7 +1066,7 @@ impl PyThermalEos {
             _ => None,
         });
         Ok(Self {
-            model: ThermalModel::Sokolova2016(
+            model: ThermalModel::MultiOscillatorGruneisen(
                 MultiOscillatorGruneisen::new_with_atom_count(
                     rt_eos.model,
                     parameters,
