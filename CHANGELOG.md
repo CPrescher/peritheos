@@ -585,6 +585,16 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- The repository-only `scripts/inventory_distribution_licenses.py` runs
+  again after the post-release serde and serde_json updates. It now checks
+  that the `--cargo-metadata` input resolves the `Cargo.lock` of the
+  inventoried 0.17.3 sdist, so the Rust component rows stay those of the
+  released binaries, instead of requiring the checkout's `Cargo.lock` to
+  equal it. Dependency versions that differ in the checkout are listed in
+  `summary.json` as `local_dependency_changes_since_release`. The licence
+  inventory is regenerated: only local-checkout columns change (the local
+  hashes of files edited since the last generation, and the replaced serde
+  notice files); release rows and the Rust component rows are unchanged.
 - The repository-only importer `scripts/import_dioptas_eos_database.py`
   refuses a Dioptas `AlphaKT` thermal component with the readers' message,
   whether or not it states `Tr`. It previously mapped `AlphaKT` to

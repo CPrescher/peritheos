@@ -28,8 +28,8 @@ they have no separate CSV.
 | [Catalog components](../data/license-inventory/catalog-components.csv) | Every dataset, EOS and structure/diffraction component, including citations, JSON pointers, content kinds and rights statements. Related dataset declarations are linked to EOS records without extending their grants. |
 | [Sources](../data/license-inventory/sources.csv) | Source groups across all components, with affected materials, resources and evidence pointers. |
 | [Rights statements](../data/license-inventory/rights-statements.csv) | Verbatim structured assertions and their locations, separately for release and local states. |
-| [Rust components](../data/license-inventory/cargo-components.csv) | 47 normal/build dependency packages, declared licenses, source URLs and hashes of available license texts. |
-| [Archive receipt and totals](../data/license-inventory/summary.json) | All archive URLs, digests, coverage counts, status totals, wheel comparisons and limitations. |
+| [Rust components](../data/license-inventory/cargo-components.csv) | 47 normal/build dependency packages of the 0.17.3 `Cargo.lock`, declared licenses, source URLs and hashes of available license texts. |
+| [Archive receipt and totals](../data/license-inventory/summary.json) | All archive URLs, digests, coverage counts, status totals, wheel comparisons and limitations. `local_dependency_changes_since_release` lists the Rust dependencies whose version in the checkout's `Cargo.lock` differs from 0.17.3. |
 | [Reviewed scopes](../data/license-inventory-scopes.json) | Explicit file-level interpretations and evidence; these do not grant permissions or replace original notices. |
 | [CIF license review](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/cif-license-review.json) | Exact COD source-file comparisons, current CC0 declaration and historical He removal receipt; installed with the package. |
 | [License-only source bindings](../data/license-metadata-source-bindings.json) | Exact before/after licensing fields and whole-document digest chains; previous release/merge/cohort snapshots remain unchanged. |
@@ -303,20 +303,33 @@ scientific classification or ledger finding.
 Repository-only reproduction, using the committed archive receipt:
 
 ```bash
-mkdir -p .git/license-inventory
-cargo metadata --locked --format-version 1 > .git/license-inventory/cargo.json
-python scripts/inventory_distribution_licenses.py \
+mkdir -p .git/license-inventory/release-0.17.3
+git archive v0.17.3 Cargo.toml Cargo.lock crates \
+  | tar -x -C .git/license-inventory/release-0.17.3
+(cd .git/license-inventory/release-0.17.3 &&
+  cargo metadata --locked --format-version 1) > .git/license-inventory/cargo.json
+uv run python scripts/inventory_distribution_licenses.py \
   --archives .git/license-inventory/archives \
   --cargo-metadata .git/license-inventory/cargo.json \
   --download --check
 ```
 
 Use the maintained environment from [Contributing](https://github.com/CPrescher/peritheos/blob/main/CONTRIBUTING.md).
-`--download` retrieves the exact 36 receipt URLs and verifies their digests;
-it does not substitute a newer release. The dependency check requires the
-release-matched dependency entries in `Cargo.lock`; workspace-only version
-bumps are allowed. To record a newly reviewed local overlay, omit
-`--check`; only inventory outputs are written. Original evidence is preserved.
+`--download` retrieves the exact 36 receipt URLs (about 250 MB) and verifies
+their digests; it does not substitute a newer release. The Rust component rows
+describe the released native binaries, so the Cargo metadata must come from the
+tagged 0.17.3 `Cargo.toml` and `Cargo.lock`: the tool refuses metadata whose
+registry packages differ from the `Cargo.lock` in the release sdist. Dependency
+updates made in the checkout after the release do not change those rows; they
+are listed in `summary.json` as `local_dependency_changes_since_release`, and
+the checkout's own notice files appear as `not_in_release` rows of
+`files.csv`. To record a newly reviewed local overlay, omit `--check`; only
+inventory outputs are written. Original evidence is preserved.
+
+The `local_file_sha256` column and the `not_in_release` rows describe the
+checkout at generation time, so they go stale whenever an inventoried file is
+edited. No test or CI job runs the generator, because it needs the downloaded
+archives; regenerate the inventory when the local overlay is reviewed.
 
 Debian maintainers and archive reviewers decide acceptance. This report
 supplies the evidence and unresolved actions for that review. See

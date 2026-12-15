@@ -452,6 +452,44 @@
     "third_party_code_open": 2
   },
   "rust_dependency_components": 47,
+  "local_dependency_changes_since_release": [
+    {
+      "crate": "serde",
+      "release_versions": [
+        "1.0.229"
+      ],
+      "local_versions": [
+        "1.0.230"
+      ]
+    },
+    {
+      "crate": "serde_core",
+      "release_versions": [
+        "1.0.229"
+      ],
+      "local_versions": [
+        "1.0.230"
+      ]
+    },
+    {
+      "crate": "serde_derive",
+      "release_versions": [
+        "1.0.229"
+      ],
+      "local_versions": [
+        "1.0.230"
+      ]
+    },
+    {
+      "crate": "serde_json",
+      "release_versions": [
+        "1.0.151"
+      ],
+      "local_versions": [
+        "1.0.157"
+      ]
+    }
+  ],
   "python_requires_dist_not_bundled": [
     "numpy>=1.22.0",
     "scipy>=1.9.3"
