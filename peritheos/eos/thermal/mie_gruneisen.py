@@ -105,22 +105,9 @@ class _MieGruneisenBase(ThermalEOS, ABC):
         to cm^3 mol^-1 divided by ten.
         """
         native = getattr(self, "_native", None)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return self._native_evaluate("thermal_pressure", volumes, temperatures)
-        V = validate_volume(V)
-        temperatures = np.asarray(T, dtype=float)
-        if not np.all(np.isfinite(temperatures)) or np.any(temperatures <= 0):
-            raise EosValidationError("Temperature must be finite and greater than zero")
-        try:
-            volumes, temperatures = np.broadcast_arrays(
-                np.asarray(V, dtype=float), temperatures
-            )
-        except ValueError as error:
-            raise EosValidationError(
-                "V and T must have broadcast-compatible shapes"
-            ) from error
-
         energy_difference = self.thermal_energy(
             volumes, temperatures
         ) - self.thermal_energy(volumes, self.Tr)
@@ -421,22 +408,9 @@ class MieGruneisenDebye(_MieGruneisenBase):
     def thermal_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye vibrational thermal energy in J mol^-1."""
         native = getattr(self, "_native", None)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return self._native_evaluate("thermal_energy", volumes, temperatures)
-        V = validate_volume(V)
-        temperatures = np.asarray(T, dtype=float)
-        if not np.all(np.isfinite(temperatures)) or np.any(temperatures <= 0):
-            raise EosValidationError("Temperature must be finite and greater than zero")
-        try:
-            volumes, temperatures = np.broadcast_arrays(
-                np.asarray(V, dtype=float), temperatures
-            )
-        except ValueError as error:
-            raise EosValidationError(
-                "V and T must have broadcast-compatible shapes"
-            ) from error
-
         ratio = self.characteristic_temperature(volumes) / temperatures
         energy = self.Cvmax * temperatures * _debye_function_3(ratio)
         return _arrays.scalar_or_array(energy)
@@ -822,22 +796,9 @@ class MieGruneisenEinstein(_MieGruneisenBase):
     def thermal_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Einstein vibrational thermal energy in J mol^-1."""
         native = getattr(self, "_native", None)
+        volumes, temperatures = self._broadcast_state(V, T)
         if native is not None:
-            volumes, temperatures = self._broadcast_state(V, T)
             return self._native_evaluate("thermal_energy", volumes, temperatures)
-        V = validate_volume(V)
-        temperatures = np.asarray(T, dtype=float)
-        if not np.all(np.isfinite(temperatures)) or np.any(temperatures <= 0):
-            raise EosValidationError("Temperature must be finite and greater than zero")
-        try:
-            volumes, temperatures = np.broadcast_arrays(
-                np.asarray(V, dtype=float), temperatures
-            )
-        except ValueError as error:
-            raise EosValidationError(
-                "V and T must have broadcast-compatible shapes"
-            ) from error
-
         theta = self.characteristic_temperature(volumes)
         ratio = theta / temperatures
         occupation = np.exp(-ratio) / (-np.expm1(-ratio))
