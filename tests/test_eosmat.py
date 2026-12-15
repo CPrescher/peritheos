@@ -28,6 +28,7 @@ from peritheos import (
     validate_pressure_calibration_references,
 )
 from peritheos.errors import EosmatError, MaterialError
+from peritheos.materials import _LEGACY_ALPHA_KT_UNSUPPORTED
 from scripts.import_dioptas_eos_database import migrate_document
 from tests.catalog_state import (
     added_records,
@@ -2974,6 +2975,27 @@ def test_importer_corrects_only_primary_identified_fei_thermal_records(
     assert record["thermal"]["model"] == "mie_gruneisen_debye"
     assert record["thermal"].get("debye_temperature_law") == expected_law
     assert ("migration_corrections" in record) is corrected
+
+
+@pytest.mark.parametrize("reference_temperature", [None, 298.0])
+def test_importer_refuses_legacy_alpha_kt_with_or_without_tr(
+    tmp_path, reference_temperature
+):
+    # Dioptas evaluates AlphaKT with a fixed-298 K effective-pressure law, not
+    # thermal_reference_state; a stated Tr must not let it through.
+    parameters = {"alpha0": 4.0e-5, "dK_dT": -0.01}
+    if reference_temperature is not None:
+        parameters["Tr"] = reference_temperature
+    document = _legacy_dioptas_document(
+        {"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}},
+        {"type": "AlphaKT", "parameters": parameters},
+    )
+    path = tmp_path / "alpha_kt.json"
+    path.write_bytes(json.dumps(document).encode("utf-8"))
+
+    with pytest.raises(ValueError) as raised:
+        migrate_document(path)
+    assert str(raised.value).endswith(_LEGACY_ALPHA_KT_UNSUPPORTED)
 
 
 _SOKOLOVA = {

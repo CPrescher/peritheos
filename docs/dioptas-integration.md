@@ -120,10 +120,15 @@ The complete ledger is bundled as
 
 The audit restores model inputs omitted by the flat migration when primary
 evidence supplies them (`n`/`Z` for Sokolova, formula-unit `n` for two silica
-Debye records, and the ice reference temperature). It also normalizes the
-Dioptas type `AlphaKT` to the mechanism-oriented Peritheos model identifier
-`thermal_reference_state`; the application-facing type is retained for
-cross-compatible round trips.
+Debye records, and the ice reference temperature). Dioptas `AlphaKT` entries
+are not migrated as `AlphaKT`: Dioptas evaluates them with a law Peritheos does
+not implement (see [Reading and writing](#reading-and-writing)). The gold,
+B2-KCl, platinum, aragonite, ice VI and ice VII records that originated from
+Dioptas `AlphaKT` entries were each re-derived from their cited paper: gold
+from Anderson et al. (1989) Eq. 29, KCl from Walker et al. (2002), platinum
+from Holmes et al. (1989), aragonite from the staged BM2 fit of Martinez et al.
+(1996), and ice VI and VII from Bezacier et al. (2014) Eqs. 1-3. Their
+pressures can differ from those Dioptas computes at high temperature.
 The corrected Anderson Au record uses the format-3 extension
 `LogVolumeThermalPressure` / `log_volume_thermal_pressure`. A consumer that
 does not implement this mechanism must preserve the component as unknown data
@@ -160,10 +165,16 @@ An executable format-2 record must state every parameter its model requires.
 Dioptas fills some omitted inputs (`V0`, `n`, `Z`, `q`, `Tr`) from the
 lattice, the material formula or a default value when it builds a phase;
 Peritheos does not, and rejects such a record with an error that names the
-missing parameter. A format-2 `AlphaKT` component is refused: Dioptas
-evaluates it with its own effective-pressure correction about a fixed 298 K
-reference, which Peritheos does not implement, and the Peritheos
-`thermal_reference_state` model is a different equation. The
+missing parameter.
+
+A format-2 `AlphaKT` component is refused by both readers and by the
+repository-only importer `scripts/import_dioptas_eos_database.py`, whether or
+not it states `Tr`. Dioptas 0.10.0 evaluates it as
+`P = P_eos(V; V0, K0 + dK_dT*dT, K0' + dK_prime_dT*dT) + (alpha0 + d_alpha_dT*dT)*(K0 + dK_dT*dT)*dT`
+with `dT = T - 298 K` fixed and `V0` not scaled. Peritheos's
+`thermal_reference_state` model, which current-format files name with type
+`AlphaKT`, is a different law: it scales `V0` and `K0` with temperature inside
+the isotherm. Peritheos does not implement the Dioptas law. The
 [Rust API guide](rust-api.md#legacy-dioptas-format-2-files) lists these
 rules and the other differences from the imported records.
 
