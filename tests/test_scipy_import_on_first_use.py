@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import ast
 import subprocess
 import sys
 import textwrap
+from pathlib import Path
 
 import numpy as np
 from scipy.special import ndtri
 from scipy.stats import norm
+
+PACKAGE = Path(__file__).resolve().parents[1] / "peritheos"
 
 DEFERRED = (
     "scipy.integrate",
@@ -31,6 +35,44 @@ def _run(code: str) -> str:
     )
     assert completed.returncode == 0, completed.stderr
     return completed.stdout
+
+
+def _scipy_imports(path: Path) -> list[str]:
+    """Return each SciPy module an import statement in ``path`` names."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            # ``from scipy import constants`` names scipy.constants.
+            modules = [
+                f"{node.module}.{alias.name}" if node.module == "scipy" else node.module
+                for alias in node.names
+            ]
+        else:
+            continue
+        found.extend(
+            f"{module} (line {node.lineno})"
+            for module in modules
+            if module == "scipy" or module.startswith("scipy.")
+        )
+    return found
+
+
+def test_only_the_solver_module_imports_scipy_beyond_constants():
+    # Any other SciPy import, even one inside a function, can deadlock against
+    # a first import of _scipy_solvers in another thread on Python 3.14.
+    offending = {
+        path.relative_to(PACKAGE.parent).as_posix(): [
+            name
+            for name in _scipy_imports(path)
+            if not name.startswith(("scipy.constants ", "scipy.constants."))
+        ]
+        for path in sorted(PACKAGE.rglob("*.py"))
+        if path.name != "_scipy_solvers.py"
+    }
+    assert {path: names for path, names in offending.items() if names} == {}
 
 
 def test_import_peritheos_does_not_load_scipy_solver_subpackages():
