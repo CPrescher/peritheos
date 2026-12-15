@@ -7,8 +7,8 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Rust crate
 
-- **Behaviour change:** `EosRecord` and the `.eosmat` reader now reject the
-  inputs that the Python package rejects for the same record and call; each
+- **Behaviour change:** `EosRecord` and the `.eosmat` reader now reject these
+  inputs, which the Python package rejects for the same record and call; each
   of these calls previously returned a value. Code that relied on them must
   pass a valid temperature or correct the file. No accepted value changes.
   - An isothermal record's `pressure`, `volume` and `bulk_modulus` return
@@ -110,8 +110,7 @@ All notable changes to Peritheos are documented here. The project follows
   one it accepts (`overview()` gives it as
   `ranges.effective.accepted_temperature_k`): records that stated no
   temperature bound now show it instead of "-", and the isothermal records
-  listed above for catalog search show it instead of their wider stated
-  interval.
+  listed in the next entry show it instead of their wider stated interval.
 - Catalog search uses the range `check_validity=True` enforces
   (`EOSRecord.validity`) instead of a per-quantity fallback to experimental
   ranges, so search and checked evaluation never disagree; an isothermal or
@@ -142,7 +141,7 @@ All notable changes to Peritheos are documented here. The project follows
   the product of their parameter units. V5 uses the existing readable native
   layout without uncertainty unit-switch fields. New authoring defaults to v5;
   loaded v2/v3/v4 files retain their interpretation and version.
-- Keep all 235 bundled material documents in v5, with exact predecessor
+- Keep every bundled material document in v5, with exact predecessor
   receipts for the migration and subsequent garnet additions.
   Preserve physical uncertainties, coefficients, observations, confidence and
   scientific classifications. Python and Rust read v5; legacy exports convert
@@ -556,9 +555,9 @@ All notable changes to Peritheos are documented here. The project follows
   `temperature_ref` that is not a number (`null`, a string such as `"300"`
   or a boolean), negative, or 0 K on a thermal or Hugoniot record, as the
   EOSMAT reference requires. The Python reader previously converted a
-  numeric string and accepted a negative value; the Rust reader already
-  rejected strings, booleans, negative values and 0 K on a thermal record,
-  and now also rejects `null`, which it previously replaced by the default.
+  numeric string and accepted a negative value. The Rust reader already
+  rejected strings, booleans, negative values and 0 K on a thermal record;
+  its new rejection of `null` is listed under Rust crate.
 - `python -m peritheos` writes output redirected to a file or pipe as UTF-8
   when the stream's encoding is another one, keeping its error handler. On
   Windows `python -m peritheos list > materials.txt` failed with
@@ -602,8 +601,14 @@ All notable changes to Peritheos are documented here. The project follows
   thermoelastic-property, DAC and Hugoniot pages now define their data, and the
   range-check example of the pressure-standards page catches the error it
   demonstrates. On the datasets page the FeS example no longer replaces the
-  coesite `dataset` that the column-access examples use. The API reference and
-  Dioptas page no longer repeat stale catalog counts.
+  coesite `dataset` that the column-access examples use. The Dioptas page
+  reads the example file it links instead of a missing `sample.eosmat` and
+  lists v5 among the formats the reader accepts. The API reference, API
+  stability and Dioptas pages no longer repeat stale catalog counts. The
+  examples of the EOSMAT v5 overview and record reference (with the files
+  they print), the Dioptas, dataset-pressure-reduction and contribution
+  guides and the equation pages now run in the routine checks too, and the
+  printed "Expected output" of the Mie-Gruneisen example is compared.
 - Thermal-model fixes found by a consistency sweep of the catalog:
   `AsymptoticPowerLawMieGruneisenDebyeExcess.thermal_internal_energy`
   includes the `T^2` excess term, so it equals `F + TS` and its temperature
@@ -689,12 +694,13 @@ All notable changes to Peritheos are documented here. The project follows
   node between V0 and V, so it costs no extra evaluation. A volume inversion
   whose root lies just before the pole now returns it (gold at 298.15 K:
   -20.195 GPa gives 1.36474 V0, where the old search stepped past the pole
-  and failed). The next entry describes `bulk_modulus` near the pole. Other users of the Rust adaptive Simpson quadrature (the Debye
-  function, the integrated Gruneisen exponent of the q-compromise model and
-  the cold energy of the Debye anharmonic model) report a panel that has not
-  converged after 24 halvings as `ConvergenceFailed` instead of returning the
-  estimate. No result of another model changes inside its record's validity
-  range.
+  and failed). The next entry describes `bulk_modulus` near the pole.
+- The Rust adaptive Simpson quadrature, which the multi-oscillator model no
+  longer uses, reports a panel that has not converged after 24 halvings as
+  `ConvergenceFailed` instead of returning the estimate. Its users are the
+  Debye function, the integrated Gruneisen exponent of the q-compromise model
+  and the cold energy of the Debye anharmonic model; none of their results
+  changes inside a record's validity range.
 - `MultiOscillatorGruneisenThermalEOS` (the `*_sokolova_2013_holzapfel_*`
   records) evaluates `K K'` in its Gruneisen parameter as `-V dK/dV` of the
   reference isotherm instead of `K` times a central finite-difference
@@ -746,7 +752,8 @@ All notable changes to Peritheos are documented here. The project follows
   (silver record, 1e-4 below the pole). The model now evaluates `K K'` as
   `-V dK/dV` from the reference's closed form or from the difference of its
   `bulk_modulus`; a `bulk_modulus_derivative` override on a Python reference
-  isotherm subclass (or Rust implementor) is no longer used. Evaluation is also faster: 10,000 gold states at 0.7-1.15 V0 take
+  isotherm subclass (or Rust implementor) is no longer used. Evaluation is
+  also faster: 10,000 gold states at 0.7-1.15 V0 take
   6 ms natively and 0.2 s on the Python path instead of 55 ms and 2.5 s,
   and 4-6 ms and 0.2 s instead of 36-49 ms and 5.6 s with a Vinet, BM3 or
   natural-strain reference. A state within 1e-5 of the pole took up to about
@@ -840,11 +847,6 @@ All notable changes to Peritheos are documented here. The project follows
 - State one rule for `parameter_error_confidence` (null or absent: no stated
   level, errors used as 1 sigma; 0.95 = 1.96 sigma) and print the sigma
   relation in `EOSRecord.summary()` instead of a bare confidence percentage.
-- Expose the complete author-processed 194-observation pyrope parameter/error
-  replay in catalog evidence and reconstruction plots. Preserve published
-  coefficients, source covariance and upstream preprocessing qualifications;
-  reconcile the exact garnet source-review bindings without changing science.
-
 - Use analytic pressure Jacobians for native BM3 and QCompromiseDebye/BM3
   P-V/P-V-T fits, including latent coordinates and correlated observations.
   Preserve weighting, robust losses and covariance/scaling conventions;
@@ -881,15 +883,20 @@ All notable changes to Peritheos are documented here. The project follows
   the bundled catalog, including the 10^-6 K^-1 scaling some thermal models
   apply. The unit pages no longer say that every thermal model uses molar
   volume, and state the double-Debye `Vp`/`Ve` units as stored.
-- Expose the 194 author-processed pyrope fit rows and twelve grossular source/
-  digitized tables through `Material.get_dataset()` and matching optional-data
-  builds. Preserve source tokens, unknown errors, specimen/selection labels and
-  author scale groups; keep diagnostic error estimates separate. Published EOS
-  coefficients, covariance, defaults and scientific findings are unchanged.
+- Expose the complete author-processed 194-observation pyrope parameter/error
+  replay in catalog evidence and reconstruction plots, and the 194 fit rows
+  and twelve grossular source/digitized tables through
+  `Material.get_dataset()` and matching optional-data builds. Source tokens,
+  unknown errors, specimen/selection labels, author scale groups and upstream
+  preprocessing qualifications are preserved, diagnostic error estimates are
+  kept separate and the exact garnet source-review bindings are reconciled.
+  Published EOS coefficients, covariance, defaults and scientific findings are
+  unchanged.
 
 - Add audited Angel (2022) pyrope and grossular thermal pressure records,
-  source covariance and diffraction-ready grossular. Preserve the existing
-  pyrope record and default. Retain the original joint-fit input gap and
+  source covariance and diffraction-ready grossular. The existing pyrope
+  record is kept; a later catalog revision makes the Angel (2022) record the
+  pyrope default (see EOSMAT v5). Retain the original joint-fit input gap and
   printed-versus-covariance uncertainty qualification.
 - Add `QCompromiseDebye` in Python, Rust and EOSMAT with native fitting,
   uncertainty and inversion. Verify its constant-theta, constant-gamma/V

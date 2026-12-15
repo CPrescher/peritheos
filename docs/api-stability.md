@@ -39,6 +39,11 @@ The supported public API consists of:
 Names beginning with an underscore, implementation details not documented in
 the API reference, and exact optimizer messages are private.
 
+This contract covers the Python package. The Rust crate is not yet covered: a
+minor release may change it without a deprecation period, and the changelog
+lists such changes under "Rust crate". Pin a compatible minor release; see the
+[Rust API guide](rust-api.md).
+
 The exception hierarchy and documented machine-readable error codes are
 public. Existing built-in exception compatibility is retained; exact message
 text is diagnostic and is not a compatibility surface. See
@@ -93,10 +98,10 @@ remain supported as explicit compatibility lookups, preserving their prior
 parameters and numerical results when a primary-source audit found that the
 new canonical record is not identical. They are intentionally omitted from
 `list_materials()`, `list_eos_records()`, and search results, whose deterministic
-contents come directly from the bundled 231 executable materials. Normal EOS
-discovery exposes 630 source choices; explicit inclusion of pressure-scale
-reference variants exposes all 682 executable records. The document API
-separately exposes all 234 material cards, including cards with no executable EOS.
+contents come directly from the bundled executable materials. Normal EOS
+discovery exposes the source choices; explicit inclusion of pressure-scale
+reference variants exposes every executable record. The document API
+separately exposes every material card, including cards with no executable EOS.
 
 The migration audit covered all 37 historical convenience records: 11 have an
 equation-identical canonical counterpart, 17 have a counterpart whose audited

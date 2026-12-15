@@ -140,6 +140,10 @@ cargo run -p peritheos --example propagate_uncertainty
   `J bar^-1 mol^-1` (`10 cm^3 mol^-1`); a cell volume in `angstrom^3` with `Z`
   formula units converts as `V_cell * 0.0602214076 / Z`.
 - `EosRecord`: conventional-cell volume in `angstrom^3`, converted internally.
+  An isothermal record accepts only its `temperature_ref` and a Hugoniot
+  record only its initial-state temperature, both
+  `record.reference_temperature` within `REFERENCE_TEMPERATURE_TOLERANCE_K`
+  (1e-8 K); any other temperature returns `EosError::InvalidState`.
 - Molar energy and heat capacity: `J mol^-1` and `J mol^-1 K^-1`.
 - Reference state: `V0` and `temperature_ref`. The pressure there is zero
   for most records, but not for a model with a reference pressure or one
