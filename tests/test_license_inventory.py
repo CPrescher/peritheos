@@ -13,10 +13,12 @@ from scripts.inventory_distribution_licenses import (
     assertions,
     classify_file,
     declaration_status,
-    dependency_lock_fingerprint,
+    dependency_changes,
     digest,
     load_release,
+    locked_dependencies,
     match_scope,
+    metadata_dependencies,
     source_inventory,
 )
 
@@ -36,16 +38,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "original-checksum"
 """
     bumped = original.replace(b"0.17.3", b"0.17.4")
-    assert dependency_lock_fingerprint(original) == dependency_lock_fingerprint(bumped)
-    assert dependency_lock_fingerprint(original) == dependency_lock_fingerprint(
+    assert locked_dependencies(original) == locked_dependencies(bumped)
+    assert locked_dependencies(original) == locked_dependencies(
         bumped.replace(b"\n", b"\r\n")
     )
-    assert dependency_lock_fingerprint(original) != dependency_lock_fingerprint(
-        bumped.replace(b"0.8.8", b"0.10.3")
-    )
-    assert dependency_lock_fingerprint(original) != dependency_lock_fingerprint(
-        bumped.replace(b"original-checksum", b"changed-checksum")
-    )
+    drifted = locked_dependencies(bumped.replace(b"0.8.8", b"0.10.3"))
+    assert locked_dependencies(original) != drifted
+    assert dependency_changes(locked_dependencies(original), drifted) == [
+        {"crate": "rand", "release_versions": ["0.8.8"], "local_versions": ["0.10.3"]}
+    ]
+    assert dependency_changes(drifted, drifted) == []
+    # The cargo metadata used for the Rust component rows must resolve the
+    # release lock; workspace packages (no source) are not dependencies.
+    registry = "registry+https://github.com/rust-lang/crates.io-index"
+    metadata = {
+        "packages": [
+            {"name": "peritheos", "version": "0.18.0", "source": None},
+            {"name": "rand", "version": "0.8.8", "source": registry},
+        ]
+    }
+    assert metadata_dependencies(metadata) == locked_dependencies(original)
+    metadata["packages"][1]["version"] = "0.10.3"
+    assert metadata_dependencies(metadata) == drifted
 
 
 @pytest.mark.parametrize(
