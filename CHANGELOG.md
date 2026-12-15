@@ -888,6 +888,17 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
+- `import peritheos` no longer imports `scipy.optimize`, `scipy.integrate`,
+  `scipy.sparse`, `scipy.special` or `scipy.stats`; only `scipy.constants`
+  is loaded at start-up. The SciPy solvers load together the first time a
+  calculation needs one, which includes the first catalog access (the argon
+  Maltby et al. (2024) model solves for its pair-potential zero when built).
+  Direct EOS objects and fits that run in the native solver do not load them.
+  SciPy remains a required dependency and results are unchanged; the normal
+  quantile in `EOSUncertainty` comes from `scipy.special.ndtri`, which
+  `scipy.stats.norm.ppf` evaluates. Modules no longer carry the SciPy
+  functions they imported (for example `peritheos.fitting.least_squares` or
+  `peritheos.eos.optimize`); import them from SciPy.
 - Build the catalog and look up records faster: building the catalog lists
   the bundled material directory once and validates each record file once
   instead of three times, documents are copied with a plain-data deep copy,
