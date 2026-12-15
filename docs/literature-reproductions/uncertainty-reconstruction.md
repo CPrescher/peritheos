@@ -19,6 +19,13 @@ record fields and dataset declarations are protected by semantic checksums.
 Earlier audit wording is retained explicitly as historical evidence; its
 scientific qualifications continue to apply.
 
+Source-audit pages written before this follow-up keep their earlier
+reconstruction descriptions with their original scientific qualifications.
+Their statements about missing reconstruction errors or former ledger labels
+describe the assessment before the follow-up; this page gives the current
+conditional errors and numerical labels. Source coefficients, observations,
+calibration limits and use restrictions stated there are unchanged.
+
 The subsequent [remaining-similar scope review](similar-parameter-review.md)
 checks the other 96 similar records. Its findings do not alter this bounded
 63-record reconstruction or its uncertainty values.
