@@ -315,6 +315,8 @@ GENERATORS = (
     "scripts.generate_material_summaries",
     "scripts.generate_reconstruction_reports",
     "scripts.generate_paper_investigation_ledger",
+    # Its eos_record_count column goes stale when a record is added or removed.
+    "scripts.generate_hugoniot_material_inventory",
 )
 _REVISION_ID = re.compile(r"[a-z0-9][a-z0-9._-]*\Z")
 _RECORD_ID = re.compile(r"[a-z0-9][a-z0-9_]*\Z")

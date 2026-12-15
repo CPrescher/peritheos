@@ -9,7 +9,9 @@ records written here are mechanism fixtures, not curated scientific claims.
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -347,6 +349,24 @@ def assert_history(root, materials):
     assert record_text_failures(root) == []
 
 
+INVENTORY = "docs/data/hugoniot-material-inventory.csv"
+
+
+def assert_inventory_counts(root: Path, plan: tool.Plan) -> None:
+    """The revision rewrote the Hugoniot inventory, and it is current."""
+    assert INVENTORY in plan.files
+    rows = {
+        row["material_identifier"]: row
+        for row in csv.DictReader(
+            io.StringIO((root / INVENTORY).read_bytes().decode("utf-8"))
+        )
+    }
+    assert int(rows[SIDERITE]["eos_record_count"]) == len(_records(root, SIDERITE))
+    tool._run(
+        root, ["-m", "scripts.generate_hugoniot_material_inventory", "--check"], "check"
+    )
+
+
 # Ledger and zero revisions -------------------------------------------------
 
 
@@ -422,6 +442,7 @@ def test_add_record_derives_its_content_and_undoes_exactly(repo):
     assert f"docs/reconstruction-reports/{SIDERITE}.md" in plan.files
     assert f"docs/reconstruction-reports/figures/{identifier}.svg" in plan.files
     assert f"docs/material-summaries/{SIDERITE}.md" in plan.files
+    assert_inventory_counts(repo, plan)
     revision = read_ledger(repo)["revisions"][-1]
     assert set(revision["written_files"]) >= {
         tool.MANIFEST,
