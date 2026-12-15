@@ -419,6 +419,39 @@ enum ThermalModel {
     ThermalReferenceState(ThermalReferenceState<IsothermalModel>),
 }
 
+/// Evaluate the vibrational quantities shared by the Mie--Gruneisen family
+/// (`MieGruneisen`, `AsymptoticPowerLawMieGruneisenDebye` and
+/// `VariableQMieGruneisenDebye`), which have the same inherent methods but no
+/// common trait; any other quantity falls through to the caloric set.
+macro_rules! debye_family_quantity {
+    ($model:expr, $quantity:expr, $first:expr, $second:expr) => {
+        match $quantity {
+            "characteristic_temperature" => $model
+                .characteristic_temperature($first)
+                .map_err(to_python_error),
+            "thermal_energy" | "thermal_internal_energy" => $model
+                .thermal_energy($first, $second)
+                .map_err(to_python_error),
+            "thermal_entropy" => $model
+                .thermal_entropy($first, $second)
+                .map_err(to_python_error),
+            "vibrational_pressure" => $model
+                .vibrational_pressure($first, $second)
+                .map_err(to_python_error),
+            "thermal_helmholtz_free_energy" => $model
+                .thermal_helmholtz_free_energy($first, $second)
+                .map_err(to_python_error),
+            "thermal_enthalpy" => $model
+                .thermal_enthalpy($first, $second)
+                .map_err(to_python_error),
+            "thermal_gibbs_free_energy" => $model
+                .thermal_gibbs_free_energy($first, $second)
+                .map_err(to_python_error),
+            _ => evaluate_caloric_quantity(&$model, $quantity, $first, $second),
+        }
+    };
+}
+
 impl ThermalModel {
     fn name(self) -> &'static str {
         match self {
@@ -444,10 +477,10 @@ impl ThermalModel {
     fn evaluate(self, quantity: &str, first: f64, second: f64) -> PyResult<f64> {
         match self {
             Self::AsymptoticPowerLawMieGruneisenDebye(model) => {
-                evaluate_asymptotic_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::VariableQMieGruneisenDebye(model) => {
-                evaluate_variable_q_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::Dewaele2006(model) => {
                 evaluate_dewaele_2006_quantity(&model, quantity, first, second)
@@ -484,10 +517,10 @@ impl ThermalModel {
                 evaluate_thermal_quantity(&model, quantity, first, second)
             }
             Self::MieGruneisenDebye(model) => {
-                evaluate_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::MieGruneisenEinstein(model) => {
-                evaluate_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::HollandPowellThermalPressure(model) => {
                 evaluate_caloric_quantity(&model, quantity, first, second)
@@ -1187,105 +1220,6 @@ fn evaluate_caloric_quantity<T: CaloricEos>(
             .adiabatic_bulk_modulus(first, second)
             .map_err(to_python_error),
         _ => evaluate_thermal_quantity(model, quantity, first, second),
-    }
-}
-
-fn evaluate_mie_quantity<R, const DEBYE: bool>(
-    model: &peritheos::thermal::MieGruneisen<R, DEBYE>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64>
-where
-    R: IsothermalEos,
-{
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
-    }
-}
-
-fn evaluate_asymptotic_mie_quantity<R: IsothermalEos>(
-    model: &AsymptoticPowerLawMieGruneisenDebye<R>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64> {
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
-    }
-}
-
-fn evaluate_variable_q_mie_quantity<R: IsothermalEos>(
-    model: &VariableQMieGruneisenDebye<R>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64> {
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
     }
 }
 
