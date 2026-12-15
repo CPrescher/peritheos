@@ -903,12 +903,22 @@ All notable changes to Peritheos are documented here. The project follows
   is loaded at start-up. The SciPy solvers load together the first time a
   calculation needs one, which includes the first catalog access (the argon
   Maltby et al. (2024) model solves for its pair-potential zero when built).
-  Direct EOS objects and fits that run in the native solver do not load them.
-  SciPy remains a required dependency and results are unchanged; the normal
-  quantile in `EOSUncertainty` comes from `scipy.special.ndtri`, which
-  `scipy.stats.norm.ppf` evaluates. Modules no longer carry the SciPy
-  functions they imported (for example `peritheos.fitting.least_squares` or
-  `peritheos.eos.optimize`); import them from SciPy.
+  Evaluating an EOS object does not load them, nor does a room-temperature
+  or thermal EOS fit with a named loss and a model the native solver
+  supports, with or without volume and temperature errors; a callable loss
+  and the acoustic fit do. SciPy remains a required dependency and results
+  are unchanged; the normal quantile in `EOSUncertainty` comes from
+  `scipy.special.ndtri`, which `scipy.stats.norm.ppf` evaluates. Modules no
+  longer carry the SciPy functions they imported (for example
+  `peritheos.fitting.least_squares` or `peritheos.eos.optimize`); import
+  them from SciPy.
+  On Python 3.14 an application that uses threads and imports SciPy itself
+  can now meet `_DeadlockError: deadlock detected by
+  _ModuleLock('scipy.linalg.cython_lapack')` when one of its threads imports
+  a SciPy subpackage for the first time while Peritheos does so in another.
+  Import the SciPy subpackages the application uses on the main thread
+  before starting worker threads; see
+  [Getting started](docs/getting-started.md#threads-and-scipy-on-python-314).
 - Build the catalog and look up records faster: building the catalog lists
   the bundled material directory once and validates each record file once
   instead of three times, documents are copied with a plain-data deep copy,

@@ -11,6 +11,25 @@ python -m pip install peritheos
 Wheels do not require a Rust installation. Editable installs and direct source
 installs build the private native extension and require Rust 1.83 or newer.
 
+### Threads and SciPy on Python 3.14
+
+`import peritheos` loads only `scipy.constants`; Peritheos imports SciPy's
+solvers (`scipy.optimize`, `scipy.integrate`, `scipy.sparse`,
+`scipy.special`) the first time a calculation needs one. On Python 3.14, with
+or without the GIL, a SciPy subpackage imported for the first time in one
+thread while another thread imports a different one can fail with
+`_DeadlockError: deadlock detected by _ModuleLock('scipy.linalg.cython_lapack')`.
+Peritheos's own first imports cannot collide with each other, but they can
+collide with your application's. If your application uses threads and imports
+SciPy itself, import the SciPy subpackages it uses on the main thread before
+starting worker threads:
+
+```python
+import scipy.optimize  # and any other SciPy subpackage the application uses
+
+import peritheos
+```
+
 ## Start with a literature-backed material record
 
 For published calculations, the record API is the safest starting point. It
