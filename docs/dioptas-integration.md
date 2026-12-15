@@ -82,7 +82,7 @@ sources.
 ```python
 from peritheos import get_material_document, list_material_documents
 
-print(len(list_material_documents()))  # 232
+print(len(list_material_documents()))  # material documents in this release
 gold = get_material_document("gold")
 print(len(gold["eos_records"]))
 ```
@@ -131,16 +131,19 @@ and must not evaluate it as legacy `AlphaKT`.
 
 ## Reading and writing
 
+This round trip reads the [small example file](examples/simple-material.eosmat)
+and writes a copy:
+
 ```python
 from peritheos import load_eosmat, save_eosmat
 
-material = load_eosmat("sample.eosmat")
+material = load_eosmat("simple-material.eosmat")
 save_eosmat("copy.eosmat", material)
 ```
 
 The reader accepts:
 
-- native Peritheos EOSMAT v4 (with updated readers), including local metadata sharing;
+- native Peritheos EOSMAT v5 and v4, including v4 local metadata sharing;
 - historical Peritheos `.eosmat` format 3; and
 - unmodified Dioptas 0.10.0 material format 2, which has the same flat shape
   but lacks the Peritheos format discriminator and stable identifiers.
