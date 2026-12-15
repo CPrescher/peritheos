@@ -18,18 +18,18 @@ The 54 Dewaele (2008) PAW records are retained in a separate
 [research collection](../research/dewaele-2008-paw/README.md), excluded from
 main database discovery. The paper's 13 experimental EOS remain here.
 
-This directory contains 234 curated material documents with 685 EOS records. The
+The generated [catalog coverage overview](../../../docs/catalog-coverage.md)
+counts the curated material documents and EOS records in this directory. The
 collection began with the 120-material, 147-EOS-record Dioptas 0.10.0 database,
 tag commit
 `5a8bfd81d10bfab3499039603380aae34576d60a`. Its project source is
 <https://github.com/Dioptas/Dioptas>.
 
 Every EOS record has an explicit `determination_method` and a rationale under
-`evidence.parameter_provenance.determination_method`. The current collection classifies
-528 records as experimental, 114 as theoretical, 28 as hybrid, and seven as
-unknown. These counts include deferred source evidence and explicitly qualified
-diagnostic records.
-The seven unknowns are the Holland et al. (2013) THERMOCALC modified-Tait
+`evidence.parameter_provenance.determination_method`: experimental, theoretical,
+hybrid or unknown. Deferred source evidence and explicitly qualified diagnostic
+records are classified too.
+The unknown records are the Holland et al. (2013) THERMOCALC modified-Tait
 endmembers: the existing source audit verifies the coefficients but does not
 establish each endmember's measurement-versus-calculation constraints.
 They remain explicitly unknown rather than inferring their origin from the
@@ -160,7 +160,7 @@ CC0 is limited to transcription, normalization and metadata rights.
 ## Reference titles
 
 The 2026-09-23 bibliographic review added missing `reference.title` fields to
-185 EOS records citing 115 distinct publications. All 685 records now carry
+185 EOS records citing 115 distinct publications. Every record now carries
 an explicit publication title; `reference.source` retains the journal or
 book name. Previously, the catalog fell back to that source name when a
 title was absent.
@@ -227,12 +227,11 @@ O6 correction and official 2014 H2 erratum; the original archive CIF is retained
 The source audit documents equation typos, calibration qualifications and held
 branches, separately from the Al-bearing Xu (2024) investigation.
 
-The source checkout contains 426 distinct datasets with 33,883 retained rows,
-represented by 470 material-document links to 544 EOS records. These totals
-include held research evidence and calculated grids. Standard `peritheos`
-installations retain declarations without observation values;
-`peritheos[datasets]` adds the reviewed selection of 451 material entries plus
-two supporting-study entries using 392 CSV resources. See
+The datasets in the source checkout include held research evidence and
+calculated grids, and one dataset can be linked from several material documents
+and EOS records. Standard `peritheos` installations retain declarations without
+observation values; `peritheos[datasets]` adds the reviewed selection of
+material and supporting-study entries with their CSV resources. See
 [the distribution notices](../LICENSING.md) for admission and source-rights scopes.
 
 Chen (2010) contributes 80 Brillouin-derived density positions, 262 separately

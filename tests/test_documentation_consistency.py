@@ -1,5 +1,6 @@
 import csv
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -50,14 +51,19 @@ def test_hand_written_guides_link_generated_counts_instead_of_repeating_them():
         assert not {str(t) for t in totals if t > 50} & words, name
 
 
-def test_material_readme_inventory_matches_bundled_datasets():
+def test_material_readme_does_not_repeat_catalog_totals():
+    """The installed README links the generated coverage counts instead."""
     data_root = ROOT / "peritheos/data"
     datasets: dict[str, int] = {}
     material_links = 0
     record_identifiers: set[str] = set()
+    documents = 0
+    eos_records = 0
 
     for path in sorted((data_root / "materials").glob("*.eosmat")):
         document = json.loads(path.read_text(encoding="utf-8"))
+        documents += 1
+        eos_records += len(document.get("eos_records", []))
         for dataset in document.get("datasets", []):
             material_links += 1
             record_identifiers.update(dataset.get("used_by_eos_records", []))
@@ -72,16 +78,19 @@ def test_material_readme_inventory_matches_bundled_datasets():
                     row_count = sum(1 for _ in csv.reader(handle)) - 1
             datasets[identifier] = row_count
 
-    readme = " ".join(
-        (data_root / "materials/README.md").read_text(encoding="utf-8").split()
-    )
-    expected = (
-        f"contains {len(datasets)} distinct datasets with "
-        f"{sum(datasets.values()):,} retained rows, represented by "
-        f"{material_links} material-document links to "
-        f"{len(record_identifiers)} EOS records"
-    )
-    assert expected in readme
+    readme = (data_root / "materials/README.md").read_text(encoding="utf-8")
+    assert "docs/catalog-coverage.md" in readme
+    totals = {
+        documents,
+        eos_records,
+        len(datasets),
+        sum(datasets.values()),
+        material_links,
+        len(record_identifiers),
+    }
+    words = set(re.findall(r"\d[\d,]*\d|\d", readme))
+    assert not {f"{t}" for t in totals} & words
+    assert not {f"{t:,}" for t in totals} & words
 
 
 def test_source_audit_index_is_complete_and_current():

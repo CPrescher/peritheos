@@ -1,8 +1,8 @@
 # EOS parameters, crystal structures and compilation rights
 
 Reviewed 5 November 2026. `eos-structure-rights-review.json` in the runtime
-package binds this assessment to 685 EOS records and 234 structural/diffraction
-components. It distinguishes numerical-content assessments, verified named
+package binds this assessment to every EOS record and structural/diffraction
+component. It distinguishes numerical-content assessments, verified named
 COD source declarations, absent structural values and unresolved collections.
 It is a maintainer assessment, not a new source license or downstream approval.
 The optional dataset package carries a copy for context; its observation

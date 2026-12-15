@@ -46,8 +46,8 @@ and recommendation status describe the science, not redistribution permission.
 Migration from Dioptas or a beamline collection does not establish ownership
 of the source data.
 
-The component-level `eos-structure-rights-review.json` assesses the 685 EOS
-records and 234 structural/diffraction components separately from observations.
+The component-level `eos-structure-rights-review.json` assesses every EOS
+record and structural/diffraction component separately from observations.
 Its source fingerprints and `eos-structure-compilations.LICENSE.md` distinguish
 numerical-content assessments, ten verified named COD resources and
 seven unresolved Holland/THERMOCALC extracts, which remain in runtime exports.
