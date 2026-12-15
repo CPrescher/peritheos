@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import quad
 
 from peritheos.eos import (
     EosBase,
@@ -100,6 +99,8 @@ class VariableQMieGruneisenDebye(MieGruneisenDebye):
         elif self.q1 == 0.0:
             exponent = -self.gamma0 * np.expm1(self.q0 * log_ratios) / self.q0
         else:
+            from peritheos._scipy_solvers import quad
+
             unique, inverse = np.unique(log_ratios, return_inverse=True)
             integrals = np.array(
                 [

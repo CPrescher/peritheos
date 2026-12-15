@@ -18,8 +18,6 @@ from dataclasses import dataclass, fields
 from functools import lru_cache
 
 import numpy as np
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
 R = 8.314462618
 N_A_ANGSTROM = 0.602214076  # number density in A^-3 for v=1 cm^3/mol
@@ -136,6 +134,8 @@ def _debye_integral(x: float) -> float:
         return (1 - 3 * x / 8 + x * x / 20 - x**4 / 1680) / 3
     if x > 150:
         return np.pi**4 / (15 * x**3)
+    from peritheos._scipy_solvers import quad
+
     return quad(lambda u: u**3 / np.expm1(u), 0, x, epsabs=1e-10)[0] / x**3
 
 
@@ -154,6 +154,8 @@ class Maltby2024Published:
         return self._parameters
 
     def __init__(self, shell_cutoff_squared: int):
+        from peritheos._scipy_solvers import brentq
+
         self.shell_cutoff_squared = shell_cutoff_squared
         self._shells, self._populations = fcc_shells(shell_cutoff_squared)
         # Outer physical zero of Eq. (15); the Buckingham catastrophe's inner
@@ -280,6 +282,8 @@ class Maltby2024Published:
         )
 
     def volume(self, pressure: float, temperature: float) -> float:
+        from peritheos._scipy_solvers import brentq
+
         if not np.isfinite(pressure):
             raise ValueError("pressure must be finite")
         self._state(1.0, temperature)

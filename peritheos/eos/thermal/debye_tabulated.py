@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.optimize import brentq
 
 from peritheos.eos import EosBase, NumericType, ThermalEOS, validate_volume
 from peritheos.errors import EosValidationError
@@ -95,6 +94,8 @@ class DebyeTabulatedThermalPressure(ThermalEOS):
 
     def calculate_temperature(self, P: NumericType, V: NumericType) -> NumericType:
         """Invert only within the electronic table's positive-temperature domain."""
+        from peritheos._scipy_solvers import brentq
+
         volumes = np.asarray(validate_volume(V), dtype=float)
         pressures = np.asarray(P, dtype=float)
         if not np.all(np.isfinite(pressures)):

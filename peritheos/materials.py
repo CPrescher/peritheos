@@ -20,7 +20,6 @@ from typing import TYPE_CHECKING, Any, Mapping
 
 import numpy as np
 from scipy.constants import Avogadro, electron_volt
-from scipy.special import ndtri
 
 from peritheos import _arrays, _plain_copy
 from peritheos.catalog_families import _valid_family_id
@@ -1013,6 +1012,8 @@ class EOSRecord:
         if self.parameter_errors is not None:
             errors = self.parameter_errors
             if self.parameter_error_confidence is not None:
+                from peritheos._scipy_solvers import ndtri
+
                 normal_half_width = ndtri(0.5 * (1.0 + self.parameter_error_confidence))
                 errors = {
                     name: value / normal_half_width

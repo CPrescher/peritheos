@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import Avogadro, R
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
 from peritheos import _arrays
 from peritheos.eos import EquationOfState
@@ -68,6 +66,8 @@ class Finger1981Argon(EquationOfState):
         has an apparent extra equals sign before P_T; the additive energy
         decomposition described in the text and Eqs. (2)-(6) is used.
         """
+        from peritheos._scipy_solvers import quad
+
         try:
             v, t = np.broadcast_arrays(np.asarray(V, float), np.asarray(T, float))
         except ValueError as error:
@@ -120,6 +120,8 @@ class Finger1981Argon(EquationOfState):
         branch when extrapolating the rational cold curve. Targets outside this
         bracket raise EosValidationError instead of returning an arbitrary root.
         """
+        from peritheos._scipy_solvers import brentq
+
         try:
             p, t = np.broadcast_arrays(np.asarray(P, float), np.asarray(T, float))
         except ValueError as error:

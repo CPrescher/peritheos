@@ -7,8 +7,6 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 from scipy.constants import R
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
 from peritheos import _arrays
 from peritheos.eos import (
@@ -474,6 +472,8 @@ class Tange2009Debye(MieGruneisenDebye):
         ``C_V0``.  Exposing this convention here prevents reproductions from
         accidentally fitting the six printed Table 4 coefficients independently.
         """
+        from peritheos._scipy_solvers import brentq
+
         gamma0 = validate_positive_scalar(gamma0, "gamma0")
         temperature = validate_positive_scalar(
             reference_temperature, "reference_temperature"
@@ -838,6 +838,8 @@ def _debye_function_3(x: NumericType) -> NumericType:
             # to about 2e108. Divide step by step, in the same order as the
             # Rust kernel.
             return math.pi * math.pi * (math.pi * math.pi) / 5.0 / value / value / value
+        from peritheos._scipy_solvers import quad
+
         integral = quad(lambda y: y**3 / np.expm1(y), 0.0, value)[0]
         return 3.0 * integral / value**3
 

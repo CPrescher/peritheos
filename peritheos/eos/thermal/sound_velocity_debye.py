@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import Avogadro, Boltzmann, R, hbar
-from scipy.integrate import quad
-from scipy.optimize import brentq
 
 from peritheos.eos import (
     EosBase,
@@ -238,6 +236,8 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
 
     def cold_energy(self, V: NumericType) -> NumericType:
         """Return cold compression energy relative to ``rt_eos.V0`` in J/mol."""
+        from peritheos._scipy_solvers import quad
+
         volumes = np.asarray(validate_volume(V), dtype=float)
 
         def one(volume: float) -> float:
@@ -273,6 +273,8 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         initial_pressure: float = 0.0,
     ) -> float:
         """Solve shock temperature from an observed pressure-volume state."""
+        from peritheos._scipy_solvers import brentq
+
         volume = validate_positive_scalar(V, "V")
         pressure = validate_finite_scalar(P, "P")
         initial_volume = validate_positive_scalar(initial_volume, "initial_volume")

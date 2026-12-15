@@ -8,7 +8,6 @@ from typing import Any, Callable, Optional, Union
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy import optimize
 
 from peritheos import _arrays
 from peritheos import _rust as _rust
@@ -382,6 +381,8 @@ def solve_volume(
     target the branch does not reach before that point is outside the
     invertible range, even if pressure returns to it at a larger volume.
     """
+    from peritheos._scipy_solvers import brentq
+
     target = validate_finite_scalar(pressure, "Pressure")
     V0 = validate_positive_scalar(reference_volume, "Reference volume")
     p0 = _scalar_pressure(pressure_function, V0)
@@ -465,7 +466,7 @@ def solve_volume(
                 f"Pressure {target} is outside the invertible expansion range"
             )
 
-    result = optimize.brentq(
+    result = brentq(
         lambda volume: _scalar_pressure(pressure_function, volume) - target,
         lower,
         upper,
@@ -497,6 +498,8 @@ def solve_temperature(
     bracketed over the positive-temperature search range is reported as
     outside the model's invertible range.
     """
+    from peritheos._scipy_solvers import brentq
+
     target = validate_finite_scalar(pressure, "Pressure")
     Tr = validate_positive_scalar(reference_temperature, "Reference temperature")
     p0 = _scalar_pressure(pressure_function, Tr, variable_name="T")
@@ -571,7 +574,7 @@ def solve_temperature(
         raise _unevaluable_error(end_error, message) from end_error
 
     roots = [
-        optimize.brentq(
+        brentq(
             lambda temperature: (
                 _scalar_pressure(pressure_function, temperature, variable_name="T")
                 - target

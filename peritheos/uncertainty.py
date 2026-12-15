@@ -8,7 +8,6 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.stats import norm
 
 from peritheos import _arrays, _rust
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
@@ -475,7 +474,10 @@ class EOSUncertainty:
         variance = np.asarray(propagation.variance, dtype=float)
         standard_error = np.sqrt(variance).reshape(nominal.shape)
         output_covariance = propagation.covariance
-        quantile = float(norm.ppf((1.0 + confidence) / 2.0))
+        from peritheos._scipy_solvers import ndtri
+
+        # Standard normal quantile; scipy.stats.norm.ppf evaluates the same ndtri.
+        quantile = float(ndtri((1.0 + confidence) / 2.0))
         assumptions = self.parameter_uncertainty.assumptions + (
             "local linear (delta-method) uncertainty propagation",
         )

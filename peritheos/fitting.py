@@ -13,9 +13,6 @@ from typing import TYPE_CHECKING, Any, Callable, cast
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import least_squares
-from scipy.sparse import csr_matrix, issparse, lil_matrix
-from scipy.sparse.linalg import spsolve
 
 from peritheos import _rust
 from peritheos.acoustics import EulerianFiniteStrainAcoustic
@@ -552,6 +549,8 @@ def _jacobian_sparsity(
     adjusted_count = len(coordinate_slices)
     if adjusted_count == 0:
         return None
+    from peritheos._scipy_solvers import lil_matrix
+
     matrix = lil_matrix(
         (
             point_count * (1 + adjusted_count),
@@ -579,6 +578,8 @@ def _jacobian_sparsity(
 
 def _parameter_covariance(jacobian, parameter_count: int) -> NDArray[np.float64]:
     """Return the parameter block after profiling out latent observations."""
+    from peritheos._scipy_solvers import issparse, spsolve
+
     if not issparse(jacobian):
         _, singular_values, right_vectors = np.linalg.svd(
             np.asarray(jacobian), full_matrices=False
@@ -960,6 +961,8 @@ def _fit_model(
     else:
         # Callable robust losses are an intentional compatibility fallback:
         # arbitrary Python callables cannot be represented by the native enum.
+        from peritheos._scipy_solvers import least_squares
+
         optimization = least_squares(
             residual_function,
             x0,
@@ -994,6 +997,8 @@ def _fit_model(
     else:
         covariance_jacobian = optimization.jac
         if adjusted_names and isinstance(loss, str):
+            from peritheos._scipy_solvers import csr_matrix
+
             covariance_jacobian = csr_matrix(covariance_jacobian)
         covariance = _parameter_covariance(covariance_jacobian, len(names))
     if scale_covariance and degrees_of_freedom > 0:
@@ -1084,6 +1089,8 @@ def fit_acoustic_finite_strain(
     GPa. The reference density ``rho0`` is a fixed measured state, not a fitted
     elastic coefficient.
     """
+    from peritheos._scipy_solvers import least_squares
+
     loss, f_scale, max_nfev = _validated_solver_options(loss, f_scale, max_nfev)
     try:
         densities, observed_p, observed_s = np.broadcast_arrays(

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import quad
 
 from peritheos.eos import (
     EosBase,
@@ -111,6 +110,8 @@ class DebyeAnharmonicHelmholtz(ThermalEOS):
         elif quantity == "thermal_helmholtz_free_energy":
             result = self._debye.thermal_helmholtz_free_energy(v, t) + a
         elif quantity == "helmholtz_free_energy":
+            from peritheos._scipy_solvers import quad
+
             cold = np.vectorize(
                 lambda volume: (
                     -1e4 * quad(self.rt_eos.pressure, self.rt_eos.V0, volume)[0]

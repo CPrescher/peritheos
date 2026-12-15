@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.constants import R
-from scipy.optimize import brentq
 
 from peritheos.eos import (
     EosBase,
@@ -217,6 +216,8 @@ class AsymptoticDebyeTabulatedPressure(ThermalEOS):
 
     @staticmethod
     def _root(function, lower, upper):
+        from peritheos._scipy_solvers import brentq
+
         left, right = function(lower), function(upper)
         tolerance = 1e-10
         if abs(left) <= tolerance:
