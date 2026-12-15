@@ -1766,6 +1766,9 @@ struct RawComponent {
     /// Parameter names the model builder read, to reject unused ones.
     #[serde(skip)]
     read_parameters: RefCell<BTreeSet<String>>,
+    /// The required parameter the model builder found missing, if any.
+    #[serde(skip)]
+    missing_parameter: RefCell<Option<String>>,
 }
 
 /// Load an `.eosmat` file and construct every EOS record through the built-in registry.
@@ -2180,6 +2183,7 @@ fn construct_material(document: Value) -> Result<Material, EosmatError> {
             raw.formula_units_per_cell,
             &identifier,
             &phase,
+            legacy,
         )?);
     }
 
@@ -3367,6 +3371,7 @@ fn record_from_value(
     formula_units_per_cell: Option<f64>,
     material_identifier: &str,
     represented_phase: &str,
+    legacy: bool,
 ) -> Result<EosRecord, EosmatError> {
     let raw: RawRecord =
         serde_json::from_value(document.clone()).map_err(|error| EosmatError::InvalidRecord {
@@ -3387,7 +3392,53 @@ fn record_from_value(
         material_identifier,
         represented_phase,
     );
-    result.map_err(|reason| EosmatError::InvalidRecord { identifier, reason })
+    result.map_err(|reason| {
+        let reason = if legacy {
+            with_legacy_missing_parameter_note(&raw, reason)
+        } else {
+            reason
+        };
+        EosmatError::InvalidRecord { identifier, reason }
+    })
+}
+
+/// Explain a parameter that a legacy Dioptas record omits.
+///
+/// Dioptas 0.10.0 fills some omitted model inputs from the material formula
+/// or a default temperature when it builds a phase (`jcpds_builder.py` and
+/// `eos_phase.py` at the pinned commit). Peritheos does not apply those
+/// application fallbacks, so the message names the value to state instead.
+fn with_legacy_missing_parameter_note(raw: &RawRecord, reason: String) -> String {
+    let missing = [("eos", raw.eos.as_ref()), ("thermal", raw.thermal.as_ref())]
+        .into_iter()
+        .find_map(|(role, component)| {
+            let component = component?;
+            let name = component.missing_parameter.borrow().clone()?;
+            Some((role, component, name))
+        });
+    let Some((role, component, name)) = missing else {
+        return reason;
+    };
+    let dioptas = match (role, name.as_str()) {
+        (_, "n") => "counts the atoms of the material formula",
+        ("eos", "Z") => "sums the atomic numbers of the material formula",
+        ("thermal", "Tr") if component.model_type.as_deref() == Some("AlphaKT") => {
+            "uses the record's temperature_ref, or else 298.15 K"
+        }
+        ("thermal", "Tr")
+            if matches!(
+                component.model_type.as_deref(),
+                Some("MieGruneisenDebye" | "MieGruneisenEinstein")
+            ) =>
+        {
+            "uses 298.15 K"
+        }
+        _ => "may substitute its own value",
+    };
+    format!(
+        "{reason}. For this legacy Dioptas record, Dioptas 0.10.0 {dioptas}; \
+         Peritheos applies no Dioptas fallback, so state {role}.parameters.{name}"
+    )
 }
 
 #[allow(clippy::too_many_lines)]
@@ -3731,9 +3782,25 @@ fn is_molar_volume_model(model: &str) -> bool {
     )
 }
 
-fn parameter(component: &RawComponent, name: &str) -> Result<f64, String> {
-    optional_parameter(component, name)
-        .ok_or_else(|| format!("model {:?} is missing parameter {name}", component.model))
+/// Name a component in an error message by what its file states: the model
+/// identifier, or else the type, as legacy Dioptas files give only a type.
+fn component_name(component: &RawComponent) -> String {
+    match (component.model.as_deref(), component.model_type.as_deref()) {
+        (Some(model), _) => format!("model {model:?}"),
+        (None, Some(model_type)) => format!("type {model_type:?}"),
+        (None, None) => "component without type or model".to_owned(),
+    }
+}
+
+/// Read a required parameter of the `role` (`eos` or `thermal`) component.
+fn parameter(component: &RawComponent, role: &str, name: &str) -> Result<f64, String> {
+    optional_parameter(component, name).ok_or_else(|| {
+        *component.missing_parameter.borrow_mut() = Some(name.to_owned());
+        format!(
+            "{role} {} requires parameter {name}, which the record does not state",
+            component_name(component)
+        )
+    })
 }
 
 /// Read an optional parameter and record that the model takes it.
@@ -3764,12 +3831,8 @@ fn reject_unused_parameters(component: &RawComponent) -> Result<(), String> {
     unused.sort_unstable();
     let taken: Vec<&str> = read.iter().map(String::as_str).collect();
     Err(format!(
-        "model {:?} does not take parameter(s) {}; it takes {}",
-        component
-            .model
-            .as_deref()
-            .or(component.model_type.as_deref())
-            .unwrap_or("?"),
+        "{} does not take parameter(s) {}; it takes {}",
+        component_name(component),
         unused.join(", "),
         taken.join(", ")
     ))
@@ -3847,7 +3910,7 @@ fn component_model_identifier(component: &RawComponent, thermal: bool) -> Result
 
 fn build_hugoniot(component: &RawComponent, volume_scale: f64) -> Result<HugoniotModel, String> {
     let model = component_model_identifier(component, false)?;
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "eos", name);
     match model {
         "linear_us_up_hugoniot" => {
             check_type(component, "LinearUsUpHugoniot")?;
@@ -3870,7 +3933,7 @@ fn build_isothermal(
     volume_scale: f64,
 ) -> Result<IsothermalModel, String> {
     let model = component_model_identifier(component, false)?;
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "eos", name);
     let v0 = p("V0")? * volume_scale;
     let built = match model {
         "density_polynomial_3" => {
@@ -3976,10 +4039,10 @@ fn check_type(component: &RawComponent, expected: &str) -> Result<(), String> {
     match component.model_type.as_deref() {
         Some(actual) if actual == expected => Ok(()),
         Some(actual) => Err(format!(
-            "model {:?} requires type {expected:?}, found {actual:?}",
-            component.model
+            "{} requires type {expected:?}, found {actual:?}",
+            component_name(component)
         )),
-        None => Err(format!("model {:?} is missing type", component.model)),
+        None => Err(format!("{} is missing type", component_name(component))),
     }
 }
 
@@ -4007,8 +4070,8 @@ fn build_thermal(
         .find(|(name, value)| value.is_none() && name.as_str() != "Tr")
     {
         return Err(format!(
-            "model {:?} parameter {name} must be a finite number",
-            component.model
+            "thermal {} parameter {name} must be a finite number",
+            component_name(component)
         ));
     }
     let model = component_model_identifier(component, true)?;
@@ -4027,7 +4090,7 @@ fn build_thermal(
             );
         }
     }
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "thermal", name);
     let built = match model {
         "double_debye_helmholtz" => {
             check_type(component, "DoubleDebyeHelmholtz")?;
@@ -4435,7 +4498,14 @@ fn build_thermal(
                 d1: optional_parameter(component, "d1").unwrap_or(1.0),
                 mb1: optional_parameter(component, "mb1").unwrap_or(0.0),
             };
-            MultiOscillatorGruneisen::new_with_atom_count(reference, parameters, p("n")?)
+            // Without a thermal n, the atom count is the Holzapfel reference's
+            // n, as in the Python model and `MultiOscillatorGruneisen::new`.
+            let n = match (optional_parameter(component, "n"), &reference) {
+                (Some(n), _) => n,
+                (None, IsothermalModel::Holzapfel(holzapfel)) => holzapfel.n,
+                (None, _) => p("n")?,
+            };
+            MultiOscillatorGruneisen::new_with_atom_count(reference, parameters, n)
                 .map(ThermalModel::MultiOscillatorGruneisen)
         }
         "thermal_modified_tait" => {

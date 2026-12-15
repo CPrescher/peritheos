@@ -73,6 +73,21 @@ All notable changes to Peritheos are documented here. The project follows
   reference's `bulk_modulus_derivative`, so an implementor's override of the
   latter no longer affects it. Its `bulk_modulus` refuses a difference near a
   pole (see Fixed) and it has a public `check_difference_distance`.
+- The `.eosmat` reader accepts a `MultiOscillatorGruneisen` (`Sokolova2016`)
+  thermal component without `n` when its reference is `Holzapfel`, and uses
+  the reference's `n`, as the Python model and
+  `MultiOscillatorGruneisen::new` do. It previously required `n` and rejected
+  a record the Python package loads. Every record it loaded before gives the
+  same values.
+- A missing model parameter is reported with the component and the type or
+  model the file states (`thermal type "AlphaKT" requires parameter Tr, ...`)
+  instead of `model None is missing parameter Tr`, and the other component
+  errors no longer print `None` or `Some(..)`. In a legacy Dioptas format-2
+  file the message adds what Dioptas 0.10.0 substitutes for the omitted
+  value (the formula's atom count or atomic numbers, `temperature_ref` or
+  298.15 K) and that Peritheos does not. Such records still do not load, as
+  in Python; the Rust guide documents which legacy records load and why.
+  Error kinds and codes are unchanged.
 
 ### EOSMAT v5
 

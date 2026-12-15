@@ -378,6 +378,10 @@ as `K0_double_prime` on a `BM3` record or an unknown name in a thermal
 component, instead of ignoring it, also in legacy Dioptas format-2 files,
 and a `temperature_ref` that is `null`.
 
+A `MultiOscillatorGruneisen` (legacy `Sokolova2016`) component without `n`
+takes the atom count `n` of its `Holzapfel` reference isotherm, as the Python
+model does; with any other reference, `n` is required.
+
 A material may have no EOS records: a document-only card such as the
 bundled `coesite_v.eosmat` loads with `eos_records` empty, and
 `default_equilibrium_record()` returns `None`.
@@ -386,6 +390,56 @@ bundled `coesite_v.eosmat` loads with `eos_records` empty, and
 Rust toolchain) evaluates every bundled record and a set of synthetic
 documents through both implementations and lists the inputs one accepts and
 the other rejects.
+
+### Legacy Dioptas format-2 files
+
+`load_eosmat` reads an unmodified Dioptas 0.10.0 format-2 material file. Each
+component's `type` (`BM3`, `Vinet`, `Holzapfel`, `AlphaKT`,
+`MieGruneisenDebye`, `Sokolova2016`, ...) selects the same Peritheos model as
+the Python importer `scripts/import_dioptas_eos_database.py`, and the record is
+built from the parameters the file states. A record loads when it states every
+parameter its model requires, and a file loads when all its records do.
+
+Dioptas itself fills some omitted model inputs while it builds a phase
+(`dioptas/model/eos/jcpds_builder.py` and `dioptas/model/util/eos_phase.py`
+at the pinned commit `5a8bfd81d10bfab3499039603380aae34576d60a`):
+
+| Omitted parameter | Dioptas 0.10.0 uses |
+| --- | --- |
+| `n` of `Holzapfel`, `MieGruneisenDebye`, `MieGruneisenEinstein` | the number of atoms in the material formula |
+| `Z` of `Holzapfel` | the summed atomic numbers of the material formula |
+| `Tr` of `AlphaKT` | the record's `temperature_ref`, or else 298.15 K |
+| `Tr` of `MieGruneisenDebye`, `MieGruneisenEinstein` | 298.15 K |
+
+Peritheos applies none of these application defaults, in Rust or in Python:
+they are not part of the record, and a formula count or a fixed 298.15 K need
+not be the source's value. The Python importer keeps such a record as Dioptas
+stores it, and the Python `Material` built from the imported document and
+the Rust reader both reject it. The
+error names the component type, the missing parameter and what Dioptas would
+use, for example
+
+```text
+invalid EOS record "walker_et_al_2002_b2_thermal_birch": thermal type "AlphaKT"
+requires parameter Tr, which the record does not state. For this legacy Dioptas
+record, Dioptas 0.10.0 uses the record's temperature_ref, or else 298.15 K;
+Peritheos applies no Dioptas fallback, so state thermal.parameters.Tr
+```
+
+State the value in the file to load it. The bundled catalog records restore
+these inputs from the primary sources.
+
+The importer also corrects the Debye-temperature law of the Fei et al. (2007)
+`MieGruneisenDebye` records to `variable_exponent`. The Rust reader evaluates
+the unmodified file, which states no `debye_temperature_law`, with the
+integrated default law, as Dioptas does; those records differ from the
+imported ones until the file states the law.
+
+`tests/test_legacy_dioptas_parity.py` (repository only; it needs a Rust
+toolchain and the Dioptas database directory in
+`PERITHEOS_DIOPTAS_EOS_DATABASE`) checks that the Rust reader and the Python
+importer reject the same files and agree on every other record's pressure on
+a small volume and temperature grid.
 
 ## What the Rust crate does not include
 

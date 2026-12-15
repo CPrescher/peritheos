@@ -145,6 +145,13 @@ The reader accepts:
 - unmodified Dioptas 0.10.0 material format 2, which has the same flat shape
   but lacks the Peritheos format discriminator and stable identifiers.
 
+An executable format-2 record must state every parameter its model requires.
+Dioptas fills some omitted inputs (`n`, `Z`, `Tr`) from the material formula
+or a default temperature when it builds a phase; Peritheos does not, and
+rejects such a record with an error that names the missing parameter. The
+[Rust API guide](rust-api.md#legacy-dioptas-format-2-files) lists these
+defaults and the other differences from the imported records.
+
 The writer emits the document supplied to it after structural validation and
 does not discard unknown optional fields. This preservation rule is important
 for applications that use only one part of the document.
