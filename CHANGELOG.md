@@ -585,6 +585,17 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- The repository-only importer `scripts/import_dioptas_eos_database.py`
+  refuses a Dioptas `AlphaKT` thermal component with the readers' message,
+  whether or not it states `Tr`. It previously mapped `AlphaKT` to
+  `thermal_reference_state`, a different law from the fixed-298 K
+  effective-pressure correction Dioptas evaluates; such a document only
+  failed to load because the Dioptas entries state no `Tr`, and one that
+  stated `Tr` would have been migrated to the wrong model. A run over the
+  complete Dioptas 0.10.0 database therefore stops at its first `AlphaKT`
+  entry. The Dioptas integration guide no longer says the type is
+  normalized to `thermal_reference_state`; it states the Dioptas law and the
+  cited papers from which the affected catalog records were re-derived.
 - `Material.from_eosmat(load_eosmat(path), require_primary_validation=False)`
   builds an executable material from an unmodified Dioptas 0.10.0 format-2
   file, the route `convert_eosmat` names for such a file and the Rust reader
