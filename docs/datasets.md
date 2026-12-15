@@ -36,8 +36,7 @@ supporting-study entries**. These use 392 CSV files and 14 small tables embedded
 in JSON; entries can share files. The tables include measured observations,
 numerical figure readouts and explicitly identified calculations.
 
-The current source build adds 14 garnet tables: **465 material entries**, two
-supporting entries and 406 CSV resources. These additions are unreleased and
+The current source build adds 14 garnet tables. These additions are unreleased and
 require matching core/data builds containing the new declarations. See
 [the garnet datasets](#pyrope-and-grossular-observations) below.
 

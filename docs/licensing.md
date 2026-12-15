@@ -9,19 +9,19 @@ numerical datasets for researchers who want those inputs.
 | Content | `peritheos` | `peritheos-datasets` |
 | --- | --- | --- |
 | Python/Rust library, EOS calculations and fitting your own data | Yes | Uses the core library |
-| Material descriptions, crystal structures and EOS parameters | 234 material documents and 685 EOS records | No separate EOS or structure library |
-| Structural CIF files and calculated reference diffraction patterns | 10 COD CIFs and 10 calculated patterns | No CIFs or separate pattern library |
+| Material descriptions, crystal structures and EOS parameters | Every bundled material document and EOS record | No separate EOS or structure library |
+| Structural CIF files and calculated reference diffraction patterns | The COD CIF files and the calculated reference patterns | No CIFs or separate pattern library |
 | Dataset descriptions, citations and checksums | Yes; descriptions do not include observation values | Complete declarations for selected datasets |
-| Experimental tables, numerical figure readouts and selected calculated datasets | No | 451 material entries and 2 supporting-study entries |
-| CSV resources | None | 392 files, shared by some entries; 14 further tables are embedded in JSON |
+| Experimental tables, numerical figure readouts and selected calculated datasets | No | Reviewed material entries and supporting-study entries |
+| CSV resources | None | CSV files, some shared by several entries; further tables are embedded in JSON |
 | Original papers, publisher artwork, source workbooks and detailed research archives | No | No |
 | License texts, source notices and provenance needed for the packaged content | Yes | Yes |
 
 These are the contents of the **released 0.18.0 wheels and source distributions**.
 The Git repository contains additional research evidence. A GitHub-generated
 “Source code” ZIP/tarball is a repository snapshot, not the smaller PyPI source
-distribution. The [package inventory](research/license-inventory.md) identifies
-the release archives and their installed paths.
+distribution. The [package inventory](research/license-inventory.md) counts
+the released contents and identifies the release archives and their installed paths.
 
 The core package still contains scientific data: structures, coefficients,
 uncertainties and calculated diffraction lines. Here, “without datasets” means
@@ -60,7 +60,7 @@ Data access does not download missing files at runtime. See
 | --- | --- |
 | Peritheos code and contributor-written scripts | MIT license in `LICENSE`. A script's paper citation identifies its scientific source; it does not apply the paper's license to the script. |
 | Rust dependencies and standard library | The supplied third-party license and attribution bundle, starting at `peritheos/data/third_party/rust/NOTICE.md`. |
-| The ten core COD CIF files | Their CC0 source notice, original attribution and recorded changes. See `peritheos/data/datasets/cod-cif-sources.LICENSE.md`. |
+| The core COD CIF files | Their CC0 source notice, original attribution and recorded changes. See `peritheos/data/datasets/cod-cif-sources.LICENSE.md`. |
 | Other structures, EOS coefficients and calculated patterns | Their references and the supplied structure/parameter/pattern notices. These document the numerical content and its sources; they do not grant rights in an entire paper or database. |
 | Optional datasets with an explicit source or author license | The license and attribution recorded for that dataset, including descriptions of changes. |
 | Optional numerical transcriptions without an applicable source-data license | The original source notices and our documented reason for including the numerical content. Inclusion is not a new CC BY or CC0 license. |
@@ -100,7 +100,7 @@ that individual coefficients are prohibited from reuse.
 
 Packaging **`peritheos-datasets`** would be a separate task. It contains numerical
 transcriptions admitted on a documented assessment as well as explicitly
-licensed data. In particular, 21 entries retain NC/ND notices from their sources;
+licensed data. In particular, some entries retain NC/ND notices from their sources;
 we have not relabeled those sources as freely licensed. A distributor considering
 that package needs to decide whether it accepts the documented basis for those
 specific numerical extractions. This is not needed for the core-only route.
