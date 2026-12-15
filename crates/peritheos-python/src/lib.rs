@@ -1,5 +1,31 @@
 #![allow(clippy::needless_pass_by_value, clippy::similar_names)]
 
+/// Evaluate one expression with the model held by any [`ThermalModel`] variant.
+///
+/// Defined before `mod native_fit` so that module can use it too.
+macro_rules! dispatch_thermal {
+    ($self:expr, $model:ident => $expression:expr) => {
+        match $self {
+            ThermalModel::AsymptoticPowerLawMieGruneisenDebye($model) => $expression,
+            ThermalModel::VariableQMieGruneisenDebye($model) => $expression,
+            ThermalModel::Dewaele2006($model) => $expression,
+            ThermalModel::DorogokupetsOganov2007($model) => $expression,
+            ThermalModel::LinearThermalPressure($model) => $expression,
+            ThermalModel::QCompromiseDebye($model) => $expression,
+            ThermalModel::DebyeQuadraticThermalPressure($model) => $expression,
+            ThermalModel::DebyeAnharmonicHelmholtz($model) => $expression,
+            ThermalModel::LogVolumeThermalPressure($model) => $expression,
+            ThermalModel::SecondOrderTaylorThermalPressure($model) => $expression,
+            ThermalModel::MieGruneisenDebye($model) => $expression,
+            ThermalModel::MieGruneisenEinstein($model) => $expression,
+            ThermalModel::HollandPowellThermalPressure($model) => $expression,
+            ThermalModel::ThermalModifiedTait($model) => $expression,
+            ThermalModel::Sokolova2016($model) => $expression,
+            ThermalModel::ThermalReferenceState($model) => $expression,
+        }
+    };
+}
+
 mod native_fit;
 
 use numpy::ndarray::ArrayD;
@@ -482,57 +508,10 @@ impl ThermalModel {
         temperature: f64,
         f_dac: f64,
     ) -> PyResult<f64> {
-        let result = match self {
-            Self::AsymptoticPowerLawMieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::VariableQMieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::Dewaele2006(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DorogokupetsOganov2007(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::LinearThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::QCompromiseDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DebyeAnharmonicHelmholtz(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DebyeQuadraticThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::LogVolumeThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::SecondOrderTaylorThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::MieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::MieGruneisenEinstein(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::HollandPowellThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::ThermalModifiedTait(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::Sokolova2016(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::ThermalReferenceState(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-        };
-        result.map_err(to_python_error)
+        dispatch_thermal!(self, model => {
+            model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
+        })
+        .map_err(to_python_error)
     }
 }
 

@@ -297,24 +297,7 @@ fn reference_updates(names: &[String], values: &[f64]) -> (Vec<String>, Vec<f64>
 
 impl ThermalModel {
     fn pressure(&self, volume: f64, temperature: f64) -> EosResult<f64> {
-        match self {
-            Self::AsymptoticPowerLawMieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::VariableQMieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::Dewaele2006(model) => model.pressure(volume, temperature),
-            Self::DorogokupetsOganov2007(model) => model.pressure(volume, temperature),
-            Self::LinearThermalPressure(model) => model.pressure(volume, temperature),
-            Self::QCompromiseDebye(model) => model.pressure(volume, temperature),
-            Self::DebyeQuadraticThermalPressure(model) => model.pressure(volume, temperature),
-            Self::DebyeAnharmonicHelmholtz(model) => model.pressure(volume, temperature),
-            Self::LogVolumeThermalPressure(model) => model.pressure(volume, temperature),
-            Self::SecondOrderTaylorThermalPressure(model) => model.pressure(volume, temperature),
-            Self::MieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::MieGruneisenEinstein(model) => model.pressure(volume, temperature),
-            Self::HollandPowellThermalPressure(model) => model.pressure(volume, temperature),
-            Self::ThermalModifiedTait(model) => model.pressure(volume, temperature),
-            Self::Sokolova2016(model) => model.pressure(volume, temperature),
-            Self::ThermalReferenceState(model) => model.pressure(volume, temperature),
-        }
+        dispatch_thermal!(self, model => model.pressure(volume, temperature))
     }
 
     #[allow(clippy::too_many_lines)]
