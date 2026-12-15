@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 
+from peritheos.materials import _LEGACY_ALPHA_KT_UNSUPPORTED
 from scripts.eosmat_io import write_material
 
 DIOPTAS_VERSION = "0.10.0"
@@ -26,8 +27,10 @@ RT_MODELS = {
     "Murnaghan": "murnaghan",
     "Vinet": "vinet",
 }
+# Dioptas AlphaKT is not in this table: Dioptas evaluates it with its own
+# fixed-298 K effective-pressure law, which no Peritheos model implements, so
+# migrate_document refuses it as the readers do.
 THERMAL_MODELS = {
-    "AlphaKT": "thermal_reference_state",
     "MieGruneisenDebye": "mie_gruneisen_debye",
     "MieGruneisenEinstein": "mie_gruneisen_einstein",
     "Sokolova2016": "multi_oscillator_gruneisen_thermal_pressure",
@@ -116,6 +119,10 @@ def migrate_document(path: Path) -> dict:
         record["eos"]["model"] = RT_MODELS[record["eos"]["type"]]
         if record.get("thermal") is not None:
             record["thermal"] = dict(record["thermal"])
+            if record["thermal"].get("type") == "AlphaKT":
+                raise ValueError(
+                    f"{path}: record {index + 1}: {_LEGACY_ALPHA_KT_UNSUPPORTED}"
+                )
             correction = _correct_debye_temperature_law(record)
             record["thermal"]["model"] = THERMAL_MODELS[record["thermal"]["type"]]
             if correction is not None:
