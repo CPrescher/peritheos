@@ -154,11 +154,15 @@ model. Format 2 records no primary-source check, so the records have status
 `require_primary_validation=True` rejects them.
 
 An executable format-2 record must state every parameter its model requires.
-Dioptas fills some omitted inputs (`n`, `Z`, `Tr`) from the material formula
-or a default temperature when it builds a phase; Peritheos does not, and
-rejects such a record with an error that names the missing parameter. The
+Dioptas fills some omitted inputs (`V0`, `n`, `Z`, `q`, `Tr`) from the
+lattice, the material formula or a default value when it builds a phase;
+Peritheos does not, and rejects such a record with an error that names the
+missing parameter. A format-2 `AlphaKT` component is refused: Dioptas
+evaluates it with its own effective-pressure correction about a fixed 298 K
+reference, which Peritheos does not implement, and the Peritheos
+`thermal_reference_state` model is a different equation. The
 [Rust API guide](rust-api.md#legacy-dioptas-format-2-files) lists these
-defaults and the other differences from the imported records.
+rules and the other differences from the imported records.
 
 The writer emits the document supplied to it after structural validation and
 does not discard unknown optional fields. This preservation rule is important

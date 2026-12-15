@@ -2841,68 +2841,127 @@ def _legacy_dioptas_document(document: Mapping[str, Any]) -> dict[str, Any]:
     the Rust reader does, identifiers come from the name and labels, and each
     component's ``type`` selects its model. The records carry no primary-source
     check, so their status is ``pending_primary_source_check``. Parameters are
-    used as stated: Dioptas's own fallbacks for omitted ``n``, ``Z`` or ``Tr``
-    are not applied.
+    used as stated: Dioptas's own fallbacks for omitted parameters are not
+    applied, and ``AlphaKT``, which Dioptas evaluates with its own fixed-298 K
+    correction, is refused.
     """
     from peritheos.eosmat import _RT_MODELS, _THERMAL_MODELS
 
     result = dict(document)
-    result.setdefault("identifier", _slug(str(document["name"])))
+    if not document.get("identifier"):
+        result["identifier"] = _slug(str(document["name"]))
     records = []
+    labels: dict[str, str] = {}
     for source in document.get("eos_records", ()):
         record = dict(source)
-        record.setdefault("identifier", _slug(str(record["label"])))
+        label = str(record["label"])
+        identifier = record.get("identifier") or _slug(label)
+        record["identifier"] = identifier
+        if identifier in labels:
+            raise MaterialError(
+                f"EOS records {labels[identifier]!r} and {label!r} both have "
+                f"identifier {identifier!r}; give one a distinct label or identifier"
+            )
+        labels[identifier] = label
         for key, models in (("eos", _RT_MODELS), ("thermal", _THERMAL_MODELS)):
             component = record.get(key)
-            if isinstance(component, Mapping) and "model" not in component:
-                model_type = component.get("type")
-                if model_type not in models:
-                    raise MaterialError(
-                        f"Invalid EOS record {record['identifier']!r}: unknown "
-                        f"legacy Dioptas {key} type {model_type!r}"
-                    )
-                record[key] = {**component, "model": models[model_type]}
-        record.setdefault(
-            "scientific_validation",
-            {
-                "status": "pending_primary_source_check",
-                "note": "Legacy Dioptas format-2 record; no primary-source check "
-                "is recorded.",
-            },
-        )
+            if not isinstance(component, Mapping):
+                continue
+            model_type = component.get("type")
+            if key == "thermal" and model_type == "AlphaKT":
+                raise MaterialError(
+                    f"Invalid EOS record {identifier!r}: {_LEGACY_ALPHA_KT_UNSUPPORTED}"
+                )
+            model = models.get(model_type) if isinstance(model_type, str) else None
+            if model is None:
+                raise MaterialError(
+                    f"Invalid EOS record {identifier!r}: unknown legacy Dioptas "
+                    f"{key} type {model_type!r}"
+                )
+            stated = component.get("model", model)
+            if stated != model:
+                expected = [name for name, value in models.items() if value == stated]
+                raise MaterialError(
+                    f"Invalid EOS record {identifier!r}: {key} model {stated!r} "
+                    f"requires type {' or '.join(map(repr, expected)) or 'unknown'}, "
+                    f"found {model_type!r}"
+                )
+            record[key] = {**component, "model": model}
+        record["scientific_validation"] = {
+            "status": "pending_primary_source_check",
+            "note": "Legacy Dioptas format-2 record; no primary-source check "
+            "is recorded.",
+        }
         records.append(record)
     result["eos_records"] = records
     return result
 
 
-# What Dioptas 0.10.0 substitutes for an omitted parameter when it builds a
-# phase (dioptas/model/eos/jcpds_builder.py, dioptas/model/util/eos_phase.py).
-_DIOPTAS_FALLBACKS = {
-    ("eos", "n"): "counts the atoms of the material formula",
-    ("thermal", "n"): "counts the atoms of the material formula",
-    ("eos", "Z"): "sums the atomic numbers of the material formula",
-}
+_LEGACY_ALPHA_KT_UNSUPPORTED = (
+    'legacy Dioptas thermal type "AlphaKT" is not supported: Dioptas 0.10.0 '
+    "evaluates it as an effective-pressure correction about a fixed 298 K "
+    "reference, P = P_eos(V; V0, K0 + dK_dT*dT, K0' + dK_prime_dT*dT) + "
+    "(alpha0 + d_alpha_dT*dT)*(K0 + dK_dT*dT)*dT with dT = T - 298 K, which "
+    "Peritheos does not implement; thermal_reference_state in current-format "
+    "files is a different model"
+)
 
 
 def _legacy_missing_parameter_note(
     record: Mapping[str, Any], role: str, error: Exception
 ) -> str:
-    """Say what Dioptas substitutes for the parameters a legacy record omits."""
+    """Say what Dioptas substitutes for the parameters a legacy record omits.
+
+    The substitutes are those Dioptas 0.10.0 applies when it builds a phase
+    (``dioptas/model/eos/jcpds_builder.py`` and
+    ``dioptas/model/util/eos_phase.py`` at the pinned commit).
+    """
     context = getattr(error, "context", None) or {}
     missing = [str(name) for name in context.get("missing_parameters", ())]
+    eos_type = (record.get("eos") or {}).get("type")
+    thermal = record.get("thermal") or {}
+    thermal_type = thermal.get("type")
+    thermal_states_n = (thermal.get("parameters") or {}).get("n") is not None
+    if (
+        not missing
+        and role == "thermal"
+        and thermal_type in ("Sokolova2016", "MultiOscillatorGruneisen")
+        and not thermal_states_n
+    ):
+        # The model takes n from a Holzapfel reference, which this one is not.
+        missing = ["n"]
     if not missing:
         return ""
-    model_type = (record.get(role) or {}).get("type")
+    debye_or_einstein = thermal_type in ("MieGruneisenDebye", "MieGruneisenEinstein")
     clauses = []
     for name in missing:
-        dioptas = _DIOPTAS_FALLBACKS.get((role, name), "may substitute its own value")
-        if (role, name) == ("thermal", "Tr") and model_type == "AlphaKT":
-            dioptas = "uses the record's temperature_ref, or else 298.15 K"
-        elif (role, name) == ("thermal", "Tr") and model_type in (
-            "MieGruneisenDebye",
-            "MieGruneisenEinstein",
+        if (role, name) == ("eos", "V0"):
+            dioptas = "derives V0 from the lattice parameters"
+        elif (role, name) == ("eos", "n"):
+            dioptas = (
+                "uses the thermal component's n"
+                if thermal_states_n
+                else "counts the atoms of the material formula"
+            )
+        elif (role, name) == ("eos", "Z"):
+            dioptas = "sums the atomic numbers of the material formula"
+        elif (
+            (role, name) == ("thermal", "n")
+            and thermal_type in ("Sokolova2016", "MultiOscillatorGruneisen")
+            and eos_type != "Holzapfel"
         ):
+            dioptas = (
+                "refuses Sokolova2016 without a Holzapfel reference and computes "
+                "without the thermal model"
+            )
+        elif (role, name) == ("thermal", "n") and debye_or_einstein:
+            dioptas = "counts the atoms of the material formula"
+        elif (role, name) == ("thermal", "q") and debye_or_einstein:
+            dioptas = "uses q = 1.0"
+        elif (role, name) == ("thermal", "Tr") and debye_or_einstein:
             dioptas = "uses 298.15 K"
+        else:
+            dioptas = "may substitute its own value"
         clauses.append(dioptas if len(missing) == 1 else f"{dioptas} for {name}")
     stated = " and ".join(f"{role}.parameters.{name}" for name in missing)
     return (

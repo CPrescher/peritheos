@@ -13,7 +13,9 @@ The Rust crate reads each unmodified format-2 file with ``load_eosmat``
 with two Python routes:
 
 - ``Material.from_eosmat(load_eosmat(path), require_primary_validation=False)``
-  reads the same unmodified file; every pressure must be bit-identical.
+  reads the same unmodified file; every pressure must be bit-identical when
+  SciPy's gas constant is the exact CODATA value the crate uses, and agree to
+  1e-10 relative otherwise (see ``_EXACT_GAS_CONSTANT``).
 - The importer's ``migrate_document`` followed by ``Material.from_eosmat``;
   pressures must agree to round-off. The importer corrects the Debye law of
   the Fei et al. (2007) records, so records with ``migration_corrections``
@@ -36,6 +38,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import pytest
+import scipy.constants
 
 from peritheos.eosmat import load_eosmat
 from peritheos.materials import EOSRecord, Material
@@ -106,10 +109,18 @@ def _imported(path: Path) -> list[tuple[dict[str, Any], EOSRecord]]:
     ]
 
 
+# The Rust crate uses the exact CODATA 2018 gas constant. SciPy releases that
+# give scipy.constants.R as the rounded 8.314462618 make Python's Debye and
+# Einstein heat capacities about 1.8e-11 smaller in relative terms, so values
+# are bit-identical only where SciPy's R is the exact one.
+_EXACT_GAS_CONSTANT = scipy.constants.R == 8.31446261815324
+_REL_TOL = 1.0e-12 if _EXACT_GAS_CONSTANT else 1.0e-10
+
+
 def _same(left: float, right: float, exact: bool) -> bool:
-    if exact:
+    if exact and _EXACT_GAS_CONSTANT:
         return left == right
-    return math.isclose(left, right, rel_tol=1.0e-12, abs_tol=1.0e-12)
+    return math.isclose(left, right, rel_tol=_REL_TOL, abs_tol=1.0e-12)
 
 
 def _compare(

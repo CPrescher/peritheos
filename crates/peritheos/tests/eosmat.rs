@@ -923,19 +923,6 @@ fn legacy_dioptas_records_missing_a_parameter_name_the_type_and_the_dioptas_fall
     // Dioptas 0.10.0 fills these omissions from the formula or a default
     // temperature when it builds a phase; Peritheos does not, as in Python.
     let bm3 = json!({"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}});
-    let alpha_kt = json!({"type": "AlphaKT", "parameters": {"alpha0": 4.0e-5, "dK_dT": 0.0}});
-    let message = legacy_error(&bm3, &alpha_kt);
-    assert!(
-        message.contains("thermal type \"AlphaKT\" requires parameter Tr"),
-        "{message}"
-    );
-    assert!(
-        message.contains("temperature_ref, or else 298.15 K"),
-        "{message}"
-    );
-    assert!(message.contains("state thermal.parameters.Tr"), "{message}");
-    assert!(!message.contains("None"), "{message}");
-
     let mgd = json!({"type": "MieGruneisenDebye",
                      "parameters": {"Tr": 300.0, "theta0": 700.0, "gamma0": 1.5, "q": 1.0}});
     let message = legacy_error(&bm3, &mgd);
@@ -963,6 +950,47 @@ fn legacy_dioptas_records_missing_a_parameter_name_the_type_and_the_dioptas_fall
     );
     assert!(message.contains("state eos.parameters.Z"), "{message}");
 
+    let cases = [
+        // Dioptas takes a missing Holzapfel n from the thermal component.
+        (
+            json!({"type": "Holzapfel", "parameters": {"V0": 75.0, "K0": 160.0, "K0_prime": 4.0, "Z": 20.0}}),
+            {
+                let mut thermal = sokolova.clone();
+                thermal["parameters"]["n"] = json!(2.0);
+                thermal
+            },
+            "Dioptas 0.10.0 uses the thermal component's n; Peritheos applies no \
+             Dioptas fallback, so state eos.parameters.n",
+        ),
+        // Dioptas refuses Sokolova2016 on another reference.
+        (
+            bm3.clone(),
+            sokolova.clone(),
+            "Dioptas 0.10.0 refuses Sokolova2016 without a Holzapfel reference",
+        ),
+        (
+            bm3.clone(),
+            json!({"type": "MieGruneisenDebye",
+                   "parameters": {"Tr": 300.0, "theta0": 700.0, "gamma0": 1.5, "n": 2.0}}),
+            "Dioptas 0.10.0 uses q = 1.0; Peritheos applies no Dioptas fallback, so \
+             state thermal.parameters.q",
+        ),
+        (
+            json!({"type": "BM3", "parameters": {"K0": 160.0, "K0_prime": 5.0}}),
+            json!(null),
+            "Dioptas 0.10.0 derives V0 from the lattice parameters",
+        ),
+        (
+            json!({"type": "BM3", "parameters": {"V0": 70.0, "K0": null, "K0_prime": 5.0}}),
+            json!(null),
+            "eos type \"BM3\" parameter K0 must be a number, not null",
+        ),
+    ];
+    for (eos, thermal, expected) in cases {
+        let message = legacy_error(&eos, &thermal);
+        assert!(message.contains(expected), "{message}");
+    }
+
     // A canonical record gets the plain message, without the Dioptas note.
     let canonical = simple_document().replace(", \"K0_prime\": 4.0", "");
     let message = load_eosmat_str(&canonical).unwrap_err().to_string();
@@ -971,6 +999,108 @@ fn legacy_dioptas_records_missing_a_parameter_name_the_type_and_the_dioptas_fall
             "eos model \"birch_murnaghan_3\" requires parameter K0_prime, \
              which the record does not state"
         ),
+        "{message}"
+    );
+}
+
+#[test]
+fn legacy_dioptas_alpha_kt_is_an_unsupported_feature() {
+    // Dioptas evaluates AlphaKT with its own fixed-298 K effective-pressure
+    // correction, not the Peritheos thermal_reference_state model.
+    let bm3 = json!({"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}});
+    let alpha_kt = json!({"type": "AlphaKT",
+                          "parameters": {"Tr": 298.0, "alpha0": 4.0e-5, "dK_dT": -0.01}});
+    let message = legacy_error(&bm3, &alpha_kt);
+    assert!(
+        message.contains("legacy Dioptas thermal type \"AlphaKT\" is not supported"),
+        "{message}"
+    );
+    assert!(message.contains("fixed 298 K reference"), "{message}");
+    assert!(
+        message.contains("thermal_reference_state in current-format files is a different model"),
+        "{message}"
+    );
+    assert!(!message.contains("state thermal.parameters"), "{message}");
+}
+
+#[test]
+fn legacy_dioptas_documents_reject_fields_format_two_does_not_have() {
+    let base = json!({
+        "format_version": 2,
+        "name": "Legacy Case",
+        "formula": "X",
+        "eos_records": [{
+            "label": "Legacy BM3",
+            "eos": {"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}}
+        }]
+    });
+    let error = |mutate: &dyn Fn(&mut Value)| {
+        let mut document = base.clone();
+        mutate(&mut document);
+        load_eosmat_str(&document.to_string()).map(|material| material.identifier)
+    };
+
+    // Format 2 states no units; the legacy convention itself is accepted.
+    let units = json!({"pressure": "GPa", "temperature": "K",
+                       "volume": "angstrom^3/conventional_unit_cell"});
+    assert_eq!(
+        error(&|document| document["units"] = units.clone()).unwrap(),
+        "legacy_case"
+    );
+    for value in [
+        json!(null),
+        json!({"pressure": "GPa", "temperature": "K",
+                                      "volume": "angstrom^3/atom"}),
+    ] {
+        let message = error(&|document| document["units"] = value.clone())
+            .unwrap_err()
+            .to_string();
+        assert!(
+            message.contains("legacy Dioptas format 2 has no units field"),
+            "{message}"
+        );
+    }
+
+    let message = error(&|document| {
+        document["eos_records"][0]["scientific_validation"] =
+            json!({"status": "primary_source_validated"});
+    })
+    .unwrap_err()
+    .to_string();
+    assert!(
+        message.contains("scientific_validation is not part of legacy Dioptas format 2"),
+        "{message}"
+    );
+
+    let message = error(&|document| {
+        let mut second = document["eos_records"][0].clone();
+        second["label"] = json!("Legacy-BM3");
+        document["eos_records"].as_array_mut().unwrap().push(second);
+    })
+    .unwrap_err()
+    .to_string();
+    assert!(
+        message.contains(
+            "EOS records \"Legacy BM3\" and \"Legacy-BM3\" both have identifier \"legacy_bm3\""
+        ),
+        "{message}"
+    );
+
+    // An empty material identifier is treated as absent, as in Python.
+    assert_eq!(
+        error(&|document| document["identifier"] = json!("")).unwrap(),
+        "legacy_case"
+    );
+    let message = error(&|document| {
+        document["eos_records"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("label");
+    })
+    .unwrap_err()
+    .to_string();
+    assert!(
+        message.contains("eos_records[0].label must be a string"),
         "{message}"
     );
 }

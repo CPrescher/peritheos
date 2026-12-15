@@ -7,6 +7,25 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Rust crate
 
+- **Behaviour change:** `load_eosmat` refuses an `AlphaKT` thermal component
+  in a legacy Dioptas format-2 file. It previously loaded such a record
+  whenever it stated `Tr` and evaluated it as Peritheos's
+  `thermal_reference_state` model, which is not what Dioptas computes:
+  Dioptas 0.10.0 evaluates the record's isotherm about a fixed 298 K
+  reference with temperature-shifted `K0` and `K0'` and adds
+  `alpha(T)*K0(T)*(T - 298 K)`, which Peritheos does not implement. For the
+  Martinez et al. (1996) aragonite coefficients with `Tr` = 298 K the two
+  differ by 0.7 GPa at 800 K and `V/V0` = 0.9, and by 3 GPa at 1500 K and
+  0.8. The error names the Dioptas correction. `AlphaKT` /
+  `thermal_reference_state` in format 3, 4 and 5 files is unchanged. Python
+  refuses the same records.
+- A legacy Dioptas format-2 file is refused when it states `units` other
+  than the legacy convention (`GPa`, `K`, `angstrom^3/conventional_unit_cell`,
+  which format 2 implies; the reader previously ignored the field), when a
+  record states `scientific_validation` or has no `label`, and when two
+  records' labels give the same generated identifier (previously both loaded
+  under one identifier); the message names both labels. As in Python.
+
 - **Behaviour change:** `EosRecord` and the `.eosmat` reader now reject the
   inputs that the Python package rejects for the same record and call; each
   of these calls previously returned a value. Code that relied on them must
@@ -80,14 +99,15 @@ All notable changes to Peritheos are documented here. The project follows
   a record the Python package loads. Every record it loaded before gives the
   same values.
 - A missing model parameter is reported with the component and the type or
-  model the file states (`thermal type "AlphaKT" requires parameter Tr, ...`)
-  instead of `model None is missing parameter Tr`, and the other component
-  errors no longer print `None` or `Some(..)`. In a legacy Dioptas format-2
-  file the message adds what Dioptas 0.10.0 substitutes for the omitted
-  value (the formula's atom count or atomic numbers, `temperature_ref` or
-  298.15 K) and that Peritheos does not. Such records still do not load, as
-  in Python; the Rust guide documents which legacy records load and why.
-  Error kinds and codes are unchanged.
+  model the file states (`thermal type "MieGruneisenDebye" requires parameter
+  n, ...`) instead of `model None is missing parameter n`, a `null`
+  parameter as one that must be a number, and the other component errors no
+  longer print `None` or `Some(..)`. In a legacy Dioptas format-2 file the
+  message adds what Dioptas 0.10.0 substitutes for the omitted value (the
+  lattice volume, the formula's atom count or atomic numbers, the thermal
+  component's `n`, `q` = 1 or 298.15 K) and that Peritheos does not. Such
+  records still do not load, as in Python; the Rust guide documents which
+  legacy records load and why. Error kinds and codes are unchanged.
 
 ### EOSMAT v5
 
@@ -575,11 +595,20 @@ All notable changes to Peritheos are documented here. The project follows
   Identifiers are generated from the name and labels as in Rust, each
   component's `type` selects its model, and the records have status
   `pending_primary_source_check`, so the default
-  `require_primary_validation=True` rejects them. Values are bit-identical
-  to the Rust reader's. A record that omits a parameter its model requires
-  is rejected, and for these files the message adds what Dioptas
-  substitutes (the formula's atom count or atomic numbers, `temperature_ref`
-  or 298.15 K) and that Peritheos does not.
+  `require_primary_validation=True` rejects them. Values equal the Rust
+  reader's, bit for bit where SciPy's `scipy.constants.R` is the exact
+  8.31446261815324 the crate uses (older SciPy releases round it to
+  8.314462618, about 2e-11 relative in Debye and Einstein thermal
+  pressures). As in Rust, an `AlphaKT` thermal component is refused because
+  Dioptas evaluates it with its own fixed-298 K effective-pressure
+  correction, and so are `units` other than the legacy convention (`null`
+  previously raised `AttributeError`, and other volume units were used as a
+  label without conversion), a stated `scientific_validation`, a `model`
+  that contradicts the `type` (previously the `model` won), and two labels
+  that give one identifier. An empty material identifier is treated as
+  absent. A record that omits a parameter its model requires is rejected,
+  and for these files the message adds what Dioptas substitutes and that
+  Peritheos does not.
 - `validate_eosmat_document` and `Material.from_eosmat` reject a record's
   `temperature_ref` that is not a number (`null`, a string such as `"300"`
   or a boolean), negative, or 0 K on a thermal or Hugoniot record, as the

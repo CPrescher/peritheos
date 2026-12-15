@@ -104,6 +104,12 @@ _RT_MODELS = {
     "Vinet3": "vinet_3",
     "LinearUsUpHugoniot": "linear_us_up_hugoniot",
 }
+# The units of every legacy Dioptas format-2 file, which states none.
+_LEGACY_UNITS = {
+    "pressure": "GPa",
+    "temperature": "K",
+    "volume": "angstrom^3/conventional_unit_cell",
+}
 _THERMAL_MODELS = {
     "AlphaKT": "thermal_reference_state",
     "AsymptoticPowerLawMieGruneisenDebye": ("asymptotic_power_law_mie_gruneisen_debye"),
@@ -235,6 +241,11 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
             'start with "format_version": 5), or legacy Dioptas format 2'
         )
 
+    if is_legacy_dioptas and "units" in document and document["units"] != _LEGACY_UNITS:
+        raise EosmatError(
+            "legacy Dioptas format 2 has no units field; it may only state the "
+            f"legacy convention {_LEGACY_UNITS!r}, found {document['units']!r}"
+        )
     for key in ("name", "formula"):
         if not isinstance(document.get(key), str):
             raise EosmatError(f"{key} must be a string")
@@ -393,6 +404,12 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
         record = _require_mapping(raw_record, location)
         if not isinstance(record.get("label"), str):
             raise EosmatError(f"{location}.label must be a string")
+        if is_legacy_dioptas and "scientific_validation" in record:
+            raise EosmatError(
+                f"{location}.scientific_validation is not part of legacy Dioptas "
+                "format 2; its records have no primary-source check and load as "
+                "pending_primary_source_check"
+            )
         aliases = record.get("aliases", [])
         if not isinstance(aliases, list) or not all(
             isinstance(alias, str) and alias.strip() for alias in aliases
@@ -526,7 +543,14 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
                     f"{location}: Maltby2024 requires temperature_ref 300 and no separate thermal component"
                 )
         if not is_maltby and "V0" not in parameters:
-            raise EosmatError(f"{location}.eos.parameters requires V0")
+            note = (
+                ". For this legacy Dioptas record, Dioptas 0.10.0 derives V0 from "
+                "the lattice parameters; Peritheos applies no Dioptas fallback, so "
+                "state eos.parameters.V0"
+                if is_legacy_dioptas
+                else ""
+            )
+            raise EosmatError(f"{location}.eos.parameters requires V0{note}")
         equation_kind = record.get(
             "equation_kind",
             "thermal"
