@@ -207,7 +207,7 @@ Rust trait methods must be brought into scope:
 
 | Trait | Main operations |
 |---|---|
-| `IsothermalEos` | pressure, bulk modulus, `dK/dP`, volume inversion |
+| `IsothermalEos` | pressure, bulk modulus, `dK/dP`, `dK/dV` (`bulk_modulus_volume_derivative`: exact for Holzapfel, Birch-Murnaghan, Murnaghan and Vinet, otherwise a fourth-order difference), volume inversion |
 | `hugoniot::Hugoniot` | constrained-path pressure, volume, velocities, density, and energy |
 | `ThermalEos` | thermal/total pressure, P-T-to-V and P-V-to-T inversion, expansivity, compressibility |
 | `CaloricEos` | `Cv`, `Cp`, Gruneisen parameter, adiabatic bulk modulus |

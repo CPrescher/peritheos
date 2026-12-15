@@ -63,6 +63,16 @@ All notable changes to Peritheos are documented here. The project follows
 - The published crate carries the MIT `LICENSE` and lists its contents
   explicitly; the Rust guide states which Python features have no Rust
   counterpart.
+- `IsothermalEos` has a new provided method, `bulk_modulus_volume_derivative`
+  (`dK/dV`): exact for `Holzapfel`, `BM2`, `BM2Reference`, `BM3`, `BM4`,
+  `Murnaghan` and `Vinet`, otherwise a fourth-order central difference of
+  `bulk_modulus` with step 2e-4 V (about 1e-12 relative). `IsothermalModel`
+  (EOSMAT) forwards it and `bulk_modulus_derivative` to the model it holds;
+  it used the trait defaults. `MultiOscillatorGruneisen` uses
+  `bulk_modulus_volume_derivative` for `K K'` and no longer calls the
+  reference's `bulk_modulus_derivative`, so an implementor's override of the
+  latter no longer affects it. Its `bulk_modulus` refuses a difference near a
+  pole (see Fixed) and it has a public `check_difference_distance`.
 
 ### EOSMAT v5
 
@@ -676,31 +686,78 @@ All notable changes to Peritheos are documented here. The project follows
   seconds, and returned a meaningless pressure
   (`gold_sokolova_2013_holzapfel_4` at 1.4 V0 and 300 K gave -20.30 GPa).
   The check runs, in Python and Rust, on the state and on every quadrature
-  node between V0 and V, so it costs no extra evaluation. Before the pole
-  nothing changes. Close to it the native evaluation is slow, as it was: the
-  Rust integral's integrand uses a finite-difference `K'` that is noisier
-  than the adaptive Simpson tolerance, so it is halved to the depth limit
-  and keeps that estimate (accurate to about 3e-8 relative). A single
-  evaluation within about 1e-5 of the pole takes up to about 10 s
-  (`bulk_modulus` of `gold_sokolova_2013_holzapfel_4`); a volume inversion
-  whose root lies within a few hundredths of V0 of the pole takes from
-  seconds to over a minute (gold at 298.15 K: -20.15 GPa gives 1.34628 V0
-  in about 9 s, -20.195 GPa gives 1.36474 V0 in about 78 s, where the old
-  search stepped past the pole and failed after about 27 s), and so does a
-  tensile target below the reachable range, which now fails with "outside
-  the invertible expansion range" after up to about a minute. Python's
-  QUADPACK integrates the same function in milliseconds, so Python and Rust
-  differ by up to about 3e-8 relative there. Changed result: `bulk_modulus`
-  within about 1e-5 of the pole raises `EosValidationError`, because its
-  finite difference reaches the pole, where it returned values of order
-  1e12 GPa (aluminum and tantalum records). Other users of the Rust adaptive
-  Simpson quadrature (the Debye function, the integrated Gruneisen exponent
-  of the q-compromise model and the cold energy of the Debye anharmonic
-  model) report a panel that has not converged after 24 halvings as
-  `ConvergenceFailed` instead of returning the estimate. No result of these
-  records changes between 0.5 and 1.25 V0 at 298-4000 K or anywhere before
-  the pole, nor any result of another model inside its record's validity
+  node between V0 and V, so it costs no extra evaluation. A volume inversion
+  whose root lies just before the pole now returns it (gold at 298.15 K:
+  -20.195 GPa gives 1.36474 V0, where the old search stepped past the pole
+  and failed). The next entry describes `bulk_modulus` near the pole. Other users of the Rust adaptive Simpson quadrature (the Debye
+  function, the integrated Gruneisen exponent of the q-compromise model and
+  the cold energy of the Debye anharmonic model) report a panel that has not
+  converged after 24 halvings as `ConvergenceFailed` instead of returning the
+  estimate. No result of another model changes inside its record's validity
   range.
+- `MultiOscillatorGruneisenThermalEOS` (the `*_sokolova_2013_holzapfel_*`
+  records) evaluates `K K'` in its Gruneisen parameter as `-V dK/dV` of the
+  reference isotherm instead of `K` times a central finite-difference
+  `dK/dP` (relative step 1e-6), and integrates the Gruneisen parameter with
+  the same globally adaptive 21-point Gauss-Kronrod rule in Python and Rust
+  (Rust used adaptive Simpson, Python QUADPACK). `dK/dV` is exact for
+  Holzapfel, the Birch-Murnaghan orders, Murnaghan and Vinet, and otherwise
+  a fourth-order difference accurate to about 1e-12. The old difference
+  carried a rounding error of up to about 3e-10 relative at V0, which the
+  Gruneisen denominator `3K - 2Pt` amplifies towards the pole at `x_p`.
+  Changed results, compared with a 34-digit evaluation of the same model for
+  every Sokolova record (thermal pressure relative at 1000 and 2000 K; at
+  298.15 and 300 K, where it is near zero, absolute in GPa or relative where
+  it exceeds 1 GPa; bulk modulus relative at 300 and 2000 K):
+
+  | Volume ratio `x` | Thermal pressure, hot: before | now | near `T_ref`: before | now | `bulk_modulus`: before | now |
+  |---|---|---|---|---|---|---|
+  | 0.6 to 1 | 6.6e-10 | 1.9e-15 | 4.5e-12 | 1.5e-15 | 1.4e-5 | 4.5e-10 |
+  | 1 to 1.25 | 7.4e-10 | 3.3e-15 | 1.4e-11 | 1.5e-15 | 1.1e-3 | 3.8e-9 |
+  | `1e-2 <= 1 - x/x_p <= 1e-1` | 6.5e-9 | 2.6e-14 | 7.2e-10 | 7.1e-15 | 4.9e-3 | 3.0e-8 |
+  | `1e-4 <= 1 - x/x_p < 1e-2` | 8.6e-7 | 2.7e-12 | 7.5e-8 | 2.8e-12 | 1.5e-2 | 1.0e-4 |
+  | `1e-7 <= 1 - x/x_p < 1e-4` | 1.6e-3 | 3.6e-9 | 2.7e-4 | 3.6e-9 | | refused or 3e-8 |
+
+  The bulk modulus changed most, because its finite difference of the total
+  pressure differentiated the noise of the old integral: for example
+  `gold_sokolova_2013_holzapfel_4` at 1.2 V0 and 2000 K was off by 4.7e-4
+  relative and the MgO record by 1.4e-4; both are now within 3e-10. Close to
+  a pole where `K` reaches zero (records with `t > 0`, such as gold at
+  `x = 1.37589`) the noise of the finite-difference `K'` dominated: gold at
+  1000 K and `1 - x/x_p = 1e-7` gave 111.953 GPa in both Python and Rust
+  instead of 112.0558 GPa. Within about 1e-4 of a pole where `3K - 2Pt`
+  reaches zero (records with `t < 0`) the remaining thermal-pressure error is
+  the rounding of the integrand itself, whose denominator cancels. The bulk
+  modulus, a central difference with relative step `h = 1e-6`, has a
+  truncation error of about `(h / (1 - x/x_p))^2` there: it was 1 % off
+  1e-5 below the pole and wrong by orders of magnitude 1e-6 below it. It
+  now raises `EosValidationError` when the pole is within 100 difference
+  steps (estimated from `3K - 2Pt` at the two difference points), so a
+  returned value is within about 1e-4; this applies to the native, Python
+  and Rust paths and to the quantities derived from it, such as
+  `isothermal_compressibility` and `thermal_expansivity`. Values farther
+  from the pole are unchanged, and a `K = 0` pole (gold) is never refused.
+  The equation reference states these limits. Python and Rust (directly
+  built or loaded from EOSMAT) now agree to the accuracy above. Before, the
+  thermal pressure of the Python path without a native model differed from
+  the native one by up to 3.9e-10 relative between 0.6 and 1.25 V0 and
+  sporadically by up to 4.8e-4 nearer the pole (copper record at 1000 K,
+  1e-7 below it; gold 5.9e-5 at 1e-6), and their bulk moduli by up to 13 %
+  (silver record, 1e-4 below the pole). The model now evaluates `K K'` as
+  `-V dK/dV` from the reference's closed form or from the difference of its
+  `bulk_modulus`; a `bulk_modulus_derivative` override on a Python reference
+  isotherm subclass (or Rust implementor) is no longer used. Evaluation is also faster: 10,000 gold states at 0.7-1.15 V0 take
+  6 ms natively and 0.2 s on the Python path instead of 55 ms and 2.5 s,
+  and 4-6 ms and 0.2 s instead of 36-49 ms and 5.6 s with a Vinet, BM3 or
+  natural-strain reference. A state within 1e-5 of the pole took up to about
+  10 s in Rust (`bulk_modulus` of the gold record) and a volume inversion
+  with its root near it up to about 75 s; each now takes under a
+  millisecond. A tensile target far below the reachable range, whose search
+  bisects towards the pole, now fails at once as outside the invertible
+  range: `volume(-1e4, 298.15)` took over a minute for
+  `gold_sokolova_2013_holzapfel_4` and 26-34 s for the MgO and tantalum
+  records. A user-defined Python reference isotherm whose methods accept
+  only scalars, or return one-element arrays, works as before.
 - Correct reproductions that were wrong as reproductions; no published
   coefficient, error or range changes. The four Sakai et al. (2014) records
   with V0 fixed at the Dewaele value are refitted as the paper fitted them (V0

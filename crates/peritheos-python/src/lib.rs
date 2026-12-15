@@ -174,6 +174,54 @@ impl IsothermalEos for RtModel {
             Self::Holzapfel(model) => model.bulk_modulus(volume),
         }
     }
+
+    fn bulk_modulus_derivative(&self, volume: f64, relative_step: f64) -> EosResult<f64> {
+        match self {
+            Self::Baonza(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::DensityPolynomial3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM2(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM2Reference(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::BM4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Morse3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Murnaghan(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SecondOrderMurnaghan(model) => {
+                model.bulk_modulus_derivative(volume, relative_step)
+            }
+            Self::ModifiedTait(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain2(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::NaturalStrain4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::RydbergStacey(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SunMorse3(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::SunMorse4(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Vinet(model) => model.bulk_modulus_derivative(volume, relative_step),
+            Self::Holzapfel(model) => model.bulk_modulus_derivative(volume, relative_step),
+        }
+    }
+
+    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
+        match self {
+            Self::Baonza(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::DensityPolynomial3(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::BM2(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::BM2Reference(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::BM3(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::BM4(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::Morse3(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::Murnaghan(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::SecondOrderMurnaghan(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::ModifiedTait(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::NaturalStrain2(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::NaturalStrain3(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::NaturalStrain4(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::RydbergStacey(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::SunMorse3(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::SunMorse4(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::Vinet(model) => model.bulk_modulus_volume_derivative(volume),
+            Self::Holzapfel(model) => model.bulk_modulus_volume_derivative(volume),
+        }
+    }
 }
 
 impl ReferenceStateEos for RtModel {
@@ -496,6 +544,16 @@ impl PyRtEos {
 
     fn volume_scalar(&self, pressure: f64) -> PyResult<f64> {
         self.model.volume(pressure).map_err(to_python_error)
+    }
+
+    fn bulk_modulus_volume_derivative_array<'py>(
+        &self,
+        py: Python<'py>,
+        volumes: PyReadonlyArrayDyn<'py, f64>,
+    ) -> PyResult<Bound<'py, PyArrayDyn<f64>>> {
+        map_array(py, volumes, PARALLEL_ELEMENTWISE_THRESHOLD, |volume| {
+            self.model.bulk_modulus_volume_derivative(volume)
+        })
     }
 
     fn pressure_array<'py>(
