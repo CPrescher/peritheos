@@ -76,20 +76,49 @@ def reviewed_bytes(name, content, pinned, root=ROOT):
     return pre_split_bytes(Path(name).stem, root=root)
 
 
-def dependency_lock_fingerprint(content):
-    """Allow workspace version bumps without overlooking dependency changes."""
-    blocks = content.replace(b"\r\n", b"\n").split(b"[[package]]")
-    for index, block in enumerate(blocks):
-        if re.search(
-            rb'(?m)^name = "(?:peritheos|peritheos-python)"$', block
-        ) and not re.search(rb"(?m)^source = ", block):
-            blocks[index] = re.sub(
-                rb'(?m)^version = "[^"\n]+"$',
-                b'version = "<workspace>"',
-                block,
-                count=1,
+def locked_dependencies(content):
+    """The (name, version, source) of each non-workspace package in a Cargo.lock.
+
+    Workspace packages have no ``source`` line, so their version bumps do not
+    count as dependency changes.
+    """
+    result = set()
+    for block in content.replace(b"\r\n", b"\n").decode("utf-8").split("[[package]]"):
+        fields = dict(re.findall(r'(?m)^(name|version|source) = "([^"\n]+)"$', block))
+        if "source" in fields:
+            result.add((fields["name"], fields["version"], fields["source"]))
+    return result
+
+
+def metadata_dependencies(metadata):
+    """The (name, version, source) of each non-workspace package in cargo metadata."""
+    return {
+        (p["name"], p["version"], p["source"])
+        for p in metadata["packages"]
+        if p["source"] is not None
+    }
+
+
+def dependency_changes(release, local):
+    """Dependencies whose version in ``local`` differs from ``release``.
+
+    Both arguments are ``locked_dependencies`` sets. A crate present in only
+    one has an empty version on the other side.
+    """
+    names = {name for name, _, _ in release | local}
+    rows = []
+    for name in sorted(names):
+        before = sorted(v for n, v, _ in release - local if n == name)
+        after = sorted(v for n, v, _ in local - release if n == name)
+        if before or after:
+            rows.append(
+                {
+                    "crate": name,
+                    "release_versions": before,
+                    "local_versions": after,
+                }
             )
-    return digest(b"[[package]]".join(blocks))
+    return rows
 
 
 def compact(value):
@@ -604,8 +633,7 @@ def classify_file(path, content, scopes, resource_rows, current):
     return "source_terms_not_recorded", "", path, action("source_terms_not_recorded")
 
 
-def cargo_inventory(metadata_path):
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+def cargo_inventory(metadata):
     packages = {p["id"]: p for p in metadata["packages"]}
     nodes = {n["id"]: n for n in metadata["resolve"]["nodes"]}
     roots = [p["id"] for p in metadata["packages"] if p["name"] == "peritheos-python"]
@@ -787,12 +815,19 @@ def inventory(directory, cargo_path):
                 f"Inventory exclusion not present in build configuration: {path}"
             )
     metadata, archives, released, variants, wheel_differences = load_release(directory)
-    if dependency_lock_fingerprint(
-        released["Cargo.lock"]
-    ) != dependency_lock_fingerprint((ROOT / "Cargo.lock").read_bytes()):
+    # The Rust component rows describe the released native binaries, so the
+    # cargo metadata must resolve exactly the released Cargo.lock. Dependency
+    # changes made in the checkout after the release are reported separately.
+    release_lock = locked_dependencies(released["Cargo.lock"])
+    cargo_metadata = json.loads(cargo_path.read_text(encoding="utf-8"))
+    if metadata_dependencies(cargo_metadata) != release_lock:
         raise ValueError(
-            "Current dependency lock differs from the inventoried release; provide release-matched dependency metadata"
+            "Cargo metadata does not resolve the inventoried release's Cargo.lock;"
+            " run cargo metadata on the release's own Cargo.toml and Cargo.lock"
         )
+    local_dependency_changes = dependency_changes(
+        release_lock, locked_dependencies((ROOT / "Cargo.lock").read_bytes())
+    )
     current = current_payloads(released)
     component_review = json.loads(
         (ROOT / "peritheos/data/eos-structure-rights-review.json").read_bytes()
@@ -898,7 +933,7 @@ def inventory(directory, cargo_path):
                         "statement": compact(item["statement"]),
                     }
                 )
-    cargo = cargo_inventory(cargo_path)
+    cargo = cargo_inventory(cargo_metadata)
     summary = {
         "schema": "peritheos.license-inventory.v1",
         "reviewed_on": policy["reviewed_on"],
@@ -939,6 +974,7 @@ def inventory(directory, cargo_path):
             sorted(Counter(r["local_status"] for r in files).items())
         ),
         "rust_dependency_components": len(cargo),
+        "local_dependency_changes_since_release": local_dependency_changes,
         "python_requires_dist_not_bundled": metadata["info"].get("requires_dist", []),
         "limits": policy["limits"],
     }
@@ -975,7 +1011,7 @@ def main():
         "--cargo-metadata",
         type=Path,
         required=True,
-        help="cargo metadata --locked --format-version 1 output",
+        help="cargo metadata --locked --format-version 1 output for the release's own Cargo.toml and Cargo.lock",
     )
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--check", action="store_true")
