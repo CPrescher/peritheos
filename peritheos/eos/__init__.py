@@ -818,6 +818,25 @@ class ThermalEOS(EosBase):
         """Return a temperature-only thermal-pressure function at fixed volume."""
         return lambda temperature: self.thermal_pressure(V, temperature)
 
+    def _solve_temperatures(
+        self,
+        target_thermal_pressures: NDArray[np.float64],
+        volumes: NDArray[np.float64],
+    ) -> NDArray[np.float64]:
+        """Solve each target thermal pressure for temperature at its volume."""
+        return np.array(
+            [
+                solve_temperature(
+                    self._thermal_pressure_function(float(volume)),
+                    float(target_thermal_pressure),
+                    self.Tr,
+                )
+                for target_thermal_pressure, volume in zip(
+                    target_thermal_pressures.flat, volumes.flat
+                )
+            ]
+        ).reshape(target_thermal_pressures.shape)
+
     @staticmethod
     def _validate_f_dac(f_dac: float) -> float:
         f_dac = validate_finite_scalar(f_dac, "f_dac")
@@ -1105,18 +1124,7 @@ class ThermalEOS(EosBase):
 
         cold_pressures = np.asarray(self.rt_eos.pressure(volumes), dtype=float)
         target_thermal_pressures = pressures - cold_pressures
-        temperatures = np.array(
-            [
-                solve_temperature(
-                    self._thermal_pressure_function(float(volume)),
-                    float(target_thermal_pressure),
-                    self.Tr,
-                )
-                for target_thermal_pressure, volume in zip(
-                    target_thermal_pressures.flat, volumes.flat
-                )
-            ]
-        ).reshape(target_thermal_pressures.shape)
+        temperatures = self._solve_temperatures(target_thermal_pressures, volumes)
         return _arrays.scalar_or_array(temperatures)
 
     def temperature(
@@ -1185,18 +1193,9 @@ class ThermalEOS(EosBase):
                 "The volume pair implies a temperature below the reference "
                 "temperature, not a heated state"
             )
-        temperatures = np.array(
-            [
-                solve_temperature(
-                    self._thermal_pressure_function(float(heated_volume)),
-                    float(target_thermal_pressure),
-                    self.Tr,
-                )
-                for target_thermal_pressure, heated_volume in zip(
-                    target_thermal_pressures.flat, heated_volumes.flat
-                )
-            ]
-        ).reshape(target_thermal_pressures.shape)
+        temperatures = self._solve_temperatures(
+            target_thermal_pressures, heated_volumes
+        )
         temperature_tolerance = 1.0e-10 * max(1.0, self.Tr)
         if np.any(temperatures < self.Tr - temperature_tolerance):
             raise EosValidationError(
