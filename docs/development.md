@@ -185,10 +185,14 @@ python -m scripts.format_eosmat
 python -m scripts.generate_material_summaries
 python -m scripts.generate_catalog_coverage
 python -m scripts.generate_reconstruction_reports
+python -m scripts.generate_hugoniot_material_inventory
 ```
 
-Each command accepts `--check` for read-only verification (the generators run
-by `scripts/apply_catalog_revision.py` itself after a catalog revision). Bundled
+Each command accepts `--check` for read-only verification.
+`scripts/apply_catalog_revision.py` runs the summary, coverage,
+reconstruction-report and paper-investigation-ledger generators itself after a
+catalog revision, but not the Hugoniot material inventory, which a revision
+that adds a record makes stale. Bundled
 materials are changed only through the repository tools described under
 [changing a bundled material](adding-materials-and-eos.md#changing-a-bundled-material);
 their receipts are verified with:

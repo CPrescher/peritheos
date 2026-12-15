@@ -107,7 +107,7 @@ blocks `pressure_calibration`, `evidence`, `superseded_record_text` and
 | `label` | no | text | Display label; defaults to `identifier`. |
 | `check` | no | object | Reproduction headline and source check; see [The check block](#the-check-block). |
 | `model` | yes | model name | Reference isotherm or Hugoniot model (list below). |
-| `temperature_ref` | no | K | Reference temperature. Absent: the Hugoniot initial temperature, else the thermal `Tr`, else 300 K. `0` only for a static isothermal record. |
+| `temperature_ref` | no | K | Reference temperature, a number greater than zero (not `null`, a string or a boolean); `0` only for a static isothermal record. Absent: the Hugoniot initial temperature, else the thermal `Tr`, else 300 K. |
 | `reference_pressure_gpa` | no | GPa | Pressure at which the reference coefficients are stated. Informational; `BM2Reference` uses its parameter `P0`. |
 | `parameters` | yes | object | Coefficients with errors and fixed flags; see [Parameters](#parameters). |
 | `equation_options` | no | object | Extra settings of the reference component (the v3 `eos` object); may not contain `type`, `model` or `parameters`. |

@@ -123,7 +123,8 @@ audit sidecar is read only for its data range (the `range_evidence` block) and
 sidecar on first use. `material_overviews()` yields the overview of every
 bundled material, and
 `write_material_overviews(path)` writes them as one JSON index
-(`{"overview_version", "peritheos_version", "materials"}`).
+(`{"overview_version", "peritheos_version", "materials"}`), as UTF-8 with LF
+line ends on every platform.
 
 ```python
 import json
@@ -818,7 +819,8 @@ temperature uncertainty API.
 `FitResult.summary()` returns a compact text report. `FitResult.to_dict()` and
 `FitResult.to_json()` export a versioned, JSON-safe record containing the model
 identity and reconstructable parameters, fit arrays, diagnostics, and solver
-configuration. Passing a path to `to_json()` also writes the record to disk.
+configuration. Passing a path to `to_json()` also writes the record to disk,
+as UTF-8 with LF line ends on every platform.
 
 Named-loss fits of exact `BM3`, and `QCompromiseDebye` over exact `BM3`,
 automatically use analytic pressure Jacobians in `fit_rt_eos()`,

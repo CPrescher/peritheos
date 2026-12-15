@@ -39,6 +39,11 @@ The supported public API consists of:
 Names beginning with an underscore, implementation details not documented in
 the API reference, and exact optimizer messages are private.
 
+This contract covers the Python package. The Rust crate is not yet covered: a
+minor release may change it without a deprecation period, and the changelog
+lists such changes under "Rust crate". Pin a compatible minor release; see the
+[Rust API guide](rust-api.md).
+
 The exception hierarchy and documented machine-readable error codes are
 public. Existing built-in exception compatibility is retained; exact message
 text is diagnostic and is not a compatibility surface. See
