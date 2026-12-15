@@ -169,12 +169,16 @@ missing parameter.
 
 A format-2 `AlphaKT` component is refused by both readers and by the
 repository-only importer `scripts/import_dioptas_eos_database.py`, whether or
-not it states `Tr`. Dioptas 0.10.0 evaluates it as
+not it states `Tr`. Dioptas evaluates such a legacy component as
 `P = P_eos(V; V0, K0 + dK_dT*dT, K0' + dK_prime_dT*dT) + (alpha0 + d_alpha_dT*dT)*(K0 + dK_dT*dT)*dT`
 with `dT = T - 298 K` fixed and `V0` not scaled. Peritheos's
 `thermal_reference_state` model, which current-format files name with type
 `AlphaKT`, is a different law: it scales `V0` and `K0` with temperature inside
-the isotherm. Peritheos does not implement the Dioptas law. The
+the isotherm. Peritheos does not implement the Dioptas law. Dioptas 0.14.0
+and later evaluate equations of state through Peritheos and tell the two
+apart by the `model` field: an `AlphaKT` component without `model` gets the
+legacy law, and one that states `model: thermal_reference_state`, as every
+Peritheos export does, is evaluated by Peritheos. The
 [Rust API guide](rust-api.md#legacy-dioptas-format-2-files) lists these
 rules and the other differences from the imported records.
 
@@ -215,9 +219,10 @@ omit the field intentionally retain the integrated default.
 
 Format 3 also defines `thermal_expansion_law` for `AlphaKT` components.
 `constant` is the backward-compatible default; `linear_temperature` adds the
-integrated `alpha0 + alpha1*T` reference-volume law. Dioptas consumers that do
-not yet evaluate this extension must preserve it as unknown record data rather
-than replacing it with constant expansivity.
+integrated `alpha0 + alpha1*T` reference-volume law. Dioptas 0.14.0 and later
+evaluate it through Peritheos. A consumer that does not evaluate this
+extension must preserve it as unknown record data rather than replacing it
+with constant expansivity.
 
 The independent `reference_volume_law` configuration distinguishes that
 integrated behavior from a direct linear relation. Its
