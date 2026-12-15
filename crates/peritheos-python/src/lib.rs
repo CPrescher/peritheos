@@ -1,8 +1,34 @@
 #![allow(clippy::needless_pass_by_value, clippy::similar_names)]
 
+/// Evaluate one expression with the model held by any [`ThermalModel`] variant.
+///
+/// Defined before `mod native_fit` so that module can use it too.
+macro_rules! dispatch_thermal {
+    ($self:expr, $model:ident => $expression:expr) => {
+        match $self {
+            ThermalModel::AsymptoticPowerLawMieGruneisenDebye($model) => $expression,
+            ThermalModel::VariableQMieGruneisenDebye($model) => $expression,
+            ThermalModel::Dewaele2006($model) => $expression,
+            ThermalModel::DorogokupetsOganov2007($model) => $expression,
+            ThermalModel::LinearThermalPressure($model) => $expression,
+            ThermalModel::QCompromiseDebye($model) => $expression,
+            ThermalModel::DebyeQuadraticThermalPressure($model) => $expression,
+            ThermalModel::DebyeAnharmonicHelmholtz($model) => $expression,
+            ThermalModel::LogVolumeThermalPressure($model) => $expression,
+            ThermalModel::SecondOrderTaylorThermalPressure($model) => $expression,
+            ThermalModel::MieGruneisenDebye($model) => $expression,
+            ThermalModel::MieGruneisenEinstein($model) => $expression,
+            ThermalModel::HollandPowellThermalPressure($model) => $expression,
+            ThermalModel::ThermalModifiedTait($model) => $expression,
+            ThermalModel::MultiOscillatorGruneisen($model) => $expression,
+            ThermalModel::ThermalReferenceState($model) => $expression,
+        }
+    };
+}
+
 mod native_fit;
 
-use numpy::ndarray::ArrayD;
+use numpy::ndarray::{ArrayD, IxDyn};
 use numpy::{IntoPyArray, PyArrayDyn, PyReadonlyArrayDyn};
 use peritheos::fit::{
     least_squares, least_squares_structured, parameter_covariance_structured,
@@ -20,11 +46,11 @@ use peritheos::thermal::{
     DebyeTemperatureLaw, Dewaele2006, DorogokupetsOganov2007, DorogokupetsOganov2007Parameters,
     HollandPowellThermalPressure, LinearThermalPressure, LogVolumeThermalPressure,
     MieGruneisenDebye, MieGruneisenEinstein, MultiOscillatorGruneisen, QCompromiseDebye,
-    ReferenceStateEos, ReferenceVolumeLaw, SecondOrderTaylorThermalPressure, SokolovaParameters,
-    ThermalExpansionLaw, ThermalModifiedTait, ThermalPressureReference, ThermalReferenceState,
+    ReferenceVolumeLaw, SecondOrderTaylorThermalPressure, SokolovaParameters, ThermalExpansionLaw,
+    ThermalModifiedTait, ThermalPressureReference, ThermalReferenceState,
     VariableQMieGruneisenDebye,
 };
-use peritheos::{CaloricEos, EosError, EosResult, IsothermalEos, ThermalEos};
+use peritheos::{CaloricEos, EosError, EosResult, IsothermalEos, IsothermalModel, ThermalEos};
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyAny, PyDict, PyModule};
@@ -33,315 +59,6 @@ use rayon::prelude::*;
 const PARALLEL_ELEMENTWISE_THRESHOLD: usize = 65_536;
 const PARALLEL_ROOT_THRESHOLD: usize = 512;
 const PARALLEL_THERMAL_THRESHOLD: usize = 2_048;
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum RtModel {
-    Baonza(Baonza),
-    DensityPolynomial3(DensityPolynomial3),
-    BM2(BM2),
-    BM2Reference(BM2Reference),
-    BM3(BM3),
-    BM4(BM4),
-    Morse3(Morse3),
-    Murnaghan(Murnaghan),
-    /// Second-order Murnaghan cold curve with static offset.
-    SecondOrderMurnaghan(SecondOrderMurnaghan),
-    ModifiedTait(ModifiedTait),
-    NaturalStrain2(NaturalStrain2),
-    NaturalStrain3(NaturalStrain3),
-    NaturalStrain4(NaturalStrain4),
-    RydbergStacey(RydbergStacey),
-    SunMorse3(SunMorse3),
-    SunMorse4(SunMorse4),
-    Vinet(Vinet),
-    Holzapfel(Holzapfel),
-}
-
-impl RtModel {
-    fn name(self) -> &'static str {
-        match self {
-            Self::Baonza(_) => "Baonza",
-            Self::DensityPolynomial3(_) => "DensityPolynomial3",
-            Self::BM2(_) => "BM2",
-            Self::BM2Reference(_) => "BM2Reference",
-            Self::BM3(_) => "BM3",
-            Self::BM4(_) => "BM4",
-            Self::Morse3(_) => "Morse3",
-            Self::Murnaghan(_) => "Murnaghan",
-            Self::SecondOrderMurnaghan(_) => "SecondOrderMurnaghan",
-            Self::ModifiedTait(_) => "ModifiedTait",
-            Self::NaturalStrain2(_) => "NaturalStrain2",
-            Self::NaturalStrain3(_) => "NaturalStrain3",
-            Self::NaturalStrain4(_) => "NaturalStrain4",
-            Self::RydbergStacey(_) => "RydbergStacey",
-            Self::SunMorse3(_) => "SunMorse3",
-            Self::SunMorse4(_) => "SunMorse4",
-            Self::Vinet(_) => "Vinet",
-            Self::Holzapfel(_) => "Holzapfel",
-        }
-    }
-}
-
-impl IsothermalEos for RtModel {
-    fn reference_volume(&self) -> f64 {
-        match self {
-            Self::Baonza(model) => model.reference_volume(),
-            Self::DensityPolynomial3(model) => model.reference_volume(),
-            Self::BM2(model) => model.reference_volume(),
-            Self::BM2Reference(model) => model.reference_volume(),
-            Self::BM3(model) => model.reference_volume(),
-            Self::BM4(model) => model.reference_volume(),
-            Self::Morse3(model) => model.reference_volume(),
-            Self::Murnaghan(model) => model.reference_volume(),
-            Self::SecondOrderMurnaghan(model) => model.reference_volume(),
-            Self::ModifiedTait(model) => model.reference_volume(),
-            Self::NaturalStrain2(model) => model.reference_volume(),
-            Self::NaturalStrain3(model) => model.reference_volume(),
-            Self::NaturalStrain4(model) => model.reference_volume(),
-            Self::RydbergStacey(model) => model.reference_volume(),
-            Self::SunMorse3(model) => model.reference_volume(),
-            Self::SunMorse4(model) => model.reference_volume(),
-            Self::Vinet(model) => model.reference_volume(),
-            Self::Holzapfel(model) => model.reference_volume(),
-        }
-    }
-
-    fn pressure(&self, volume: f64) -> EosResult<f64> {
-        match self {
-            Self::Baonza(model) => model.pressure(volume),
-            Self::DensityPolynomial3(model) => model.pressure(volume),
-            Self::BM2(model) => model.pressure(volume),
-            Self::BM2Reference(model) => model.pressure(volume),
-            Self::BM3(model) => model.pressure(volume),
-            Self::BM4(model) => model.pressure(volume),
-            Self::Morse3(model) => model.pressure(volume),
-            Self::Murnaghan(model) => model.pressure(volume),
-            Self::SecondOrderMurnaghan(model) => model.pressure(volume),
-            Self::ModifiedTait(model) => model.pressure(volume),
-            Self::NaturalStrain2(model) => model.pressure(volume),
-            Self::NaturalStrain3(model) => model.pressure(volume),
-            Self::NaturalStrain4(model) => model.pressure(volume),
-            Self::RydbergStacey(model) => model.pressure(volume),
-            Self::SunMorse3(model) => model.pressure(volume),
-            Self::SunMorse4(model) => model.pressure(volume),
-            Self::Vinet(model) => model.pressure(volume),
-            Self::Holzapfel(model) => model.pressure(volume),
-        }
-    }
-
-    fn volume(&self, pressure: f64) -> EosResult<f64> {
-        match self {
-            Self::Baonza(model) => model.volume(pressure),
-            Self::DensityPolynomial3(model) => model.volume(pressure),
-            Self::BM2(model) => model.volume(pressure),
-            Self::BM2Reference(model) => model.volume(pressure),
-            Self::BM3(model) => model.volume(pressure),
-            Self::BM4(model) => model.volume(pressure),
-            Self::Morse3(model) => model.volume(pressure),
-            Self::Murnaghan(model) => model.volume(pressure),
-            Self::SecondOrderMurnaghan(model) => model.volume(pressure),
-            Self::ModifiedTait(model) => model.volume(pressure),
-            Self::NaturalStrain2(model) => model.volume(pressure),
-            Self::NaturalStrain3(model) => model.volume(pressure),
-            Self::NaturalStrain4(model) => model.volume(pressure),
-            Self::RydbergStacey(model) => model.volume(pressure),
-            Self::SunMorse3(model) => model.volume(pressure),
-            Self::SunMorse4(model) => model.volume(pressure),
-            Self::Vinet(model) => model.volume(pressure),
-            Self::Holzapfel(model) => model.volume(pressure),
-        }
-    }
-
-    fn bulk_modulus(&self, volume: f64) -> EosResult<f64> {
-        match self {
-            Self::Baonza(model) => model.bulk_modulus(volume),
-            Self::DensityPolynomial3(model) => model.bulk_modulus(volume),
-            Self::BM2(model) => model.bulk_modulus(volume),
-            Self::BM2Reference(model) => model.bulk_modulus(volume),
-            Self::BM3(model) => model.bulk_modulus(volume),
-            Self::BM4(model) => model.bulk_modulus(volume),
-            Self::Morse3(model) => model.bulk_modulus(volume),
-            Self::Murnaghan(model) => model.bulk_modulus(volume),
-            Self::SecondOrderMurnaghan(model) => model.bulk_modulus(volume),
-            Self::ModifiedTait(model) => model.bulk_modulus(volume),
-            Self::NaturalStrain2(model) => model.bulk_modulus(volume),
-            Self::NaturalStrain3(model) => model.bulk_modulus(volume),
-            Self::NaturalStrain4(model) => model.bulk_modulus(volume),
-            Self::RydbergStacey(model) => model.bulk_modulus(volume),
-            Self::SunMorse3(model) => model.bulk_modulus(volume),
-            Self::SunMorse4(model) => model.bulk_modulus(volume),
-            Self::Vinet(model) => model.bulk_modulus(volume),
-            Self::Holzapfel(model) => model.bulk_modulus(volume),
-        }
-    }
-
-    fn bulk_modulus_derivative(&self, volume: f64, relative_step: f64) -> EosResult<f64> {
-        match self {
-            Self::Baonza(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::DensityPolynomial3(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::BM2(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::BM2Reference(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::BM3(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::BM4(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::Morse3(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::Murnaghan(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::SecondOrderMurnaghan(model) => {
-                model.bulk_modulus_derivative(volume, relative_step)
-            }
-            Self::ModifiedTait(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::NaturalStrain2(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::NaturalStrain3(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::NaturalStrain4(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::RydbergStacey(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::SunMorse3(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::SunMorse4(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::Vinet(model) => model.bulk_modulus_derivative(volume, relative_step),
-            Self::Holzapfel(model) => model.bulk_modulus_derivative(volume, relative_step),
-        }
-    }
-
-    fn bulk_modulus_volume_derivative(&self, volume: f64) -> EosResult<f64> {
-        match self {
-            Self::Baonza(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::DensityPolynomial3(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::BM2(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::BM2Reference(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::BM3(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::BM4(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::Morse3(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::Murnaghan(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::SecondOrderMurnaghan(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::ModifiedTait(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::NaturalStrain2(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::NaturalStrain3(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::NaturalStrain4(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::RydbergStacey(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::SunMorse3(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::SunMorse4(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::Vinet(model) => model.bulk_modulus_volume_derivative(volume),
-            Self::Holzapfel(model) => model.bulk_modulus_volume_derivative(volume),
-        }
-    }
-}
-
-impl ReferenceStateEos for RtModel {
-    fn with_pressure_derivative_shift(&self, shift: f64) -> EosResult<Self> {
-        if shift == 0.0 {
-            return Ok(*self);
-        }
-        match self {
-            Self::BM3(model) => model.with_pressure_derivative_shift(shift).map(Self::BM3),
-            Self::Baonza(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::Baonza),
-            Self::Murnaghan(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::Murnaghan),
-            Self::Morse3(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::Morse3),
-            Self::NaturalStrain3(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::NaturalStrain3),
-            Self::SunMorse3(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::SunMorse3),
-            Self::SunMorse4(model) => model
-                .with_pressure_derivative_shift(shift)
-                .map(Self::SunMorse4),
-            Self::Vinet(model) => model.with_pressure_derivative_shift(shift).map(Self::Vinet),
-            _ => Err(EosError::InvalidParameter {
-                name: "kprime_log_coefficient",
-                reason: "reference EOS does not support a pressure-derivative shift",
-            }),
-        }
-    }
-
-    fn reference_bulk_modulus(&self) -> f64 {
-        match self {
-            Self::Baonza(model) => model.k0,
-            Self::DensityPolynomial3(model) => model.reference_bulk_modulus(),
-            Self::BM2(model) => model.k0,
-            Self::BM2Reference(model) => model.k0,
-            Self::BM3(model) => model.k0,
-            Self::BM4(model) => model.k0,
-            Self::Morse3(model) => model.k0,
-            Self::Murnaghan(model) => model.k0,
-            Self::SecondOrderMurnaghan(model) => model.k0,
-            Self::ModifiedTait(model) => model.k0,
-            Self::NaturalStrain2(model) => model.k0,
-            Self::NaturalStrain3(model) => model.k0,
-            Self::NaturalStrain4(model) => model.k0,
-            Self::RydbergStacey(model) => model.k0,
-            Self::SunMorse3(model) => model.k0,
-            Self::SunMorse4(model) => model.k0,
-            Self::Vinet(model) => model.k0,
-            Self::Holzapfel(model) => model.k0,
-        }
-    }
-
-    fn with_reference_state(&self, volume: f64, bulk_modulus: f64) -> EosResult<Self> {
-        match self {
-            Self::DensityPolynomial3(model) => model
-                .with_reference_state(volume, bulk_modulus)
-                .map(Self::DensityPolynomial3),
-            Self::Baonza(model) => {
-                Baonza::new(volume, bulk_modulus, model.k0_prime).map(Self::Baonza)
-            }
-            Self::BM2(_) => BM2::new(volume, bulk_modulus).map(Self::BM2),
-            Self::BM2Reference(model) => {
-                BM2Reference::new(volume, bulk_modulus, model.p0).map(Self::BM2Reference)
-            }
-            Self::BM3(model) => BM3::new(volume, bulk_modulus, model.k0_prime).map(Self::BM3),
-            Self::BM4(model) => {
-                BM4::new(volume, bulk_modulus, model.k0_prime, model.k0_double_prime).map(Self::BM4)
-            }
-            Self::Morse3(model) => {
-                Morse3::new(volume, bulk_modulus, model.k0_prime).map(Self::Morse3)
-            }
-            Self::Murnaghan(model) => {
-                Murnaghan::new(volume, bulk_modulus, model.k0_prime).map(Self::Murnaghan)
-            }
-            Self::SecondOrderMurnaghan(model) => SecondOrderMurnaghan::new(
-                volume,
-                bulk_modulus,
-                model.k0_prime,
-                model.k0_double_prime,
-                model.p0,
-            )
-            .map(Self::SecondOrderMurnaghan),
-            Self::ModifiedTait(model) => {
-                ModifiedTait::new(volume, bulk_modulus, model.k0_prime, model.k0_double_prime)
-                    .map(Self::ModifiedTait)
-            }
-            Self::NaturalStrain2(_) => {
-                NaturalStrain2::new(volume, bulk_modulus).map(Self::NaturalStrain2)
-            }
-            Self::NaturalStrain3(model) => {
-                NaturalStrain3::new(volume, bulk_modulus, model.k0_prime).map(Self::NaturalStrain3)
-            }
-            Self::NaturalStrain4(model) => {
-                NaturalStrain4::new(volume, bulk_modulus, model.k0_prime, model.k0_double_prime)
-                    .map(Self::NaturalStrain4)
-            }
-            Self::RydbergStacey(model) => {
-                RydbergStacey::new(volume, bulk_modulus, model.k0_prime, model.k_infinity_prime)
-                    .map(Self::RydbergStacey)
-            }
-            Self::SunMorse3(model) => {
-                SunMorse3::new(volume, bulk_modulus, model.k0_prime).map(Self::SunMorse3)
-            }
-            Self::SunMorse4(model) => {
-                SunMorse4::new(volume, bulk_modulus, model.k0_prime).map(Self::SunMorse4)
-            }
-            Self::Vinet(model) => Vinet::new(volume, bulk_modulus, model.k0_prime).map(Self::Vinet),
-            Self::Holzapfel(model) => {
-                Holzapfel::new(volume, bulk_modulus, model.k0_prime, model.n, model.z)
-                    .map(Self::Holzapfel)
-            }
-        }
-    }
-}
 
 /// Private native representation of a built-in isothermal EOS.
 #[pyclass(
@@ -352,7 +69,7 @@ impl ReferenceStateEos for RtModel {
 )]
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct PyRtEos {
-    model: RtModel,
+    model: IsothermalModel,
 }
 
 #[pymethods]
@@ -367,7 +84,7 @@ impl PyRtEos {
         c3: f64,
     ) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::DensityPolynomial3(
+            model: IsothermalModel::DensityPolynomial3(
                 DensityPolynomial3::new(v0, rho0, c0, c1, c2, c3).map_err(to_python_error)?,
             ),
         })
@@ -376,35 +93,37 @@ impl PyRtEos {
     #[staticmethod]
     fn baonza(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::Baonza(Baonza::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::Baonza(Baonza::new(v0, k0, k0_prime).map_err(to_python_error)?),
         })
     }
 
     #[staticmethod]
     fn bm2(v0: f64, k0: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::BM2(BM2::new(v0, k0).map_err(to_python_error)?),
+            model: IsothermalModel::BM2(BM2::new(v0, k0).map_err(to_python_error)?),
         })
     }
 
     #[staticmethod]
     fn bm2_reference(v0: f64, k0: f64, p0: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::BM2Reference(BM2Reference::new(v0, k0, p0).map_err(to_python_error)?),
+            model: IsothermalModel::BM2Reference(
+                BM2Reference::new(v0, k0, p0).map_err(to_python_error)?,
+            ),
         })
     }
 
     #[staticmethod]
     fn bm3(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::BM3(BM3::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::BM3(BM3::new(v0, k0, k0_prime).map_err(to_python_error)?),
         })
     }
 
     #[staticmethod]
     fn bm4(v0: f64, k0: f64, k0_prime: f64, k0_double_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::BM4(
+            model: IsothermalModel::BM4(
                 BM4::new(v0, k0, k0_prime, k0_double_prime).map_err(to_python_error)?,
             ),
         })
@@ -413,21 +132,23 @@ impl PyRtEos {
     #[staticmethod]
     fn murnaghan(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::Murnaghan(Murnaghan::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::Murnaghan(
+                Murnaghan::new(v0, k0, k0_prime).map_err(to_python_error)?,
+            ),
         })
     }
 
     #[staticmethod]
     fn morse3(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::Morse3(Morse3::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::Morse3(Morse3::new(v0, k0, k0_prime).map_err(to_python_error)?),
         })
     }
 
     #[staticmethod]
     fn modified_tait(v0: f64, k0: f64, k0_prime: f64, k0_double_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::ModifiedTait(
+            model: IsothermalModel::ModifiedTait(
                 ModifiedTait::new(v0, k0, k0_prime, k0_double_prime).map_err(to_python_error)?,
             ),
         })
@@ -436,14 +157,16 @@ impl PyRtEos {
     #[staticmethod]
     fn natural_strain2(v0: f64, k0: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::NaturalStrain2(NaturalStrain2::new(v0, k0).map_err(to_python_error)?),
+            model: IsothermalModel::NaturalStrain2(
+                NaturalStrain2::new(v0, k0).map_err(to_python_error)?,
+            ),
         })
     }
 
     #[staticmethod]
     fn natural_strain3(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::NaturalStrain3(
+            model: IsothermalModel::NaturalStrain3(
                 NaturalStrain3::new(v0, k0, k0_prime).map_err(to_python_error)?,
             ),
         })
@@ -452,7 +175,7 @@ impl PyRtEos {
     #[staticmethod]
     fn natural_strain4(v0: f64, k0: f64, k0_prime: f64, k0_double_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::NaturalStrain4(
+            model: IsothermalModel::NaturalStrain4(
                 NaturalStrain4::new(v0, k0, k0_prime, k0_double_prime).map_err(to_python_error)?,
             ),
         })
@@ -461,7 +184,7 @@ impl PyRtEos {
     #[staticmethod]
     fn rydberg_stacey(v0: f64, k0: f64, k0_prime: f64, k_infinity_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::RydbergStacey(
+            model: IsothermalModel::RydbergStacey(
                 RydbergStacey::new(v0, k0, k0_prime, k_infinity_prime).map_err(to_python_error)?,
             ),
         })
@@ -470,14 +193,18 @@ impl PyRtEos {
     #[staticmethod]
     fn sun_morse3(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::SunMorse3(SunMorse3::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::SunMorse3(
+                SunMorse3::new(v0, k0, k0_prime).map_err(to_python_error)?,
+            ),
         })
     }
 
     #[staticmethod]
     fn sun_morse4(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::SunMorse4(SunMorse4::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::SunMorse4(
+                SunMorse4::new(v0, k0, k0_prime).map_err(to_python_error)?,
+            ),
         })
     }
 
@@ -490,7 +217,7 @@ impl PyRtEos {
         p0: f64,
     ) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::SecondOrderMurnaghan(
+            model: IsothermalModel::SecondOrderMurnaghan(
                 SecondOrderMurnaghan::new(v0, k0, k0_prime, k0_double_prime, p0)
                     .map_err(to_python_error)?,
             ),
@@ -500,14 +227,14 @@ impl PyRtEos {
     #[staticmethod]
     fn vinet(v0: f64, k0: f64, k0_prime: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::Vinet(Vinet::new(v0, k0, k0_prime).map_err(to_python_error)?),
+            model: IsothermalModel::Vinet(Vinet::new(v0, k0, k0_prime).map_err(to_python_error)?),
         })
     }
 
     #[staticmethod]
     fn holzapfel(v0: f64, k0: f64, k0_prime: f64, n: f64, z: f64) -> PyResult<Self> {
         Ok(Self {
-            model: RtModel::Holzapfel(
+            model: IsothermalModel::Holzapfel(
                 Holzapfel::new(v0, k0, k0_prime, n, z).map_err(to_python_error)?,
             ),
         })
@@ -515,7 +242,7 @@ impl PyRtEos {
 
     #[getter]
     fn model_name(&self) -> &'static str {
-        self.model.name()
+        self.model.model_name()
     }
 
     #[getter]
@@ -533,7 +260,7 @@ impl PyRtEos {
 
     fn bulk_modulus_derivative_scalar(&self, volume: f64, epsilon: f64) -> PyResult<f64> {
         match self.model {
-            RtModel::Holzapfel(model) => model
+            IsothermalModel::Holzapfel(model) => model
                 .bulk_modulus_derivative(volume, epsilon)
                 .map_err(to_python_error),
             _ => Err(python_unsupported_error(
@@ -582,7 +309,7 @@ impl PyRtEos {
         volumes: PyReadonlyArrayDyn<'py, f64>,
         epsilon: f64,
     ) -> PyResult<Bound<'py, PyArrayDyn<f64>>> {
-        let RtModel::Holzapfel(model) = self.model else {
+        let IsothermalModel::Holzapfel(model) = self.model else {
             return Err(python_unsupported_error(
                 "bulk-modulus derivative is only defined for Holzapfel",
             ));
@@ -603,7 +330,7 @@ impl PyRtEos {
     }
 
     fn __repr__(&self) -> String {
-        format!("RtEos(model_name='{}')", self.model.name())
+        format!("RtEos(model_name='{}')", self.model.model_name())
     }
 }
 
@@ -674,22 +401,55 @@ impl PyHugoniotEos {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum ThermalModel {
-    AsymptoticPowerLawMieGruneisenDebye(AsymptoticPowerLawMieGruneisenDebye<RtModel>),
-    VariableQMieGruneisenDebye(VariableQMieGruneisenDebye<RtModel>),
-    Dewaele2006(Dewaele2006<RtModel>),
-    DorogokupetsOganov2007(DorogokupetsOganov2007<RtModel>),
-    LinearThermalPressure(LinearThermalPressure<RtModel>),
-    QCompromiseDebye(QCompromiseDebye<RtModel>),
-    DebyeQuadraticThermalPressure(DebyeQuadraticThermalPressure<RtModel>),
-    DebyeAnharmonicHelmholtz(DebyeAnharmonicHelmholtz<RtModel>),
-    LogVolumeThermalPressure(LogVolumeThermalPressure<RtModel>),
-    SecondOrderTaylorThermalPressure(SecondOrderTaylorThermalPressure<RtModel>),
-    MieGruneisenDebye(MieGruneisenDebye<RtModel>),
-    MieGruneisenEinstein(MieGruneisenEinstein<RtModel>),
-    HollandPowellThermalPressure(HollandPowellThermalPressure<RtModel>),
+    AsymptoticPowerLawMieGruneisenDebye(AsymptoticPowerLawMieGruneisenDebye<IsothermalModel>),
+    VariableQMieGruneisenDebye(VariableQMieGruneisenDebye<IsothermalModel>),
+    Dewaele2006(Dewaele2006<IsothermalModel>),
+    DorogokupetsOganov2007(DorogokupetsOganov2007<IsothermalModel>),
+    LinearThermalPressure(LinearThermalPressure<IsothermalModel>),
+    QCompromiseDebye(QCompromiseDebye<IsothermalModel>),
+    DebyeQuadraticThermalPressure(DebyeQuadraticThermalPressure<IsothermalModel>),
+    DebyeAnharmonicHelmholtz(DebyeAnharmonicHelmholtz<IsothermalModel>),
+    LogVolumeThermalPressure(LogVolumeThermalPressure<IsothermalModel>),
+    SecondOrderTaylorThermalPressure(SecondOrderTaylorThermalPressure<IsothermalModel>),
+    MieGruneisenDebye(MieGruneisenDebye<IsothermalModel>),
+    MieGruneisenEinstein(MieGruneisenEinstein<IsothermalModel>),
+    HollandPowellThermalPressure(HollandPowellThermalPressure<IsothermalModel>),
     ThermalModifiedTait(ThermalModifiedTait),
-    Sokolova2016(MultiOscillatorGruneisen<RtModel>),
-    ThermalReferenceState(ThermalReferenceState<RtModel>),
+    MultiOscillatorGruneisen(MultiOscillatorGruneisen<IsothermalModel>),
+    ThermalReferenceState(ThermalReferenceState<IsothermalModel>),
+}
+
+/// Evaluate the vibrational quantities shared by the Mie--Gruneisen family
+/// (`MieGruneisen`, `AsymptoticPowerLawMieGruneisenDebye` and
+/// `VariableQMieGruneisenDebye`), which have the same inherent methods but no
+/// common trait; any other quantity falls through to the caloric set.
+macro_rules! debye_family_quantity {
+    ($model:expr, $quantity:expr, $first:expr, $second:expr) => {
+        match $quantity {
+            "characteristic_temperature" => $model
+                .characteristic_temperature($first)
+                .map_err(to_python_error),
+            "thermal_energy" | "thermal_internal_energy" => $model
+                .thermal_energy($first, $second)
+                .map_err(to_python_error),
+            "thermal_entropy" => $model
+                .thermal_entropy($first, $second)
+                .map_err(to_python_error),
+            "vibrational_pressure" => $model
+                .vibrational_pressure($first, $second)
+                .map_err(to_python_error),
+            "thermal_helmholtz_free_energy" => $model
+                .thermal_helmholtz_free_energy($first, $second)
+                .map_err(to_python_error),
+            "thermal_enthalpy" => $model
+                .thermal_enthalpy($first, $second)
+                .map_err(to_python_error),
+            "thermal_gibbs_free_energy" => $model
+                .thermal_gibbs_free_energy($first, $second)
+                .map_err(to_python_error),
+            _ => evaluate_caloric_quantity(&$model, $quantity, $first, $second),
+        }
+    };
 }
 
 impl ThermalModel {
@@ -709,7 +469,7 @@ impl ThermalModel {
             Self::MieGruneisenEinstein(_) => "MieGruneisenEinstein",
             Self::HollandPowellThermalPressure(_) => "HollandPowellThermalPressure",
             Self::ThermalModifiedTait(_) => "ThermalModifiedTait",
-            Self::Sokolova2016(_) => "MultiOscillatorGruneisenThermalEOS",
+            Self::MultiOscillatorGruneisen(_) => "MultiOscillatorGruneisenThermalEOS",
             Self::ThermalReferenceState(_) => "ThermalReferenceStateEOS",
         }
     }
@@ -717,10 +477,10 @@ impl ThermalModel {
     fn evaluate(self, quantity: &str, first: f64, second: f64) -> PyResult<f64> {
         match self {
             Self::AsymptoticPowerLawMieGruneisenDebye(model) => {
-                evaluate_asymptotic_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::VariableQMieGruneisenDebye(model) => {
-                evaluate_variable_q_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::Dewaele2006(model) => {
                 evaluate_dewaele_2006_quantity(&model, quantity, first, second)
@@ -757,10 +517,10 @@ impl ThermalModel {
                 evaluate_thermal_quantity(&model, quantity, first, second)
             }
             Self::MieGruneisenDebye(model) => {
-                evaluate_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::MieGruneisenEinstein(model) => {
-                evaluate_mie_quantity(&model, quantity, first, second)
+                debye_family_quantity!(model, quantity, first, second)
             }
             Self::HollandPowellThermalPressure(model) => {
                 evaluate_caloric_quantity(&model, quantity, first, second)
@@ -768,7 +528,9 @@ impl ThermalModel {
             Self::ThermalModifiedTait(model) => {
                 evaluate_caloric_quantity(&model, quantity, first, second)
             }
-            Self::Sokolova2016(model) => evaluate_thermal_quantity(&model, quantity, first, second),
+            Self::MultiOscillatorGruneisen(model) => {
+                evaluate_thermal_quantity(&model, quantity, first, second)
+            }
             Self::ThermalReferenceState(model) => {
                 evaluate_thermal_quantity(&model, quantity, first, second)
             }
@@ -781,57 +543,10 @@ impl ThermalModel {
         temperature: f64,
         f_dac: f64,
     ) -> PyResult<f64> {
-        let result = match self {
-            Self::AsymptoticPowerLawMieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::VariableQMieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::Dewaele2006(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DorogokupetsOganov2007(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::LinearThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::QCompromiseDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DebyeAnharmonicHelmholtz(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::DebyeQuadraticThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::LogVolumeThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::SecondOrderTaylorThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::MieGruneisenDebye(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::MieGruneisenEinstein(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::HollandPowellThermalPressure(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::ThermalModifiedTait(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::Sokolova2016(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-            Self::ThermalReferenceState(model) => {
-                model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
-            }
-        };
-        result.map_err(to_python_error)
+        dispatch_thermal!(self, model => {
+            model.volume_with_dac_confinement(cold_pressure, temperature, f_dac)
+        })
+        .map_err(to_python_error)
     }
 }
 
@@ -1211,7 +926,7 @@ impl PyThermalEos {
         alpha0: f64,
         n: f64,
     ) -> PyResult<Self> {
-        let RtModel::ModifiedTait(reference) = rt_eos.model else {
+        let IsothermalModel::ModifiedTait(reference) = rt_eos.model else {
             return Err(python_configuration_error(
                 "ThermalModifiedTait requires a ModifiedTait EOS",
             ));
@@ -1347,11 +1062,11 @@ impl PyThermalEos {
             mb1,
         };
         let atom_count = n.or_else(|| match rt_eos.model {
-            RtModel::Holzapfel(reference) => Some(reference.n),
+            IsothermalModel::Holzapfel(reference) => Some(reference.n),
             _ => None,
         });
         Ok(Self {
-            model: ThermalModel::Sokolova2016(
+            model: ThermalModel::MultiOscillatorGruneisen(
                 MultiOscillatorGruneisen::new_with_atom_count(
                     rt_eos.model,
                     parameters,
@@ -1510,105 +1225,6 @@ fn evaluate_caloric_quantity<T: CaloricEos>(
     }
 }
 
-fn evaluate_mie_quantity<R, const DEBYE: bool>(
-    model: &peritheos::thermal::MieGruneisen<R, DEBYE>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64>
-where
-    R: IsothermalEos,
-{
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
-    }
-}
-
-fn evaluate_asymptotic_mie_quantity<R: IsothermalEos>(
-    model: &AsymptoticPowerLawMieGruneisenDebye<R>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64> {
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
-    }
-}
-
-fn evaluate_variable_q_mie_quantity<R: IsothermalEos>(
-    model: &VariableQMieGruneisenDebye<R>,
-    quantity: &str,
-    first: f64,
-    second: f64,
-) -> PyResult<f64> {
-    match quantity {
-        "characteristic_temperature" => model
-            .characteristic_temperature(first)
-            .map_err(to_python_error),
-        "thermal_energy" | "thermal_internal_energy" => {
-            model.thermal_energy(first, second).map_err(to_python_error)
-        }
-        "thermal_entropy" => model
-            .thermal_entropy(first, second)
-            .map_err(to_python_error),
-        "vibrational_pressure" => model
-            .vibrational_pressure(first, second)
-            .map_err(to_python_error),
-        "thermal_helmholtz_free_energy" => model
-            .thermal_helmholtz_free_energy(first, second)
-            .map_err(to_python_error),
-        "thermal_enthalpy" => model
-            .thermal_enthalpy(first, second)
-            .map_err(to_python_error),
-        "thermal_gibbs_free_energy" => model
-            .thermal_gibbs_free_energy(first, second)
-            .map_err(to_python_error),
-        _ => evaluate_caloric_quantity(model, quantity, first, second),
-    }
-}
-
 fn evaluate_dorogokupets_quantity<R: IsothermalEos>(
     model: &DorogokupetsOganov2007<R>,
     quantity: &str,
@@ -1664,7 +1280,6 @@ fn evaluate_dewaele_2006_quantity<R: IsothermalEos>(
     }
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn map_array2<'py, F>(
     py: Python<'py>,
     first: PyReadonlyArrayDyn<'py, f64>,
@@ -1704,12 +1319,9 @@ where
             .map(|(&left, &right)| evaluator(left, right))
             .collect::<PyResult<Vec<_>>>()?
     };
-    let output = ArrayD::from_shape_vec(shape, values)
-        .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(numpy_array(py, output))
+    shaped_array(py, shape, values)
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn map_array<'py, F>(
     py: Python<'py>,
     input: PyReadonlyArrayDyn<'py, f64>,
@@ -1737,12 +1349,9 @@ where
             .map(|&value| evaluator(value).map_err(to_python_error))
             .collect::<PyResult<Vec<_>>>()?
     };
-    let output = ArrayD::from_shape_vec(shape, values)
-        .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(numpy_array(py, output))
+    shaped_array(py, shape, values)
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn to_python_error(error: EosError) -> PyErr {
     let class_name = if error.is_validation() {
         "EosValidationError"
@@ -1871,12 +1480,11 @@ impl PyLeastSquaresResult {
     #[getter]
     fn jac<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyArrayDyn<f64>>> {
         let column_count = self.result.parameters.len();
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.result.residual_count, column_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.result.residual_count, column_count]),
             self.result.jacobian.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(numpy_array(py, output))
     }
 
     /// Leading model-parameter covariance after profiling latent coordinates.
@@ -1898,12 +1506,11 @@ impl PyLeastSquaresResult {
             }
             .map_err(to_python_fit_error)?
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.global_parameter_count, self.global_parameter_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.global_parameter_count, self.global_parameter_count]),
             covariance,
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(numpy_array(py, output))
     }
 
     #[getter]
@@ -1942,10 +1549,26 @@ impl PyLeastSquaresResult {
     }
 }
 
+/// Copy a `NumPy` array's values in logical (C) order.
+fn array_values(array: PyReadonlyArrayDyn<'_, f64>) -> Vec<f64> {
+    array.as_array().iter().copied().collect()
+}
+
+/// Hand `values` to `NumPy` as an array of the given shape.
+fn shaped_array(
+    py: Python<'_>,
+    shape: IxDyn,
+    values: Vec<f64>,
+) -> PyResult<Bound<'_, PyArrayDyn<f64>>> {
+    let array = ArrayD::from_shape_vec(shape, values)
+        .map_err(|error| python_validation_error(error.to_string()))?;
+    Ok(numpy_array(py, array))
+}
+
 fn vector_array(py: Python<'_>, values: Vec<f64>) -> Bound<'_, PyArrayDyn<f64>> {
     numpy_array(
         py,
-        ArrayD::from_shape_vec(numpy::ndarray::IxDyn(&[values.len()]), values)
+        ArrayD::from_shape_vec(IxDyn(&[values.len()]), values)
             .expect("a vector always has a valid one-dimensional shape"),
     )
 }
@@ -1986,9 +1609,9 @@ fn fit_least_squares<'py>(
     point_count: Option<usize>,
     latent_coordinate_count: Option<usize>,
 ) -> PyResult<PyLeastSquaresResult> {
-    let initial = initial.as_array().iter().copied().collect::<Vec<_>>();
-    let lower = lower.as_array().iter().copied().collect::<Vec<_>>();
-    let upper = upper.as_array().iter().copied().collect::<Vec<_>>();
+    let initial = array_values(initial);
+    let lower = array_values(lower);
+    let upper = array_values(upper);
     let options = SolverOptions {
         loss: Loss::from_name(loss).map_err(to_python_fit_error)?,
         f_scale,
@@ -2003,7 +1626,7 @@ fn fit_least_squares<'py>(
         let array = result
             .extract::<PyReadonlyArrayDyn<'_, f64>>()
             .map_err(|error| FitError::Evaluation(error.to_string()))?;
-        Ok(array.as_array().iter().copied().collect())
+        Ok(array_values(array))
     };
     let layout = match (global_parameter_count, point_count, latent_coordinate_count) {
         (None, None, None) => None,
@@ -2108,12 +1731,12 @@ impl PyLinearPropagation {
         let Some(values) = &self.result.covariance else {
             return Ok(None);
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.output_count, self.output_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.output_count, self.output_count]),
             values.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(numpy_array(py, output)))
+        .map(Some)
     }
 }
 
@@ -2132,12 +1755,8 @@ fn linear_uncertainty(
     let output_count = jacobian_view.shape()[0];
     let parameter_count = jacobian_view.shape()[1];
     let jacobian_values = jacobian_view.iter().copied().collect::<Vec<_>>();
-    let covariance_values = covariance.as_array().iter().copied().collect::<Vec<_>>();
-    let state_values = state_variance
-        .as_array()
-        .iter()
-        .copied()
-        .collect::<Vec<_>>();
+    let covariance_values = array_values(covariance);
+    let state_values = array_values(state_variance);
     let result = propagate_linear_uncertainty(
         &jacobian_values,
         output_count,
@@ -2188,12 +1807,12 @@ impl PyMonteCarloSummary {
         let Some(values) = &self.result.covariance else {
             return Ok(None);
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.output_count, self.output_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.output_count, self.output_count]),
             values.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(numpy_array(py, output)))
+        .map(Some)
     }
 }
 

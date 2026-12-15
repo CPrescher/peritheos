@@ -19,16 +19,12 @@ use peritheos::thermal::{
     SecondOrderTaylorThermalPressure, SokolovaParameters, ThermalModifiedTait,
     ThermalReferenceState, VariableQMieGruneisenDebye,
 };
-use peritheos::{EosError, EosResult, ThermalEos};
+use peritheos::{EosError, EosResult, IsothermalModel, ThermalEos};
 use pyo3::prelude::*;
 
 use super::{
-    to_python_fit_error, PyLeastSquaresResult, PyRtEos, PyThermalEos, RtModel, ThermalModel,
+    array_values, to_python_fit_error, PyLeastSquaresResult, PyRtEos, PyThermalEos, ThermalModel,
 };
-
-fn array_values(array: PyReadonlyArrayDyn<'_, f64>) -> Vec<f64> {
-    array.as_array().iter().copied().collect()
-}
 
 fn optional_array_values(array: Option<PyReadonlyArrayDyn<'_, f64>>) -> Option<Vec<f64>> {
     array.map(array_values)
@@ -52,230 +48,238 @@ fn value(names: &[String], values: &[f64], name: &str, current: f64) -> f64 {
         .map_or(current, |index| values[index])
 }
 
-impl RtModel {
-    #[allow(clippy::too_many_lines)]
-    fn with_parameters(self, names: &[String], values: &[f64]) -> Result<Self, FitError> {
-        if names.len() != values.len() {
-            return Err(FitError::InvalidInput(
-                "native EOS parameter names and values have different lengths".to_owned(),
-            ));
-        }
-        let model = match self {
-            Self::DensityPolynomial3(model) => {
-                ensure_names(names, &["V0", "rho0", "c0", "c1", "c2", "c3"], false)?;
-                Self::DensityPolynomial3(
-                    DensityPolynomial3::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "rho0", model.rho0),
-                        value(names, values, "c0", model.coefficients[0]),
-                        value(names, values, "c1", model.coefficients[1]),
-                        value(names, values, "c2", model.coefficients[2]),
-                        value(names, values, "c3", model.coefficients[3]),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-
-            Self::Baonza(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::Baonza(
-                    Baonza::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::BM2(model) => {
-                ensure_names(names, &["V0", "K0"], false)?;
-                Self::BM2(
-                    BM2::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::BM2Reference(model) => {
-                ensure_names(names, &["V0", "K0", "P0"], false)?;
-                Self::BM2Reference(
-                    BM2Reference::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "P0", model.p0),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::BM3(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::BM3(
-                    BM3::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::BM4(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
-                Self::BM4(
-                    BM4::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "K0_double_prime", model.k0_double_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::Morse3(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::Morse3(
-                    Morse3::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::Murnaghan(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::Murnaghan(
-                    Murnaghan::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::SecondOrderMurnaghan(model) => {
-                ensure_names(
-                    names,
-                    &["V0", "K0", "K0_prime", "K0_double_prime", "P0"],
-                    false,
-                )?;
-                Self::SecondOrderMurnaghan(
-                    SecondOrderMurnaghan::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "K0_double_prime", model.k0_double_prime),
-                        value(names, values, "P0", model.p0),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::ModifiedTait(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
-                Self::ModifiedTait(
-                    ModifiedTait::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "K0_double_prime", model.k0_double_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::NaturalStrain2(model) => {
-                ensure_names(names, &["V0", "K0"], false)?;
-                Self::NaturalStrain2(
-                    NaturalStrain2::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::NaturalStrain3(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::NaturalStrain3(
-                    NaturalStrain3::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::NaturalStrain4(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
-                Self::NaturalStrain4(
-                    NaturalStrain4::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "K0_double_prime", model.k0_double_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::RydbergStacey(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime", "K_infinity_prime"], false)?;
-                Self::RydbergStacey(
-                    RydbergStacey::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "K_infinity_prime", model.k_infinity_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::SunMorse3(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::SunMorse3(
-                    SunMorse3::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::SunMorse4(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::SunMorse4(
-                    SunMorse4::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::Vinet(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
-                Self::Vinet(
-                    Vinet::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-            Self::Holzapfel(model) => {
-                ensure_names(names, &["V0", "K0", "K0_prime", "n", "Z"], false)?;
-                Self::Holzapfel(
-                    Holzapfel::new(
-                        value(names, values, "V0", model.v0),
-                        value(names, values, "K0", model.k0),
-                        value(names, values, "K0_prime", model.k0_prime),
-                        value(names, values, "n", model.n),
-                        value(names, values, "Z", model.z),
-                    )
-                    .map_err(FitError::from)?,
-                )
-            }
-        };
-        Ok(model)
+#[allow(clippy::too_many_lines)]
+fn isothermal_with_parameters(
+    model: IsothermalModel,
+    names: &[String],
+    values: &[f64],
+) -> Result<IsothermalModel, FitError> {
+    if names.len() != values.len() {
+        return Err(FitError::InvalidInput(
+            "native EOS parameter names and values have different lengths".to_owned(),
+        ));
     }
+    let model = match model {
+        IsothermalModel::DensityPolynomial3(model) => {
+            ensure_names(names, &["V0", "rho0", "c0", "c1", "c2", "c3"], false)?;
+            IsothermalModel::DensityPolynomial3(
+                DensityPolynomial3::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "rho0", model.rho0),
+                    value(names, values, "c0", model.coefficients[0]),
+                    value(names, values, "c1", model.coefficients[1]),
+                    value(names, values, "c2", model.coefficients[2]),
+                    value(names, values, "c3", model.coefficients[3]),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+
+        IsothermalModel::Baonza(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::Baonza(
+                Baonza::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::BM2(model) => {
+            ensure_names(names, &["V0", "K0"], false)?;
+            IsothermalModel::BM2(
+                BM2::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::BM2Reference(model) => {
+            ensure_names(names, &["V0", "K0", "P0"], false)?;
+            IsothermalModel::BM2Reference(
+                BM2Reference::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "P0", model.p0),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::BM3(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::BM3(
+                BM3::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::BM4(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
+            IsothermalModel::BM4(
+                BM4::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "K0_double_prime", model.k0_double_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::Morse3(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::Morse3(
+                Morse3::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::Murnaghan(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::Murnaghan(
+                Murnaghan::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::SecondOrderMurnaghan(model) => {
+            ensure_names(
+                names,
+                &["V0", "K0", "K0_prime", "K0_double_prime", "P0"],
+                false,
+            )?;
+            IsothermalModel::SecondOrderMurnaghan(
+                SecondOrderMurnaghan::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "K0_double_prime", model.k0_double_prime),
+                    value(names, values, "P0", model.p0),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::ModifiedTait(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
+            IsothermalModel::ModifiedTait(
+                ModifiedTait::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "K0_double_prime", model.k0_double_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::NaturalStrain2(model) => {
+            ensure_names(names, &["V0", "K0"], false)?;
+            IsothermalModel::NaturalStrain2(
+                NaturalStrain2::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::NaturalStrain3(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::NaturalStrain3(
+                NaturalStrain3::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::NaturalStrain4(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime", "K0_double_prime"], false)?;
+            IsothermalModel::NaturalStrain4(
+                NaturalStrain4::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "K0_double_prime", model.k0_double_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::RydbergStacey(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime", "K_infinity_prime"], false)?;
+            IsothermalModel::RydbergStacey(
+                RydbergStacey::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "K_infinity_prime", model.k_infinity_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::SunMorse3(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::SunMorse3(
+                SunMorse3::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::SunMorse4(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::SunMorse4(
+                SunMorse4::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::Vinet(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime"], false)?;
+            IsothermalModel::Vinet(
+                Vinet::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        IsothermalModel::Holzapfel(model) => {
+            ensure_names(names, &["V0", "K0", "K0_prime", "n", "Z"], false)?;
+            IsothermalModel::Holzapfel(
+                Holzapfel::new(
+                    value(names, values, "V0", model.v0),
+                    value(names, values, "K0", model.k0),
+                    value(names, values, "K0_prime", model.k0_prime),
+                    value(names, values, "n", model.n),
+                    value(names, values, "Z", model.z),
+                )
+                .map_err(FitError::from)?,
+            )
+        }
+        _ => {
+            return Err(FitError::InvalidInput(format!(
+                "native fitting does not support {}",
+                model.model_name()
+            )))
+        }
+    };
+    Ok(model)
 }
 
 fn reference_updates(names: &[String], values: &[f64]) -> (Vec<String>, Vec<f64>) {
@@ -291,24 +295,7 @@ fn reference_updates(names: &[String], values: &[f64]) -> (Vec<String>, Vec<f64>
 
 impl ThermalModel {
     fn pressure(&self, volume: f64, temperature: f64) -> EosResult<f64> {
-        match self {
-            Self::AsymptoticPowerLawMieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::VariableQMieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::Dewaele2006(model) => model.pressure(volume, temperature),
-            Self::DorogokupetsOganov2007(model) => model.pressure(volume, temperature),
-            Self::LinearThermalPressure(model) => model.pressure(volume, temperature),
-            Self::QCompromiseDebye(model) => model.pressure(volume, temperature),
-            Self::DebyeQuadraticThermalPressure(model) => model.pressure(volume, temperature),
-            Self::DebyeAnharmonicHelmholtz(model) => model.pressure(volume, temperature),
-            Self::LogVolumeThermalPressure(model) => model.pressure(volume, temperature),
-            Self::SecondOrderTaylorThermalPressure(model) => model.pressure(volume, temperature),
-            Self::MieGruneisenDebye(model) => model.pressure(volume, temperature),
-            Self::MieGruneisenEinstein(model) => model.pressure(volume, temperature),
-            Self::HollandPowellThermalPressure(model) => model.pressure(volume, temperature),
-            Self::ThermalModifiedTait(model) => model.pressure(volume, temperature),
-            Self::Sokolova2016(model) => model.pressure(volume, temperature),
-            Self::ThermalReferenceState(model) => model.pressure(volume, temperature),
-        }
+        dispatch_thermal!(self, model => model.pressure(volume, temperature))
     }
 
     #[allow(clippy::too_many_lines)]
@@ -322,9 +309,8 @@ impl ThermalModel {
         let model = match self {
             Self::AsymptoticPowerLawMieGruneisenDebye(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "a", "b", "n"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::AsymptoticPowerLawMieGruneisenDebye(
                     AsymptoticPowerLawMieGruneisenDebye::new(
                         reference,
@@ -340,9 +326,8 @@ impl ThermalModel {
             }
             Self::VariableQMieGruneisenDebye(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "q0", "q1", "n"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::VariableQMieGruneisenDebye(
                     VariableQMieGruneisenDebye::new(
                         reference,
@@ -373,9 +358,8 @@ impl ThermalModel {
                     ],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::Dewaele2006(
                     Dewaele2006::new(
                         reference,
@@ -425,9 +409,8 @@ impl ThermalModel {
                     ],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 let current = model.parameters;
                 let parameters = DorogokupetsOganov2007Parameters {
                     tr: value(names, values, "Tr", current.tr),
@@ -462,9 +445,8 @@ impl ThermalModel {
             }
             Self::QCompromiseDebye(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "n"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::QCompromiseDebye(
                     QCompromiseDebye::new(
                         reference,
@@ -478,9 +460,8 @@ impl ThermalModel {
             }
             Self::LinearThermalPressure(model) => {
                 ensure_names(names, &["Tr", "alpha_KT"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::LinearThermalPressure(
                     LinearThermalPressure::new(
                         reference,
@@ -496,9 +477,8 @@ impl ThermalModel {
                     &["Tr", "theta0", "gamma0", "q", "b1", "b2", "b3"],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::DebyeAnharmonicHelmholtz(
                     DebyeAnharmonicHelmholtz::new(
                         reference,
@@ -515,9 +495,8 @@ impl ThermalModel {
             }
             Self::DebyeQuadraticThermalPressure(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "q", "n", "A", "m"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::DebyeQuadraticThermalPressure(
                     DebyeQuadraticThermalPressure::new(
                         reference,
@@ -534,9 +513,8 @@ impl ThermalModel {
             }
             Self::LogVolumeThermalPressure(model) => {
                 ensure_names(names, &["Tr", "alpha_KT_ref", "dK_dT_V"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::LogVolumeThermalPressure(
                     LogVolumeThermalPressure::new(
                         reference,
@@ -553,9 +531,8 @@ impl ThermalModel {
                     &["Tr", "eta0", "c0", "c1", "c2", "c3", "c4", "c5"],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::SecondOrderTaylorThermalPressure(
                     SecondOrderTaylorThermalPressure::new(
                         reference,
@@ -573,9 +550,8 @@ impl ThermalModel {
             }
             Self::MieGruneisenDebye(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "q", "n", "Cvmax"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::MieGruneisenDebye(
                     MieGruneisenDebye::new_with_heat_capacity(
                         reference,
@@ -593,9 +569,8 @@ impl ThermalModel {
             }
             Self::MieGruneisenEinstein(model) => {
                 ensure_names(names, &["Tr", "theta0", "gamma0", "q", "n"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::MieGruneisenEinstein(
                     MieGruneisenEinstein::new(
                         reference,
@@ -610,9 +585,8 @@ impl ThermalModel {
             }
             Self::HollandPowellThermalPressure(model) => {
                 ensure_names(names, &["Tr", "theta", "alpha0", "n"], true)?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::HollandPowellThermalPressure(
                     HollandPowellThermalPressure::new(
                         reference,
@@ -626,9 +600,12 @@ impl ThermalModel {
             }
             Self::ThermalModifiedTait(model) => {
                 ensure_names(names, &["Tr", "theta", "alpha0", "n"], true)?;
-                let reference = RtModel::ModifiedTait(model.rt_eos)
-                    .with_parameters(&reference_names, &reference_values)?;
-                let RtModel::ModifiedTait(reference) = reference else {
+                let reference = isothermal_with_parameters(
+                    IsothermalModel::ModifiedTait(model.rt_eos),
+                    &reference_names,
+                    &reference_values,
+                )?;
+                let IsothermalModel::ModifiedTait(reference) = reference else {
                     unreachable!("the reference EOS variant cannot change")
                 };
                 Self::ThermalModifiedTait(
@@ -642,7 +619,7 @@ impl ThermalModel {
                     .map_err(FitError::from)?,
                 )
             }
-            Self::Sokolova2016(model) => {
+            Self::MultiOscillatorGruneisen(model) => {
                 ensure_names(
                     names,
                     &[
@@ -651,9 +628,8 @@ impl ThermalModel {
                     ],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 let current = model.parameters;
                 let parameters = SokolovaParameters {
                     tr: value(names, values, "Tr", current.tr),
@@ -675,7 +651,7 @@ impl ThermalModel {
                     d1: value(names, values, "d1", current.d1),
                     mb1: value(names, values, "mb1", current.mb1),
                 };
-                Self::Sokolova2016(
+                Self::MultiOscillatorGruneisen(
                     MultiOscillatorGruneisen::new_with_atom_count(
                         reference,
                         parameters,
@@ -710,9 +686,8 @@ impl ThermalModel {
                     ],
                     true,
                 )?;
-                let reference = model
-                    .rt_eos
-                    .with_parameters(&reference_names, &reference_values)?;
+                let reference =
+                    isothermal_with_parameters(model.rt_eos, &reference_names, &reference_values)?;
                 Self::ThermalReferenceState(
                     ThermalReferenceState::new(
                         reference,
@@ -810,8 +785,10 @@ pub(super) fn fit_rt_eos_native(
                 volume_sigma: volume_sigma.as_deref(),
                 observation_cholesky: observation_cholesky.as_deref(),
             };
-            let factory = |parameters: &[f64]| model.with_parameters(&parameter_names, parameters);
-            if analytic_derivatives && matches!(model, RtModel::BM3(_)) {
+            let factory = |parameters: &[f64]| {
+                isothermal_with_parameters(model, &parameter_names, parameters)
+            };
+            if analytic_derivatives && matches!(model, IsothermalModel::BM3(_)) {
                 fit_isothermal_eos_with_derivatives(
                     observations,
                     &initial,
@@ -820,7 +797,7 @@ pub(super) fn fit_rt_eos_native(
                     options,
                     factory,
                     |model, volume| {
-                        let RtModel::BM3(model) = model else {
+                        let IsothermalModel::BM3(model) = model else {
                             unreachable!("factory preserves variant")
                         };
                         bm3_pressure_derivatives(model, volume, &parameter_names)
@@ -910,7 +887,7 @@ pub(super) fn fit_thermal_eos_native(
                 && matches!(
                     model,
                     ThermalModel::QCompromiseDebye(QCompromiseDebye {
-                        rt_eos: RtModel::BM3(_),
+                        rt_eos: IsothermalModel::BM3(_),
                         ..
                     })
                 )
@@ -927,7 +904,7 @@ pub(super) fn fit_thermal_eos_native(
                         let ThermalModel::QCompromiseDebye(model) = model else {
                             unreachable!("factory preserves variant")
                         };
-                        let RtModel::BM3(reference) = model.rt_eos else {
+                        let IsothermalModel::BM3(reference) = model.rt_eos else {
                             unreachable!("factory preserves reference variant")
                         };
                         let concrete = QCompromiseDebye::new(
@@ -978,25 +955,25 @@ mod tests {
 
     #[test]
     fn rt_reconstruction_maps_all_parameter_conventions() {
-        let bm4 = RtModel::BM4(BM4::new(10.0, 100.0, 4.0, -0.01).unwrap())
-            .with_parameters(
-                &names(&["V0", "K0", "K0_prime", "K0_double_prime"]),
-                &[11.0, 120.0, 4.5, -0.02],
-            )
-            .unwrap();
-        let RtModel::BM4(bm4) = bm4 else {
+        let bm4 = isothermal_with_parameters(
+            IsothermalModel::BM4(BM4::new(10.0, 100.0, 4.0, -0.01).unwrap()),
+            &names(&["V0", "K0", "K0_prime", "K0_double_prime"]),
+            &[11.0, 120.0, 4.5, -0.02],
+        )
+        .unwrap();
+        let IsothermalModel::BM4(bm4) = bm4 else {
             panic!("model variant changed")
         };
         assert_eq!((bm4.v0, bm4.k0, bm4.k0_prime), (11.0, 120.0, 4.5));
         assert_eq!(bm4.k0_double_prime, -0.02);
 
-        let holzapfel = RtModel::Holzapfel(Holzapfel::new(0.3414, 441.5, 3.9, 1.0, 6.0).unwrap())
-            .with_parameters(
-                &names(&["V0", "K0", "K0_prime", "n", "Z"]),
-                &[0.35, 450.0, 4.0, 2.0, 8.0],
-            )
-            .unwrap();
-        let RtModel::Holzapfel(holzapfel) = holzapfel else {
+        let holzapfel = isothermal_with_parameters(
+            IsothermalModel::Holzapfel(Holzapfel::new(0.3414, 441.5, 3.9, 1.0, 6.0).unwrap()),
+            &names(&["V0", "K0", "K0_prime", "n", "Z"]),
+            &[0.35, 450.0, 4.0, 2.0, 8.0],
+        )
+        .unwrap();
+        let IsothermalModel::Holzapfel(holzapfel) = holzapfel else {
             panic!("model variant changed")
         };
         assert_eq!(
@@ -1013,7 +990,7 @@ mod tests {
 
     #[test]
     fn thermal_reconstruction_updates_own_and_reference_parameters() {
-        let reference = RtModel::BM3(BM3::new(1.0, 160.0, 4.0).unwrap());
+        let reference = IsothermalModel::BM3(BM3::new(1.0, 160.0, 4.0).unwrap());
         let model = ThermalModel::MieGruneisenEinstein(
             MieGruneisenEinstein::new(reference, 300.0, 800.0, 1.5, 1.0, 2.0).unwrap(),
         )
@@ -1034,7 +1011,7 @@ mod tests {
         let ThermalModel::MieGruneisenEinstein(model) = model else {
             panic!("model variant changed")
         };
-        let RtModel::BM3(reference) = model.rt_eos else {
+        let IsothermalModel::BM3(reference) = model.rt_eos else {
             panic!("reference variant changed")
         };
         assert_eq!(
@@ -1053,9 +1030,9 @@ mod tests {
         let current = SokolovaParameters::reduced(
             298.15, 684.0, 0.564, 1561.0, 2.436, -0.506, 1.085, 0.0, 0.0, 0.0, 0.0,
         );
-        let model = ThermalModel::Sokolova2016(
+        let model = ThermalModel::MultiOscillatorGruneisen(
             MultiOscillatorGruneisen::new_with_atom_count(
-                RtModel::Holzapfel(reference),
+                IsothermalModel::Holzapfel(reference),
                 current,
                 1.0,
             )
@@ -1066,7 +1043,7 @@ mod tests {
             &[700.0, 0.6, 500.0, 1200.0, 0.4],
         )
         .unwrap();
-        let ThermalModel::Sokolova2016(model) = model else {
+        let ThermalModel::MultiOscillatorGruneisen(model) = model else {
             panic!("model variant changed")
         };
         assert_eq!(model.parameters.qe1o, 700.0);
