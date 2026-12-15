@@ -200,6 +200,85 @@ _DELETE = object()
 _ISO = ("eos_records", 0)
 _TH = ("eos_records", 0, "thermal")
 
+# A Dioptas 0.10.0 format-2 document: no format, identifiers, models or units.
+BASE_LEGACY: dict[str, Any] = {
+    "format_version": 2,
+    "name": "Legacy Acceptance",
+    "formula": "MgO",
+    "formula_units_per_cell": 4,
+    "eos_records": [
+        {
+            "label": "Legacy MGD",
+            "reference": "Synthetic record",
+            "parameter_errors": {},
+            "fixed_parameters": [],
+            "eos": {
+                "type": "BM3",
+                "parameters": {"V0": 74.7, "K0": 160.0, "K0_prime": 4.0},
+            },
+            "thermal": {
+                "type": "MieGruneisenDebye",
+                "parameters": {
+                    "Tr": 300.0,
+                    "theta0": 770.0,
+                    "gamma0": 1.5,
+                    "q": 1.0,
+                    "n": 2.0,
+                },
+            },
+        }
+    ],
+}
+_LEGACY_UNITS = {
+    "pressure": "GPa",
+    "temperature": "K",
+    "volume": "angstrom^3/conventional_unit_cell",
+}
+
+
+def legacy_documents() -> list[tuple[str, dict[str, Any]]]:
+    """Format-2 base document and single-feature mutations of it."""
+    legacy = BASE_LEGACY
+    second = copy.deepcopy(legacy["eos_records"][0])
+    second["label"] = "Legacy-MGD"
+    return [
+        ("format 2 base", legacy),
+        (
+            "format 2 AlphaKT",
+            _mutate(
+                legacy,
+                _TH,
+                {"type": "AlphaKT", "parameters": {"Tr": 298.0, "alpha0": 4e-5}},
+            ),
+        ),
+        (
+            "format 2 model contradicts type",
+            _mutate(legacy, (*_ISO, "eos", "model"), "vinet"),
+        ),
+        ("format 2 legacy units", _mutate(legacy, ("units",), _LEGACY_UNITS)),
+        (
+            "format 2 other units",
+            _mutate(legacy, ("units",), {**_LEGACY_UNITS, "volume": "angstrom^3/atom"}),
+        ),
+        ("format 2 units null", _mutate(legacy, ("units",), None)),
+        (
+            "format 2 scientific_validation",
+            _mutate(
+                legacy,
+                (*_ISO, "scientific_validation"),
+                {"status": "primary_source_validated"},
+            ),
+        ),
+        (
+            "format 2 labels with one identifier",
+            _mutate(legacy, ("eos_records",), [legacy["eos_records"][0], second]),
+        ),
+        ("format 2 empty identifier", _mutate(legacy, ("identifier",), "")),
+        ("format 2 without label", _mutate(legacy, (*_ISO, "label"), _DELETE)),
+        ("format 2 without q", _mutate(legacy, (*_TH, "parameters", "q"), _DELETE)),
+        ("format 2 K0 null", _mutate(legacy, (*_ISO, "eos", "parameters", "K0"), None)),
+    ]
+
 
 def synthetic_documents() -> list[tuple[str, dict[str, Any]]]:
     """Base documents and single-feature mutations of them."""
@@ -355,6 +434,7 @@ def synthetic_documents() -> list[tuple[str, dict[str, Any]]]:
             "parameter_error_confidence 1.5",
             _mutate(iso, (*_ISO, "parameter_error_confidence"), 1.5),
         ),
+        *legacy_documents(),
     ]
 
 

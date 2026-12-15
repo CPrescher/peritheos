@@ -378,6 +378,10 @@ as `K0_double_prime` on a `BM3` record or an unknown name in a thermal
 component, instead of ignoring it, also in legacy Dioptas format-2 files,
 and a `temperature_ref` that is `null`.
 
+A `MultiOscillatorGruneisen` (legacy `Sokolova2016`) component without `n`
+takes the atom count `n` of its `Holzapfel` reference isotherm, as the Python
+model does; with any other reference, `n` is required.
+
 A material may have no EOS records: a document-only card such as the
 bundled `coesite_v.eosmat` loads with `eos_records` empty, and
 `default_equilibrium_record()` returns `None`.
@@ -386,6 +390,85 @@ bundled `coesite_v.eosmat` loads with `eos_records` empty, and
 Rust toolchain) evaluates every bundled record and a set of synthetic
 documents through both implementations and lists the inputs one accepts and
 the other rejects.
+
+### Legacy Dioptas format-2 files
+
+`load_eosmat` reads an unmodified Dioptas 0.10.0 format-2 material file, and
+the Python `Material.from_eosmat(load_eosmat(path), require_primary_validation=False)`
+reads it the same way. Each component's `type` (`BM3`, `Vinet`, `Holzapfel`,
+`MieGruneisenDebye`, `Sokolova2016`, ...) selects the Peritheos model of that
+name; a `model` the file also states must be that one. Record identifiers are
+generated from the labels (`"Bezacier et al. (2014), PVT BM2"` becomes
+`bezacier_et_al_2014_pvt_bm2`), and the material identifier from the name when
+the file states none or an empty one. Every record needs a `label`, and two
+records whose labels give one identifier are refused with both labels named.
+In Python the records have status `pending_primary_source_check` unless the
+record states one. Format 2 has no `units` field; a file may state only the
+legacy convention (`GPa`, `K`, `angstrom^3/conventional_unit_cell`), which is
+also the unit set of current-format files.
+
+A record loads when it states every parameter its model requires, and a file
+loads when all its records do. Dioptas itself fills some omitted model inputs
+while it builds a phase (`dioptas/model/eos/jcpds_builder.py` and
+`dioptas/model/util/eos_phase.py` at the pinned commit
+`5a8bfd81d10bfab3499039603380aae34576d60a`):
+
+| Omitted parameter | Dioptas 0.10.0 uses |
+| --- | --- |
+| `V0` | the volume of the lattice parameters |
+| `n` of `Holzapfel` | the thermal component's `n`, or else the number of atoms in the material formula |
+| `n` of `MieGruneisenDebye`, `MieGruneisenEinstein` | the number of atoms in the material formula |
+| `Z` of `Holzapfel` | the summed atomic numbers of the material formula |
+| `q` of `MieGruneisenDebye`, `MieGruneisenEinstein` | 1.0 |
+| `Tr` of `MieGruneisenDebye`, `MieGruneisenEinstein` | 298.15 K |
+
+Dioptas also refuses `Sokolova2016` on a reference other than `Holzapfel` and
+then computes without the thermal model; Peritheos evaluates that combination
+when the thermal component states `n`.
+
+Peritheos applies none of these application defaults, in Rust or in Python:
+they are not part of the record, and a formula count or a fixed value need not
+be the source's value. Both readers reject such a record, and so does the
+Python `Material` built from the importer's document, which keeps the record
+as Dioptas stores it. The error names the component type, the missing
+parameter and what Dioptas would use, for example
+
+```text
+invalid EOS record "sun_et_al_2019_bm2_mgd": thermal type "MieGruneisenDebye"
+requires parameter n, which the record does not state. For this legacy Dioptas
+record, Dioptas 0.10.0 counts the atoms of the material formula; Peritheos
+applies no Dioptas fallback, so state thermal.parameters.n
+```
+
+State the value in the file to load it. The bundled catalog records restore
+these inputs from the primary sources.
+
+A format-2 `AlphaKT` thermal component is refused. Dioptas does not build a
+thermal model for it: it evaluates the record's isotherm about a fixed 298 K
+reference with temperature-shifted coefficients and adds an effective thermal
+pressure,
+`P = P_eos(V; V0, K0 + dK_dT*dT, K0' + dK_prime_dT*dT) + (alpha0 + d_alpha_dT*dT)*(K0 + dK_dT*dT)*dT`
+with `dT = T - 298 K`, and any `Tr` in the file is only stored. Peritheos does
+not implement that correction. Its `thermal_reference_state` model, which
+current-format files name with type `AlphaKT`, scales the reference volume
+with temperature instead and gives different pressures for the same
+coefficients, so it is not substituted.
+
+The importer also corrects the Debye-temperature law of the Fei et al. (2007)
+`MieGruneisenDebye` records to `variable_exponent`. The readers evaluate the
+unmodified file, which states no `debye_temperature_law`, with the integrated
+default law, as Dioptas does; those records differ from the imported ones
+until the file states the law.
+
+`tests/test_legacy_dioptas_parity.py` (repository only; it needs a Rust
+toolchain and the Dioptas database directory in
+`PERITHEOS_DIOPTAS_EOS_DATABASE`) checks that the Rust reader, the Python
+reader and the Python importer reject the same files, and compares every other
+record's pressure on a small volume and temperature grid. The two readers
+agree bit for bit when SciPy's gas constant `scipy.constants.R` is the exact
+8.31446261815324 J/(mol K) the crate uses; SciPy releases that give the rounded
+8.314462618 make Python's Debye and Einstein thermal pressures about 2e-11
+smaller in relative terms.
 
 ## What the Rust crate does not include
 

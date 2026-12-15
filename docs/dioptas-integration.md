@@ -148,6 +148,25 @@ The reader accepts:
 - unmodified Dioptas 0.10.0 material format 2, which has the same flat shape
   but lacks the Peritheos format discriminator and stable identifiers.
 
+`Material.from_eosmat(load_eosmat(path), require_primary_validation=False)`
+builds an executable material from a format-2 file, as the Rust
+`load_eosmat` does, with the same values. Identifiers are generated from the
+material name and record labels, and each component's `type` selects its
+model. Format 2 records no primary-source check, so the records have status
+`pending_primary_source_check` unless the record states one, and the default
+`require_primary_validation=True` rejects them.
+
+An executable format-2 record must state every parameter its model requires.
+Dioptas fills some omitted inputs (`V0`, `n`, `Z`, `q`, `Tr`) from the
+lattice, the material formula or a default value when it builds a phase;
+Peritheos does not, and rejects such a record with an error that names the
+missing parameter. A format-2 `AlphaKT` component is refused: Dioptas
+evaluates it with its own effective-pressure correction about a fixed 298 K
+reference, which Peritheos does not implement, and the Peritheos
+`thermal_reference_state` model is a different equation. The
+[Rust API guide](rust-api.md#legacy-dioptas-format-2-files) lists these
+rules and the other differences from the imported records.
+
 The writer emits the document supplied to it after structural validation and
 does not discard unknown optional fields. This preservation rule is important
 for applications that use only one part of the document.

@@ -1766,6 +1766,9 @@ struct RawComponent {
     /// Parameter names the model builder read, to reject unused ones.
     #[serde(skip)]
     read_parameters: RefCell<BTreeSet<String>>,
+    /// The required parameter the model builder found missing, if any.
+    #[serde(skip)]
+    missing_parameter: RefCell<Option<String>>,
 }
 
 /// Load an `.eosmat` file and construct every EOS record through the built-in registry.
@@ -2180,7 +2183,23 @@ fn construct_material(document: Value) -> Result<Material, EosmatError> {
             raw.formula_units_per_cell,
             &identifier,
             &phase,
+            legacy,
         )?);
+    }
+    if legacy {
+        // Generated identifiers may coincide although stated ones cannot.
+        for (index, record) in eos_records.iter().enumerate() {
+            if let Some(earlier) = eos_records[..index]
+                .iter()
+                .find(|earlier| earlier.identifier == record.identifier)
+            {
+                return Err(invalid_document(format!(
+                    "EOS records {:?} and {:?} both have identifier {:?}; give one a \
+                     distinct label or identifier",
+                    earlier.label, record.label, record.identifier
+                )));
+            }
+        }
     }
 
     Ok(Material {
@@ -2693,6 +2712,17 @@ fn validate_document_structure(document: &Value) -> Result<(), EosmatError> {
             stated_format(document.get("format"), document.get("format_version"))
         )));
     }
+    if legacy {
+        if let Some(units) = document.get("units") {
+            if *units != legacy_units() {
+                return Err(invalid_document(format!(
+                    "legacy Dioptas format 2 has no units field; it may only state \
+                     the legacy convention {}, found {units}",
+                    legacy_units()
+                )));
+            }
+        }
+    }
 
     for key in ["name", "formula"] {
         if document.get(key).and_then(Value::as_str).is_none() {
@@ -2958,7 +2988,7 @@ fn validate_document_structure(document: &Value) -> Result<(), EosmatError> {
     for (index, value) in records.iter().enumerate() {
         let location = format!("eos_records[{index}]");
         let record = object_at(value, &location)?;
-        if canonical && record.get("label").and_then(Value::as_str).is_none() {
+        if record.get("label").and_then(Value::as_str).is_none() {
             return Err(invalid_document(format!(
                 "{location}.label must be a string"
             )));
@@ -3325,6 +3355,15 @@ fn required_string(value: Option<String>, field: &str) -> Result<String, EosmatE
     }
 }
 
+/// The units every legacy Dioptas format-2 file uses without stating them.
+fn legacy_units() -> Value {
+    serde_json::json!({
+        "pressure": "GPa",
+        "temperature": "K",
+        "volume": "angstrom^3/conventional_unit_cell"
+    })
+}
+
 fn validate_units(units: Option<&RawUnits>) -> Result<(), EosmatError> {
     let valid = units.is_some_and(|units| {
         units.pressure.as_deref() == Some("GPa")
@@ -3367,6 +3406,7 @@ fn record_from_value(
     formula_units_per_cell: Option<f64>,
     material_identifier: &str,
     represented_phase: &str,
+    legacy: bool,
 ) -> Result<EosRecord, EosmatError> {
     let raw: RawRecord =
         serde_json::from_value(document.clone()).map_err(|error| EosmatError::InvalidRecord {
@@ -3378,6 +3418,17 @@ fn record_from_value(
         .clone()
         .unwrap_or_else(|| format!("EOS record {}", index + 1));
     let identifier = raw.identifier.clone().unwrap_or_else(|| slug(&label));
+    if legacy
+        && raw
+            .thermal
+            .as_ref()
+            .is_some_and(|thermal| thermal.model_type.as_deref() == Some("AlphaKT"))
+    {
+        return Err(EosmatError::InvalidRecord {
+            identifier,
+            reason: LEGACY_ALPHA_KT_UNSUPPORTED.to_owned(),
+        });
+    }
     let result = build_record(
         &raw,
         identifier.clone(),
@@ -3387,7 +3438,73 @@ fn record_from_value(
         material_identifier,
         represented_phase,
     );
-    result.map_err(|reason| EosmatError::InvalidRecord { identifier, reason })
+    result.map_err(|reason| {
+        let reason = if legacy {
+            with_legacy_missing_parameter_note(&raw, reason)
+        } else {
+            reason
+        };
+        EosmatError::InvalidRecord { identifier, reason }
+    })
+}
+
+/// Why a legacy Dioptas `AlphaKT` thermal component is refused.
+const LEGACY_ALPHA_KT_UNSUPPORTED: &str = "legacy Dioptas thermal type \"AlphaKT\" is not \
+     supported: Dioptas 0.10.0 evaluates it as an effective-pressure correction about a \
+     fixed 298 K reference, P = P_eos(V; V0, K0 + dK_dT*dT, K0' + dK_prime_dT*dT) + \
+     (alpha0 + d_alpha_dT*dT)*(K0 + dK_dT*dT)*dT with dT = T - 298 K, which Peritheos \
+     does not implement; thermal_reference_state in current-format files is a different model";
+
+/// Explain a parameter that a legacy Dioptas record omits.
+///
+/// Dioptas 0.10.0 fills some omitted model inputs from the material formula,
+/// the lattice or a default value when it builds a phase (`jcpds_builder.py`
+/// and `eos_phase.py` at the pinned commit). Peritheos does not apply those
+/// application fallbacks, so the message names the value to state instead.
+fn with_legacy_missing_parameter_note(raw: &RawRecord, reason: String) -> String {
+    let missing = [("eos", raw.eos.as_ref()), ("thermal", raw.thermal.as_ref())]
+        .into_iter()
+        .find_map(|(role, component)| {
+            let component = component?;
+            let name = component.missing_parameter.borrow().clone()?;
+            Some((role, name))
+        });
+    let Some((role, name)) = missing else {
+        return reason;
+    };
+    let eos_type = raw.eos.as_ref().and_then(|c| c.model_type.as_deref());
+    let thermal_type = raw.thermal.as_ref().and_then(|c| c.model_type.as_deref());
+    let thermal_states_n = raw
+        .thermal
+        .as_ref()
+        .is_some_and(|thermal| thermal.parameters.get("n").copied().flatten().is_some());
+    let debye_or_einstein = matches!(
+        thermal_type,
+        Some("MieGruneisenDebye" | "MieGruneisenEinstein")
+    );
+    let dioptas = match (role, name.as_str()) {
+        ("eos", "V0") => "derives V0 from the lattice parameters",
+        ("eos", "n") if thermal_states_n => "uses the thermal component's n",
+        ("eos", "n") => "counts the atoms of the material formula",
+        ("eos", "Z") => "sums the atomic numbers of the material formula",
+        ("thermal", "n")
+            if matches!(
+                thermal_type,
+                Some("Sokolova2016" | "MultiOscillatorGruneisen")
+            ) && eos_type != Some("Holzapfel") =>
+        {
+            "refuses Sokolova2016 without a Holzapfel reference and computes without \
+             the thermal model"
+        }
+        ("thermal", "n") if debye_or_einstein => "counts the atoms of the material formula",
+        ("thermal", "q") if debye_or_einstein => "uses q = 1.0",
+        ("thermal", "Tr") if debye_or_einstein => "uses 298.15 K",
+        _ => "may substitute its own value",
+    };
+    format!(
+        "{reason}. For this legacy Dioptas record, Dioptas 0.10.0 {dioptas}; \
+         Peritheos applies no Dioptas fallback, so state {role}.parameters.{name}"
+    )
 }
 
 #[allow(clippy::too_many_lines)]
@@ -3731,9 +3848,31 @@ fn is_molar_volume_model(model: &str) -> bool {
     )
 }
 
-fn parameter(component: &RawComponent, name: &str) -> Result<f64, String> {
-    optional_parameter(component, name)
-        .ok_or_else(|| format!("model {:?} is missing parameter {name}", component.model))
+/// Name a component in an error message by what its file states: the model
+/// identifier, or else the type, as legacy Dioptas files give only a type.
+fn component_name(component: &RawComponent) -> String {
+    match (component.model.as_deref(), component.model_type.as_deref()) {
+        (Some(model), _) => format!("model {model:?}"),
+        (None, Some(model_type)) => format!("type {model_type:?}"),
+        (None, None) => "component without type or model".to_owned(),
+    }
+}
+
+/// Read a required parameter of the `role` (`eos` or `thermal`) component.
+fn parameter(component: &RawComponent, role: &str, name: &str) -> Result<f64, String> {
+    if component.parameters.get(name).is_some_and(Option::is_none) {
+        return Err(format!(
+            "{role} {} parameter {name} must be a number, not null",
+            component_name(component)
+        ));
+    }
+    optional_parameter(component, name).ok_or_else(|| {
+        *component.missing_parameter.borrow_mut() = Some(name.to_owned());
+        format!(
+            "{role} {} requires parameter {name}, which the record does not state",
+            component_name(component)
+        )
+    })
 }
 
 /// Read an optional parameter and record that the model takes it.
@@ -3764,12 +3903,8 @@ fn reject_unused_parameters(component: &RawComponent) -> Result<(), String> {
     unused.sort_unstable();
     let taken: Vec<&str> = read.iter().map(String::as_str).collect();
     Err(format!(
-        "model {:?} does not take parameter(s) {}; it takes {}",
-        component
-            .model
-            .as_deref()
-            .or(component.model_type.as_deref())
-            .unwrap_or("?"),
+        "{} does not take parameter(s) {}; it takes {}",
+        component_name(component),
         unused.join(", "),
         taken.join(", ")
     ))
@@ -3847,7 +3982,7 @@ fn component_model_identifier(component: &RawComponent, thermal: bool) -> Result
 
 fn build_hugoniot(component: &RawComponent, volume_scale: f64) -> Result<HugoniotModel, String> {
     let model = component_model_identifier(component, false)?;
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "eos", name);
     match model {
         "linear_us_up_hugoniot" => {
             check_type(component, "LinearUsUpHugoniot")?;
@@ -3870,7 +4005,7 @@ fn build_isothermal(
     volume_scale: f64,
 ) -> Result<IsothermalModel, String> {
     let model = component_model_identifier(component, false)?;
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "eos", name);
     let v0 = p("V0")? * volume_scale;
     let built = match model {
         "density_polynomial_3" => {
@@ -3976,10 +4111,10 @@ fn check_type(component: &RawComponent, expected: &str) -> Result<(), String> {
     match component.model_type.as_deref() {
         Some(actual) if actual == expected => Ok(()),
         Some(actual) => Err(format!(
-            "model {:?} requires type {expected:?}, found {actual:?}",
-            component.model
+            "{} requires type {expected:?}, found {actual:?}",
+            component_name(component)
         )),
-        None => Err(format!("model {:?} is missing type", component.model)),
+        None => Err(format!("{} is missing type", component_name(component))),
     }
 }
 
@@ -4007,8 +4142,8 @@ fn build_thermal(
         .find(|(name, value)| value.is_none() && name.as_str() != "Tr")
     {
         return Err(format!(
-            "model {:?} parameter {name} must be a finite number",
-            component.model
+            "thermal {} parameter {name} must be a finite number",
+            component_name(component)
         ));
     }
     let model = component_model_identifier(component, true)?;
@@ -4027,7 +4162,7 @@ fn build_thermal(
             );
         }
     }
-    let p = |name| parameter(component, name);
+    let p = |name| parameter(component, "thermal", name);
     let built = match model {
         "double_debye_helmholtz" => {
             check_type(component, "DoubleDebyeHelmholtz")?;
@@ -4435,7 +4570,14 @@ fn build_thermal(
                 d1: optional_parameter(component, "d1").unwrap_or(1.0),
                 mb1: optional_parameter(component, "mb1").unwrap_or(0.0),
             };
-            MultiOscillatorGruneisen::new_with_atom_count(reference, parameters, p("n")?)
+            // Without a thermal n, the atom count is the Holzapfel reference's
+            // n, as in the Python model and `MultiOscillatorGruneisen::new`.
+            let n = match (optional_parameter(component, "n"), &reference) {
+                (Some(n), _) => n,
+                (None, IsothermalModel::Holzapfel(holzapfel)) => holzapfel.n,
+                (None, _) => p("n")?,
+            };
+            MultiOscillatorGruneisen::new_with_atom_count(reference, parameters, n)
                 .map(ThermalModel::MultiOscillatorGruneisen)
         }
         "thermal_modified_tait" => {
