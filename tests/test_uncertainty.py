@@ -19,7 +19,7 @@ from peritheos.eos.rt import (
 from peritheos.eos.thermal import (
     MieGruneisenDebye,
     MieGruneisenEinstein,
-    Sokolova2016,
+    MultiOscillatorGruneisenThermalEOS,
     ThermalModifiedTait,
     ThermalReferenceStateEOS,
 )
@@ -147,7 +147,7 @@ def test_all_room_temperature_models_can_reconstruct(eos):
             3.0e-5,
             2.0,
         ),
-        Sokolova2016(
+        MultiOscillatorGruneisenThermalEOS(
             Holzapfel(0.3414, 441.5, 3.9, 1.0, 6),
             298.15,
             684.0,

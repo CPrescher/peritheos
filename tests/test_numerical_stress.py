@@ -18,7 +18,7 @@ from peritheos.eos.rt import (
 from peritheos.eos.thermal import (
     MieGruneisenDebye,
     MieGruneisenEinstein,
-    Sokolova2016,
+    MultiOscillatorGruneisenThermalEOS,
     ThermalModifiedTait,
 )
 
@@ -59,7 +59,7 @@ def test_room_temperature_compression_grid_is_finite_and_invertible(eos):
             2.5e-5,
             2.0,
         ),
-        Sokolova2016(
+        MultiOscillatorGruneisenThermalEOS(
             Holzapfel(0.3414, 441.5, 3.9, 1.0, 6.0),
             298.15,
             684.0,
@@ -73,7 +73,7 @@ def test_room_temperature_compression_grid_is_finite_and_invertible(eos):
             0.0,
             0.0,
         ),
-        Sokolova2016(
+        MultiOscillatorGruneisenThermalEOS(
             Holzapfel(0.3414, 441.5, 3.9, 1.0, 6.0),
             298.15,
             684.0,

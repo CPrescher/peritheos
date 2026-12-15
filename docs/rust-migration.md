@@ -78,7 +78,7 @@ available:
 | `ThermalModifiedTait` | `ModifiedTait` | `Tr, theta, alpha0, n` |
 | `HollandPowell2011` | alias of `ThermalModifiedTait` | unchanged |
 | `MultiOscillatorGruneisenThermalEOS` | any built-in isothermal EOS | oscillator, electronic, anharmonic, and explicit atom-count parameters documented in the API reference |
-| `Sokolova2016` | compatibility alias of `MultiOscillatorGruneisenThermalEOS` | unchanged |
+| `Sokolova2016` | deprecated alias of `MultiOscillatorGruneisenThermalEOS` | unchanged |
 
 Every thermal model must preserve total and thermal pressure, P-T to V
 inversion, P-V to T inversion, DAC two-volume inversion, isothermal bulk

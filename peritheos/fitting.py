@@ -717,9 +717,9 @@ def _native_fitting_types() -> tuple[type[EosBase], ...]:
         LogVolumeThermalPressure,
         MieGruneisenDebye,
         MieGruneisenEinstein,
+        MultiOscillatorGruneisenThermalEOS,
         QCompromiseDebye,
         SecondOrderTaylorThermalPressure,
-        Sokolova2016,
         Tange2009Debye,
         ThermalModifiedTait,
         ThermalReferenceStateEOS,
@@ -757,7 +757,7 @@ def _native_fitting_types() -> tuple[type[EosBase], ...]:
         SecondOrderTaylorThermalPressure,
         ThermalModifiedTait,
         ThermalReferenceStateEOS,
-        Sokolova2016,
+        MultiOscillatorGruneisenThermalEOS,
     )
 
 

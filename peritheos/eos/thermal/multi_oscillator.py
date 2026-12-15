@@ -27,7 +27,7 @@ class MultiOscillatorGruneisenThermalEOS(ThermalEOS):
     free-electron terms add a thermal pressure to ``rt_eos``. Volumes are
     molar, in J bar^-1 mol^-1 (cm^3/mol divided by ten), pressures in GPa and
     temperatures in K. The constructor documents each coefficient;
-    ``Sokolova2016`` is a compatibility alias of this class.
+    ``Sokolova2016`` is a deprecated alias of this class.
 
     On expansion the Gruneisen parameter has a pole where the reference bulk
     modulus or ``3K - 2Pt`` stops being positive; a volume at or beyond that

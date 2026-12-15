@@ -928,6 +928,17 @@ All notable changes to Peritheos are documented here. The project follows
   label, and explicit model endings. Preserve scientific content and existing
   equation-section bookmarks.
 
+### Deprecated
+
+- The class alias `Sokolova2016` (`peritheos.eos.thermal` and
+  `peritheos.eos.thermal.sokolova2016`) emits `DeprecationWarning`; use
+  `MultiOscillatorGruneisenThermalEOS`, the same class. The alias still
+  works and still appears in `__all__`, so `from peritheos.eos.thermal
+  import *` also warns. In the Rust crate the type alias
+  `thermal::Sokolova2016` is `#[deprecated]`; use
+  `MultiOscillatorGruneisen<Holzapfel>`. Reading an `.eosmat` file whose
+  thermal `type` is `Sokolova2016` is unchanged and does not warn.
+
 ### Added
 
 - A "How do I ...?" documentation page with complete, runnable answers for the

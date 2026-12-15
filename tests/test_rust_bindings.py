@@ -27,8 +27,8 @@ from peritheos.eos.thermal import (
     DoubleDebyeHelmholtz,
     MieGruneisenDebye,
     MieGruneisenEinstein,
+    MultiOscillatorGruneisenThermalEOS,
     SecondOrderTaylorThermalPressure,
-    Sokolova2016,
     ThermalModifiedTait,
 )
 
@@ -219,7 +219,7 @@ def test_concurrent_parallel_batches_are_deterministic_and_thread_safe():
             True,
         ),
         (
-            Sokolova2016(
+            MultiOscillatorGruneisenThermalEOS(
                 Holzapfel(0.3414, 441.5, 3.9, 1.0, 6.0),
                 298.15,
                 684.0,
