@@ -28,7 +28,7 @@ macro_rules! dispatch_thermal {
 
 mod native_fit;
 
-use numpy::ndarray::ArrayD;
+use numpy::ndarray::{ArrayD, IxDyn};
 use numpy::{IntoPyArray, PyArrayDyn, PyReadonlyArrayDyn};
 use peritheos::fit::{
     least_squares, least_squares_structured, parameter_covariance_structured,
@@ -1318,9 +1318,7 @@ where
             .map(|(&left, &right)| evaluator(left, right))
             .collect::<PyResult<Vec<_>>>()?
     };
-    let output = ArrayD::from_shape_vec(shape, values)
-        .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(numpy_array(py, output))
+    shaped_array(py, shape, values)
 }
 
 #[allow(clippy::needless_pass_by_value)]
@@ -1351,9 +1349,7 @@ where
             .map(|&value| evaluator(value).map_err(to_python_error))
             .collect::<PyResult<Vec<_>>>()?
     };
-    let output = ArrayD::from_shape_vec(shape, values)
-        .map_err(|error| python_validation_error(error.to_string()))?;
-    Ok(numpy_array(py, output))
+    shaped_array(py, shape, values)
 }
 
 #[allow(clippy::needless_pass_by_value)]
@@ -1485,12 +1481,11 @@ impl PyLeastSquaresResult {
     #[getter]
     fn jac<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyArrayDyn<f64>>> {
         let column_count = self.result.parameters.len();
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.result.residual_count, column_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.result.residual_count, column_count]),
             self.result.jacobian.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(numpy_array(py, output))
     }
 
     /// Leading model-parameter covariance after profiling latent coordinates.
@@ -1512,12 +1507,11 @@ impl PyLeastSquaresResult {
             }
             .map_err(to_python_fit_error)?
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.global_parameter_count, self.global_parameter_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.global_parameter_count, self.global_parameter_count]),
             covariance,
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(numpy_array(py, output))
     }
 
     #[getter]
@@ -1556,10 +1550,26 @@ impl PyLeastSquaresResult {
     }
 }
 
+/// Copy a `NumPy` array's values in logical (C) order.
+fn array_values(array: PyReadonlyArrayDyn<'_, f64>) -> Vec<f64> {
+    array.as_array().iter().copied().collect()
+}
+
+/// Hand `values` to `NumPy` as an array of the given shape.
+fn shaped_array(
+    py: Python<'_>,
+    shape: IxDyn,
+    values: Vec<f64>,
+) -> PyResult<Bound<'_, PyArrayDyn<f64>>> {
+    let array = ArrayD::from_shape_vec(shape, values)
+        .map_err(|error| python_validation_error(error.to_string()))?;
+    Ok(numpy_array(py, array))
+}
+
 fn vector_array(py: Python<'_>, values: Vec<f64>) -> Bound<'_, PyArrayDyn<f64>> {
     numpy_array(
         py,
-        ArrayD::from_shape_vec(numpy::ndarray::IxDyn(&[values.len()]), values)
+        ArrayD::from_shape_vec(IxDyn(&[values.len()]), values)
             .expect("a vector always has a valid one-dimensional shape"),
     )
 }
@@ -1600,9 +1610,9 @@ fn fit_least_squares<'py>(
     point_count: Option<usize>,
     latent_coordinate_count: Option<usize>,
 ) -> PyResult<PyLeastSquaresResult> {
-    let initial = initial.as_array().iter().copied().collect::<Vec<_>>();
-    let lower = lower.as_array().iter().copied().collect::<Vec<_>>();
-    let upper = upper.as_array().iter().copied().collect::<Vec<_>>();
+    let initial = array_values(initial);
+    let lower = array_values(lower);
+    let upper = array_values(upper);
     let options = SolverOptions {
         loss: Loss::from_name(loss).map_err(to_python_fit_error)?,
         f_scale,
@@ -1617,7 +1627,7 @@ fn fit_least_squares<'py>(
         let array = result
             .extract::<PyReadonlyArrayDyn<'_, f64>>()
             .map_err(|error| FitError::Evaluation(error.to_string()))?;
-        Ok(array.as_array().iter().copied().collect())
+        Ok(array_values(array))
     };
     let layout = match (global_parameter_count, point_count, latent_coordinate_count) {
         (None, None, None) => None,
@@ -1722,12 +1732,12 @@ impl PyLinearPropagation {
         let Some(values) = &self.result.covariance else {
             return Ok(None);
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.output_count, self.output_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.output_count, self.output_count]),
             values.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(numpy_array(py, output)))
+        .map(Some)
     }
 }
 
@@ -1746,12 +1756,8 @@ fn linear_uncertainty(
     let output_count = jacobian_view.shape()[0];
     let parameter_count = jacobian_view.shape()[1];
     let jacobian_values = jacobian_view.iter().copied().collect::<Vec<_>>();
-    let covariance_values = covariance.as_array().iter().copied().collect::<Vec<_>>();
-    let state_values = state_variance
-        .as_array()
-        .iter()
-        .copied()
-        .collect::<Vec<_>>();
+    let covariance_values = array_values(covariance);
+    let state_values = array_values(state_variance);
     let result = propagate_linear_uncertainty(
         &jacobian_values,
         output_count,
@@ -1802,12 +1808,12 @@ impl PyMonteCarloSummary {
         let Some(values) = &self.result.covariance else {
             return Ok(None);
         };
-        let output = ArrayD::from_shape_vec(
-            numpy::ndarray::IxDyn(&[self.output_count, self.output_count]),
+        shaped_array(
+            py,
+            IxDyn(&[self.output_count, self.output_count]),
             values.clone(),
         )
-        .map_err(|error| python_validation_error(error.to_string()))?;
-        Ok(Some(numpy_array(py, output)))
+        .map(Some)
     }
 }
 

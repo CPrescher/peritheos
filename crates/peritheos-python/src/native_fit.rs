@@ -22,11 +22,9 @@ use peritheos::thermal::{
 use peritheos::{EosError, EosResult, IsothermalModel, ThermalEos};
 use pyo3::prelude::*;
 
-use super::{to_python_fit_error, PyLeastSquaresResult, PyRtEos, PyThermalEos, ThermalModel};
-
-fn array_values(array: PyReadonlyArrayDyn<'_, f64>) -> Vec<f64> {
-    array.as_array().iter().copied().collect()
-}
+use super::{
+    array_values, to_python_fit_error, PyLeastSquaresResult, PyRtEos, PyThermalEos, ThermalModel,
+};
 
 fn optional_array_values(array: Option<PyReadonlyArrayDyn<'_, f64>>) -> Option<Vec<f64>> {
     array.map(array_values)
