@@ -483,26 +483,23 @@ def get_pressure_calibration(
 ) -> RubyFluorescenceCalibration | DiamondRamanCalibration:
     """Construct an executable bundled pressure calibration."""
     document = get_pressure_calibration_document(identifier)
+    calibration_class: type[RubyFluorescenceCalibration | DiamondRamanCalibration]
     if document["kind"] == "ruby_fluorescence":
-        return RubyFluorescenceCalibration(
-            identifier=document["identifier"],
-            label=document["label"],
-            model=document["model"],
-            parameters=document["parameters"],
-            reference=document["reference"],
-            validity=document["validity"],
+        calibration_class = RubyFluorescenceCalibration
+    elif document["kind"] == "diamond_raman":
+        calibration_class = DiamondRamanCalibration
+    else:
+        raise ValidationError(
+            f"Pressure calibration {identifier!r} has unsupported kind "
+            f"{document['kind']!r}"
         )
-    if document["kind"] == "diamond_raman":
-        return DiamondRamanCalibration(
-            identifier=document["identifier"],
-            label=document["label"],
-            model=document["model"],
-            parameters=document["parameters"],
-            reference=document["reference"],
-            validity=document["validity"],
-        )
-    raise ValidationError(
-        f"Pressure calibration {identifier!r} has unsupported kind {document['kind']!r}"
+    return calibration_class(
+        identifier=document["identifier"],
+        label=document["label"],
+        model=document["model"],
+        parameters=document["parameters"],
+        reference=document["reference"],
+        validity=document["validity"],
     )
 
 
