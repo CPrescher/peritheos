@@ -1,4 +1,4 @@
-"""Rust legacy-reader parity with the Python importer on the pinned Dioptas files.
+"""Rust and Python readers of the pinned Dioptas format-2 files agree.
 
 Repository-only and opt-in: it needs a Rust toolchain and the 120 material
 files of Dioptas 0.10.0 (``dioptas/resources/eos_database`` at the commit
@@ -9,11 +9,19 @@ vendor. Point ``PERITHEOS_DIOPTAS_EOS_DATABASE`` at that directory to run it::
         uv run pytest tests/test_legacy_dioptas_parity.py
 
 The Rust crate reads each unmodified format-2 file with ``load_eosmat``
-(``crates/peritheos/tests/legacy_dioptas_parity_driver.rs``). The Python side
-migrates the same file with the importer's ``migrate_document`` and builds an
-executable ``Material`` from it. Both must reject the same files; where both
-accept, every record's pressure must agree to round-off on a small V-T grid.
-The documented differences are listed in ``_KNOWN_DIFFERENCE``.
+(``crates/peritheos/tests/legacy_dioptas_parity_driver.rs``). It is compared
+with two Python routes:
+
+- ``Material.from_eosmat(load_eosmat(path), require_primary_validation=False)``
+  reads the same unmodified file; every pressure must be bit-identical.
+- The importer's ``migrate_document`` followed by ``Material.from_eosmat``;
+  pressures must agree to round-off. The importer corrects the Debye law of
+  the Fei et al. (2007) records, so records with ``migration_corrections``
+  are not compared on this route.
+
+Both routes must reject the same files as Rust. A material card without EOS
+records loads in Rust with ``eos_records`` empty, while Python's executable
+``Material`` needs a record.
 """
 
 from __future__ import annotations
@@ -25,11 +33,12 @@ import shutil
 import subprocess
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import pytest
 
-from peritheos.materials import Material
+from peritheos.eosmat import load_eosmat
+from peritheos.materials import EOSRecord, Material
 from scripts.import_dioptas_eos_database import migrate_document
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,15 +51,14 @@ pytestmark = [
     pytest.mark.skipif(shutil.which("cargo") is None, reason="needs cargo"),
 ]
 
-# Material cards without EOS records: Python's executable Material needs a
-# record; the Rust Material loads with ``eos_records`` empty.
 _EMPTY_MATERIAL = "An executable Material requires at least one EOS record"
 
 
-def _rust_outcomes(directory: Path, scratch: Path) -> dict[str, Any]:
-    output = scratch / "rust_outcomes.json"
+@pytest.fixture(scope="module")
+def rust_outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    output = tmp_path_factory.mktemp("legacy_dioptas") / "rust_outcomes.json"
     environment = dict(os.environ)
-    environment["PERITHEOS_LEGACY_DIOPTAS_DIR"] = str(directory)
+    environment["PERITHEOS_LEGACY_DIOPTAS_DIR"] = str(DATABASE)
     environment["PERITHEOS_LEGACY_DIOPTAS_OUTCOMES"] = str(output)
     completed = subprocess.run(
         [
@@ -71,33 +79,53 @@ def _rust_outcomes(directory: Path, scratch: Path) -> dict[str, Any]:
         encoding="utf-8",
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    return json.loads(output.read_text(encoding="utf-8"))
+    outcomes = json.loads(output.read_text(encoding="utf-8"))
+    assert outcomes, f"no *.json files in {DATABASE}"
+    return outcomes
 
 
-def _python_material(path: Path) -> tuple[dict[str, Any], Material]:
+def _direct(path: Path) -> list[tuple[dict[str, Any], EOSRecord]]:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        material = Material.from_eosmat(
+            load_eosmat(path), require_primary_validation=False
+        )
+    return [({}, record) for record in material.eos_records]
+
+
+def _imported(path: Path) -> list[tuple[dict[str, Any], EOSRecord]]:
     document = migrate_document(path)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         material = Material.from_eosmat(document, require_primary_validation=False)
-    return document, material
+    records = {record.identifier: record for record in material.eos_records}
+    # Records keep document order; the importer's identifiers differ from the
+    # ones the readers generate from the label.
+    return [
+        (source, records[source["identifier"]]) for source in document["eos_records"]
+    ]
 
 
-def _close(left: float, right: float) -> bool:
+def _same(left: float, right: float, exact: bool) -> bool:
+    if exact:
+        return left == right
     return math.isclose(left, right, rel_tol=1.0e-12, abs_tol=1.0e-12)
 
 
-def test_rust_legacy_reader_matches_the_python_importer(tmp_path: Path) -> None:
+def _compare(
+    rust: dict[str, Any],
+    read: Callable[[Path], list[tuple[dict[str, Any], EOSRecord]]],
+    exact: bool,
+) -> None:
     directory = Path(DATABASE or "")
-    rust = _rust_outcomes(directory, tmp_path)
-    assert rust, f"no *.json files in {directory}"
-
     compared = 0
     problems: list[str] = []
     for name, native in sorted(rust.items()):
         try:
-            document, material = _python_material(directory / name)
+            records = read(directory / name)
         except Exception as error:  # noqa: BLE001 - every rejection counts
             python_error = f"{type(error).__name__}: {error}"
+            assert not isinstance(error, KeyError), f"{name}: {python_error}"
             if native["outcome"] == "error":
                 continue
             if _EMPTY_MATERIAL in python_error and not native["records"]:
@@ -108,33 +136,27 @@ def test_rust_legacy_reader_matches_the_python_importer(tmp_path: Path) -> None:
             problems.append(f"{name}: Rust rejects ({native['detail']}), Python loads")
             continue
 
-        # Records keep document order on both sides; identifiers differ
-        # (Rust generates them from the label, the importer from the source).
-        source_records = document["eos_records"]
-        python_records = {record.identifier: record for record in material.eos_records}
-        assert len(native["records"]) == len(source_records), name
-        for native_record, source in zip(native["records"], source_records):
+        assert len(native["records"]) == len(records), name
+        for native_record, (source, record) in zip(native["records"], records):
             label = f"{name} {native_record['identifier']}"
+            if exact and record.identifier != native_record["identifier"]:
+                problems.append(f"{label}: Python identifier {record.identifier!r}")
             if source.get("migration_corrections"):
-                # The importer corrects a source model law from primary
-                # evidence (Fei et al. 2007 Debye temperature); the Rust
-                # reader evaluates the unmodified Dioptas record.
                 continue
-            record = python_records[source["identifier"]]
-            if not _close(record.reference_volume, native_record["reference_volume"]):
-                problems.append(f"{label}: reference volume differs")
-            if not _close(
-                record.reference_temperature, native_record["reference_temperature"]
+            for key, value in (
+                ("reference_volume", record.reference_volume),
+                ("reference_temperature", record.reference_temperature),
             ):
-                problems.append(f"{label}: reference temperature differs")
+                if not _same(value, native_record[key], exact):
+                    problems.append(f"{label}: {key} {value!r}")
             for state in native_record["states"]:
                 volume, temperature = state["volume"], state["temperature"]
                 try:
-                    expected = float(record.pressure(volume, temperature))
+                    expected: Any = float(record.pressure(volume, temperature))
                 except Exception as error:  # noqa: BLE001 - every rejection counts
                     expected = f"{type(error).__name__}: {error}"
                 actual = state["pressure"]
-                where = f"{label} at V={volume:g}, T={temperature:g}"
+                where = f"{label} at V={volume!r}, T={temperature!r}"
                 if isinstance(expected, str) or isinstance(actual, str):
                     if isinstance(expected, str) != isinstance(actual, str):
                         problems.append(
@@ -142,8 +164,20 @@ def test_rust_legacy_reader_matches_the_python_importer(tmp_path: Path) -> None:
                         )
                     continue
                 compared += 1
-                if not _close(expected, actual):
+                if not _same(expected, actual, exact):
                     problems.append(f"{where}: Python {expected!r}, Rust {actual!r}")
 
     assert not problems, "\n".join(problems)
     assert compared, "no pressure was compared"
+
+
+def test_python_reads_unmodified_files_bit_identically_to_rust(
+    rust_outcomes: dict[str, Any],
+) -> None:
+    _compare(rust_outcomes, _direct, exact=True)
+
+
+def test_rust_legacy_reader_matches_the_python_importer(
+    rust_outcomes: dict[str, Any],
+) -> None:
+    _compare(rust_outcomes, _imported, exact=False)

@@ -567,6 +567,19 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `Material.from_eosmat(load_eosmat(path), require_primary_validation=False)`
+  builds an executable material from an unmodified Dioptas 0.10.0 format-2
+  file, the route `convert_eosmat` names for such a file and the Rust reader
+  already supports. It previously failed for every such file with
+  `MaterialError: Invalid EOS record '<unknown>': 'scientific_validation'`.
+  Identifiers are generated from the name and labels as in Rust, each
+  component's `type` selects its model, and the records have status
+  `pending_primary_source_check`, so the default
+  `require_primary_validation=True` rejects them. Values are bit-identical
+  to the Rust reader's. A record that omits a parameter its model requires
+  is rejected, and for these files the message adds what Dioptas
+  substitutes (the formula's atom count or atomic numbers, `temperature_ref`
+  or 298.15 K) and that Peritheos does not.
 - `validate_eosmat_document` and `Material.from_eosmat` reject a record's
   `temperature_ref` that is not a number (`null`, a string such as `"300"`
   or a boolean), negative, or 0 K on a thermal or Hugoniot record, as the

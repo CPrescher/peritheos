@@ -413,9 +413,10 @@ at the pinned commit `5a8bfd81d10bfab3499039603380aae34576d60a`):
 
 Peritheos applies none of these application defaults, in Rust or in Python:
 they are not part of the record, and a formula count or a fixed 298.15 K need
-not be the source's value. The Python importer keeps such a record as Dioptas
-stores it, and the Python `Material` built from the imported document and
-the Rust reader both reject it. The
+not be the source's value. The Rust reader and the Python
+`Material.from_eosmat(load_eosmat(path), require_primary_validation=False)`
+reject such a record, and so does the Python `Material` built from the
+importer's document, which keeps the record as Dioptas stores it. The
 error names the component type, the missing parameter and what Dioptas would
 use, for example
 
@@ -437,9 +438,10 @@ imported ones until the file states the law.
 
 `tests/test_legacy_dioptas_parity.py` (repository only; it needs a Rust
 toolchain and the Dioptas database directory in
-`PERITHEOS_DIOPTAS_EOS_DATABASE`) checks that the Rust reader and the Python
-importer reject the same files and agree on every other record's pressure on
-a small volume and temperature grid.
+`PERITHEOS_DIOPTAS_EOS_DATABASE`) checks that the Rust reader, the Python
+reader and the Python importer reject the same files, and that every other
+record's pressure on a small volume and temperature grid is bit-identical in
+the two readers and agrees to round-off with the imported record.
 
 ## What the Rust crate does not include
 

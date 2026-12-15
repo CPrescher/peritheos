@@ -1919,6 +1919,8 @@ class Material:
         ``create_eosmat(...)``, not a file path. A file you wrote yourself is
         unaudited, so loading it for calculations reads
         ``Material.from_eosmat(load_eosmat(path), require_primary_validation=False)``.
+        This also reads an unmodified Dioptas 0.10.0 format-2 file, whose
+        records have status ``pending_primary_source_check``.
         """
         return _material_from_eosmat(
             document,
@@ -2811,6 +2813,104 @@ def _eos_records_to_document(
     }
 
 
+def _missing_parameters(model_class: type, supplied: Mapping[str, Any]) -> list[str]:
+    """Return the required constructor parameters that ``supplied`` lacks."""
+    try:
+        signature = inspect.signature(model_class)
+    except (TypeError, ValueError):
+        return []
+    return [
+        name
+        for name, parameter in signature.parameters.items()
+        if parameter.kind in (parameter.POSITIONAL_OR_KEYWORD, parameter.KEYWORD_ONLY)
+        and parameter.default is inspect.Parameter.empty
+        and name not in supplied
+    ]
+
+
+def _slug(value: str) -> str:
+    """Identifier from text, as the Rust reader generates legacy identifiers."""
+    words = re.findall(r"[a-z0-9]+", value.lower())
+    return "_".join(words) or "unnamed"
+
+
+def _legacy_dioptas_document(document: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a Dioptas 0.10.0 format-2 document with the fields records need.
+
+    Format 2 has no identifiers, model identifiers or validation status. As
+    the Rust reader does, identifiers come from the name and labels, and each
+    component's ``type`` selects its model. The records carry no primary-source
+    check, so their status is ``pending_primary_source_check``. Parameters are
+    used as stated: Dioptas's own fallbacks for omitted ``n``, ``Z`` or ``Tr``
+    are not applied.
+    """
+    from peritheos.eosmat import _RT_MODELS, _THERMAL_MODELS
+
+    result = dict(document)
+    result.setdefault("identifier", _slug(str(document["name"])))
+    records = []
+    for source in document.get("eos_records", ()):
+        record = dict(source)
+        record.setdefault("identifier", _slug(str(record["label"])))
+        for key, models in (("eos", _RT_MODELS), ("thermal", _THERMAL_MODELS)):
+            component = record.get(key)
+            if isinstance(component, Mapping) and "model" not in component:
+                model_type = component.get("type")
+                if model_type not in models:
+                    raise MaterialError(
+                        f"Invalid EOS record {record['identifier']!r}: unknown "
+                        f"legacy Dioptas {key} type {model_type!r}"
+                    )
+                record[key] = {**component, "model": models[model_type]}
+        record.setdefault(
+            "scientific_validation",
+            {
+                "status": "pending_primary_source_check",
+                "note": "Legacy Dioptas format-2 record; no primary-source check "
+                "is recorded.",
+            },
+        )
+        records.append(record)
+    result["eos_records"] = records
+    return result
+
+
+# What Dioptas 0.10.0 substitutes for an omitted parameter when it builds a
+# phase (dioptas/model/eos/jcpds_builder.py, dioptas/model/util/eos_phase.py).
+_DIOPTAS_FALLBACKS = {
+    ("eos", "n"): "counts the atoms of the material formula",
+    ("thermal", "n"): "counts the atoms of the material formula",
+    ("eos", "Z"): "sums the atomic numbers of the material formula",
+}
+
+
+def _legacy_missing_parameter_note(
+    record: Mapping[str, Any], role: str, error: Exception
+) -> str:
+    """Say what Dioptas substitutes for the parameters a legacy record omits."""
+    context = getattr(error, "context", None) or {}
+    missing = [str(name) for name in context.get("missing_parameters", ())]
+    if not missing:
+        return ""
+    model_type = (record.get(role) or {}).get("type")
+    clauses = []
+    for name in missing:
+        dioptas = _DIOPTAS_FALLBACKS.get((role, name), "may substitute its own value")
+        if (role, name) == ("thermal", "Tr") and model_type == "AlphaKT":
+            dioptas = "uses the record's temperature_ref, or else 298.15 K"
+        elif (role, name) == ("thermal", "Tr") and model_type in (
+            "MieGruneisenDebye",
+            "MieGruneisenEinstein",
+        ):
+            dioptas = "uses 298.15 K"
+        clauses.append(dioptas if len(missing) == 1 else f"{dioptas} for {name}")
+    stated = " and ".join(f"{role}.parameters.{name}" for name in missing)
+    return (
+        f". For this legacy Dioptas record, Dioptas 0.10.0 {' and '.join(clauses)}; "
+        f"Peritheos applies no Dioptas fallback, so state {stated}"
+    )
+
+
 def _parameter_problem(
     model_class: type, supplied: Mapping[str, Any], error: Exception
 ) -> str:
@@ -2828,12 +2928,7 @@ def _parameter_problem(
         parameter.kind is parameter.VAR_KEYWORD
         for parameter in signature.parameters.values()
     )
-    required = [
-        name
-        for name in accepted
-        if signature.parameters[name].default is inspect.Parameter.empty
-    ]
-    missing = [name for name in required if name not in supplied]
+    missing = _missing_parameters(model_class, supplied)
     unknown = [] if open_ended else [name for name in supplied if name not in accepted]
     if not missing and not unknown:
         return str(error)
@@ -2868,7 +2963,10 @@ def _load_component(
     except (TypeError, ValueError) as error:
         raise MaterialError(
             f"Invalid parameters for equation model {model_identifier!r}: "
-            f"{_parameter_problem(model_class, parameters, error)}"
+            f"{_parameter_problem(model_class, parameters, error)}",
+            context={
+                "missing_parameters": _missing_parameters(model_class, parameters)
+            },
         ) from error
 
 
@@ -3014,6 +3112,9 @@ def _material_from_eosmat(
         from peritheos._eosmat_v4 import to_v3
 
         document = to_v3(document)
+    legacy = source_version == 2 and document.get("format") is None
+    if legacy:
+        document = _legacy_dioptas_document(document)
     records_data = document.get("eos_records")
     if not isinstance(records_data, list) or not records_data:
         raise MaterialError("An executable Material requires at least one EOS record")
@@ -3080,6 +3181,7 @@ def _material_from_eosmat(
 
     eos_records: list[EOSRecord] = []
     for raw_record in records_data:
+        role = "eos"
         try:
             validation = raw_record["scientific_validation"]
             validation_status = str(validation["status"])
@@ -3140,6 +3242,7 @@ def _material_from_eosmat(
                     if name in thermal_component:
                         configuration[name] = thermal_component[name]
                 thermal_component["configuration"] = configuration
+                role = "thermal"
                 eos = _load_component(thermal_component, rt_eos=reference_eos)
 
             is_thermal = isinstance(eos, ThermalEOS)
@@ -3318,8 +3421,13 @@ def _material_from_eosmat(
                 if isinstance(raw_record, Mapping)
                 else "<unknown>"
             )
+            note = (
+                _legacy_missing_parameter_note(raw_record, role, error)
+                if legacy
+                else ""
+            )
             raise MaterialError(
-                f"Invalid EOS record {identifier!r}: {error}"
+                f"Invalid EOS record {identifier!r}: {error}{note}"
             ) from error
 
     known_keys = {

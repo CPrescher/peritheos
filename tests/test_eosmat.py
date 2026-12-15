@@ -27,6 +27,7 @@ from peritheos import (
     validate_eosmat_document,
     validate_pressure_calibration_references,
 )
+from peritheos.errors import MaterialError
 from scripts.import_dioptas_eos_database import migrate_document
 from tests.catalog_state import (
     added_records,
@@ -2973,6 +2974,99 @@ def test_importer_corrects_only_primary_identified_fei_thermal_records(
     assert record["thermal"]["model"] == "mie_gruneisen_debye"
     assert record["thermal"].get("debye_temperature_law") == expected_law
     assert ("migration_corrections" in record) is corrected
+
+
+def _legacy_dioptas_document(eos, thermal):
+    """A synthetic Dioptas 0.10.0 format-2 material with one record."""
+    return {
+        "format_version": 2,
+        "name": "Legacy Thermal",
+        "formula": "MgO",
+        "formula_units_per_cell": 4,
+        "eos_records": [
+            {
+                "label": "Legacy record",
+                "reference": "Synthetic record",
+                "eos": eos,
+                "parameter_errors": {},
+                "fixed_parameters": [],
+                "thermal": thermal,
+            }
+        ],
+    }
+
+
+def test_legacy_dioptas_format_two_builds_an_executable_material(tmp_path):
+    # The same record as the Rust test
+    # legacy_dioptas_format_two_is_accepted_and_identifiers_are_generated.
+    document = _legacy_dioptas_document(
+        {"type": "Vinet", "parameters": {"V0": 12.0, "K0": 150.0, "K0_prime": 4.2}},
+        {
+            "type": "LinearThermalPressure",
+            "parameters": {"Tr": 300.0, "alpha_KT": 0.005},
+        },
+    )
+    del document["formula_units_per_cell"]
+    path = tmp_path / "legacy.json"
+    path.write_bytes(json.dumps(document).encode("utf-8"))
+
+    material = Material.from_eosmat(load_eosmat(path), require_primary_validation=False)
+    record = material.eos_records[0]
+    assert material.identifier == "legacy_thermal"
+    assert record.identifier == "legacy_record"
+    assert record.scientific_validation_status == "pending_primary_source_check"
+    assert record.pressure(12.0, 500.0) == pytest.approx(1.0, abs=1.0e-12)
+    # The caller's document is not changed.
+    assert "identifier" not in document["eos_records"][0]
+
+    # A legacy record carries no primary-source check.
+    with pytest.raises(MaterialError, match="require_primary_validation=False"):
+        Material.from_eosmat(load_eosmat(path))
+
+
+@pytest.mark.parametrize(
+    ("eos", "thermal", "expected"),
+    [
+        (
+            {"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}},
+            {"type": "AlphaKT", "parameters": {"alpha0": 4.0e-5, "dK_dT": 0.0}},
+            "Dioptas 0.10.0 uses the record's temperature_ref, or else 298.15 K; "
+            "Peritheos applies no Dioptas fallback, so state thermal.parameters.Tr",
+        ),
+        (
+            {"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}},
+            {
+                "type": "MieGruneisenDebye",
+                "parameters": {"Tr": 300.0, "theta0": 700.0, "gamma0": 1.5, "q": 1.0},
+            },
+            "Dioptas 0.10.0 counts the atoms of the material formula; Peritheos "
+            "applies no Dioptas fallback, so state thermal.parameters.n",
+        ),
+        (
+            {
+                "type": "Holzapfel",
+                "parameters": {"V0": 75.0, "K0": 160.0, "K0_prime": 4.0},
+            },
+            {
+                "type": "Sokolova2016",
+                "parameters": {
+                    **{"Tr": 298.15, "QE1o": 700.0, "mE1": 3.0, "QE2o": 400.0},
+                    **{"mE2": 3.0, "delta": -0.2, "t": 0.3, "a_0": 0.0},
+                    **{"m": 0.0, "g": 0.0, "e_0": 0.0},
+                },
+            },
+            "state eos.parameters.n and eos.parameters.Z",
+        ),
+    ],
+)
+def test_legacy_dioptas_record_missing_a_parameter_names_the_dioptas_fallback(
+    eos, thermal, expected
+):
+    document = _legacy_dioptas_document(eos, thermal)
+    with pytest.raises(MaterialError) as raised:
+        Material.from_eosmat(document, require_primary_validation=False)
+    assert "Invalid EOS record 'legacy_record'" in str(raised.value)
+    assert expected in str(raised.value)
 
 
 def test_eosmat_debye_temperature_law_defaults_and_validation():
