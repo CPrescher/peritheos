@@ -1348,3 +1348,34 @@ def test_a_staged_covariance_keeps_its_coefficient_order():
     assert held[COVARIANCE_ORDER_KEY] == ["K0", "alpha1"]
     assert held["parameter_covariance"] == row["parameter_covariance"]
     assert COVARIANCE_ORDER_KEY not in separate_first_stage(row, ["V0"])
+
+
+def test_generic_statements_are_rendered_once_and_records_keep_their_own_text():
+    from scripts.validate_primary_eos_refits import (
+        CONDITIONAL_PARITY_ANCHOR,
+        CONDITIONAL_PARITY_STATEMENT,
+        NO_FINDING_STATEMENT,
+        UNCERTAINTY_BUDGET_REFERENCE,
+        render_markdown,
+    )
+
+    ledger = load_ledger()
+    page = render_markdown(ledger)
+    assert page.count(CONDITIONAL_PARITY_STATEMENT) == 1
+    assert page.count(NO_FINDING_STATEMENT) == 1
+    assert "**Assessment and likely origin.**\n- No single" not in page
+    # Each conditional-parity row links the statement and keeps the rest of
+    # its qualification verbatim.
+    opening = CONDITIONAL_PARITY_STATEMENT + " "
+    closing = " " + UNCERTAINTY_BUDGET_REFERENCE
+    linked = 0
+    for row in ledger["records"]:
+        text = row.get("reason") or row.get("qualification")
+        if not text:
+            continue
+        shown = text.replace("|", "\\|").replace("\n", " ")
+        if text.startswith(opening) and text.endswith(closing):
+            linked += 1
+            specific = shown[len(opening) : -len(closing)]
+            assert f"[parity](#{CONDITIONAL_PARITY_ANCHOR}) — {specific} |" in page
+    assert linked == page.count(f"](#{CONDITIONAL_PARITY_ANCHOR}) — ") > 0
