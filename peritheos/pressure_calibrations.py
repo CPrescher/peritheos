@@ -47,6 +47,14 @@ def _reference_value(calibration: Any, name: str, override: float | None) -> flo
     return reference
 
 
+def _freeze_calibration_mappings(calibration: Any) -> None:
+    """Replace a calibration's mapping fields by read-only copies."""
+    for name in ("parameters", "reference", "validity"):
+        object.__setattr__(
+            calibration, name, MappingProxyType(dict(getattr(calibration, name)))
+        )
+
+
 @dataclass(frozen=True)
 class RubyFluorescenceCalibration:
     """An executable room-temperature ruby R1 pressure scale."""
@@ -59,9 +67,7 @@ class RubyFluorescenceCalibration:
     validity: Mapping[str, Any]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
-        object.__setattr__(self, "reference", MappingProxyType(dict(self.reference)))
-        object.__setattr__(self, "validity", MappingProxyType(dict(self.validity)))
+        _freeze_calibration_mappings(self)
 
     @property
     def reference_wavelength_nm(self) -> float:
@@ -177,9 +183,7 @@ class DiamondRamanCalibration:
     validity: Mapping[str, Any]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
-        object.__setattr__(self, "reference", MappingProxyType(dict(self.reference)))
-        object.__setattr__(self, "validity", MappingProxyType(dict(self.validity)))
+        _freeze_calibration_mappings(self)
 
     @property
     def reference_wavenumber_cm1(self) -> float:
@@ -502,6 +506,21 @@ def get_pressure_calibration(
     )
 
 
+def _calibration_pair(
+    source: Any, target: Any, kind: type, description: str
+) -> tuple[Any, Any]:
+    """Resolve two calibrations and require both to be of *kind*."""
+    resolved_source, resolved_target = (
+        get_pressure_calibration(item) if isinstance(item, str) else item
+        for item in (source, target)
+    )
+    if not isinstance(resolved_source, kind) or not isinstance(resolved_target, kind):
+        raise ValidationError(
+            f"source and target must both be {description} calibrations"
+        )
+    return resolved_source, resolved_target
+
+
 def recalculate_ruby_pressure(
     pressure_gpa: ArrayLike,
     source_calibration: str | RubyFluorescenceCalibration,
@@ -513,20 +532,9 @@ def recalculate_ruby_pressure(
     R1 measurement.  It cannot undo temperature, stress, composition, peak-fit,
     or spatial-gradient effects in the original experiment.
     """
-    source = (
-        get_pressure_calibration(source_calibration)
-        if isinstance(source_calibration, str)
-        else source_calibration
+    source, target = _calibration_pair(
+        source_calibration, target_calibration, RubyFluorescenceCalibration, "ruby"
     )
-    target = (
-        get_pressure_calibration(target_calibration)
-        if isinstance(target_calibration, str)
-        else target_calibration
-    )
-    if not isinstance(source, RubyFluorescenceCalibration) or not isinstance(
-        target, RubyFluorescenceCalibration
-    ):
-        raise ValidationError("source and target must both be ruby calibrations")
     return target.pressure_from_ratio(source.wavelength_ratio(pressure_gpa))
 
 
@@ -536,22 +544,9 @@ def recalculate_diamond_raman_pressure(
     target_calibration: str | DiamondRamanCalibration,
 ) -> NumericResult:
     """Convert diamond-edge pressure scales through a common Raman ratio."""
-    source = (
-        get_pressure_calibration(source_calibration)
-        if isinstance(source_calibration, str)
-        else source_calibration
+    source, target = _calibration_pair(
+        source_calibration, target_calibration, DiamondRamanCalibration, "diamond Raman"
     )
-    target = (
-        get_pressure_calibration(target_calibration)
-        if isinstance(target_calibration, str)
-        else target_calibration
-    )
-    if not isinstance(source, DiamondRamanCalibration) or not isinstance(
-        target, DiamondRamanCalibration
-    ):
-        raise ValidationError(
-            "source and target must both be diamond Raman calibrations"
-        )
     return target.pressure_from_ratio(source.wavenumber_ratio(pressure_gpa))
 
 
