@@ -854,6 +854,7 @@ def _fit_model(
     x0 = np.concatenate(x0_parts)
     lower = np.concatenate(lower_parts)
     upper = np.concatenate(upper_parts)
+
     def parameter_mapping(values):
         return {**fixed_values, **dict(zip(names, map(float, values[: len(names)])))}
 
