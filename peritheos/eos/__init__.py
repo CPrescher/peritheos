@@ -10,6 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy import optimize
 
+from peritheos import _arrays
 from peritheos import _rust as _rust
 from peritheos.errors import (
     ConfigurationError,
@@ -170,9 +171,7 @@ def validate_volume(V: NumericType) -> NumericType:
         raise EosValidationError("Volume must be finite")
     if np.any(values <= 0):
         raise EosValidationError("Volume must be greater than zero")
-    if values.ndim == 0:
-        return float(values)
-    return values
+    return _arrays.scalar_or_array(values)
 
 
 def _scalar_pressure(
@@ -751,9 +750,7 @@ class EosBase(EquationOfState):
         ) / pressure_difference
         if not np.all(np.isfinite(result)):
             raise EosNumericalError("Bulk-modulus pressure derivative is not finite")
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
     def calculate_volume(self, P: NumericType) -> NumericType:
         """
@@ -820,6 +817,25 @@ class ThermalEOS(EosBase):
     def _thermal_pressure_function(self, V: float) -> Callable[[float], NumericType]:
         """Return a temperature-only thermal-pressure function at fixed volume."""
         return lambda temperature: self.thermal_pressure(V, temperature)
+
+    def _solve_temperatures(
+        self,
+        target_thermal_pressures: NDArray[np.float64],
+        volumes: NDArray[np.float64],
+    ) -> NDArray[np.float64]:
+        """Solve each target thermal pressure for temperature at its volume."""
+        return np.array(
+            [
+                solve_temperature(
+                    self._thermal_pressure_function(float(volume)),
+                    float(target_thermal_pressure),
+                    self.Tr,
+                )
+                for target_thermal_pressure, volume in zip(
+                    target_thermal_pressures.flat, volumes.flat
+                )
+            ]
+        ).reshape(target_thermal_pressures.shape)
 
     @staticmethod
     def _validate_f_dac(f_dac: float) -> float:
@@ -907,9 +923,7 @@ class ThermalEOS(EosBase):
                 )
             ]
         ).reshape(cold_pressures.shape)
-        if volumes.ndim == 0:
-            return float(volumes)
-        return volumes
+        return _arrays.scalar_or_array(volumes)
 
     def pressure(self, V: NumericType, T: NumericType) -> NumericType:
         native = _native_for_exact_model(self)
@@ -931,11 +945,7 @@ class ThermalEOS(EosBase):
                 "V and T must have broadcast-compatible shapes"
             ) from error
 
-    @staticmethod
-    def _scalar_or_array(values: NDArray[np.float64]) -> NumericType:
-        if values.ndim == 0:
-            return float(values)
-        return values
+    _scalar_or_array = staticmethod(_arrays.scalar_or_array)
 
     def bulk_modulus(
         self, V: NumericType, T: NumericType, relative_step: float = 1.0e-6
@@ -1069,9 +1079,7 @@ class ThermalEOS(EosBase):
                 for pressure, temperature in zip(pressures.flat, temperatures.flat)
             ]
         ).reshape(pressures.shape)
-        if volumes.ndim == 0:
-            return float(volumes)
-        return volumes
+        return _arrays.scalar_or_array(volumes)
 
     def volume(self, P: NumericType, T: NumericType) -> NumericType:
         """Alias for :meth:`calculate_volume` for a thermal EOS."""
@@ -1116,21 +1124,8 @@ class ThermalEOS(EosBase):
 
         cold_pressures = np.asarray(self.rt_eos.pressure(volumes), dtype=float)
         target_thermal_pressures = pressures - cold_pressures
-        temperatures = np.array(
-            [
-                solve_temperature(
-                    self._thermal_pressure_function(float(volume)),
-                    float(target_thermal_pressure),
-                    self.Tr,
-                )
-                for target_thermal_pressure, volume in zip(
-                    target_thermal_pressures.flat, volumes.flat
-                )
-            ]
-        ).reshape(target_thermal_pressures.shape)
-        if temperatures.ndim == 0:
-            return float(temperatures)
-        return temperatures
+        temperatures = self._solve_temperatures(target_thermal_pressures, volumes)
+        return _arrays.scalar_or_array(temperatures)
 
     def temperature(
         self,
@@ -1198,24 +1193,13 @@ class ThermalEOS(EosBase):
                 "The volume pair implies a temperature below the reference "
                 "temperature, not a heated state"
             )
-        temperatures = np.array(
-            [
-                solve_temperature(
-                    self._thermal_pressure_function(float(heated_volume)),
-                    float(target_thermal_pressure),
-                    self.Tr,
-                )
-                for target_thermal_pressure, heated_volume in zip(
-                    target_thermal_pressures.flat, heated_volumes.flat
-                )
-            ]
-        ).reshape(target_thermal_pressures.shape)
+        temperatures = self._solve_temperatures(
+            target_thermal_pressures, heated_volumes
+        )
         temperature_tolerance = 1.0e-10 * max(1.0, self.Tr)
         if np.any(temperatures < self.Tr - temperature_tolerance):
             raise EosValidationError(
                 "The volume pair implies a temperature below the reference "
                 "temperature, not a heated state"
             )
-        if temperatures.ndim == 0:
-            return float(temperatures)
-        return temperatures
+        return _arrays.scalar_or_array(temperatures)

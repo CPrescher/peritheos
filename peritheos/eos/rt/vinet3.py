@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from peritheos import _arrays
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -44,7 +45,7 @@ class Vinet3(EosBase):
             / x**2
             * np.exp(y * (self.eta + y * (self.beta + y * self.psi)))
         )
-        return float(result) if result.ndim == 0 else result
+        return _arrays.scalar_or_array(result)
 
     def bulk_modulus(self, V: NumericType) -> NumericType:
         """Return analytic -V*dP/dV, regular also at V0."""
@@ -57,4 +58,4 @@ class Vinet3(EosBase):
             * np.exp(y * (self.eta + y * (self.beta + y * self.psi)))
             * (x + 2.0 * y + x * y * slope)
         )
-        return float(result) if result.ndim == 0 else result
+        return _arrays.scalar_or_array(result)

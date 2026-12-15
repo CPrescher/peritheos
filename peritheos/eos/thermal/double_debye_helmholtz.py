@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.constants import R
 
+from peritheos import _arrays
 from peritheos.eos import (
     NumericType,
     ThermalEOS,
@@ -157,10 +158,7 @@ class DoubleDebyeHelmholtz(ThermalEOS):
 
     @staticmethod
     def _result(values: NumericType) -> NumericType:
-        result = np.asarray(values, dtype=float)
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(np.asarray(values, dtype=float))
 
     def _temperature_law(
         self, V: NumericType, theta0: float, a: float, b: float

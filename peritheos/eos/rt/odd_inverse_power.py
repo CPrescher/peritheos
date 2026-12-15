@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from peritheos import _arrays
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -40,7 +41,7 @@ class OddInversePower(EosBase):
         result = np.asarray(result)
         if not np.all(np.isfinite(result)):
             raise EosNumericalError("Odd inverse-volume series overflow")
-        return float(result) if result.ndim == 0 else result
+        return _arrays.scalar_or_array(result)
 
     def pressure(self, V: NumericType) -> NumericType:
         return self._evaluate(V, False)

@@ -1,5 +1,6 @@
 import numpy as np
 
+from peritheos import _arrays
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -136,6 +137,4 @@ def bulk_modulus_derivative_analytical(V0, V, KT, K0, c0, c2):
         dtype=float,
         count=arrays[0].size,
     ).reshape(arrays[0].shape)
-    if result.ndim == 0:
-        return float(result)
-    return result
+    return _arrays.scalar_or_array(result)

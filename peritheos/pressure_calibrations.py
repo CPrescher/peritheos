@@ -25,6 +25,7 @@ from typing import Any, Union
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from peritheos import _arrays
 from peritheos.errors import MaterialLookupError, ValidationError
 
 NumericResult = Union[float, NDArray[np.float64]]
@@ -46,10 +47,12 @@ def _reference_value(calibration: Any, name: str, override: float | None) -> flo
     return reference
 
 
-def _result(value: NDArray[np.float64]) -> NumericResult:
-    if value.ndim == 0:
-        return float(value)
-    return value
+def _freeze_calibration_mappings(calibration: Any) -> None:
+    """Replace a calibration's mapping fields by read-only copies."""
+    for name in ("parameters", "reference", "validity"):
+        object.__setattr__(
+            calibration, name, MappingProxyType(dict(getattr(calibration, name)))
+        )
 
 
 @dataclass(frozen=True)
@@ -64,9 +67,7 @@ class RubyFluorescenceCalibration:
     validity: Mapping[str, Any]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
-        object.__setattr__(self, "reference", MappingProxyType(dict(self.reference)))
-        object.__setattr__(self, "validity", MappingProxyType(dict(self.validity)))
+        _freeze_calibration_mappings(self)
 
     @property
     def reference_wavelength_nm(self) -> float:
@@ -97,7 +98,7 @@ class RubyFluorescenceCalibration:
             pressure = (a / (b + c)) * np.expm1(exponent)
         else:  # pragma: no cover - protected by validation of bundled data
             raise ValidationError(f"Unsupported ruby calibration model {self.model!r}")
-        return _result(np.asarray(pressure, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(pressure, dtype=float))
 
     def wavelength_ratio(self, pressure_gpa: ArrayLike) -> NumericResult:
         """Invert pressure in GPa to the corrected R1 wavelength ratio."""
@@ -127,7 +128,7 @@ class RubyFluorescenceCalibration:
             ratio = np.power(base, -1.0 / c)
         else:  # pragma: no cover - protected by validation of bundled data
             raise ValidationError(f"Unsupported ruby calibration model {self.model!r}")
-        return _result(np.asarray(ratio, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(ratio, dtype=float))
 
     def pressure_from_wavelength(
         self,
@@ -165,7 +166,9 @@ class RubyFluorescenceCalibration:
         reference = _reference_value(
             self, "reference_wavelength_nm", reference_wavelength_nm
         )
-        return _result(np.asarray(self.wavelength_ratio(pressure_gpa)) * reference)
+        return _arrays.scalar_or_array(
+            np.asarray(self.wavelength_ratio(pressure_gpa)) * reference
+        )
 
 
 @dataclass(frozen=True)
@@ -180,9 +183,7 @@ class DiamondRamanCalibration:
     validity: Mapping[str, Any]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
-        object.__setattr__(self, "reference", MappingProxyType(dict(self.reference)))
-        object.__setattr__(self, "validity", MappingProxyType(dict(self.validity)))
+        _freeze_calibration_mappings(self)
 
     @property
     def reference_wavenumber_cm1(self) -> float:
@@ -210,7 +211,7 @@ class DiamondRamanCalibration:
             raise ValidationError(
                 f"Unsupported diamond Raman calibration model {self.model!r}"
             )
-        return _result(np.asarray(pressure, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(pressure, dtype=float))
 
     def wavenumber_ratio(self, pressure_gpa: ArrayLike) -> NumericResult:
         """Invert pressure in GPa to ``omega / omega0``."""
@@ -232,7 +233,7 @@ class DiamondRamanCalibration:
         shift = (np.sqrt(linear**2 + 4.0 * quadratic * pressure) - linear) / (
             2.0 * quadratic
         )
-        return _result(np.asarray(1.0 + shift, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(1.0 + shift, dtype=float))
 
     def pressure_from_wavenumber(
         self,
@@ -257,7 +258,9 @@ class DiamondRamanCalibration:
         reference = _reference_value(
             self, "reference_wavenumber_cm1", reference_wavenumber_cm1
         )
-        return _result(np.asarray(self.wavenumber_ratio(pressure_gpa)) * reference)
+        return _arrays.scalar_or_array(
+            np.asarray(self.wavenumber_ratio(pressure_gpa)) * reference
+        )
 
 
 @dataclass(frozen=True)
@@ -480,27 +483,39 @@ def get_pressure_calibration(
 ) -> RubyFluorescenceCalibration | DiamondRamanCalibration:
     """Construct an executable bundled pressure calibration."""
     document = get_pressure_calibration_document(identifier)
+    calibration_class: type[RubyFluorescenceCalibration | DiamondRamanCalibration]
     if document["kind"] == "ruby_fluorescence":
-        return RubyFluorescenceCalibration(
-            identifier=document["identifier"],
-            label=document["label"],
-            model=document["model"],
-            parameters=document["parameters"],
-            reference=document["reference"],
-            validity=document["validity"],
+        calibration_class = RubyFluorescenceCalibration
+    elif document["kind"] == "diamond_raman":
+        calibration_class = DiamondRamanCalibration
+    else:
+        raise ValidationError(
+            f"Pressure calibration {identifier!r} has unsupported kind "
+            f"{document['kind']!r}"
         )
-    if document["kind"] == "diamond_raman":
-        return DiamondRamanCalibration(
-            identifier=document["identifier"],
-            label=document["label"],
-            model=document["model"],
-            parameters=document["parameters"],
-            reference=document["reference"],
-            validity=document["validity"],
-        )
-    raise ValidationError(
-        f"Pressure calibration {identifier!r} has unsupported kind {document['kind']!r}"
+    return calibration_class(
+        identifier=document["identifier"],
+        label=document["label"],
+        model=document["model"],
+        parameters=document["parameters"],
+        reference=document["reference"],
+        validity=document["validity"],
     )
+
+
+def _calibration_pair(
+    source: Any, target: Any, kind: type, description: str
+) -> tuple[Any, Any]:
+    """Resolve two calibrations and require both to be of *kind*."""
+    resolved_source, resolved_target = (
+        get_pressure_calibration(item) if isinstance(item, str) else item
+        for item in (source, target)
+    )
+    if not isinstance(resolved_source, kind) or not isinstance(resolved_target, kind):
+        raise ValidationError(
+            f"source and target must both be {description} calibrations"
+        )
+    return resolved_source, resolved_target
 
 
 def recalculate_ruby_pressure(
@@ -514,20 +529,9 @@ def recalculate_ruby_pressure(
     R1 measurement.  It cannot undo temperature, stress, composition, peak-fit,
     or spatial-gradient effects in the original experiment.
     """
-    source = (
-        get_pressure_calibration(source_calibration)
-        if isinstance(source_calibration, str)
-        else source_calibration
+    source, target = _calibration_pair(
+        source_calibration, target_calibration, RubyFluorescenceCalibration, "ruby"
     )
-    target = (
-        get_pressure_calibration(target_calibration)
-        if isinstance(target_calibration, str)
-        else target_calibration
-    )
-    if not isinstance(source, RubyFluorescenceCalibration) or not isinstance(
-        target, RubyFluorescenceCalibration
-    ):
-        raise ValidationError("source and target must both be ruby calibrations")
     return target.pressure_from_ratio(source.wavelength_ratio(pressure_gpa))
 
 
@@ -537,22 +541,9 @@ def recalculate_diamond_raman_pressure(
     target_calibration: str | DiamondRamanCalibration,
 ) -> NumericResult:
     """Convert diamond-edge pressure scales through a common Raman ratio."""
-    source = (
-        get_pressure_calibration(source_calibration)
-        if isinstance(source_calibration, str)
-        else source_calibration
+    source, target = _calibration_pair(
+        source_calibration, target_calibration, DiamondRamanCalibration, "diamond Raman"
     )
-    target = (
-        get_pressure_calibration(target_calibration)
-        if isinstance(target_calibration, str)
-        else target_calibration
-    )
-    if not isinstance(source, DiamondRamanCalibration) or not isinstance(
-        target, DiamondRamanCalibration
-    ):
-        raise ValidationError(
-            "source and target must both be diamond Raman calibrations"
-        )
     return target.pressure_from_ratio(source.wavenumber_ratio(pressure_gpa))
 
 
@@ -576,7 +567,7 @@ def xrd_standard_pressure(
         temperature_k,
         check_validity=check_validity,
     )
-    return _result(np.asarray(result, dtype=float))
+    return _arrays.scalar_or_array(np.asarray(result, dtype=float))
 
 
 def recalculate_xrd_pressure_scale(
@@ -650,10 +641,12 @@ def recalculate_xrd_pressure_scale(
             "source pressures and standard temperature must be broadcast-compatible"
         ) from error
     return PressureScaleRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        implied_standard_volume=_result(implied_volume),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(target_pressure - source_pressure),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        implied_standard_volume=_arrays.scalar_or_array(implied_volume),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(
+            target_pressure - source_pressure
+        ),
         source_standard_eos_record=source_standard_eos_record,
         target_standard_eos_record=target_standard_eos_record,
     )
@@ -702,10 +695,10 @@ def recalculate_ruby_with_measured_xrd_standard(
         ) from error
     difference = target_pressure - source_pressure
     return XrdPressureRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        source_wavelength_ratio=_result(source_ratio),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(difference),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        source_wavelength_ratio=_arrays.scalar_or_array(source_ratio),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(difference),
         source_calibration_record=source.identifier,
         target_eos_record=target_eos_record,
     )
@@ -809,12 +802,12 @@ def recalculate_ruby_to_xrd_pressure(
         ) from error
     difference = target_pressure - source_pressure
     return RubyPressureScaleRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        source_wavelength_ratio=_result(source_ratio),
-        bridge_pressure_gpa=_result(bridge_pressure),
-        implied_standard_volume=_result(implied_volume),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(difference),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        source_wavelength_ratio=_arrays.scalar_or_array(source_ratio),
+        bridge_pressure_gpa=_arrays.scalar_or_array(bridge_pressure),
+        implied_standard_volume=_arrays.scalar_or_array(implied_volume),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(difference),
         source_calibration_record=source.identifier,
         bridge_calibration_record=bridge_calibration.identifier,
         bridge_eos_record=bridge_eos_record,
@@ -1205,10 +1198,12 @@ def _execute_calibration_path(
             "source_node": source,
             "target_node": target,
             "transformation": transformation,
-            "source_pressure_gpa": _result(np.asarray(current, dtype=float)),
+            "source_pressure_gpa": _arrays.scalar_or_array(
+                np.asarray(current, dtype=float)
+            ),
         }
         if current_temperature is not None:
-            state["source_temperature_k"] = _result(current_temperature)
+            state["source_temperature_k"] = _arrays.scalar_or_array(current_temperature)
         if transformation == "pressure_identity":
             recalculated = current
         elif transformation == "same_marker_volume":
@@ -1237,16 +1232,18 @@ def _execute_calibration_path(
         temperature_transformation = edge.get("temperature_transformation")
         if temperature_transformation is not None:
             current_temperature = _edge_temperature(current_temperature, edge)
-            state["target_temperature_k"] = _result(current_temperature)
-        state["target_pressure_gpa"] = _result(np.asarray(recalculated, dtype=float))
+            state["target_temperature_k"] = _arrays.scalar_or_array(current_temperature)
+        state["target_pressure_gpa"] = _arrays.scalar_or_array(
+            np.asarray(recalculated, dtype=float)
+        )
         states.append(MappingProxyType(state))
         current = np.asarray(recalculated, dtype=float)
         nodes.append(target)
     original, current = np.broadcast_arrays(original, current)
     return CalibrationPathRecalculation(
-        source_pressure_gpa=_result(original),
-        target_pressure_gpa=_result(current),
-        pressure_difference_gpa=_result(current - original),
+        source_pressure_gpa=_arrays.scalar_or_array(original),
+        target_pressure_gpa=_arrays.scalar_or_array(current),
+        pressure_difference_gpa=_arrays.scalar_or_array(current - original),
         source_node=source_node,
         target_node=target_node,
         calibration_path=tuple(nodes),
