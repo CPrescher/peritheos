@@ -13,15 +13,11 @@ from scipy.constants import Avogadro, R
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
+from peritheos import _arrays
 from peritheos.eos import EquationOfState
 from peritheos.errors import EosValidationError
 
 CELL_TO_MOLAR = Avogadro * 1e-24 / 4  # A^3/cell -> cm^3/mol of Ar
-
-
-def _scalar_or_array(value):
-    value = np.asarray(value, dtype=float)
-    return float(value) if value.ndim == 0 else value
 
 
 class Finger1981Argon(EquationOfState):
@@ -105,7 +101,7 @@ class Finger1981Argon(EquationOfState):
                 d3[index] = 3 * integral / z**3
         thermal = 3 * gamma * R * t * d3 / vm * 1e-3
         return {
-            key: _scalar_or_array(value)
+            key: _arrays.scalar_or_array(np.asarray(value, dtype=float))
             for key, value in (
                 ("static_gpa", static),
                 ("zero_point_gpa", zero_point),
@@ -141,4 +137,4 @@ class Finger1981Argon(EquationOfState):
                 )
             except ValueError as error:
                 raise EosValidationError("No volume root in [V0/2, V0]") from error
-        return _scalar_or_array(result)
+        return _arrays.scalar_or_array(result)

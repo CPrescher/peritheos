@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from peritheos import _arrays
 from peritheos.eos import EosBase
 from peritheos.eos.experimental.maltby_2024 import Maltby2024Published
 from peritheos.errors import UnsupportedOperationError
@@ -36,7 +37,7 @@ class Maltby2024(EosBase):
         result = np.vectorize(getattr(self._model, method), otypes=[float])(
             first, temperature
         )
-        return float(result) if result.ndim == 0 else result
+        return _arrays.scalar_or_array(result)
 
     def pressure(self, volume, temperature=300.0):
         return self._evaluate("pressure", volume, temperature)

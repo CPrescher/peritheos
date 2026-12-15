@@ -74,18 +74,12 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         )
         self.shear_slope = validate_finite_scalar(shear_slope, "shear_slope")
 
-    @staticmethod
-    def _result(values: np.ndarray) -> NumericType:
-        if values.ndim == 0:
-            return float(values)
-        return values
-
     def density(self, V: NumericType) -> NumericType:
         """Return density in g cm^-3 for molar volume *V*."""
         volumes = np.asarray(validate_volume(V), dtype=float)
         # 1 J bar^-1 = 10 cm^3.
         density = self.molar_mass_g_mol / (10.0 * volumes)
-        return self._result(density)
+        return self._scalar_or_array(density)
 
     def velocity_fit_values(self, V: NumericType) -> tuple[NumericType, NumericType]:
         """Return the two empirical room-temperature velocity regressions."""
@@ -101,7 +95,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             raise EosValidationError(
                 "Velocity regressions must satisfy longitudinal > shear > 0"
             )
-        return self._result(longitudinal), self._result(shear)
+        return self._scalar_or_array(longitudinal), self._scalar_or_array(shear)
 
     def poisson_ratio(self, V: NumericType) -> NumericType:
         """Return Poisson's ratio inferred from the empirical velocity ratio."""
@@ -114,7 +108,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             (poisson <= -1.0) | (poisson >= 0.5)
         ):
             raise EosValidationError("Velocity ratio implies an invalid Poisson ratio")
-        return self._result(poisson)
+        return self._scalar_or_array(poisson)
 
     def shear_modulus(self, V: NumericType) -> NumericType:
         """Return the Appendix-A shear modulus in GPa."""
@@ -126,7 +120,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             raise EosNumericalError(
                 "Calculated shear modulus is not positive and finite"
             )
-        return self._result(shear)
+        return self._scalar_or_array(shear)
 
     def longitudinal_velocity(self, V: NumericType) -> NumericType:
         """Return model longitudinal velocity in km/s."""
@@ -135,7 +129,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         shear = np.asarray(self.shear_modulus(volumes), dtype=float)
         density_kg_m3 = np.asarray(self.density(volumes), dtype=float) * 1000.0
         velocity = np.sqrt((bulk + 4.0 * shear / 3.0) * 1.0e9 / density_kg_m3)
-        return self._result(velocity / 1000.0)
+        return self._scalar_or_array(velocity / 1000.0)
 
     def shear_velocity(self, V: NumericType) -> NumericType:
         """Return model shear velocity in km/s."""
@@ -143,14 +137,14 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         shear = np.asarray(self.shear_modulus(volumes), dtype=float)
         density_kg_m3 = np.asarray(self.density(volumes), dtype=float) * 1000.0
         velocity = np.sqrt(shear * 1.0e9 / density_kg_m3)
-        return self._result(velocity / 1000.0)
+        return self._scalar_or_array(velocity / 1000.0)
 
     def effective_sound_velocity(self, V: NumericType) -> NumericType:
         """Return the Debye-average sound velocity in km/s."""
         longitudinal = np.asarray(self.longitudinal_velocity(V), dtype=float)
         shear = np.asarray(self.shear_velocity(V), dtype=float)
         effective = (3.0 / (longitudinal**-3 + 2.0 * shear**-3)) ** (1.0 / 3.0)
-        return self._result(effective)
+        return self._scalar_or_array(effective)
 
     def characteristic_temperature(self, V: NumericType) -> NumericType:
         """Return the sound-velocity-derived Debye temperature in K."""
@@ -165,7 +159,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             raise EosNumericalError(
                 "Characteristic temperature is not positive and finite"
             )
-        return self._result(theta)
+        return self._scalar_or_array(theta)
 
     def gruneisen_parameter(
         self, V: NumericType, T: NumericType | None = None
@@ -182,14 +176,14 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         gamma = -(np.log(theta_high) - np.log(theta_low)) / (2.0 * step)
         if not np.all(np.isfinite(gamma)):
             raise EosNumericalError("Gruneisen parameter is not finite")
-        return self._result(gamma)
+        return self._scalar_or_array(gamma)
 
     def thermal_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return vibrational internal energy without zero-point energy."""
         volumes, temperatures = self._broadcast_state(V, T)
         ratio = np.asarray(self.characteristic_temperature(volumes)) / temperatures
         energy = 3.0 * self.n * R * temperatures * _debye_function_3(ratio)
-        return self._result(np.asarray(energy, dtype=float))
+        return self._scalar_or_array(np.asarray(energy, dtype=float))
 
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return vibrational entropy in J mol^-1 K^-1."""
@@ -200,7 +194,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             * R
             * (4.0 * _debye_function_3(ratio) - 3.0 * np.log(-np.expm1(-ratio)))
         )
-        return self._result(np.asarray(entropy, dtype=float))
+        return self._scalar_or_array(np.asarray(entropy, dtype=float))
 
     def thermal_helmholtz_free_energy(
         self, V: NumericType, T: NumericType
@@ -210,7 +204,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         free_energy = np.asarray(self.thermal_energy(volumes, temperatures)) - (
             temperatures * np.asarray(self.thermal_entropy(volumes, temperatures))
         )
-        return self._result(np.asarray(free_energy, dtype=float))
+        return self._scalar_or_array(np.asarray(free_energy, dtype=float))
 
     def molar_heat_capacity_v(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye constant-volume heat capacity in J mol^-1 K^-1."""
@@ -222,7 +216,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             * R
             * (4.0 * _debye_function_3(ratio) - 3.0 * ratio / np.expm1(ratio))
         )
-        return self._result(np.asarray(heat_capacity, dtype=float))
+        return self._scalar_or_array(np.asarray(heat_capacity, dtype=float))
 
     def thermal_pressure(self, V: NumericType, T: NumericType) -> NumericType:
         """Return the absolute vibrational pressure in GPa."""
@@ -233,14 +227,14 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
             / volumes
             / 1.0e4
         )
-        return self._result(np.asarray(pressure, dtype=float))
+        return self._scalar_or_array(np.asarray(pressure, dtype=float))
 
     def thermal_pressure_increment(self, V: NumericType, T: NumericType) -> NumericType:
         """Return vibrational pressure above the configured reference temperature."""
         increment = np.asarray(self.thermal_pressure(V, T), dtype=float) - np.asarray(
             self.thermal_pressure(V, self.Tr), dtype=float
         )
-        return self._result(increment)
+        return self._scalar_or_array(increment)
 
     def cold_energy(self, V: NumericType) -> NumericType:
         """Return cold compression energy relative to ``rt_eos.V0`` in J/mol."""
@@ -259,7 +253,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         values = np.asarray([one(float(value)) for value in volumes.flat]).reshape(
             volumes.shape
         )
-        return self._result(values)
+        return self._scalar_or_array(values)
 
     def internal_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return cold plus vibrational internal energy in J mol^-1."""
@@ -267,7 +261,7 @@ class SoundVelocityDebyeHelmholtz(ThermalEOS):
         energy = np.asarray(self.cold_energy(volumes)) + np.asarray(
             self.thermal_energy(volumes, temperatures)
         )
-        return self._result(np.asarray(energy, dtype=float))
+        return self._scalar_or_array(np.asarray(energy, dtype=float))
 
     def hugoniot_temperature_from_state(
         self,

@@ -22,7 +22,7 @@ import numpy as np
 from scipy.constants import Avogadro, electron_volt
 from scipy.special import ndtri
 
-from peritheos import _plain_copy
+from peritheos import _arrays, _plain_copy
 from peritheos.catalog_families import _valid_family_id
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.eos.maltby2024 import Maltby2024
@@ -860,9 +860,7 @@ class EOSRecord:
         result = np.asarray(internal_volume, dtype=float) / self.volume_scale
         if check_validity:
             self._validate_range(pressure, temperatures, result)
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
     def thermal_pressure_increment(
         self,
@@ -941,9 +939,7 @@ class EOSRecord:
         if check_validity:
             hot_pressure = self.eos.pressure(internal_volume, temperatures)
             self._validate_range(hot_pressure, temperatures, result)
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
     def temperature_from_volumes(
         self,
@@ -1151,10 +1147,7 @@ class EOSRecord:
         )
 
         def public_volume(value: Any) -> NumericType:
-            result = np.asarray(value, dtype=float) / scale
-            if result.ndim == 0:
-                return float(result)
-            return result
+            return _arrays.scalar_or_array(np.asarray(value, dtype=float) / scale)
 
         return PredictionUncertainty(
             value=public_volume(prediction.value),
@@ -1495,7 +1488,7 @@ class HugoniotRecord(EOSRecord):
         state = self.eos.state_from_particle_velocity(up)
         volume = np.asarray(state.volume, dtype=float) / self.volume_scale
         return HugoniotState(
-            volume=float(volume) if volume.ndim == 0 else volume,
+            volume=_arrays.scalar_or_array(volume),
             density=state.density,
             pressure=state.pressure,
             particle_velocity=state.particle_velocity,

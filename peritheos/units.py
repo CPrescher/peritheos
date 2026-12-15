@@ -11,6 +11,7 @@ from typing import Union
 import numpy as np
 from numpy.typing import NDArray
 
+from peritheos import _arrays
 from peritheos.errors import ValidationError
 
 Numeric = Union[float, NDArray[np.float64]]
@@ -72,9 +73,7 @@ def _convert(
     result = np.asarray(value, dtype=float) * factors[source_key] / factors[target_key]
     if not np.all(np.isfinite(result)):
         raise ValidationError("Values must be finite")
-    if result.ndim == 0:
-        return float(result)
-    return result
+    return _arrays.scalar_or_array(result)
 
 
 def convert_molar_volume(value: Numeric, from_unit: str, to_unit: str) -> Numeric:
@@ -121,9 +120,7 @@ def convert_temperature(value: Numeric, from_unit: str, to_unit: str) -> Numeric
         result = (kelvin - 273.15) * 9.0 / 5.0 + 32.0
     else:
         raise ValidationError(f"Unsupported temperature unit: {to_unit}")
-    if result.ndim == 0:
-        return float(result)
-    return result
+    return _arrays.scalar_or_array(result)
 
 
 def cell_volume_to_molar_volume(
@@ -182,9 +179,7 @@ def molar_volume_to_cell_volume(
             "Formula units per cell must be finite and greater than zero"
         )
     result = molar_volume_m3 * formula_units / (_ANGSTROM_CUBED_TO_M3 * _AVOGADRO)
-    if result.ndim == 0:
-        return float(result)
-    return result
+    return _arrays.scalar_or_array(result)
 
 
 def density_from_molar_volume(

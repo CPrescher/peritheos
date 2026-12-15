@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import norm
 
-from peritheos import _rust
+from peritheos import _arrays, _rust
 from peritheos.eos import EosBase, EquationOfState, NumericType, ThermalEOS
 from peritheos.errors import ConfigurationError, NumericalError, ValidationError
 from peritheos.hugoniot import HugoniotBase
@@ -24,12 +24,6 @@ def _parameter_values(eos: DeterministicEos) -> dict[str, float]:
     if isinstance(eos, EosBase):
         return eos.parameter_values(include_reference=True)
     return eos.parameter_values()
-
-
-def _scalar_or_array(values: NDArray[np.float64]) -> NumericType:
-    if values.ndim == 0:
-        return float(values)
-    return values
 
 
 def _validate_covariance(
@@ -488,10 +482,10 @@ class EOSUncertainty:
         if argument_sigmas:
             assumptions += ("state-variable errors treated as independent",)
         return PredictionUncertainty(
-            value=_scalar_or_array(nominal),
-            standard_error=_scalar_or_array(standard_error),
-            lower=_scalar_or_array(nominal - quantile * standard_error),
-            upper=_scalar_or_array(nominal + quantile * standard_error),
+            value=_arrays.scalar_or_array(nominal),
+            standard_error=_arrays.scalar_or_array(standard_error),
+            lower=_arrays.scalar_or_array(nominal - quantile * standard_error),
+            upper=_arrays.scalar_or_array(nominal + quantile * standard_error),
             covariance=output_covariance,
             method="linear",
             confidence=confidence,
@@ -595,10 +589,10 @@ class EOSUncertainty:
                 "state-variable errors sampled as independent normal distributions",
             )
         return PredictionUncertainty(
-            value=_scalar_or_array(nominal),
-            standard_error=_scalar_or_array(standard_error),
-            lower=_scalar_or_array(lower),
-            upper=_scalar_or_array(upper),
+            value=_arrays.scalar_or_array(nominal),
+            standard_error=_arrays.scalar_or_array(standard_error),
+            lower=_arrays.scalar_or_array(lower),
+            upper=_arrays.scalar_or_array(upper),
             covariance=output_covariance,
             method="monte_carlo",
             confidence=confidence,

@@ -25,6 +25,7 @@ from typing import Any, Union
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from peritheos import _arrays
 from peritheos.errors import MaterialLookupError, ValidationError
 
 NumericResult = Union[float, NDArray[np.float64]]
@@ -44,12 +45,6 @@ def _reference_value(calibration: Any, name: str, override: float | None) -> flo
     if not np.isfinite(reference) or reference <= 0.0:
         raise ValidationError(f"{name} must be finite and positive", field=name)
     return reference
-
-
-def _result(value: NDArray[np.float64]) -> NumericResult:
-    if value.ndim == 0:
-        return float(value)
-    return value
 
 
 @dataclass(frozen=True)
@@ -97,7 +92,7 @@ class RubyFluorescenceCalibration:
             pressure = (a / (b + c)) * np.expm1(exponent)
         else:  # pragma: no cover - protected by validation of bundled data
             raise ValidationError(f"Unsupported ruby calibration model {self.model!r}")
-        return _result(np.asarray(pressure, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(pressure, dtype=float))
 
     def wavelength_ratio(self, pressure_gpa: ArrayLike) -> NumericResult:
         """Invert pressure in GPa to the corrected R1 wavelength ratio."""
@@ -127,7 +122,7 @@ class RubyFluorescenceCalibration:
             ratio = np.power(base, -1.0 / c)
         else:  # pragma: no cover - protected by validation of bundled data
             raise ValidationError(f"Unsupported ruby calibration model {self.model!r}")
-        return _result(np.asarray(ratio, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(ratio, dtype=float))
 
     def pressure_from_wavelength(
         self,
@@ -165,7 +160,9 @@ class RubyFluorescenceCalibration:
         reference = _reference_value(
             self, "reference_wavelength_nm", reference_wavelength_nm
         )
-        return _result(np.asarray(self.wavelength_ratio(pressure_gpa)) * reference)
+        return _arrays.scalar_or_array(
+            np.asarray(self.wavelength_ratio(pressure_gpa)) * reference
+        )
 
 
 @dataclass(frozen=True)
@@ -210,7 +207,7 @@ class DiamondRamanCalibration:
             raise ValidationError(
                 f"Unsupported diamond Raman calibration model {self.model!r}"
             )
-        return _result(np.asarray(pressure, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(pressure, dtype=float))
 
     def wavenumber_ratio(self, pressure_gpa: ArrayLike) -> NumericResult:
         """Invert pressure in GPa to ``omega / omega0``."""
@@ -232,7 +229,7 @@ class DiamondRamanCalibration:
         shift = (np.sqrt(linear**2 + 4.0 * quadratic * pressure) - linear) / (
             2.0 * quadratic
         )
-        return _result(np.asarray(1.0 + shift, dtype=float))
+        return _arrays.scalar_or_array(np.asarray(1.0 + shift, dtype=float))
 
     def pressure_from_wavenumber(
         self,
@@ -257,7 +254,9 @@ class DiamondRamanCalibration:
         reference = _reference_value(
             self, "reference_wavenumber_cm1", reference_wavenumber_cm1
         )
-        return _result(np.asarray(self.wavenumber_ratio(pressure_gpa)) * reference)
+        return _arrays.scalar_or_array(
+            np.asarray(self.wavenumber_ratio(pressure_gpa)) * reference
+        )
 
 
 @dataclass(frozen=True)
@@ -576,7 +575,7 @@ def xrd_standard_pressure(
         temperature_k,
         check_validity=check_validity,
     )
-    return _result(np.asarray(result, dtype=float))
+    return _arrays.scalar_or_array(np.asarray(result, dtype=float))
 
 
 def recalculate_xrd_pressure_scale(
@@ -650,10 +649,12 @@ def recalculate_xrd_pressure_scale(
             "source pressures and standard temperature must be broadcast-compatible"
         ) from error
     return PressureScaleRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        implied_standard_volume=_result(implied_volume),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(target_pressure - source_pressure),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        implied_standard_volume=_arrays.scalar_or_array(implied_volume),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(
+            target_pressure - source_pressure
+        ),
         source_standard_eos_record=source_standard_eos_record,
         target_standard_eos_record=target_standard_eos_record,
     )
@@ -702,10 +703,10 @@ def recalculate_ruby_with_measured_xrd_standard(
         ) from error
     difference = target_pressure - source_pressure
     return XrdPressureRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        source_wavelength_ratio=_result(source_ratio),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(difference),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        source_wavelength_ratio=_arrays.scalar_or_array(source_ratio),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(difference),
         source_calibration_record=source.identifier,
         target_eos_record=target_eos_record,
     )
@@ -809,12 +810,12 @@ def recalculate_ruby_to_xrd_pressure(
         ) from error
     difference = target_pressure - source_pressure
     return RubyPressureScaleRecalculation(
-        source_pressure_gpa=_result(source_pressure),
-        source_wavelength_ratio=_result(source_ratio),
-        bridge_pressure_gpa=_result(bridge_pressure),
-        implied_standard_volume=_result(implied_volume),
-        target_pressure_gpa=_result(target_pressure),
-        pressure_difference_gpa=_result(difference),
+        source_pressure_gpa=_arrays.scalar_or_array(source_pressure),
+        source_wavelength_ratio=_arrays.scalar_or_array(source_ratio),
+        bridge_pressure_gpa=_arrays.scalar_or_array(bridge_pressure),
+        implied_standard_volume=_arrays.scalar_or_array(implied_volume),
+        target_pressure_gpa=_arrays.scalar_or_array(target_pressure),
+        pressure_difference_gpa=_arrays.scalar_or_array(difference),
         source_calibration_record=source.identifier,
         bridge_calibration_record=bridge_calibration.identifier,
         bridge_eos_record=bridge_eos_record,
@@ -1205,10 +1206,12 @@ def _execute_calibration_path(
             "source_node": source,
             "target_node": target,
             "transformation": transformation,
-            "source_pressure_gpa": _result(np.asarray(current, dtype=float)),
+            "source_pressure_gpa": _arrays.scalar_or_array(
+                np.asarray(current, dtype=float)
+            ),
         }
         if current_temperature is not None:
-            state["source_temperature_k"] = _result(current_temperature)
+            state["source_temperature_k"] = _arrays.scalar_or_array(current_temperature)
         if transformation == "pressure_identity":
             recalculated = current
         elif transformation == "same_marker_volume":
@@ -1237,16 +1240,18 @@ def _execute_calibration_path(
         temperature_transformation = edge.get("temperature_transformation")
         if temperature_transformation is not None:
             current_temperature = _edge_temperature(current_temperature, edge)
-            state["target_temperature_k"] = _result(current_temperature)
-        state["target_pressure_gpa"] = _result(np.asarray(recalculated, dtype=float))
+            state["target_temperature_k"] = _arrays.scalar_or_array(current_temperature)
+        state["target_pressure_gpa"] = _arrays.scalar_or_array(
+            np.asarray(recalculated, dtype=float)
+        )
         states.append(MappingProxyType(state))
         current = np.asarray(recalculated, dtype=float)
         nodes.append(target)
     original, current = np.broadcast_arrays(original, current)
     return CalibrationPathRecalculation(
-        source_pressure_gpa=_result(original),
-        target_pressure_gpa=_result(current),
-        pressure_difference_gpa=_result(current - original),
+        source_pressure_gpa=_arrays.scalar_or_array(original),
+        target_pressure_gpa=_arrays.scalar_or_array(current),
+        pressure_difference_gpa=_arrays.scalar_or_array(current - original),
         source_node=source_node,
         target_node=target_node,
         calibration_path=tuple(nodes),

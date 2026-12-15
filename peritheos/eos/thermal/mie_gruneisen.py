@@ -10,6 +10,7 @@ from scipy.constants import R
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
+from peritheos import _arrays
 from peritheos.eos import (
     EosBase,
     NumericType,
@@ -127,9 +128,7 @@ class _MieGruneisenBase(ThermalEOS, ABC):
         pressure = (
             self.gruneisen_parameter(volumes) * energy_difference / volumes / 10000.0
         )
-        if pressure.ndim == 0:
-            return float(pressure)
-        return pressure
+        return _arrays.scalar_or_array(pressure)
 
     def molar_heat_capacity_v(self, V: NumericType, T: NumericType) -> NumericType:
         """Return vibrational ``C_V`` in J mol^-1 K^-1."""
@@ -417,9 +416,7 @@ class MieGruneisenDebye(_MieGruneisenBase):
         result = self.theta0 * np.exp(-gamma * np.log(ratio))
         if not np.all(np.isfinite(result)):
             raise EosNumericalError("Characteristic temperature is not finite")
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
     def thermal_energy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye vibrational thermal energy in J mol^-1."""
@@ -442,9 +439,7 @@ class MieGruneisenDebye(_MieGruneisenBase):
 
         ratio = self.characteristic_temperature(volumes) / temperatures
         energy = self.Cvmax * temperatures * _debye_function_3(ratio)
-        if energy.ndim == 0:
-            return float(energy)
-        return energy
+        return _arrays.scalar_or_array(energy)
 
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Debye vibrational entropy in J mol^-1 K^-1."""
@@ -582,9 +577,7 @@ class Tange2009Debye(MieGruneisenDebye):
         result = self.gamma0 * (1.0 + self.a * (ratio**self.b - 1.0))
         if not np.all(np.isfinite(result)):
             raise EosNumericalError("Gruneisen parameter is not finite")
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
     def characteristic_temperature(self, V: NumericType) -> NumericType:
         """Return Debye temperature from Tange et al. equation (16)."""
@@ -604,9 +597,7 @@ class Tange2009Debye(MieGruneisenDebye):
         result = self.theta0 * np.exp(exponent)
         if not np.all(np.isfinite(result)):
             raise EosNumericalError("Characteristic temperature is not finite")
-        if result.ndim == 0:
-            return float(result)
-        return result
+        return _arrays.scalar_or_array(result)
 
 
 class AsymptoticPowerLawMieGruneisenDebyeExcess(Tange2009Debye):
@@ -851,9 +842,7 @@ class MieGruneisenEinstein(_MieGruneisenBase):
         ratio = theta / temperatures
         occupation = np.exp(-ratio) / (-np.expm1(-ratio))
         energy = 3.0 * self.n * R * theta * occupation
-        if energy.ndim == 0:
-            return float(energy)
-        return energy
+        return _arrays.scalar_or_array(energy)
 
     def thermal_entropy(self, V: NumericType, T: NumericType) -> NumericType:
         """Return Einstein vibrational entropy in J mol^-1 K^-1."""
@@ -894,6 +883,4 @@ def _debye_function_3(x: NumericType) -> NumericType:
     result = np.array([evaluate(float(value)) for value in values.flat]).reshape(
         values.shape
     )
-    if result.ndim == 0:
-        return float(result)
-    return result
+    return _arrays.scalar_or_array(result)
