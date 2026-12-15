@@ -854,13 +854,6 @@ def _fit_model(
     x0 = np.concatenate(x0_parts)
     lower = np.concatenate(lower_parts)
     upper = np.concatenate(upper_parts)
-    jacobian_sparsity = _jacobian_sparsity(
-        observed.size,
-        len(names),
-        coordinate_slices,
-        coupled_residuals=observation_cholesky is not None,
-    )
-
     def parameter_mapping(values):
         return {**fixed_values, **dict(zip(names, map(float, values[: len(names)])))}
 
@@ -963,6 +956,12 @@ def _fit_model(
         # arbitrary Python callables cannot be represented by the native enum.
         from peritheos._scipy_solvers import least_squares
 
+        jacobian_sparsity = _jacobian_sparsity(
+            observed.size,
+            len(names),
+            coordinate_slices,
+            coupled_residuals=observation_cholesky is not None,
+        )
         optimization = least_squares(
             residual_function,
             x0,
