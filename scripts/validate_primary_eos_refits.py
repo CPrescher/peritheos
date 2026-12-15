@@ -6400,13 +6400,43 @@ def _investigation_findings(item: dict[str, Any]) -> list[str]:
         )
     if item["record_identifier"] in INVESTIGATION_NOTES:
         findings.append(INVESTIGATION_NOTES[item["record_identifier"]])
-    if not findings:
-        findings.append(
-            "No single failure mechanism is established by the available metadata. "
-            "The next reproducible step is to recover the publication's exact row "
-            "mask, fixed coefficients, residual definition, and covariance treatment."
-        )
     return findings
+
+
+#: The statement every investigation without a specific finding shares; the
+#: page states it once, in the introduction to the investigations.
+NO_FINDING_STATEMENT = (
+    "No single failure mechanism is established by the available metadata. "
+    "The next reproducible step is to recover the publication's exact row "
+    "mask, fixed coefficients, residual definition, and covariance treatment."
+)
+#: The generic opening and closing that ``reconstruct_similar_eos_uncertainties``
+#: gives a conditional printed-width parity qualification. The page states them
+#: once, in the legend, and each such row keeps only its own text between them.
+CONDITIONAL_PARITY_STATEMENT = (
+    "Every compared free central value lies inside its printed source error "
+    "width, with finite reconstructed standard errors under the explicit "
+    "conditional error model. This is numerical parameter parity, not a formal "
+    "source-confidence test or recovery of author workflow."
+)
+UNCERTAINTY_BUDGET_REFERENCE = (
+    "See docs/literature-reproductions/uncertainty-reconstruction.md for the "
+    "complete conditional uncertainty budget."
+)
+CONDITIONAL_PARITY_ANCHOR = "conditional-printed-width-parity"
+
+
+def _record_specific(status: str, text: str) -> str | None:
+    """``text`` without the generic conditional-parity statement, or ``None``.
+
+    Only an exact opening and closing are removed, so a reworded or corrected
+    qualification is shown whole.
+    """
+    opening = CONDITIONAL_PARITY_STATEMENT + " "
+    closing = " " + UNCERTAINTY_BUDGET_REFERENCE
+    if status == "parity" and text.startswith(opening) and text.endswith(closing):
+        return text[len(opening) : -len(closing)]
+    return None
 
 
 def render_markdown(
@@ -6522,6 +6552,13 @@ def render_markdown(
         "`not_refittable` means the available inputs do not support a full independent ",
         "refit; qualified subset or proxy calculations may still provide diagnostics.",
         "",
+        f'<a id="{CONDITIONAL_PARITY_ANCHOR}"></a>A `parity` outcome that links here '
+        "is conditional printed-width parity. "
+        + CONDITIONAL_PARITY_STATEMENT
+        + " The row gives the record's own conditions. See the "
+        "[uncertainty reconstruction](literature-reproductions/uncertainty-reconstruction.md) "
+        "for the complete conditional uncertainty budget.",
+        "",
         "Fits use the equation and fixed coefficients declared by each record. Published ",
         "row-wise uncertainties are used only when complete and positive; otherwise the ",
         "fit is unweighted. P-V-T records are joint fits except where the publication ",
@@ -6577,7 +6614,10 @@ def render_markdown(
         ):
             anchor = f"investigation-{item['record_identifier']}"
             outcome = f"[{outcome}](#{anchor})"
-        if reason:
+        specific = _record_specific(item["status"], reason) if reason else None
+        if specific is not None:
+            outcome = f"[{outcome}](#{CONDITIONAL_PARITY_ANCHOR}) — {specific}"
+        elif reason:
             outcome += f" — {reason}"
         outcome = outcome.replace("|", "\\|").replace("\n", " ")
         record_label = f"`{item['record_identifier']}`"
@@ -6793,6 +6833,9 @@ def render_markdown(
             "not reproduce the published pair. Poor data agreement does not itself ",
             "negate coefficient parity. Causes described as possible remain hypotheses until ",
             "the missing source fit detail is recovered.",
+            "",
+            "A section without an **Assessment and likely origin** list has no "
+            "record-specific finding. " + NO_FINDING_STATEMENT,
         ]
     )
     for item in investigated:
@@ -6893,9 +6936,10 @@ def render_markdown(
             lines.extend(
                 ["", f"**Registered source-fit note.** {item['source_notes']}"]
             )
-        lines.extend(["", "**Assessment and likely origin.**"])
-        for finding in _investigation_findings(item):
-            lines.append(f"- {finding}")
+        findings = _investigation_findings(item)
+        if findings:
+            lines.extend(["", "**Assessment and likely origin.**"])
+            lines.extend(f"- {finding}" for finding in findings)
 
     lines.extend(["", "## Direct refit unavailable", ""])
     for item in unavailable:
