@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pytest
 
-from peritheos import get_material_document
+from peritheos import _scipy_solvers, get_material_document
 from scripts.reconstruction_diagnostics import ROOT, DiagnosticComparison, ledger
 from scripts.reconstruction_figures import current_curve, curve_svg
 from scripts.reconstruction_plot_data import curve_comparison
@@ -86,6 +86,8 @@ def test_native_inputs_units_and_partial_scope_without_regression(
 
     for name in ("least_squares", "minimize", "curve_fit"):
         monkeypatch.setattr("scipy.optimize." + name, no_fit)
+    # Peritheos calls least_squares through its own module; patch it there too.
+    monkeypatch.setattr(_scipy_solvers, "least_squares", no_fit)
     monkeypatch.setattr("scripts.validate_primary_eos_refits.fit_rt_eos", no_fit)
     c = replay(material, rid)
     assert [len(p.x) for p in c.panels] == counts

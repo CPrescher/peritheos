@@ -6,6 +6,10 @@ from fnmatch import fnmatchcase
 import numpy as np
 import pytest
 
+# Bind the SciPy solvers Peritheos loads on first use before any test patches
+# a SciPy function, so a patched function is never what this module keeps.
+import peritheos._scipy_solvers  # noqa: F401
+
 SOURCE_EVIDENCE_FLOAT_PATHS = {
     "source_equation": ("predicted_volume_a3[[]*]", "difference_a3[[]*]"),
     "source_equation_check": (
