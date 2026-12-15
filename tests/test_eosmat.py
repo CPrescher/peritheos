@@ -3038,7 +3038,7 @@ def _legacy_load(document):
     return Material.from_eosmat(document, require_primary_validation=False)
 
 
-def test_legacy_dioptas_documents_reject_what_format_two_does_not_have():
+def test_legacy_dioptas_documents_keep_their_conventions():
     bm3 = {"type": "BM3", "parameters": {"V0": 70.0, "K0": 160.0, "K0_prime": 5.0}}
     base = _legacy_dioptas_document(bm3, None)
     del base["eos_records"][0]["thermal"]
@@ -3061,15 +3061,16 @@ def test_legacy_dioptas_documents_reject_what_format_two_does_not_have():
         with pytest.raises(EosmatError, match="format 2 has no units field"):
             _legacy_load(changed(lambda d: d.update(units=value)))
 
-    # A stated validation status is not part of format 2.
-    with pytest.raises(EosmatError, match="scientific_validation is not part"):
-        _legacy_load(
-            changed(
-                lambda d: d["eos_records"][0].update(
-                    scientific_validation={"status": "primary_source_validated"}
-                )
-            )
+    # A stated validation status is kept, as in a format-3 file.
+    stated = changed(
+        lambda d: d["eos_records"][0].update(
+            scientific_validation={"status": "primary_source_validated"}
         )
+    )
+    assert (
+        Material.from_eosmat(stated).eos_records[0].scientific_validation_status
+        == "primary_source_validated"
+    )
 
     # A model must agree with the type, as in Rust.
     with pytest.raises(

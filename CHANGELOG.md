@@ -22,7 +22,7 @@ All notable changes to Peritheos are documented here. The project follows
 - A legacy Dioptas format-2 file is refused when it states `units` other
   than the legacy convention (`GPa`, `K`, `angstrom^3/conventional_unit_cell`,
   which format 2 implies; the reader previously ignored the field), when a
-  record states `scientific_validation` or has no `label`, and when two
+  record has no `label`, and when two
   records' labels give the same generated identifier (previously both loaded
   under one identifier); the message names both labels. As in Python.
 - **Behaviour change:** `EosRecord` and the `.eosmat` reader now reject these
@@ -592,7 +592,7 @@ All notable changes to Peritheos are documented here. The project follows
   `MaterialError: Invalid EOS record '<unknown>': 'scientific_validation'`.
   Identifiers are generated from the name and labels as in Rust, each
   component's `type` selects its model, and the records have status
-  `pending_primary_source_check`, so the default
+  `pending_primary_source_check` unless the record states one, so the default
   `require_primary_validation=True` rejects them. Values equal the Rust
   reader's, bit for bit where SciPy's `scipy.constants.R` is the exact
   8.31446261815324 the crate uses (older SciPy releases round it to
@@ -601,7 +601,7 @@ All notable changes to Peritheos are documented here. The project follows
   Dioptas evaluates it with its own fixed-298 K effective-pressure
   correction, and so are `units` other than the legacy convention (`null`
   previously raised `AttributeError`, and other volume units were used as a
-  label without conversion), a stated `scientific_validation`, a `model`
+  label without conversion), a `model`
   that contradicts the `type` (previously the `model` won), and two labels
   that give one identifier. An empty material identifier is treated as
   absent. A record that omits a parameter its model requires is rejected,

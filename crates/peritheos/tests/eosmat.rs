@@ -1024,7 +1024,7 @@ fn legacy_dioptas_alpha_kt_is_an_unsupported_feature() {
 }
 
 #[test]
-fn legacy_dioptas_documents_reject_fields_format_two_does_not_have() {
+fn legacy_dioptas_documents_keep_their_conventions() {
     let base = json!({
         "format_version": 2,
         "name": "Legacy Case",
@@ -1061,16 +1061,12 @@ fn legacy_dioptas_documents_reject_fields_format_two_does_not_have() {
         );
     }
 
-    let message = error(&|document| {
+    // A stated validation status is kept, as in a format-3 file.
+    assert!(error(&|document| {
         document["eos_records"][0]["scientific_validation"] =
             json!({"status": "primary_source_validated"});
     })
-    .unwrap_err()
-    .to_string();
-    assert!(
-        message.contains("scientific_validation is not part of legacy Dioptas format 2"),
-        "{message}"
-    );
+    .is_ok());
 
     let message = error(&|document| {
         let mut second = document["eos_records"][0].clone();

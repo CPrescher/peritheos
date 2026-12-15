@@ -153,7 +153,7 @@ builds an executable material from a format-2 file, as the Rust
 `load_eosmat` does, with the same values. Identifiers are generated from the
 material name and record labels, and each component's `type` selects its
 model. Format 2 records no primary-source check, so the records have status
-`pending_primary_source_check` and the default
+`pending_primary_source_check` unless the record states one, and the default
 `require_primary_validation=True` rejects them.
 
 An executable format-2 record must state every parameter its model requires.

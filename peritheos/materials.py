@@ -1920,7 +1920,8 @@ class Material:
         unaudited, so loading it for calculations reads
         ``Material.from_eosmat(load_eosmat(path), require_primary_validation=False)``.
         This also reads an unmodified Dioptas 0.10.0 format-2 file, whose
-        records have status ``pending_primary_source_check``.
+        records have status ``pending_primary_source_check`` unless they
+        state one.
         """
         return _material_from_eosmat(
             document,
@@ -2839,8 +2840,8 @@ def _legacy_dioptas_document(document: Mapping[str, Any]) -> dict[str, Any]:
 
     Format 2 has no identifiers, model identifiers or validation status. As
     the Rust reader does, identifiers come from the name and labels, and each
-    component's ``type`` selects its model. The records carry no primary-source
-    check, so their status is ``pending_primary_source_check``. Parameters are
+    component's ``type`` selects its model. A record without a stated
+    ``scientific_validation`` gets status ``pending_primary_source_check``. Parameters are
     used as stated: Dioptas's own fallbacks for omitted parameters are not
     applied, and ``AlphaKT``, which Dioptas evaluates with its own fixed-298 K
     correction, is refused.
@@ -2887,11 +2888,14 @@ def _legacy_dioptas_document(document: Mapping[str, Any]) -> dict[str, Any]:
                     f"found {model_type!r}"
                 )
             record[key] = {**component, "model": model}
-        record["scientific_validation"] = {
-            "status": "pending_primary_source_check",
-            "note": "Legacy Dioptas format-2 record; no primary-source check "
-            "is recorded.",
-        }
+        record.setdefault(
+            "scientific_validation",
+            {
+                "status": "pending_primary_source_check",
+                "note": "Legacy Dioptas format-2 record; no primary-source check "
+                "is recorded.",
+            },
+        )
         records.append(record)
     result["eos_records"] = records
     return result

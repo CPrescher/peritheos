@@ -402,11 +402,10 @@ generated from the labels (`"Bezacier et al. (2014), PVT BM2"` becomes
 `bezacier_et_al_2014_pvt_bm2`), and the material identifier from the name when
 the file states none or an empty one. Every record needs a `label`, and two
 records whose labels give one identifier are refused with both labels named.
-The records have no primary-source check: Python gives them status
-`pending_primary_source_check`, and a format-2 record that states its own
-`scientific_validation` is refused. Format 2 has no `units` field; a file may
-state only the legacy convention (`GPa`, `K`,
-`angstrom^3/conventional_unit_cell`).
+In Python the records have status `pending_primary_source_check` unless the
+record states one. Format 2 has no `units` field; a file may state only the
+legacy convention (`GPa`, `K`, `angstrom^3/conventional_unit_cell`), which is
+also the unit set of current-format files.
 
 A record loads when it states every parameter its model requires, and a file
 loads when all its records do. Dioptas itself fills some omitted model inputs

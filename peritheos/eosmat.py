@@ -404,12 +404,6 @@ def validate_eosmat_document(document: Mapping[str, Any]) -> None:
         record = _require_mapping(raw_record, location)
         if not isinstance(record.get("label"), str):
             raise EosmatError(f"{location}.label must be a string")
-        if is_legacy_dioptas and "scientific_validation" in record:
-            raise EosmatError(
-                f"{location}.scientific_validation is not part of legacy Dioptas "
-                "format 2; its records have no primary-source check and load as "
-                "pending_primary_source_check"
-            )
         aliases = record.get("aliases", [])
         if not isinstance(aliases, list) or not all(
             isinstance(alias, str) and alias.strip() for alias in aliases

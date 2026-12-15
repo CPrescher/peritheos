@@ -2993,13 +2993,6 @@ fn validate_document_structure(document: &Value) -> Result<(), EosmatError> {
                 "{location}.label must be a string"
             )));
         }
-        if legacy && record.contains_key("scientific_validation") {
-            return Err(invalid_document(format!(
-                "{location}.scientific_validation is not part of legacy Dioptas format 2; \
-                 its records have no primary-source check and load as \
-                 pending_primary_source_check"
-            )));
-        }
         if let Some(identifier) = record.get("identifier") {
             let identifier = identifier
                 .as_str()
