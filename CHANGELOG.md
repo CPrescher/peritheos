@@ -107,6 +107,10 @@ All notable changes to Peritheos are documented here. The project follows
   component's `n`, `q` = 1 or 298.15 K) and that Peritheos does not. Such
   records still do not load, as in Python; the Rust guide documents which
   legacy records load and why. Error kinds and codes are unchanged.
+- The `peritheos` crate requires `serde_json` 1.0.157 or later, the first
+  release patched for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659. A dependent crate could previously resolve an affected
+  version. The repository lockfile already used 1.0.157.
 
 ### EOSMAT v5
 
