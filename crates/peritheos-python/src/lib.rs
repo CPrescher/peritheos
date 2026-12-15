@@ -1278,7 +1278,6 @@ fn evaluate_dewaele_2006_quantity<R: IsothermalEos>(
     }
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn map_array2<'py, F>(
     py: Python<'py>,
     first: PyReadonlyArrayDyn<'py, f64>,
@@ -1321,7 +1320,6 @@ where
     shaped_array(py, shape, values)
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn map_array<'py, F>(
     py: Python<'py>,
     input: PyReadonlyArrayDyn<'py, f64>,
@@ -1352,7 +1350,6 @@ where
     shaped_array(py, shape, values)
 }
 
-#[allow(clippy::needless_pass_by_value)]
 fn to_python_error(error: EosError) -> PyErr {
     let class_name = if error.is_validation() {
         "EosValidationError"
