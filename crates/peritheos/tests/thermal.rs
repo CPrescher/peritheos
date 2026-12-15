@@ -4,8 +4,8 @@ use peritheos::thermal::{
     DorogokupetsOganov2007, DorogokupetsOganov2007Parameters, DoubleDebyeHelmholtz,
     DoubleDebyeLogMomentHelmholtz, HollandPowellThermalPressure, LinearThermalPressure,
     LogVolumeThermalPressure, MieGruneisenDebye, MieGruneisenEinstein, MultiOscillatorGruneisen,
-    ReferenceVolumeLaw, SecondOrderTaylorThermalPressure, Sokolova2016, SokolovaParameters,
-    ThermalExpansionLaw, ThermalModifiedTait, ThermalReferenceState, GAS_CONSTANT,
+    ReferenceVolumeLaw, SecondOrderTaylorThermalPressure, SokolovaParameters, ThermalExpansionLaw,
+    ThermalModifiedTait, ThermalReferenceState, GAS_CONSTANT,
 };
 use peritheos::{CaloricEos, EosError, IsothermalEos, ThermalEos};
 use serde_json::Value;
@@ -906,12 +906,27 @@ fn high_temperature_debye_energy_reaches_dulong_petit_limit() {
     );
 }
 
-fn reduced_sokolova() -> Sokolova2016 {
+fn reduced_sokolova() -> MultiOscillatorGruneisen<Holzapfel> {
     let reference = Holzapfel::new(0.3414, 441.5, 3.9, 1.0, 6.0).unwrap();
     let parameters = SokolovaParameters::reduced(
         298.15, 684.0, 0.564, 1561.0, 2.436, -0.506, 1.085, 0.0, 0.0, 0.0, 0.0,
     );
-    Sokolova2016::new(reference, parameters).unwrap()
+    MultiOscillatorGruneisen::new(reference, parameters).unwrap()
+}
+
+#[test]
+#[allow(deprecated)]
+fn deprecated_sokolova2016_alias_is_the_holzapfel_multi_oscillator_type() {
+    let general = reduced_sokolova();
+    let via_alias: peritheos::thermal::Sokolova2016 =
+        peritheos::thermal::Sokolova2016::new(general.rt_eos, general.parameters).unwrap();
+    let as_general: MultiOscillatorGruneisen<Holzapfel> = via_alias;
+
+    assert_eq!(as_general, general);
+    assert_eq!(
+        via_alias.pressure(0.9 * 0.3414, 1500.0).unwrap(),
+        general.pressure(0.9 * 0.3414, 1500.0).unwrap()
+    );
 }
 
 /// The default `bulk_modulus_volume_derivative` (fourth-order difference) of
@@ -1106,14 +1121,14 @@ fn sokolova_near_pole_thermal_pressure_matches_high_precision_values() {
     // the pole the double-precision integrand itself is ill-conditioned: the
     // error grows as about 4e-16 / d, and the tolerance allows 50 times that
     // for platform differences in libm and fused multiply-add.
-    let aluminum = Sokolova2016::new(
+    let aluminum = MultiOscillatorGruneisen::new(
         Holzapfel::new(0.997_999_877_365_883_8, 72.8, 4.51, 1.0, 13.0).unwrap(),
         SokolovaParameters::reduced(
             298.15, 381.0, 1.5, 202.0, 1.5, -0.242, -0.958, 0.0, 0.0, 0.33, 64.1,
         ),
     )
     .unwrap();
-    let gold = Sokolova2016::new(
+    let gold = MultiOscillatorGruneisen::new(
         Holzapfel::new(1.021_499_874_478_207, 167.0, 5.9, 1.0, 79.0).unwrap(),
         SokolovaParameters::reduced(
             298.15, 179.5, 1.5, 83.0, 1.5, 0.134, 0.087, 0.0, 0.0, 0.0, 0.0,
@@ -1164,7 +1179,7 @@ fn sokolova_near_pole_thermal_pressure_matches_high_precision_values() {
     // and returned at 1e-3, within 10 times that law of the 34-digit value
     // at 300 K. Gold's pole is K = 0, where the pressure stays smooth: it is
     // never refused and stays within 10 times the observed 3e-8.
-    let bulk = |model: &Sokolova2016, ratio: f64| {
+    let bulk = |model: &MultiOscillatorGruneisen<Holzapfel>, ratio: f64| {
         model.bulk_modulus(ratio * model.rt_eos.v0, 300.0, 1.0e-6)
     };
     assert_close(
@@ -1229,7 +1244,7 @@ fn sokolova_complete_pressure_terms_match_python_regressions() {
     parameters.qb1o = 1120.0;
     parameters.d1 = 1.6;
     parameters.mb1 = 0.4;
-    let model = Sokolova2016::new(reference, parameters).unwrap();
+    let model = MultiOscillatorGruneisen::new(reference, parameters).unwrap();
 
     for (volume_ratio, temperature, expected) in [
         (0.72, 900.0, 3.097_970_564_162_762_4),
@@ -1422,7 +1437,7 @@ fn shared_python_thermal_compatibility_fixture_matches() {
     complete_parameters.qb1o = 1120.0;
     complete_parameters.d1 = 1.6;
     complete_parameters.mb1 = 0.4;
-    let complete = Sokolova2016::new(reduced.rt_eos, complete_parameters).unwrap();
+    let complete = MultiOscillatorGruneisen::new(reduced.rt_eos, complete_parameters).unwrap();
 
     for case in document["cases"].as_array().unwrap() {
         for state in case["states"].as_array().unwrap() {

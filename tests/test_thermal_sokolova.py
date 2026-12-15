@@ -1,4 +1,5 @@
 import copy
+import importlib
 
 import numpy as np
 import pytest
@@ -10,11 +11,7 @@ from peritheos.eos.rt.holzapfel import Holzapfel
 from peritheos.eos.rt.natural_strain import NaturalStrain3
 from peritheos.eos.rt.vinet import Vinet
 from peritheos.eos.thermal import MultiOscillatorGruneisenThermalEOS
-from peritheos.eos.thermal.sokolova2016 import (
-    I_gamV,
-    Sokolova2016,
-    f_gamV,
-)
+from peritheos.eos.thermal.sokolova2016 import I_gamV, f_gamV
 from peritheos.errors import EosValidationError
 
 # diamond parameters
@@ -72,13 +69,29 @@ def test_neutral_class_accepts_an_independent_reference_isotherm():
     assert eos.volume(pressure, 1800.0) == pytest.approx(0.9 * V0)
 
 
-def test_paper_named_class_is_a_compatibility_alias():
-    assert Sokolova2016 is MultiOscillatorGruneisenThermalEOS
+@pytest.mark.parametrize(
+    "module_name", ["peritheos.eos.thermal", "peritheos.eos.thermal.sokolova2016"]
+)
+def test_paper_named_alias_still_works_and_is_deprecated(module_name):
+    module = importlib.import_module(module_name)
+
+    with pytest.warns(DeprecationWarning, match="MultiOscillatorGruneisenThermalEOS"):
+        alias = module.Sokolova2016
+    assert alias is MultiOscillatorGruneisenThermalEOS
+    assert "Sokolova2016" in module.__all__
+
+    with pytest.warns(DeprecationWarning) as record:
+        exec(f"from {module_name} import Sokolova2016", {})
+    # The warning points at the importing code, not at Peritheos.
+    assert record[0].filename == "<string>"
+
+    with pytest.raises(AttributeError, match="Sokolova2017"):
+        module.Sokolova2017  # noqa: B018
 
 
 def test_diamond_thermal_pressure_regression():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -87,7 +100,9 @@ def test_diamond_thermal_pressure_regression():
 
 def test_native_temperature_inversion_bypasses_python_integral(monkeypatch):
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    eos = Sokolova2016(rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0)
+    eos = MultiOscillatorGruneisenThermalEOS(
+        rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
+    )
     expected_temperature = 2500.0
     pressure = eos.pressure(V, expected_temperature)
     original_integral = multi_oscillator_module.I_gamV
@@ -176,7 +191,7 @@ def test_complete_pressure_terms_regression():
         "g": 0.8,
         "e_0": 2.7,
     }
-    eos = Sokolova2016(
+    eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos,
         Tr,
         Theta_1,
@@ -231,7 +246,7 @@ def test_complete_pressure_parameters_are_validated(keyword, value):
     kwargs = {keyword: value}
 
     with pytest.raises(ValueError):
-        Sokolova2016(
+        MultiOscillatorGruneisenThermalEOS(
             rt_eos,
             Tr,
             Theta_1,
@@ -250,7 +265,7 @@ def test_complete_pressure_parameters_are_validated(keyword, value):
 
 def test_thermal_pressure_multiple_volumes_single_temperature():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -283,7 +298,7 @@ def test_thermal_pressure_multiple_volumes_single_temperature():
 
 def test_thermal_pressure_single_volume_multiple_temperatures():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -316,7 +331,7 @@ def test_thermal_pressure_single_volume_multiple_temperatures():
 
 def test_thermal_pressure_multiple_volumes_multiple_temperature():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -350,7 +365,7 @@ def test_thermal_pressure_multiple_volumes_multiple_temperature():
 
 def test_thermal_pressure_multiple_volumes_multiple_temperatures_different_number():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -363,7 +378,7 @@ def test_thermal_pressure_multiple_volumes_multiple_temperatures_different_numbe
 
 def test_total_pressure_uses_gpa_consistently():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -376,7 +391,7 @@ def test_total_pressure_uses_gpa_consistently():
 
 def test_thermal_volume_pressure_round_trip():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
     pressure = sokolova_eos.pressure(V, T)
@@ -388,7 +403,7 @@ def test_thermal_volume_pressure_round_trip():
 
 def test_thermal_volume_pressure_round_trip_arrays():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
     volumes = np.array([0.95, 0.85, 0.75]) * V0
@@ -402,7 +417,7 @@ def test_thermal_volume_pressure_round_trip_arrays():
 
 def test_zero_pressure_volume_expands_above_reference_temperature():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -415,7 +430,7 @@ def test_zero_pressure_volume_expands_above_reference_temperature():
 @pytest.mark.parametrize("temperature", [0, -1, np.nan, np.inf])
 def test_thermal_pressure_rejects_invalid_temperature(temperature):
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 
@@ -425,7 +440,7 @@ def test_thermal_pressure_rejects_invalid_temperature(temperature):
 
 def test_thermal_pressure_is_stable_at_low_temperature():
     rt_eos = Holzapfel(V0, K0, K0_prime, n, z)
-    sokolova_eos = Sokolova2016(
+    sokolova_eos = MultiOscillatorGruneisenThermalEOS(
         rt_eos, Tr, Theta_1, m1, Theta_2, m2, delta, t, a_0, m, g, e_0
     )
 

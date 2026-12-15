@@ -20,7 +20,7 @@ from peritheos.eos.rt import (
 from peritheos.eos.thermal import (
     MieGruneisenDebye,
     MieGruneisenEinstein,
-    Sokolova2016,
+    MultiOscillatorGruneisenThermalEOS,
     ThermalModifiedTait,
 )
 from peritheos.eos.thermal.mie_gruneisen import _debye_function_3
@@ -92,10 +92,10 @@ def _thermal_fixture_models():
             2.5e-5,
             2.0,
         ),
-        "Sokolova2016Reduced": Sokolova2016(
+        "Sokolova2016Reduced": MultiOscillatorGruneisenThermalEOS(
             holzapfel, *reduced_parameters, 0.0, 0.0, 0.0, 0.0
         ),
-        "Sokolova2016Complete": Sokolova2016(
+        "Sokolova2016Complete": MultiOscillatorGruneisenThermalEOS(
             holzapfel,
             *reduced_parameters,
             5.2,

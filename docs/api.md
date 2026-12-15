@@ -636,7 +636,6 @@ from peritheos.eos.thermal import (
     MieGruneisenEinstein,
     VariableQMieGruneisenDebye,
     MultiOscillatorGruneisenThermalEOS,
-    Sokolova2016,
     SecondOrderTaylorThermalPressure,
     SoundVelocityDebyeHelmholtz,
     Tange2009Debye,
@@ -680,8 +679,9 @@ Both are preserved in fitting, uncertainty propagation and interchange.
 See [Cubic reference compressibility](eosmat-schema.md#cubic-reference-compressibility)
 for the equations, supported reference models, and domain restrictions.
 
-`Sokolova2016` is the compatibility alias for
-`MultiOscillatorGruneisenThermalEOS`.
+`Sokolova2016` is a deprecated alias for
+`MultiOscillatorGruneisenThermalEOS`; using it emits `DeprecationWarning`.
+Reading an `.eosmat` file whose thermal `type` is `Sokolova2016` is unaffected.
 
 `Tange2009Debye.constrained_reference_parameters(...)` implements the Fit 3
 ambient constraints. Given trial `gamma0` and fixed `T0`, `K_S0`, `alpha0`,
@@ -723,8 +723,6 @@ reference temperature (300 K for the default absolute models).
 `ThermalModifiedTait` is the modified-Tait compatibility subclass, and
 `HollandPowell2011` remains its alias. Exact equations and parameter roles are documented
 under [Thermal equations](equation-reference.md#thermal-equations).
-`Sokolova2016` is a compatibility alias for
-`MultiOscillatorGruneisenThermalEOS`.
 
 `parameter_values()` contains only numeric parameters that fitting and
 uncertainty propagation may vary. `configuration_values()` reports fixed

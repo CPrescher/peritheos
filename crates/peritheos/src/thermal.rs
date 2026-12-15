@@ -3313,8 +3313,23 @@ pub struct MultiOscillatorGruneisen<R> {
     pub n: f64,
 }
 
-/// Compatibility alias for the historical Holzapfel-based public Rust type.
+/// Deprecated alias for the historical Holzapfel-based public Rust type; use
+/// `MultiOscillatorGruneisen<Holzapfel>`. The `.eosmat` reader still accepts
+/// the thermal type name `"Sokolova2016"` without a warning.
+#[deprecated(
+    since = "0.19.0",
+    note = "use `MultiOscillatorGruneisen<Holzapfel>`, the same type"
+)]
 pub type Sokolova2016 = MultiOscillatorGruneisen<Holzapfel>;
+
+/// Using the deprecated alias is reported by the `deprecated` lint.
+///
+/// ```compile_fail
+/// #![deny(deprecated)]
+/// let _: Option<peritheos::thermal::Sokolova2016> = None;
+/// ```
+#[cfg(doctest)]
+struct Sokolova2016AliasIsDeprecated;
 
 #[derive(Clone, Copy, Debug)]
 struct SokolovaVolumeTerms {

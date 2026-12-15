@@ -107,6 +107,10 @@ All notable changes to Peritheos are documented here. The project follows
   component's `n`, `q` = 1 or 298.15 K) and that Peritheos does not. Such
   records still do not load, as in Python; the Rust guide documents which
   legacy records load and why. Error kinds and codes are unchanged.
+- The `peritheos` crate requires `serde_json` 1.0.157 or later, the first
+  release patched for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659. A dependent crate could previously resolve an affected
+  version. The repository lockfile already used 1.0.157.
 
 ### EOSMAT v5
 
@@ -933,6 +937,17 @@ All notable changes to Peritheos are documented here. The project follows
   isothermal and thermal inventories, breadcrumb navigation, a persistent model
   label, and explicit model endings. Preserve scientific content and existing
   equation-section bookmarks.
+
+### Deprecated
+
+- The class alias `Sokolova2016` (`peritheos.eos.thermal` and
+  `peritheos.eos.thermal.sokolova2016`) emits `DeprecationWarning`; use
+  `MultiOscillatorGruneisenThermalEOS`, the same class. The alias still
+  works and still appears in `__all__`, so `from peritheos.eos.thermal
+  import *` also warns. In the Rust crate the type alias
+  `thermal::Sokolova2016` is `#[deprecated]`; use
+  `MultiOscillatorGruneisen<Holzapfel>`. Reading an `.eosmat` file whose
+  thermal `type` is `Sokolova2016` is unchanged and does not warn.
 
 ### Added
 

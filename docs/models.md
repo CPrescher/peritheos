@@ -71,6 +71,6 @@ the `EquationOfState` base interface; the canonical namespaced import is
 Do not choose a higher-order model solely because it has more parameters. Check
 parameter correlations and extrapolation behavior with the fitting diagnostics.
 
-`Sokolova2016` remains a compatibility alias. New code and serialized model
+The Python class alias `Sokolova2016` is deprecated. New code and serialized model
 identifiers use neutral mechanism-based names; paper names belong to catalog
 record identifiers and provenance.

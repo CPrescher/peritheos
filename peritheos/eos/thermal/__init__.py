@@ -2,6 +2,8 @@
 This module contains the thermal equations of state (EOS) implementations.
 """
 
+from typing import TYPE_CHECKING
+
 from .asymptotic_tabulated import AsymptoticDebyeTabulatedPressure
 from .debye_anharmonic import DebyeAnharmonicHelmholtz
 from .debye_quadratic import DebyeQuadraticThermalPressure
@@ -31,9 +33,21 @@ from .mie_gruneisen import (
 )
 from .multi_oscillator import MultiOscillatorGruneisenThermalEOS
 from .q_compromise import QCompromiseDebye
-from .sokolova2016 import Sokolova2016
 from .sound_velocity_debye import SoundVelocityDebyeHelmholtz
 from .variable_q import VariableQMieGruneisenDebye
+
+if TYPE_CHECKING:
+    from .sokolova2016 import Sokolova2016
+else:
+
+    def __getattr__(name: str) -> object:
+        # Sokolova2016 is a deprecated alias; resolving it warns.
+        if name == "Sokolova2016":
+            from .sokolova2016 import _deprecated_alias
+
+            return _deprecated_alias()
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "AsymptoticDebyeTabulatedPressure",

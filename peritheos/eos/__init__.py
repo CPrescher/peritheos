@@ -69,9 +69,9 @@ def _native_evaluation_types() -> tuple[type, ...]:
         LogVolumeThermalPressure,
         MieGruneisenDebye,
         MieGruneisenEinstein,
+        MultiOscillatorGruneisenThermalEOS,
         QCompromiseDebye,
         SecondOrderTaylorThermalPressure,
-        Sokolova2016,
         Tange2009Debye,
         ThermalModifiedTait,
         ThermalReferenceStateEOS,
@@ -112,7 +112,7 @@ def _native_evaluation_types() -> tuple[type, ...]:
         SecondOrderTaylorThermalPressure,
         ThermalModifiedTait,
         ThermalReferenceStateEOS,
-        Sokolova2016,
+        MultiOscillatorGruneisenThermalEOS,
     )
 
 

@@ -30,7 +30,6 @@ from peritheos.eos.thermal import (
     MieGruneisenDebye,
     MieGruneisenEinstein,
     MultiOscillatorGruneisenThermalEOS,
-    Sokolova2016,
     Tange2009Debye,
     ThermalModifiedTait,
     ThermalReferenceStateEOS,
@@ -155,7 +154,7 @@ def test_every_builtin_rt_model_fits_end_to_end_natively(expected, monkeypatch):
             {},
         ),
         (
-            Sokolova2016(
+            MultiOscillatorGruneisenThermalEOS(
                 Holzapfel(0.3414, 441.5, 3.9, 1.0, 6.0),
                 298.15,
                 684.0,

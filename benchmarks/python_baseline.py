@@ -18,7 +18,10 @@ import scipy
 import peritheos
 from peritheos import _rust
 from peritheos.eos.rt import BM2, BM3, Holzapfel
-from peritheos.eos.thermal import MieGruneisenDebye, Sokolova2016
+from peritheos.eos.thermal import (
+    MieGruneisenDebye,
+    MultiOscillatorGruneisenThermalEOS,
+)
 from peritheos.fitting import fit_rt_eos
 from peritheos.uncertainty import EOSUncertainty
 
@@ -75,7 +78,7 @@ def _workloads(*, quick: bool) -> dict[str, tuple[Callable[[], Any], str]]:
     debye_volumes = np.linspace(0.7, 1.0, debye_size)
     debye_temperatures = np.linspace(300.0, 3_000.0, debye_size)
 
-    sokolova = Sokolova2016(
+    sokolova = MultiOscillatorGruneisenThermalEOS(
         Holzapfel(0.3414, 441.5, 3.9, 1.0, 6),
         Tr=298.15,
         QE1o=684.0,
