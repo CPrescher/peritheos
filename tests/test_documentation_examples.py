@@ -33,10 +33,34 @@ PAGES = (
     "docs/hugoniots.md",
     "docs/pressure-standards.md",
     "docs/pressure-scale-normalization.md",
+    "docs/dataset-pressure-reductions.md",
+    "docs/dioptas-integration.md",
+    "docs/adding-materials-and-eos.md",
+    "docs/equations/isothermal/birch-murnaghan.md",
+    "docs/equations/thermal/double-debye.md",
+    "docs/equations/thermal/mie-gruneisen.md",
+    "docs/equations/thermal/reference-state.md",
 )
 # Pages whose examples read the optional ``peritheos[datasets]`` tables.
 DATA_PAGES = ("docs/datasets.md", "docs/observation-views.md")
+# Pages whose examples load a file the page prints: path -> its JSON block.
+PRINTED_FILES = {
+    "docs/eosmat-v5.md": {
+        "my_material.eosmat": r"## A small standalone file\n\n```json\n(.*?)```",
+    },
+    "docs/eosmat-reference.md": {
+        "my_material.eosmat": r"## A minimal complete file\n\n```json\n(.*?)```",
+        "materials/example_oxide.eosmat": (
+            r"<!-- example: record file -->\n```json\n(.*?)```"
+        ),
+        "audits/example_oxide.audit.json": (
+            r"<!-- example: audit sidecar -->\n```json\n(.*?)```"
+        ),
+    },
+}
 _BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
+# A printed "Expected output:" block right after an example is its output.
+_EXPECTED = re.compile(r"\s*Expected output:\s*```text\n(.*?)```", re.DOTALL)
 # A call written as ``f(...)``, a lone ``...,`` argument or a ``path/to/``
 # placeholder marks a sketch, not an example to run.
 _SKETCH = re.compile(r"\(\s*\.\.\.\s*[,)]|^\s*\.\.\.,?\s*$|path/to/", re.MULTILINE)
@@ -45,7 +69,12 @@ _SKETCH = re.compile(r"\(\s*\.\.\.\s*[,)]|^\s*\.\.\.,?\s*$|path/to/", re.MULTILI
 def _blocks(page):
     text = (ROOT / page).read_text(encoding="utf-8")
     for match in _BLOCK.finditer(text):
-        yield text.count("\n", 0, match.start()) + 2, match.group(1)
+        expected = _EXPECTED.match(text, match.end())
+        yield (
+            text.count("\n", 0, match.start()) + 2,
+            match.group(1),
+            expected and expected.group(1),
+        )
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -59,6 +88,16 @@ def test_dataset_examples_run_as_printed(page, tmp_path, monkeypatch):
     _run_page(page, tmp_path, monkeypatch)
 
 
+@pytest.mark.parametrize("page", sorted(PRINTED_FILES))
+def test_examples_load_the_file_their_page_prints(page, tmp_path, monkeypatch):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    for path, block in PRINTED_FILES[page].items():
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(re.search(block, text, re.DOTALL)[1].encode("utf-8"))
+    _run_page(page, tmp_path, monkeypatch)
+
+
 def _run_page(page, tmp_path, monkeypatch):
     # Example files the pages link to are read from the working directory.
     for example in (ROOT / "docs/examples").glob("*.eosmat"):
@@ -66,13 +105,14 @@ def _run_page(page, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     namespace = {"__name__": "__main__"}
     executed = 0
-    for line, code in _blocks(page):
+    for line, code, expected in _blocks(page):
         if _SKETCH.search(code):
             continue
         name = f"{page}:{line}"
+        output = io.StringIO()
         try:
             with (
-                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stdout(output),
                 warnings.catch_warnings(record=True) as caught,
             ):
                 warnings.simplefilter("always")
@@ -88,6 +128,8 @@ def _run_page(page, tmp_path, monkeypatch):
             and _raised_by_peritheos_or_example(warning.filename, name)
         ]
         assert not problems, f"{name} warned: {problems}"
+        if expected is not None:
+            assert output.getvalue() == expected, f"{name} printed other output"
         executed += 1
     assert executed, f"{page} has no runnable Python example"
 

@@ -31,6 +31,8 @@ Every field is defined in the [record reference](eosmat-reference.md); the
 }
 ```
 
+Save it as `my_material.eosmat`, then load and evaluate it:
+
 ```python
 from peritheos import Material, load_eosmat
 
