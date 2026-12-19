@@ -182,6 +182,10 @@ Both provide scalar pressure, bulk modulus, stable volume inversion, energy and
 300 K pressure increments. Native code is portable and does not require Python.
 Volume inversion searches 8--26 cm3/mol for a positive-bulk-modulus root; this is
 an explicit numerical interval, not a claim of physical validity everywhere.
+The record's validity note states it. A stable root beyond the window is not
+sought: at 300 K the isotherm falls below 0.5153 GPa only past 26 cm3/mol, so
+Python reports such a pressure as outside the documented volume window and Rust
+returns `OutsideInvertibleRange`.
 
 Run `PYTHONPATH=. python scripts/reproduce_maltby_2024_argon.py`,
 `pytest tests/test_maltby_2024_argon.py tests/test_argon.py`, and

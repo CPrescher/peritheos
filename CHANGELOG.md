@@ -629,6 +629,11 @@ All notable changes to Peritheos are documented here. The project follows
   `fesio3_bridgmanite_cohen_lin_2014_vinet_1` at -10 GPa (2.4e-6 in `V/V0`)
   and every record with a larger mismatch. Catalog search uses the same
   closed intervals.
+- `Maltby2024Published.volume` (and the `argon_fcc_maltby_2024_published`
+  record's `volume`) names the documented 8--26 cm^3/mol volume window when
+  no stable root lies inside it, for example at 0.51 GPa and 300 K, whose
+  stable root lies just beyond 26 cm^3/mol. The window is unchanged: the
+  record's validity note states it.
 - The repository-only `scripts/inventory_distribution_licenses.py` runs
   again after the post-release serde and serde_json updates. It now checks
   that the `--cargo-metadata` input resolves the `Cargo.lock` of the

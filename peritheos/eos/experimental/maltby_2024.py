@@ -297,8 +297,12 @@ class Maltby2024Published:
                 if self.bulk_modulus(root, temperature) > 0:
                     roots.append(root)
         if not roots:
+            # The window is the record's documented volume window, not a phase
+            # boundary; a stable root beyond it is not sought.
             raise ValueError(
-                "no stable root in numerical 8--26 cm^3/mol search interval"
+                f"{pressure:g} GPa at {temperature:g} K has no stable volume inside "
+                "this model's documented 8--26 cm^3/mol volume window; states "
+                "outside that window are not inverted"
             )
         return min(
             roots, key=lambda v: abs(np.log(v / (self.parameters.vref_cm3 / 10)))
