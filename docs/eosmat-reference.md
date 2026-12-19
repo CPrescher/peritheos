@@ -189,6 +189,13 @@ checked evaluation accepts it. A quantity with no bound never matches a range
 query; the temperature of an isothermal or Hugoniot record is its
 `temperature_ref`.
 
+A state within `1e-6 * max(1, |bound|)` of a bound counts as on it. Where a
+record's pressure and `volume_ratio` bounds are solved from each other through
+its model, the solved bound is stored to six decimal places or finer, so the
+state at the other, exact bound can miss it by rounding. A state further
+outside differs from the bound at the precision the bound is stated to and is
+refused.
+
 The stated range is where the record is meant to be used. Usually it is the
 span of the observations behind the fit, adjusted by the conventions below,
 which are stated here once and not repeated in records. It does not license

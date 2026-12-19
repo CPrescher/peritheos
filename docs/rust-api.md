@@ -350,7 +350,8 @@ keeps it in `record.document["validity"]` and does not enforce it during
 evaluation. The `eosmat_file` example checks a state against it as the Python
 `EOSRecord.within_calibration_range` does: closed bounds on pressure in GPa,
 temperature in K and `volume_ratio` as `V / record.reference_volume()`, each
-widened by Python's round-off tolerance of `16 * f64::EPSILON * max(1, |bound|)`;
+widened by Python's tolerance of `1e-6 * max(1, |bound|)` for bounds solved
+from each other and stored to finitely many digits;
 an unstated bound is no restriction; a record without `validity` falls back to
 the legacy `experimental_pressure_range_gpa` and
 `experimental_temperature_range_k`. An isothermal or Hugoniot record evaluated

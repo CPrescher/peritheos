@@ -126,13 +126,22 @@ class LiteratureReference:
     locations: tuple[str, ...]
 
 
+# A state within this fraction of max(1, |bound|) of a stated bound lies on it.
+# Where a record's pressure and V/V0 bounds are solved from each other through
+# its model, the solved bound is stored to six decimal places or finer, so the
+# state at the other, exact bound can miss it by up to half a unit in the sixth
+# decimal (5e-7). A state further out differs from the bound at the precision
+# the bound is stated to, and is refused.
+_BOUND_RELATIVE_TOLERANCE = 1.0e-6
+
+
 def _closed_interval(values: Any, bounds: tuple[float, float]) -> np.ndarray:
     lower, upper = bounds
     lower_tolerance = (
-        16.0 * np.finfo(float).eps * max(1.0, abs(lower)) if np.isfinite(lower) else 0.0
+        _BOUND_RELATIVE_TOLERANCE * max(1.0, abs(lower)) if np.isfinite(lower) else 0.0
     )
     upper_tolerance = (
-        16.0 * np.finfo(float).eps * max(1.0, abs(upper)) if np.isfinite(upper) else 0.0
+        _BOUND_RELATIVE_TOLERANCE * max(1.0, abs(upper)) if np.isfinite(upper) else 0.0
     )
     return (values >= lower - lower_tolerance) & (values <= upper + upper_tolerance)
 

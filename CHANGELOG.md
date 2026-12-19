@@ -612,6 +612,23 @@ All notable changes to Peritheos are documented here. The project follows
   `thermal_expansivity` still needs a positive temperature.
   `DebyeTabulatedThermalPressure.thermal_expansivity` uses the same rule at
   the electronic table's end points. Rust matches.
+- `check_validity=True` and `within_calibration_range()` accept a state
+  within `1e-6 * max(1, |bound|)` of a stated bound instead of
+  `16 * machine epsilon`. Where a record's pressure and `V/V0` bounds are
+  solved from each other through its model, the solved bound is stored to
+  six decimal places or finer, and the state at the other, exact bound was
+  refused by round-off, for example
+  `get_eos_record("namg2al5sio12_cf_kawai_2012_bm3_1").volume(150.0,
+  check_validity=True)` ("V/V0 0.708589 is below the lower bound
+  0.708589"). At the bundled catalog's stated pressure and `V/V0`
+  endpoints, the states this newly accepts miss a solved bound by at most
+  7.1e-7 relative (Akber-Knutson et al. 2005 GGA, Kawai 2012 CF and NAL,
+  Cohen and Lin 2014 FeSiO3 post-perovskite, Anderson et al. 1989 gold at
+  3000 K and Finkelstein et al. 2017 in helium). Endpoints that miss by
+  more than the bound's stated precision are still refused, among them
+  `fesio3_bridgmanite_cohen_lin_2014_vinet_1` at -10 GPa (2.4e-6 in `V/V0`)
+  and every record with a larger mismatch. Catalog search uses the same
+  closed intervals.
 - The repository-only `scripts/inventory_distribution_licenses.py` runs
   again after the post-release serde and serde_json updates. It now checks
   that the `--cargo-metadata` input resolves the `Cargo.lock` of the
