@@ -1995,6 +1995,117 @@ fn bounded_pressure_tables_match_matsui_and_yokoo_source_checks() {
 }
 
 #[test]
+fn bounded_tables_have_derivatives_on_their_closed_domain() {
+    use peritheos::{IsothermalEos, LoadedEos, ThermalEos, ThermalModel};
+    fn assert_relative(actual: f64, expected: f64, tolerance: f64) {
+        assert!(
+            ((actual - expected) / expected).abs() <= tolerance,
+            "actual {actual:.17e} differs from expected {expected:.17e}"
+        );
+    }
+    // Python AsymptoticDebyeTabulatedPressure values at the stated bounds
+    // (V/V0 = 0.6 and 1.0, 0 and 3000 K); the two use independent Debye
+    // quadratures, and the edge stencil is the same second-order formula.
+    for (file, identifier, ambient, expected) in [
+        (
+            "gold.eosmat",
+            "gold_yokoo_2009_pvt_reconstruction",
+            67.72,
+            [
+                (
+                    0.6,
+                    1_742.189_598_530_785_6,
+                    1_752.786_393_325_323,
+                    4.161_430_127_728_264e-6,
+                ),
+                (
+                    1.0,
+                    170.235_158_770_348_82,
+                    150.301_892_714_921_37,
+                    4.824_062_813_119_534_4e-5,
+                ),
+            ],
+        ),
+        (
+            "platinum.eosmat",
+            "platinum_yokoo_2009_pvt_reconstruction",
+            60.55,
+            [
+                (
+                    0.6,
+                    2_405.046_626_108_742,
+                    2_418.795_864_116_419,
+                    3.475_997_560_002_334_3e-6,
+                ),
+                (
+                    1.0,
+                    279.478_483_641_737_45,
+                    256.939_502_387_254_55,
+                    3.081_426_046_197_685e-5,
+                ),
+            ],
+        ),
+    ] {
+        let Some(material) = load_bundled_material(file) else {
+            return;
+        };
+        let record = material
+            .eos_records
+            .iter()
+            .find(|r| r.identifier == identifier)
+            .unwrap();
+        let LoadedEos::Thermal(ThermalModel::AsymptoticDebyeTabulatedPressure(model)) = &record.eos
+        else {
+            panic!("{identifier} is not the asymptotic tabulated model");
+        };
+        for (ratio, cold, hot, alpha) in expected {
+            let volume = ratio * ambient;
+            // A 1e-6 volume step turns 1e-15 pressure differences into ~1e-9 in K.
+            assert_relative(record.bulk_modulus(volume, 0.0).unwrap(), cold, 1e-8);
+            assert_relative(record.bulk_modulus(volume, 3000.0).unwrap(), hot, 1e-8);
+            // Four-atom fcc cell in angstrom^3 to J/bar/mol, the record's volume_scale.
+            let molar = volume * 0.015_055_351_9;
+            assert_relative(
+                model.thermal_expansivity(molar, 3000.0, 1e-5).unwrap(),
+                alpha,
+                1e-8,
+            );
+            // Just inside the bound the centred rule is unchanged and agrees.
+            let inside = molar * (1.0 + if ratio < 0.8 { 1e-5 } else { -1e-5 });
+            let centred = model.bulk_modulus(inside, 3000.0, 1e-6).unwrap();
+            let edge = model.bulk_modulus(molar, 3000.0, 1e-6).unwrap();
+            assert_relative(edge, centred, 1e-4);
+        }
+        // States beyond the closed domain are still refused.
+        assert!(record
+            .bulk_modulus(0.6 * ambient * (1.0 - 1e-9), 300.0)
+            .is_err());
+        assert!(record.bulk_modulus(ambient * (1.0 + 1e-9), 300.0).is_err());
+        assert!(record.bulk_modulus(0.8 * ambient, 3000.1).is_err());
+        assert!(record.bulk_modulus(0.8 * ambient, -1.0).is_err());
+    }
+    let Some(pt) = load_bundled_material("platinum.eosmat") else {
+        return;
+    };
+    let matsui = pt
+        .eos_records
+        .iter()
+        .find(|r| r.identifier == "platinum_matsui_2009_vinet_mgd_electronic")
+        .unwrap();
+    let LoadedEos::Thermal(ThermalModel::DebyeTabulatedThermalPressure(model)) = &matsui.eos else {
+        panic!("Matsui record is not the Debye tabulated model");
+    };
+    let volume = model.debye.rt_eos.reference_volume();
+    // Python DebyeTabulatedThermalPressure at the 5000 K table end point.
+    assert_relative(
+        model.thermal_expansivity(volume, 5000.0, 1e-5).unwrap(),
+        3.197_579_612_031_390_4e-5,
+        1e-8,
+    );
+    assert!(model.thermal_expansivity(volume, 5000.1, 1e-5).is_err());
+}
+
+#[test]
 fn speziale_mgo_thermal_record_matches_integrated_equation_benchmarks() {
     let Some(material) = load_bundled_material("mgo.eosmat") else {
         return;

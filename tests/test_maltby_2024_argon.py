@@ -99,6 +99,18 @@ def test_invalid_derivative_and_inverse():
         model.volume(-100, 70)
 
 
+def test_inversion_outside_the_documented_volume_window_says_so():
+    model = Maltby2024Published(64)
+    # The 300 K isotherm reaches 0.51 GPa only beyond 26 cm^3/mol, between
+    # P(26) = 0.5153 GPa and its minimum near 26.7 cm^3/mol; the record's
+    # validity note documents the 8--26 cm^3/mol inversion window.
+    assert model.pressure(2.6, 300) > 0.51 > model.pressure(2.65, 300)
+    assert model.bulk_modulus(2.63, 300) > 0
+    with pytest.raises(ValueError, match="outside that window are not inverted"):
+        model.volume(0.51, 300)
+    assert 0.8 < model.volume(0.52, 300) < 2.6
+
+
 def test_unvalidated_catalog_execution_and_export_preserve_qualification():
     from peritheos.catalog import get_eos_record, get_material
     from peritheos.eosmat import (

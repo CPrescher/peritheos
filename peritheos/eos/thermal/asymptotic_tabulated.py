@@ -15,6 +15,7 @@ from peritheos.eos import (
 )
 from peritheos.errors import EosValidationError
 
+from ._bounded_difference import bounded_difference
 from .mie_gruneisen import _debye_function_3
 
 
@@ -145,25 +146,76 @@ class AsymptoticDebyeTabulatedPressure(ThermalEOS):
         """Ambient 300 K molar-volume normalization, distinct from cold Vc."""
         return self.rt_eos.V0 / self.cold_volume_ratio
 
-    def _volumes(self, V):
-        volumes = np.asarray(validate_volume(V), dtype=float)
+    def _inside_volume_domain(self, volumes):
         ratio = volumes / self.ambient_reference_volume
         lo, hi = self.volume_ratio_range
         tolerance = 16 * np.finfo(float).eps
-        if np.any((ratio < lo - tolerance) | (ratio > hi + tolerance)):
+        return (ratio >= lo - tolerance) & (ratio <= hi + tolerance)
+
+    def _inside_temperature_domain(self, temperatures):
+        lo, hi = self.temperature_range_k
+        return np.isfinite(temperatures) & (temperatures >= lo) & (temperatures <= hi)
+
+    def _volumes(self, V):
+        volumes = np.asarray(validate_volume(V), dtype=float)
+        if not np.all(self._inside_volume_domain(volumes)):
             raise EosValidationError("Volume lies outside the reconstruction domain")
         return volumes
 
     def _temperatures(self, T):
         temperatures = np.asarray(T, dtype=float)
-        lo, hi = self.temperature_range_k
-        if np.any(~np.isfinite(temperatures)) or np.any(
-            (temperatures < lo) | (temperatures > hi)
-        ):
+        if not np.all(self._inside_temperature_domain(temperatures)):
             raise EosValidationError(
                 "Temperature lies outside the reconstruction domain"
             )
         return temperatures
+
+    def bulk_modulus(
+        self, V: NumericType, T: NumericType, relative_step: float = 1.0e-6
+    ) -> NumericType:
+        """Return ``-V (dP/dV)_T`` in GPa on the closed reconstruction domain.
+
+        Inside the domain this is the centred difference of
+        :meth:`ThermalEOS.bulk_modulus`. Where a centred step would leave the
+        stated volume-ratio range, a one-sided second-order difference with
+        the same step is used, so the bounds themselves can be evaluated.
+        0 K is accepted, as for :meth:`pressure`.
+        """
+        relative_step = validate_positive_scalar(relative_step, "relative_step")
+        volumes, temperatures = self._state(V, T)
+        derivative = bounded_difference(
+            lambda v, mask: self.pressure(
+                v, temperatures if mask is None else temperatures[mask]
+            ),
+            volumes,
+            relative_step * volumes,
+            self._inside_volume_domain,
+        )
+        return self._scalar_or_array(np.asarray(-volumes * derivative, dtype=float))
+
+    def thermal_expansivity(
+        self, V: NumericType, T: NumericType, relative_step: float = 1.0e-5
+    ) -> NumericType:
+        """Return ``(dP/dT)_V / K_T`` in K^-1 on the closed reconstruction domain.
+
+        The temperature step follows :meth:`ThermalEOS.thermal_expansivity`
+        and requires a positive temperature. At the stated temperature bound a
+        one-sided second-order difference replaces the centred one.
+        """
+        relative_step = validate_positive_scalar(relative_step, "relative_step")
+        volumes, temperatures = self._broadcast_state(V, T)
+        pressure_derivative = bounded_difference(
+            lambda t, mask: self.pressure(
+                volumes if mask is None else volumes[mask], t
+            ),
+            temperatures,
+            np.minimum(relative_step * temperatures, 0.49 * temperatures),
+            self._inside_temperature_domain,
+        )
+        result = pressure_derivative / np.asarray(
+            self.bulk_modulus(volumes, temperatures), dtype=float
+        )
+        return self._scalar_or_array(np.asarray(result, dtype=float))
 
     def _state(self, V, T):
         volumes, temperatures = self._volumes(V), self._temperatures(T)

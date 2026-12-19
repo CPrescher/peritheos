@@ -350,7 +350,8 @@ keeps it in `record.document["validity"]` and does not enforce it during
 evaluation. The `eosmat_file` example checks a state against it as the Python
 `EOSRecord.within_calibration_range` does: closed bounds on pressure in GPa,
 temperature in K and `volume_ratio` as `V / record.reference_volume()`, each
-widened by Python's round-off tolerance of `16 * f64::EPSILON * max(1, |bound|)`;
+widened by Python's tolerance of `1e-6 * max(1, |bound|)` for bounds solved
+from each other and stored to finitely many digits;
 an unstated bound is no restriction; a record without `validity` falls back to
 the legacy `experimental_pressure_range_gpa` and
 `experimental_temperature_range_k`. An isothermal or Hugoniot record evaluated
@@ -548,7 +549,10 @@ change their scientific validation status.
 
 The tables use linear interpolation and reject temperature extrapolation.
 The absolute model also bounds its volume inversion to the reconstruction
-interval and accepts 0 K. These models do not implement `CaloricEos`: a pressure
+interval and accepts 0 K. Their bulk modulus and thermal expansivity are
+available up to and including these bounds: where the usual centred difference
+would step outside, a one-sided second-order difference with the same step is
+used, as in Python. These models do not implement `CaloricEos`: a pressure
 table does not establish electronic energy, entropy or heat capacity.
 
 As of 0.12.0, the runtime `ThermalModel` and `LoadedEos` enums own table data

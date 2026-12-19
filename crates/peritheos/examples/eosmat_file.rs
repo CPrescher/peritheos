@@ -98,12 +98,13 @@ fn inside_stated_range(
 }
 
 /// Closed-interval test with the tolerance of Python's `_closed_interval`
-/// (`peritheos/materials.py`): a value within `16 * f64::EPSILON *
-/// max(1, |bound|)` of a bound counts as inside, so round-off in an evaluated
-/// pressure does not exclude a state at a stated bound. A missing bound is
-/// not a restriction; indexing missing JSON yields `Null`, so it never panics.
+/// (`peritheos/materials.py`): a value within `1e-6 * max(1, |bound|)` of a
+/// bound counts as inside, so a pressure or `volume_ratio` bound solved from
+/// the other and stored to six decimals or finer does not exclude the state at
+/// the other bound. A missing bound is not a restriction; indexing missing
+/// JSON yields `Null`, so it never panics.
 fn within_bounds(range: &Value, value: f64) -> bool {
-    let tolerance = |bound: f64| 16.0 * f64::EPSILON * bound.abs().max(1.0);
+    let tolerance = |bound: f64| 1.0e-6 * bound.abs().max(1.0);
     let above_lower = range[0]
         .as_f64()
         .is_none_or(|lower| value >= lower - tolerance(lower));

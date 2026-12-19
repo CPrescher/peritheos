@@ -111,6 +111,14 @@ All notable changes to Peritheos are documented here. The project follows
   release patched for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
   RUSTSEC-2026-0659. A dependent crate could previously resolve an affected
   version. The repository lockfile already used 1.0.157.
+- `AsymptoticDebyeTabulatedPressure` evaluates `bulk_modulus` (and so
+  `isothermal_compressibility`) and `thermal_expansivity` on its closed
+  reconstruction domain, and `DebyeTabulatedThermalPressure` its
+  `thermal_expansivity` up to the electronic table's end points, as in
+  Python. The centred difference stepped outside the domain, so the stated
+  bounds were refused; `EosRecord::bulk_modulus` now also accepts 0 K for
+  the asymptotic model, whose pressure it already accepted. Interior values
+  are unchanged bit for bit.
 
 ### EOSMAT v5
 
@@ -589,6 +597,43 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `AsymptoticDebyeTabulatedPressure.bulk_modulus`,
+  `isothermal_compressibility` and `thermal_expansivity` work at the bounds
+  of the stated reconstruction domain (for example `V/V0` = 0.6 and 1.0 and
+  3000 K for `gold_yokoo_2009_pvt_reconstruction` and
+  `platinum_yokoo_2009_pvt_reconstruction`), where `pressure` already
+  worked: their centred difference stepped outside the domain and raised
+  "Volume lies outside the reconstruction domain". Where a centred step
+  would leave the domain, a one-sided second-order difference with the same
+  step is used; it agrees with the analytic volume derivative of the model
+  to better than 1e-9 relative at the bounds, as the centred difference does
+  just inside. Interior values are unchanged bit for bit. `bulk_modulus`
+  also accepts 0 K, which `pressure` accepts for this model;
+  `thermal_expansivity` still needs a positive temperature.
+  `DebyeTabulatedThermalPressure.thermal_expansivity` uses the same rule at
+  the electronic table's end points. Rust matches.
+- `check_validity=True` and `within_calibration_range()` accept a state
+  within `1e-6 * max(1, |bound|)` of a stated bound instead of
+  `16 * machine epsilon`. Where a record's pressure and `V/V0` bounds are
+  solved from each other through its model, the solved bound is stored to
+  six decimal places or finer, and the state at the other, exact bound was
+  refused by round-off, for example
+  `get_eos_record("namg2al5sio12_cf_kawai_2012_bm3_1").volume(150.0,
+  check_validity=True)` ("V/V0 0.708589 is below the lower bound
+  0.708589"). At the bundled catalog's stated pressure and `V/V0`
+  endpoints, the states this newly accepts miss a solved bound by at most
+  7.1e-7 relative (Akber-Knutson et al. 2005 GGA, Kawai 2012 CF and NAL,
+  Cohen and Lin 2014 FeSiO3 post-perovskite, Anderson et al. 1989 gold at
+  3000 K and Finkelstein et al. 2017 in helium). Endpoints that miss by
+  more than the bound's stated precision are still refused, among them
+  `fesio3_bridgmanite_cohen_lin_2014_vinet_1` at -10 GPa (2.4e-6 in `V/V0`)
+  and every record with a larger mismatch. Catalog search uses the same
+  closed intervals.
+- `Maltby2024Published.volume` (and the `argon_fcc_maltby_2024_published`
+  record's `volume`) names the documented 8--26 cm^3/mol volume window when
+  no stable root lies inside it, for example at 0.51 GPa and 300 K, whose
+  stable root lies just beyond 26 cm^3/mol. The window is unchanged: the
+  record's validity note states it.
 - The repository-only `scripts/inventory_distribution_licenses.py` runs
   again after the post-release serde and serde_json updates. It now checks
   that the `--cargo-metadata` input resolves the `Cargo.lock` of the
@@ -902,6 +947,12 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
+- The EOSMAT reference's stated-range section says that the pressure and
+  temperature bounds are separate spans, not a joint domain (a thermal
+  model can have no solid-branch volume at high temperature and low
+  pressure inside them), and that `check_validity=True` can refuse a state
+  near an extreme stated pressure where a `volume_ratio` bound and a
+  pressure bound do not agree under the model.
 - Build the catalog and look up records faster: building the catalog lists
   the bundled material directory once and validates each record file once
   instead of three times, documents are copied with a plain-data deep copy,
