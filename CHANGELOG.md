@@ -111,6 +111,14 @@ All notable changes to Peritheos are documented here. The project follows
   release patched for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
   RUSTSEC-2026-0659. A dependent crate could previously resolve an affected
   version. The repository lockfile already used 1.0.157.
+- `AsymptoticDebyeTabulatedPressure` evaluates `bulk_modulus` (and so
+  `isothermal_compressibility`) and `thermal_expansivity` on its closed
+  reconstruction domain, and `DebyeTabulatedThermalPressure` its
+  `thermal_expansivity` up to the electronic table's end points, as in
+  Python. The centred difference stepped outside the domain, so the stated
+  bounds were refused; `EosRecord::bulk_modulus` now also accepts 0 K for
+  the asymptotic model, whose pressure it already accepted. Interior values
+  are unchanged bit for bit.
 
 ### EOSMAT v5
 
@@ -589,6 +597,21 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `AsymptoticDebyeTabulatedPressure.bulk_modulus`,
+  `isothermal_compressibility` and `thermal_expansivity` work at the bounds
+  of the stated reconstruction domain (for example `V/V0` = 0.6 and 1.0 and
+  3000 K for `gold_yokoo_2009_pvt_reconstruction` and
+  `platinum_yokoo_2009_pvt_reconstruction`), where `pressure` already
+  worked: their centred difference stepped outside the domain and raised
+  "Volume lies outside the reconstruction domain". Where a centred step
+  would leave the domain, a one-sided second-order difference with the same
+  step is used; it agrees with the analytic volume derivative of the model
+  to better than 1e-9 relative at the bounds, as the centred difference does
+  just inside. Interior values are unchanged bit for bit. `bulk_modulus`
+  also accepts 0 K, which `pressure` accepts for this model;
+  `thermal_expansivity` still needs a positive temperature.
+  `DebyeTabulatedThermalPressure.thermal_expansivity` uses the same rule at
+  the electronic table's end points. Rust matches.
 - The repository-only `scripts/inventory_distribution_licenses.py` runs
   again after the post-release serde and serde_json updates. It now checks
   that the `--cargo-metadata` input resolves the `Cargo.lock` of the

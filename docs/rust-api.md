@@ -548,7 +548,10 @@ change their scientific validation status.
 
 The tables use linear interpolation and reject temperature extrapolation.
 The absolute model also bounds its volume inversion to the reconstruction
-interval and accepts 0 K. These models do not implement `CaloricEos`: a pressure
+interval and accepts 0 K. Their bulk modulus and thermal expansivity are
+available up to and including these bounds: where the usual centred difference
+would step outside, a one-sided second-order difference with the same step is
+used, as in Python. These models do not implement `CaloricEos`: a pressure
 table does not establish electronic energy, entropy or heat capacity.
 
 As of 0.12.0, the runtime `ThermalModel` and `LoadedEos` enums own table data

@@ -5,9 +5,16 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import brentq
 
-from peritheos.eos import EosBase, NumericType, ThermalEOS, validate_volume
+from peritheos.eos import (
+    EosBase,
+    NumericType,
+    ThermalEOS,
+    validate_positive_scalar,
+    validate_volume,
+)
 from peritheos.errors import EosValidationError
 
+from ._bounded_difference import bounded_difference
 from .mie_gruneisen import MieGruneisenDebye
 
 
@@ -91,6 +98,39 @@ class DebyeTabulatedThermalPressure(ThermalEOS):
         volumes, temperatures = self._broadcast_state(V, T)
         electronic = self.electronic_pressure_increment(temperatures)
         result = self._debye.thermal_pressure(volumes, temperatures) + electronic
+        return self._scalar_or_array(np.asarray(result, dtype=float))
+
+    def _inside_table(self, temperatures):
+        lo, hi = self.electronic_temperature_k[0], self.electronic_temperature_k[-1]
+        return (
+            np.isfinite(temperatures)
+            & (temperatures > 0)
+            & (temperatures >= lo)
+            & (temperatures <= hi)
+        )
+
+    def thermal_expansivity(
+        self, V: NumericType, T: NumericType, relative_step: float = 1.0e-5
+    ) -> NumericType:
+        """Return ``(dP/dT)_V / K_T`` in K^-1 up to the table's end points.
+
+        The temperature step follows :meth:`ThermalEOS.thermal_expansivity`.
+        At a table end point, where a centred step would extrapolate the
+        table, a one-sided second-order difference replaces the centred one.
+        """
+        relative_step = validate_positive_scalar(relative_step, "relative_step")
+        volumes, temperatures = self._broadcast_state(V, T)
+        pressure_derivative = bounded_difference(
+            lambda t, mask: self.pressure(
+                volumes if mask is None else volumes[mask], t
+            ),
+            temperatures,
+            np.minimum(relative_step * temperatures, 0.49 * temperatures),
+            self._inside_table,
+        )
+        result = pressure_derivative / np.asarray(
+            self.bulk_modulus(volumes, temperatures), dtype=float
+        )
         return self._scalar_or_array(np.asarray(result, dtype=float))
 
     def calculate_temperature(self, P: NumericType, V: NumericType) -> NumericType:
