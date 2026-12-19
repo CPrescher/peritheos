@@ -947,6 +947,12 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Changed
 
+- The EOSMAT reference's stated-range section says that the pressure and
+  temperature bounds are separate spans, not a joint domain (a thermal
+  model can have no solid-branch volume at high temperature and low
+  pressure inside them), and that `check_validity=True` can refuse a state
+  near an extreme stated pressure where a `volume_ratio` bound and a
+  pressure bound do not agree under the model.
 - Build the catalog and look up records faster: building the catalog lists
   the bundled material directory once and validates each record file once
   instead of three times, documents are copied with a plain-data deep copy,

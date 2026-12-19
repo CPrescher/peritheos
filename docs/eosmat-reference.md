@@ -196,6 +196,16 @@ state at the other, exact bound can miss it by rounding. A state further
 outside differs from the bound at the precision the bound is stated to and is
 refused.
 
+The pressure and temperature bounds are separate spans, not a joint domain.
+A thermal model can have no solid-branch volume at a high temperature and low
+pressure inside that rectangle; evaluating such a state raises "pressure is
+outside the invertible expansion range".
+
+`check_validity=True` enforces every stated bound. Where a `volume_ratio`
+bound and a pressure bound do not agree under the model, a state near an
+extreme stated pressure can be refused for its `V/V0` even though its
+pressure is inside the range.
+
 The stated range is where the record is meant to be used. Usually it is the
 span of the observations behind the fit, adjusted by the conventions below,
 which are stated here once and not repeated in records. It does not license
