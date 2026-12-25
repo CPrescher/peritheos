@@ -152,6 +152,9 @@ def test_mookherjee_gga_limits_are_the_fit_at_the_volume_limits_of_table_3():
         130.0: 72.6,
         120.0: 97.0,
     }
+    # The data span is what the table prints, not the fit's values.
+    span = record.overview()["ranges"]["experimental"]["pressure_gpa"]
+    assert list(span) == [min(table.values()), max(table.values())]
     for volume, printed in table.items():
         pressure = record.pressure(volume, check_validity=True)
         assert record.volume(pressure, check_validity=True) == pytest.approx(volume)

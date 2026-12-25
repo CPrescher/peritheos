@@ -289,7 +289,7 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 0.0
-- **Reported pressure coverage (GPa):** \[-8.0, 115.0\]
+- **Reported pressure coverage (GPa):** \[-5.9, 97.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
     - **Pressure gpa:** \[-5.893017, 93.825207\]

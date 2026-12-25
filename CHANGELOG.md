@@ -146,7 +146,8 @@ All notable changes to Peritheos are documented here. The project follows
 - The stated limits of the Mookherjee et al. (2015) GGA record of the 3.65 Å
   phase are now the published fit at the volume limits of the calculated
   states in the paper's Table 3 (120 and 220 Å³): -5.893017 to 93.825207 GPa
-  instead of -8 to 115 GPa. States beyond them, among them the one that
+  instead of -8 to 115 GPa. Its data range is the pressures printed there, -5.9
+  to 97.0 GPa. States beyond the limits, among them the one that
   Figure 3 plots at 230 Å³ without tabulating it, are refused with
   `check_validity=True`; no coefficient changes.
 - State one range per record: `validity`. It takes the pressure basis
