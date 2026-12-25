@@ -31,10 +31,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 41.0],
-        "volume_ratio": [0.767993, 1.002622],
+        "volume_ratio": [0.771012, 1.0],
         "pressure_basis": "reported_exactly",
         "notes": [
-          "The 3.65 Å phase is expected to form from the 10 Å phase near 9-10 GPa; below that pressure it was retained metastably."
+          "The 3.65 Å phase is expected to form from the 10 Å phase near 9-10 GPa; below that pressure it was retained metastably.",
+          "The highest-pressure observation and the low-pressure observations measured slightly above V0 lie outside by their volumes."
         ]
       },
       "determination_method": "experimental",
@@ -86,10 +87,12 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [0.0, 41.0],
-        "volume_ratio": [0.767993, 1.002622],
-        "pressure_basis": "reported_exactly",
-        "notes": ["Do not extrapolate K0'' outside the measured compression range."]
+        "pressure_gpa": [0.0, 39.122713],
+        "volume_ratio": [0.767993, 1.0],
+        "notes": [
+          "Do not extrapolate K0'' outside the measured compression range.",
+          "The upper pressure is the fit at the smallest volume measured. The observation there, at higher pressure, lies outside, as do volumes measured above V0."
+        ]
       },
       "determination_method": "experimental",
       "record_kind": "published",
