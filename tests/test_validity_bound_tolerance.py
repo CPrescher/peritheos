@@ -20,6 +20,7 @@ ROUND_OFF_PRESSURE_ENDPOINTS = [
     ("fesio3_post_perovskite_ii_cohen_lin_2014_vinet_1", 0.0, -10.0),
     ("fesio3_post_perovskite_ii_cohen_lin_2014_vinet_1", 0.0, 150.0),
     ("gold_anderson_1989_bm3_1", 3000.0, 222.44),
+    ("mg0215fe0762vac0023o_finkelstein_2017_bm3_neon_cubic_2", 300.0, 19.244),
     (
         "mg09375al0125si09375o3_bridgmanite_akber_knutson_2005_gga_bm3",
         0.0,
