@@ -14476,6 +14476,51 @@
       ],
       "previous_sha256": null,
       "content_sha256": "5bfd78475cfd730c96dbc91509a59e5e9655c1ecc5518a2bf620e83afc0e9a06"
+    },
+    {
+      "material": "e_feooh",
+      "date": "2026-12-25",
+      "tool": "scripts/apply_record_text.py",
+      "fields": [
+        {
+          "target": "record",
+          "identifier": "e_feooh_gleason_2008_bm2_1",
+          "field": "validity_notes",
+          "sha256": "392226f2f37b2e51f671b1331e0c797ac1dfd20600465ea06eb81073d4cf880f"
+        }
+      ],
+      "previous_sha256": "418270397cc3e511e3f8420303d053f9bc63f92c4e33ce71b7f827a9d6242857",
+      "content_sha256": "adb57b4764dc2fa5d6322fba7a4cd72d9d50f3eb805af76fb0f1cf06bf222000"
+    },
+    {
+      "material": "gold",
+      "date": "2026-12-25",
+      "tool": "scripts/apply_record_text.py",
+      "fields": [
+        {
+          "target": "record",
+          "identifier": "gold_zhu_2025_pvt",
+          "field": "validity_notes",
+          "sha256": "46d3a21aa0140ca3e3db9edeef91a13dbd01b04fca435ee380474bb8bc276caf"
+        }
+      ],
+      "previous_sha256": "8653032d7fab21ae0f87f0890793bfa0d5c5236f946b0d61a2b8c7f740e3b9c9",
+      "content_sha256": "3cc8f214ae282222eea2122518b63279496a3383ae4e88e3e2b825eed7ca6982"
+    },
+    {
+      "material": "iron",
+      "date": "2026-12-25",
+      "tool": "scripts/apply_record_text.py",
+      "fields": [
+        {
+          "target": "record",
+          "identifier": "iron_brown_2000_linear_hugoniot",
+          "field": "validity_notes",
+          "sha256": "b5187ea72bfd51be30ea7d38d24317fac09acd512b5191ee37555c89bf260eaf"
+        }
+      ],
+      "previous_sha256": "68230d1ca7e4804ebc5704f03bc88934ba78417f19218b33750be7e51087f0ef",
+      "content_sha256": "01f1d464d740507a95cc6cbeea0d72cc82755fe4a40f92f874004ee3b169c1d0"
     }
   ]
 }

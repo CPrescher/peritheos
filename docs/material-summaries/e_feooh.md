@@ -89,6 +89,7 @@ Automatic selection for equilibrium calculations.
     - **Pressure gpa:** \[3.81, 21.01\]
     - **Temperature k:** \[300.0, 300.0\]
     - **Volume ratio:** \[0.89827861, 0.97723485\]
+    - **Notes:** The V/V0 bounds are the 300 K curve at the pressure bounds; the measured hot volumes are larger.
 
 300 K BM2 reference curve from a pooled fit to 49 hot observations reduced to 300 K with the paper's goethite alpha0, a step the paper does not write out; K0' = 4 assumed, V0 from a separate G-versus-g extrapolation. Not a temperature-dependent EOS: hot states must not be evaluated as 300 K observations. Phase: InOOH-type with off-center hydrogen, P21mn setting in the source (P21nm here).
 

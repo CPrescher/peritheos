@@ -3292,7 +3292,7 @@ Automatic selection for hugoniot calculations.
 - **Validity:**
     - **Pressure gpa:** \[40.416, 192.219213\]
     - **Temperature k:** \[300, 300\]
-    - **Notes:** No shock temperatures are reported. The temperature bounds describe the normalized initial state, not a constant-temperature shock path.
+    - **Notes:** No shock temperatures are reported. The temperature bounds describe the normalized initial state, not a constant-temperature shock path.; The pressure bounds are the fitted line at the lowest and highest particle velocities of the subset, not the measured pressures.
 - **Loading path:** principal
 - **Branch kind:** transformed
 - **Initial state:**
