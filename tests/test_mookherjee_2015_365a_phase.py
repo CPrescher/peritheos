@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from peritheos import Material, get_material_document
+from peritheos import Material, get_eos_record, get_material_document
+from peritheos.errors import MaterialError
 from scripts.reproduce_mookherjee_2015_365a_phase import (
     finite_strain_pressure,
     reproduce,
@@ -129,6 +130,42 @@ def test_primary_source_finite_strain_equations_match_executable_records():
         )
         actual = executable.get_eos_record(stored["identifier"]).pressure(volumes)
         assert np.asarray(actual) == pytest.approx(expected, abs=1.0e-12)
+
+
+def test_mookherjee_gga_limits_are_the_fit_at_the_volume_limits_of_table_3():
+    record = get_eos_record(
+        "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3"
+    )
+    assert record.validity.volume_ratio == (0.594001, 1.089001)
+    assert record.validity.pressure_gpa == (-5.893017, 93.825207)
+    # Table 3, p. 2204: calculated pressure (GPa) at each volume (A^3).
+    table = {
+        220.0: -5.9,
+        210.0: -2.9,
+        200.0: 0.8,
+        190.0: 5.4,
+        180.0: 11.2,
+        170.0: 18.5,
+        160.0: 27.6,
+        150.0: 39.1,
+        140.0: 53.8,
+        130.0: 72.6,
+        120.0: 97.0,
+    }
+    for volume, printed in table.items():
+        pressure = record.pressure(volume, check_validity=True)
+        assert record.volume(pressure, check_validity=True) == pytest.approx(volume)
+        if volume >= 150.0:
+            assert pressure == pytest.approx(printed, abs=0.4)
+    # The fit falls below the table at small volume.
+    assert record.pressure(120.0) - table[120.0] == pytest.approx(-3.2, abs=0.05)
+    for pressure in record.validity.pressure_gpa:
+        record.volume(pressure, check_validity=True)
+    for ratio in record.validity.volume_ratio:
+        record.pressure(ratio * record.reference_volume, check_validity=True)
+    # The state that Figure 3 plots at 230 A^3 is not tabulated.
+    with pytest.raises(MaterialError, match="outside"):
+        record.pressure(230.0, check_validity=True)
 
 
 def test_mookherjee_reproduction_recovers_curve_and_coefficient_identity():
