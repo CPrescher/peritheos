@@ -91346,6 +91346,423 @@
       "created_files": [],
       "previous_sha256": null,
       "content_sha256": "d06d746804522df8ee3cad1b09529ae5c990bf9ea11285b9475c6b20062be5c2"
+    },
+    {
+      "id": "2026-12-25-mgsioh6-365a-mookherjee-2015-gga-limits",
+      "material": "mgsioh6_365a_phase",
+      "kind": "set_fields",
+      "date": "2026-12-25",
+      "decided_by": "Clemens Prescher",
+      "reason": "The old limits, -8 to 115 GPa and 120 to 230 A^3, followed Figure 3a, and the published fit does not reach 115 GPa at 120 A^3, so the record refused its own upper pressure bound. The new limits are those of the eleven calculated states tabulated in Table 3, V = 120 to 220 A^3: V/V0 = 120/202.02 and 220/202.02, and the published fourth-order fit (V0 = 202.02 A^3, K0 = 80 GPa, K0' = 3.4, K0'' = -0.05 GPa^-1) at these volumes, 93.825207 and -5.893017 GPa. Figure 3 also plots a calculated state at 230 A^3 that is not tabulated. Figure 3a and Table 3 disagree: the plotted points lie near 112.5, 79.5, 55.9 and -4.8 GPa at 120, 130, 140 and 220 A^3, where Table 3 prints 97.0, 72.6, 53.8 and -5.9 GPa. Table 3 is used because the fit follows it. The data span in the audit sidecar repeated the old limits; it is now the pressures printed in Table 3, -5.9 to 97.0 GPa. The paper was read for this revision.",
+      "source": {
+        "citation": "Mookherjee et al. (2015), American Mineralogist 100, 2199-2208, doi:10.2138/am-2015-5312",
+        "location": "Table 3, p. 2204 (calculated states); Table 2, p. 2203 (fourth-order first-principles fit); Figure 3, p. 2202"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-25",
+        "statement": "Recomputes the stated V/V0 and pressure limits from the published fit at the volume limits of a printed table. No third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.594001,
+            1.138501
+          ],
+          "after_present": true,
+          "after": [
+            0.594001,
+            1.089001
+          ]
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            -8.0,
+            115.0
+          ],
+          "after_present": true,
+          "after": [
+            -5.893017,
+            93.825207
+          ]
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "range_evidence",
+            "data_pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            -8.0,
+            115.0
+          ],
+          "after_present": true,
+          "after": [
+            -5.9,
+            97.0
+          ],
+          "reference": {
+            "path": [
+              "experimental_pressure_range_gpa"
+            ],
+            "before_present": true,
+            "before": [
+              -8.0,
+              115.0
+            ],
+            "after_present": true,
+            "after": [
+              -5.9,
+              97.0
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "pressure_basis"
+          ],
+          "before_present": true,
+          "before": "theoretical",
+          "after_present": false,
+          "after": null,
+          "reference": null
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "range_evidence",
+            "pressure_basis"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": "theoretical",
+          "reference": null
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "range_evidence",
+            "pressure_basis"
+          ],
+          "before_present": true,
+          "before": "theoretical",
+          "after_present": false,
+          "after": null,
+          "reference": null
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "pressure_basis"
+          ],
+          "before_present": false,
+          "before": null,
+          "after_present": true,
+          "after": "theoretical",
+          "reference": null
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "range_evidence",
+            "data_pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            -5.9,
+            97.0
+          ],
+          "after_present": true,
+          "after": [
+            -8.0,
+            115.0
+          ],
+          "reference": {
+            "path": [
+              "experimental_pressure_range_gpa"
+            ],
+            "before_present": true,
+            "before": [
+              -5.9,
+              97.0
+            ],
+            "after_present": true,
+            "after": [
+              -8.0,
+              115.0
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            -5.893017,
+            93.825207
+          ],
+          "after_present": true,
+          "after": [
+            -8.0,
+            115.0
+          ]
+        },
+        {
+          "op": "set",
+          "record": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.594001,
+            1.089001
+          ],
+          "after_present": true,
+          "after": [
+            0.594001,
+            1.138501
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "54ef506559dd36509a78325d33fef88b3b7478252accd256866fd80a16461841",
+        "after": "50c37003416b764fcc7cc477c102371e51c549dacea9a06ab1e4f939297b3b4f"
+      },
+      "reference_sha256": {
+        "before": "349c51e3a34fc7813f19c525f2e3c48263c7c5af1fc4ac1f080ce7fd7fa6ca28",
+        "after": "e48a091771ffb35f718ee4ab69a9693a0386fa3fd5de75a9514f811fa60d5dd9"
+      },
+      "scientific": {
+        "records_before": "16257ee1d2709a3c08e32a15932a7d75af7b0408ca005a69b97960eb9a39f679",
+        "records_after": "a2d62bb73f4362d3175103826a45aa07fb6170d4b42e3c53f0563693342986f2",
+        "added_records": {},
+        "catalog_before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+        "catalog_after": "1bff7800ebe6800275373b40580d69150a4aedd6ce176dc48b8a9ddb99f87187"
+      },
+      "files": {
+        "peritheos/data/materials/mgsioh6_365a_phase.eosmat": {
+          "before": "df274120910199fc0da4252bd8a685fee5c3f0af5b693d7f3a6497d062ceddb6",
+          "after": "d4e80efe7747ec7d56c14d8bef133496f7cf8fe2bcdeded76878eb3814d08fcc"
+        },
+        "peritheos/data/audits/mgsioh6_365a_phase.audit.json": {
+          "before": "3a17b1477495ee9292b80cffebcd810e5ea8308d45736dee8c9058df5a31fefc",
+          "after": "f8c4e08e5161a35e3acf74e768c2f1933feb06764ae2d4377766cbd95b5e010e"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "349c51e3a34fc7813f19c525f2e3c48263c7c5af1fc4ac1f080ce7fd7fa6ca28",
+          "after_record_sha256": "df274120910199fc0da4252bd8a685fee5c3f0af5b693d7f3a6497d062ceddb6",
+          "after_audit_sha256": "3a17b1477495ee9292b80cffebcd810e5ea8308d45736dee8c9058df5a31fefc",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2
+          ],
+          "generic_notes": [],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              0,
+              {
+                "default_for": "equilibrium"
+              }
+            ]
+          ],
+          "object_orders": [],
+          "superseded_record_text": [
+            0,
+            1,
+            2
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              1,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              2,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "349c51e3a34fc7813f19c525f2e3c48263c7c5af1fc4ac1f080ce7fd7fa6ca28",
+          "after": "e48a091771ffb35f718ee4ab69a9693a0386fa3fd5de75a9514f811fa60d5dd9"
+        },
+        "catalog_scientific_sha256": {
+          "before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+          "after": "1bff7800ebe6800275373b40580d69150a4aedd6ce176dc48b8a9ddb99f87187"
+        }
+      },
+      "refit_rows": {
+        "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3": {
+          "before": {
+            "dataset_identifiers": [],
+            "experimental_pressure_range_gpa": [
+              -8.0,
+              115.0
+            ],
+            "experimental_temperature_range_k": null,
+            "fixed_parameters": [],
+            "label": "Mookherjee et al. (2015), static GGA model-crystal BM4",
+            "material_identifier": "mgsioh6_365a_phase",
+            "model": "BM4",
+            "primary_data_finding": "The full four-coefficient BM4 is tabulated and the computed P-V markers are plotted, but the numerical energy-volume grid is not deposited; no false-precision digitization is bundled.",
+            "primary_data_status": "parameterization_and_plot_only",
+            "primary_source": "https://rruff.info/doclib/am/vol100/AM100_2199.pdf",
+            "reason": "The full four-coefficient BM4 is tabulated and the computed P-V markers are plotted, but the numerical energy-volume grid is not deposited; no false-precision digitization is bundled.",
+            "record_identifier": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+            "source_notes": "Static PAW-GGA model-crystal curve, not an experimental ambient-temperature fit.",
+            "status": "not_refittable"
+          },
+          "after": {
+            "dataset_identifiers": [],
+            "experimental_pressure_range_gpa": [
+              -5.9,
+              97.0
+            ],
+            "experimental_temperature_range_k": null,
+            "fixed_parameters": [],
+            "label": "Mookherjee et al. (2015), static GGA model-crystal BM4",
+            "material_identifier": "mgsioh6_365a_phase",
+            "model": "BM4",
+            "primary_data_finding": "The full four-coefficient BM4 is tabulated and the computed P-V markers are plotted, but the numerical energy-volume grid is not deposited; no false-precision digitization is bundled.",
+            "primary_data_status": "parameterization_and_plot_only",
+            "primary_source": "https://rruff.info/doclib/am/vol100/AM100_2199.pdf",
+            "reason": "The full four-coefficient BM4 is tabulated and the computed P-V markers are plotted, but the numerical energy-volume grid is not deposited; no false-precision digitization is bundled.",
+            "record_identifier": "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3",
+            "source_notes": "Static PAW-GGA model-crystal curve, not an experimental ambient-temperature fit.",
+            "status": "not_refittable"
+          }
+        }
+      },
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/mgsioh6_365a_phase.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "2028bced683d816ad807d3f2c33101162c042d3c1a79fd5975ddc58d4d5e6c8c"
     }
   ]
 }

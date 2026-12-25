@@ -128,6 +128,7 @@ from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
 from scripts.catalog_revisions import (  # noqa: E402
     ABSENT,
+    DATA_SPAN_FIELDS,
     DEFAULT_CATEGORIES,
     HEAD_KEY,
     LEDGER,
@@ -277,6 +278,8 @@ ALLOW_LIST = (
     "(change a bound of an existing validity object, add a bound to it or "
     "create the object; an added bound contains the matching stated "
     "experimental range); "
+    "range_evidence.data_pressure_gpa|data_temperature_k (an existing data "
+    "span in the sidecar); "
     "branch_domain.particle_velocity_km_s (of a Hugoniot record); "
     "volume_basis.molar_mass_g_mol (where the record carries it); "
     "record_kind (published to refit, where the sidecar names a Peritheos fit "
@@ -1156,6 +1159,12 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
             )
         kind = "bound"
     elif (
+        len(path) == 2 and path[0] == RANGE_EVIDENCE_KEY and path[1] in DATA_SPAN_FIELDS
+    ):
+        # The span of the data behind the fit, kept in the sidecar; it
+        # enforces nothing. _set_fields requires an existing one.
+        kind = "data_span"
+    elif (
         path == BRANCH_DOMAIN_PATH
         and record.get("equation_kind") == "hugoniot"
         and read_path(record, path) is not ABSENT
@@ -1203,7 +1212,7 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
             and item[0] <= item[1]
         )
 
-    if kind in RANGE_FIELDS or kind in ("bound", "branch_domain"):
+    if kind in RANGE_FIELDS or kind in ("bound", "branch_domain", "data_span"):
         _check_range(path[-1], value, joined)
         return
     if kind == "parameter_covariance":
@@ -1785,8 +1794,9 @@ def _parameter_name(path: list[str]) -> str | None:
 def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict]:
     """Apply declared field changes to the record file and sidecar.
 
-    Returns the operations. An audit path (``evidence.fit_provenance``) is
-    read from and written to the record's sidecar entry.
+    Returns the operations. An audit path (``evidence.fit_provenance``, a data
+    span of ``range_evidence``) is read from and written to the record's
+    sidecar entry.
     """
     material = str(document["identifier"])
     records = {r["identifier"]: r for r in document["eos_records"]}
@@ -1831,6 +1841,15 @@ def _set_fields(document: dict, changes: list[dict], sidecar: dict) -> list[dict
                 f"{identifier} has no evidence.fit_provenance to change",
             )
         _allowed(records[identifier], path, change)
+        if path[0] == RANGE_EVIDENCE_KEY and (
+            RANGE_EVIDENCE_KEY not in audit(identifier)
+            or read_path(audit(identifier), path) is ABSENT
+        ):
+            raise Refused(
+                "protected_field",
+                f"{identifier} has no {'.'.join(path)}; a revision corrects a "
+                "data span but does not add one",
+            )
         for other in requested:
             shorter = min(len(other[1]), len(path))
             if other[0] == identifier and other[1][:shorter] == path[:shorter]:
@@ -2643,6 +2662,7 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         forward = _set_fields(document, request["changes"], sidecar)
         forward += _pressure_basis(forward, document, sidecar)
         _created_validity(forward, binding, document, sidecar, reference_before)
+        _data_spans(forward, binding, document, reference_before)
         touched = _set_records(forward)
     refit_checks = (
         _check_refit_kinds(document, sidecar, forward)
@@ -3029,8 +3049,8 @@ def _pressure_basis(forward: list[dict], document: dict, sidecar: dict) -> list[
     ``pressure_basis`` belongs in ``validity`` while the record states a
     pressure range and no different data pressure span, and in
     ``range_evidence`` where that span exists and differs, as the
-    single-range migration places it. A revised ``validity.pressure_gpa``
-    moves it accordingly (a ``range_evidence`` block it would leave empty is
+    single-range migration places it. A revised ``validity.pressure_gpa`` or
+    data span moves it accordingly (a ``range_evidence`` block it would leave empty is
     removed with it). The pre-split reference holds it as ``pressure_range_status`` either
     way, so these operations have no reference view (``"reference": null``).
     Applied to the files; returns the operations.
@@ -3040,7 +3060,9 @@ def _pressure_basis(forward: list[dict], document: dict, sidecar: dict) -> list[
     revised = dict.fromkeys(
         o["record"]
         for o in forward
-        if o["op"] == "set" and o["path"] == ["validity", "pressure_gpa"]
+        if o["op"] == "set"
+        and o["path"]
+        in (["validity", "pressure_gpa"], [RANGE_EVIDENCE_KEY, "data_pressure_gpa"])
     )
     operations: list[dict] = []
     for identifier in revised:
@@ -3167,6 +3189,49 @@ def _created_validity(
             "after_present": True,
             "after": copy.deepcopy(restored[identifier]["validity"]),
         }
+
+
+def _data_spans(
+    forward: list[dict], binding: dict, document: dict, reference: bytes
+) -> None:
+    """Reference-view operations of corrected ``range_evidence`` data spans.
+
+    The pre-split reference holds a migrated record's data span as the legacy
+    ``experimental_*`` range, so the same change applies there under that name.
+    (An added record in the single-range form keeps ``range_evidence`` itself
+    and needs nothing.) A ``validity`` the single-range migration created from
+    the span and no revision has changed is still derived from it, so the two
+    are only corrected together. In place.
+    """
+    entries = {index: entry for index, entry in binding.get(SINGLE_RANGE, [])}
+    order = [r["identifier"] for r in document["eos_records"]]
+    current = {r["identifier"]: r for r in json.loads(reference)["eos_records"]}
+    for operation in forward:
+        path = operation["path"]
+        if path[0] != RANGE_EVIDENCE_KEY or path[1] not in DATA_SPAN_FIELDS:
+            continue
+        identifier = operation["record"]
+        if (entries.get(order.index(identifier)) or {}).get("created") and not any(
+            o["record"] == identifier
+            and o["path"][0] == "validity"
+            # The tool's own move of pressure_basis is no corrected range.
+            and o["path"] != BASIS_PATHS[0]
+            for o in forward
+        ):
+            raise Refused(
+                "stated_range_unchanged",
+                f"{identifier}: the stated range was made from this data span; "
+                "correct the validity bound in the same request",
+            )
+        legacy = DATA_SPAN_FIELDS[path[1]]
+        if legacy in current[identifier]:
+            operation["reference"] = {
+                "path": [legacy],
+                **{
+                    key: copy.deepcopy(operation[key])
+                    for key in ("before_present", "before", "after_present", "after")
+                },
+            }
 
 
 def _reference_values(

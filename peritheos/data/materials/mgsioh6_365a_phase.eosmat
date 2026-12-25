@@ -131,11 +131,10 @@
       "parameter_error_confidence": null,
       "parameter_covariance": null,
       "validity": {
-        "pressure_gpa": [-8.0, 115.0],
-        "volume_ratio": [0.594001, 1.138501],
-        "pressure_basis": "theoretical",
+        "pressure_gpa": [-5.893017, 93.825207],
+        "volume_ratio": [0.594001, 1.089001],
         "notes": [
-          "The energy-volume grid is not tabulated; the bounds conservatively follow the calculation markers of Figure 3a."
+          "The bounds are the fit at the smallest and largest volumes of Table 3; at small volumes the fit gives lower pressures than that table."
         ]
       },
       "determination_method": "theoretical",

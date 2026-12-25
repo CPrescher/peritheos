@@ -47,7 +47,7 @@ This totals 80 explicitly labelled compression rows, 14 decompression rows, and 
 
 The deposit ZIP is available at [the official MSA data URL](https://msaweb.org/MSA/AmMin/TOC/2015/Oct2015_data/AM-15-105312.zip). The transcribed CSV SHA-256 is `85484dad4825baeea039b488f42f17ab42b3a5de341f4406c97b46ea24dd748e`; the source Supplemental Table 1 PDF SHA-256 is `aa12c93568e4157db69306ba292389d3ea5d2461c5394b6cdd5e5bdbc8abbe96`.
 
-The computational energy-volume/P-V grid is plotted as green diamonds in Figure 3a but is not numerically deposited. Because Table 2 fully specifies the theoretical BM4 and the paper defines its equation convention, the theory record is retained as a source parameterization with plot confirmation. A coarse raster digitization would add false precision and is therefore not bundled.
+Table 3 tabulates eleven calculated P–V states, at 120–220 Å³. Figure 3a plots them as green diamonds, together with an untabulated state at 230 Å³; its points at 120, 130, 140 and 220 Å³ do not match the tabulated pressures. The calculated energies are not deposited. Because Table 2 fully specifies the theoretical BM4 and the paper defines its equation convention, the theory record is retained as a source parameterization with plot confirmation. A coarse raster digitization of the figure would add false precision and is therefore not bundled.
 
 ## Equation convention and recovered coefficients
 
@@ -101,7 +101,7 @@ The sample was synthesized at 10 GPa and 425 °C for 77 h. Three symmetric DAC r
 
 The GGA calculation used the P2₁ primitive model crystal, PAW in VASP, a 1000 eV cutoff, and a 2×2×2 Monkhorst-Pack mesh; energies were converged within 5 meV/atom. Its `temperature_ref=0 K` records a static-lattice calculation, while the experimental records use nominal ambient 300 K. The GGA V0 is 3.8% larger than experimental V0, exactly as the paper notes; the two bases are not conflated.
 
-The experimental validity envelope 0–41 GPa describes observation coverage, not equilibrium phase stability. The authors discuss formation from the hydrous 10 Å phase near 9–10 GPa and metastable retention below that range. The theoretical range follows the plotted Figure 3 calculation envelope and is likewise not a phase-stability assertion.
+The experimental validity envelope 0–41 GPa describes observation coverage, not equilibrium phase stability. The authors discuss formation from the hydrous 10 Å phase near 9–10 GPa and metastable retention below that range. The theoretical range is the published fit at the volume limits of Table 3 and is likewise not a phase-stability assertion.
 
 ## Files and checks
 

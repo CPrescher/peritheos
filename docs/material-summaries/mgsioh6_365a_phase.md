@@ -289,12 +289,13 @@ Reproduction: **untested** · [Reconstruction report](../reconstruction-reports/
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 0.0
+- **Reported pressure coverage (GPa):** \[-5.9, 97.0\]
 - **Coverage provenance:** theoretical
 - **Validity:**
-    - **Pressure gpa:** \[-8.0, 115.0\]
+    - **Pressure gpa:** \[-5.893017, 93.825207\]
     - **Temperature k:** \[0.0, 0.0\]
-    - **Volume ratio:** \[0.594001, 1.138501\]
-    - **Notes:** The energy-volume grid is not tabulated; the bounds conservatively follow the calculation markers of Figure 3a.
+    - **Volume ratio:** \[0.594001, 1.089001\]
+    - **Notes:** The bounds are the fit at the smallest and largest volumes of Table 3; at small volumes the fit gives lower pressures than that table.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 2.0

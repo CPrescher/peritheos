@@ -501,7 +501,8 @@ standalone file needs nothing beyond the block.
 `range_evidence` keeps the span of the data behind a fit whose record states
 only its `validity` range: `data_pressure_gpa` and `data_temperature_k`
 (`[low, high]`, the former `experimental_pressure_range_gpa` and
-`experimental_temperature_range_k`, verbatim), and `pressure_basis` where it
+`experimental_temperature_range_k`, verbatim unless a catalog revision
+corrected them), and `pressure_basis` where it
 describes this data span rather than `validity.pressure_gpa`. Bundled records
 keep it also where it equals the stated range. It never changes how the
 record is read. `EOSRecord.summary()` and `EOSRecord.overview()` show it as

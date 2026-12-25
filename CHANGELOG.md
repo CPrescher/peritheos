@@ -125,7 +125,8 @@ All notable changes to Peritheos are documented here. The project follows
 - `scripts/apply_catalog_revision.py` can correct the particle-velocity interval
   of a Hugoniot record's `branch_domain`; it undoes byte for byte. A
   `pressure_basis` it moves to the sidecar's `range_evidence` takes its usual
-  place there.
+  place there. It can also correct the data span kept there
+  (`data_pressure_gpa`, `data_temperature_k`).
 - Stated limits that contradicted their own record are corrected in six records
   by catalog revision, so `check_validity=True` accepts different states; no
   coefficient changes. The Duffy and Ahrens (1995) MgO, Noguchi et al. (1999)
@@ -142,6 +143,13 @@ All notable changes to Peritheos are documented here. The project follows
   Fe-bearing Al-phase D records. The highest fitted row of Criniti et al.
   (37.92 GPa) is still refused at its measured volume, where the fits give
   slightly more than the stated 38 GPa.
+- The stated limits of the Mookherjee et al. (2015) GGA record of the 3.65 Å
+  phase are now the published fit at the volume limits of the calculated
+  states in the paper's Table 3 (120 and 220 Å³): -5.893017 to 93.825207 GPa
+  instead of -8 to 115 GPa. Its data range is the pressures printed there, -5.9
+  to 97.0 GPa. States beyond the limits, among them the one that
+  Figure 3 plots at 230 Å³ without tabulating it, are refused with
+  `check_validity=True`; no coefficient changes.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy
