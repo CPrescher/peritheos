@@ -1698,7 +1698,7 @@ Automatic selection for hugoniot calculations.
 - **Validity:**
     - **Pressure gpa:** \[14.0, 133.0\]
     - **Temperature k:** \[298.15, 298.15\]
-    - **Volume ratio:** \[0.6945, 0.9306\]
+    - **Volume ratio:** \[0.69460523, 0.93046537\]
     - **Notes:** The temperature bounds describe the normalized precursor state, not a constant-temperature shock path.
 - **Loading path:** principal
 - **Branch kind:** untransformed
@@ -1711,7 +1711,7 @@ Automatic selection for hugoniot calculations.
     - **Density g cm3:** 3.562
     - **Density standard deviation g cm3:** 0.006
 - **Branch domain:**
-    - **Particle velocity km s:** \[0.5228, 3.3768\]
+    - **Particle velocity km s:** \[0.522778, 3.376834\]
     - **Kind:** recommended
     - **Boundary status:** inferred
     - **Notes:** Particle-velocity limits are obtained by inverting the published rounded 14-133 GPa calibration range with the published linear relation.; These limits describe single-phase experimental coverage, not phase boundaries; the elastic precursor is outside this hydrodynamic branch.
