@@ -125,7 +125,8 @@ All notable changes to Peritheos are documented here. The project follows
 - `scripts/apply_catalog_revision.py` can correct the particle-velocity interval
   of a Hugoniot record's `branch_domain`; it undoes byte for byte. A
   `pressure_basis` it moves to the sidecar's `range_evidence` takes its usual
-  place there.
+  place there. It can also correct the data span kept there
+  (`data_pressure_gpa`, `data_temperature_k`).
 - Stated limits that contradicted their own record are corrected in six records
   by catalog revision, so `check_validity=True` accepts different states; no
   coefficient changes. The Duffy and Ahrens (1995) MgO, Noguchi et al. (1999)

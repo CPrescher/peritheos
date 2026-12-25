@@ -2741,6 +2741,144 @@ def test_a_bound_of_a_migration_created_validity_is_revised_and_undone(repo):
     assert _tree(repo) == before
 
 
+def _spanned_record(root: Path) -> tuple[str, dict]:
+    """A record whose stated range no migration created from its data span."""
+    rows = _saved_rows(root)
+    return _single_form_record(
+        root,
+        lambda r: (
+            r["identifier"] in rows
+            and "pressure_basis" in (r.get("validity") or {})
+            and "created" not in r.get("range_evidence", {}).get("legacy_validity", {})
+            and r["validity"].get("pressure_gpa")
+            == r.get("range_evidence", {}).get("data_pressure_gpa")
+        ),
+    )
+
+
+def test_a_data_span_is_corrected_with_its_range_and_undone_exactly(repo):
+    material, record = _spanned_record(repo)
+    identifier = record["identifier"]
+    before = _tree(repo)
+    low, high = record["validity"]["pressure_gpa"]
+    stated, span = [low, high + 1], [low, high + 3]
+    request = set_request(
+        "t-span",
+        material,
+        [
+            change(identifier, ["validity", "pressure_gpa"], [low, high], stated),
+            change(
+                identifier, ["range_evidence", "data_pressure_gpa"], [low, high], span
+            ),
+        ],
+    )
+    plan = apply(repo, request)
+    assert any("range_evidence.data_pressure_gpa: " in line for line in plan.shown)
+    evidence = _evidence(repo, material, identifier)
+    assert evidence == {
+        **record["range_evidence"],
+        "data_pressure_gpa": span,
+        "pressure_basis": record["validity"]["pressure_basis"],
+    }
+    assert list(evidence) == [k for k in RANGE_EVIDENCE_FIELDS if k in evidence]
+    # The pre-split reference and a v3 export hold it as the legacy range.
+    reference = json.loads(pre_split_bytes(material, root=repo))
+    legacy = "experimental_pressure_range_gpa"
+    assert {r["identifier"]: r for r in reference["eos_records"]}[identifier][
+        legacy
+    ] == span
+    assert _v3(repo, material, identifier)[legacy] == span
+    assert _v3(repo, material, identifier)["validity"]["pressure_gpa"] == stated
+    assert_history(repo, [material])
+    # A later revision may correct the span alone. The enforced range stays,
+    # and pressure_basis returns to it once both are equal.
+    follow_up = set_request(
+        "t-span-alone",
+        material,
+        [change(identifier, ["range_evidence", "data_pressure_gpa"], span, stated)],
+    )
+    apply(repo, follow_up)
+    assert _record(repo, material, identifier)["validity"] == {
+        **record["validity"],
+        "pressure_gpa": stated,
+    }
+    assert "pressure_basis" not in _evidence(repo, material, identifier)
+    assert_history(repo, [material])
+    undo(repo, "t-span-alone")
+    undo(repo, "t-span")
+    assert _tree(repo) == before
+
+
+def test_a_span_behind_a_migration_created_validity_is_corrected_with_it(repo):
+    material, identifier = CREATED
+    _migrated(repo, material)
+    before = _tree(repo)
+    validity = _record(repo, material, identifier)["validity"]
+    old = validity["pressure_gpa"]
+    new = [old[0], old[1] + 2]
+    span = change(identifier, ["range_evidence", "data_pressure_gpa"], old, new)
+    with pytest.raises(tool.Refused, match="stated_range_unchanged"):
+        tool.plan_revision(
+            set_request("t-span-only", material, [span]), repo, derived=False
+        )
+    bound = change(identifier, ["validity", "pressure_gpa"], old, new)
+    apply(repo, set_request("t-span-both", material, [bound, span]))
+    assert _record(repo, material, identifier)["validity"] == {
+        **validity,
+        "pressure_gpa": new,
+    }
+    assert _evidence(repo, material, identifier)["data_pressure_gpa"] == new
+    assert _v3(repo, material, identifier)["experimental_pressure_range_gpa"] == new
+    assert_history(repo, [material])
+    undo(repo, "t-span-both")
+    assert _tree(repo) == before
+
+
+def test_only_an_existing_data_span_is_settable(pristine):
+    material, record = _spanned_record(pristine)
+    identifier, span = record["identifier"], record["validity"]["pressure_gpa"]
+    path = ["range_evidence", "data_pressure_gpa"]
+    lacking_material, lacking_record = _single_form_record(
+        pristine, lambda r: "data_temperature_k" not in r.get("range_evidence", {})
+    )
+    cases = [
+        (material, change(identifier, path, span, [0, 3000]), "outside"),
+        (material, change(identifier, path, span, [2.0, 1.0]), "finite numbers"),
+        (material, change(identifier, path, span, span), "no_change"),
+        (material, change(identifier, path, [-1.0, 1.0], [0, 1]), "expected_mismatch"),
+        (
+            material,
+            {"record": identifier, "path": path, "expected": span, "remove": True},
+            "cannot be removed",
+        ),
+        (
+            material,
+            change(identifier, ["range_evidence", "pressure_basis"], ABSENT, "x"),
+            "protected_field",
+        ),
+        (
+            material,
+            change(
+                identifier, ["range_evidence"], record["range_evidence"], {"a": [0, 1]}
+            ),
+            "protected_field",
+        ),
+        (
+            lacking_material,
+            change(
+                lacking_record["identifier"],
+                ["range_evidence", "data_temperature_k"],
+                ABSENT,
+                [300.0, 400.0],
+            ),
+            "does not add one",
+        ),
+    ]
+    for name, item, reason in cases:
+        with pytest.raises(tool.Refused, match=reason):
+            tool.plan_revision(set_request("t", name, [item]), pristine, derived=False)
+
+
 def test_a_note_on_a_migration_created_validity_keeps_the_reference(repo):
     material, identifier = CREATED
     _migrated(repo, material)

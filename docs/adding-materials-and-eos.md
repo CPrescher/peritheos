@@ -469,7 +469,9 @@ reference-isotherm or thermal parameter), `parameter_error_confidence`,
 that already carries it), `temperature_ref`, `experimental_pressure_range_gpa`,
 `experimental_temperature_range_k`, `pressure_range_status`, the
 `pressure_gpa`, `temperature_k` and `volume_ratio` bounds of a `validity`
-object, `branch_domain.particle_velocity_km_s` of a Hugoniot record,
+object, an existing data span of the sidecar's `range_evidence`
+(`data_pressure_gpa`, `data_temperature_k`),
+`branch_domain.particle_velocity_km_s` of a Hugoniot record,
 `volume_basis.molar_mass_g_mol` (only on a record that already
 carries it), and `record_kind` and `evidence.fit_provenance` as described
 next. Everything else is refused, among it the identifier, all
@@ -559,6 +561,17 @@ longer equals the data span moves `validity.pressure_basis` to
 `range_evidence.pressure_basis`, where it describes the data span, and a
 bound set back to the data span moves it back. The revision records the
 move, and undo reverses it.
+
+A data span is what the source reports for the data behind the fit, not the
+stated range: correct it only when it is itself wrong, for example when both
+were read from a figure's axis. Correct both in one request
+(`"path": ["range_evidence", "data_pressure_gpa"]` beside
+`["validity", "pressure_gpa"]`), or the span alone if the stated range is
+already right. A span is never added or removed, and there is none for
+V/V0. A `validity` the migration made from the span must be corrected with it
+(`stated_range_unchanged` otherwise). Material summaries print a span that
+differs from the stated range as reported coverage, and v3 and v4 exports
+write it as the `experimental_*` range.
 
 A Hugoniot record enforces two limits: `validity` and the particle-velocity
 interval `branch_domain.particle_velocity_km_s`. A revision may correct the

@@ -63,7 +63,10 @@ same ``validity`` in that revision carry ``"reference": null`` (already part
 of the created object), as do the moves of ``pressure_basis`` between
 ``validity`` and the sidecar's ``range_evidence`` that keep it where it
 describes the range (the reference holds it as ``pressure_range_status``
-either way). ``single_range`` holds the binding entry before and
+either way). A corrected data span (``range_evidence.data_pressure_gpa`` or
+``data_temperature_k``) carries as ``reference`` the same change of the legacy
+``experimental_*`` range the reference holds instead; the scientific snapshot
+reads it under that name too (:data:`DATA_SPAN_FIELDS`). ``single_range`` holds the binding entry before and
 after: ``created`` is cleared, so recovery keeps the revised object whole. The
 reverse operations remove the object and restore ``created``.
 
@@ -406,6 +409,14 @@ RANGE_EVIDENCE_ORDER = (
 )
 
 
+#: The data spans of a ``range_evidence`` block, each with the legacy range
+#: field the pre-split reference and the scientific snapshot hold instead.
+DATA_SPAN_FIELDS = {
+    "data_pressure_gpa": "experimental_pressure_range_gpa",
+    "data_temperature_k": "experimental_temperature_range_k",
+}
+
+
 def _key_order(path: list[str]) -> tuple[str, ...]:
     """The canonical key order of the object holding ``path[-1]``, if any."""
     if len(path) == 2 and path[0] == "range_evidence":
@@ -566,6 +577,13 @@ def apply_operations(
                 operation = {**operation, **operation["reference"]}
                 operation.pop("reference_after", None)
             path = list(operation["path"])
+            if (
+                view == "snapshot"
+                and len(path) == 2
+                and path[0] == "range_evidence"
+                and path[1] in DATA_SPAN_FIELDS
+            ):
+                path = [DATA_SPAN_FIELDS[path[1]]]
             if view == "snapshot" and path[0] not in RECORD_FIELDS:
                 continue
             record = records[_index(records, operation["record"])]
