@@ -2,7 +2,7 @@
   "schema": "peritheos.eos-structure-rights-review.v1",
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
-  "policy_sha256": "af7d30f3c1cedd44c3f62bef59bdd90e9e542794341c81f37ac261455b719321",
+  "policy_sha256": "c707f0a83ca91a8ceaff38e2a0070baeae4ddf56dac6f0853ca119669e319556",
   "catalog_scientific_sha256": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
   "limits": [
@@ -332,7 +332,7 @@
     "peritheos/data/materials/phase_e_fe0072.eosmat": "1c3a29dbf7c600fd9782e5c5e667f714524471d5a0161166e7345637e8faa0f4",
     "peritheos/data/materials/phase_egg.eosmat": "df85fbe8e720ed567252a50a9aeb1a5525c33df5ee3a66d80af25b93ef8b57b4",
     "peritheos/data/materials/phase_h.eosmat": "59c89e301ad3bb1d6ce0c89695c629feae690bfa2cbcf57cf72d0f2c7886af2d",
-    "peritheos/data/materials/platinum.eosmat": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
+    "peritheos/data/materials/platinum.eosmat": "afe9d11264cdeab657c3b21d4cfe6683adb5edcad270510c62398bf7867d2ab9",
     "peritheos/data/materials/praseodymium_dioxide.eosmat": "44b95ad839ec1b40667e0b7bdfce3ffc48bb792657127436eef7f12c736a5132",
     "peritheos/data/materials/pseudowollastonite.eosmat": "3a7bcb290433113474936fc3ed4423e413b6b9341425461ecea5ef77a23bfce6",
     "peritheos/data/materials/pyrope.eosmat": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e",
@@ -21458,8 +21458,8 @@
       "material": "platinum",
       "identifier": "platinum_zhu_2025_pvt",
       "evidence": "peritheos/data/materials/platinum.eosmat#/eos_records/12",
-      "source_sha256": "388f0e4dc13d2f8d0f0ad87f1884be67dc9c4941d2ee73d85b9d25335887489e",
-      "runtime_sha256": "744f58202adaa32040eb3c2ed855eeb833252f109be351e7b85ef74a0d230cd1",
+      "source_sha256": "2f967a53ca076a33e98fdc779c8cfeaac7a13fa92448af05edd8a0ef3154c011",
+      "runtime_sha256": "b15248832df158f51d5554a7ea265f93911a370af211fff8d75b55d1f12eeb99",
       "assessment": "numerical_parameter_assessment",
       "source_license": "No new source grant established by this review",
       "reference": {

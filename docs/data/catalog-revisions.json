@@ -89515,6 +89515,886 @@
       "created_files": [],
       "previous_sha256": "8d704b9db9d96588d375481bcf5d286726990ca4fead3b30ac9ac9107c8bb252",
       "content_sha256": "c6a1c75bfd7c829527011962e3eed5738a3bbd6839d3fb13993d3751f6b42461"
+    },
+    {
+      "id": "2026-12-25-platinum-zhu-2025-volume-limit",
+      "material": "platinum",
+      "kind": "set_fields",
+      "date": "2026-12-25",
+      "decided_by": "Clemens Prescher",
+      "reason": "The upper V/V0 bound covered only the shock rows, so the record refused every zero-pressure thermal-expansion row it was fitted to and its own 0 GPa bound at all stated temperatures. The new bound is the largest fitted volume, 63.76131909/60.38 = 1.05600065 at 1900 K; it contains V/V0 of the record at its stated 0 GPa and 1900 K bounds, 1.05594279. Internal-consistency computation; the paper itself was not opened for this revision.",
+      "source": {
+        "citation": "Zhu, Ye, Sun, Katsura and Caracas (2025), ESSOAr preprint version 1, doi:10.22541/essoar.176236186.65259830/v1; data release Mendeley Data version 3, doi:10.17632/6kxnhc2g73.3",
+        "location": "Pt/Pt_high_T.dat, last row (1900 K), as bundled in zhu_2025_pt_zero_pressure_thermal_expansion; coefficients as stored"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-25",
+        "statement": "Recomputes the stated upper V/V0 limit from the bundled fit input. No third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "platinum_zhu_2025_pvt",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.5945710500165617,
+            0.9277393176548525
+          ],
+          "after_present": true,
+          "after": [
+            0.5945710500165617,
+            1.05600065
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "platinum_zhu_2025_pvt",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.5945710500165617,
+            1.05600065
+          ],
+          "after_present": true,
+          "after": [
+            0.5945710500165617,
+            0.9277393176548525
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "80fd316e036e933ace5428c593e87d6c4af27016c4f281a38ec23a8990be27ad",
+        "after": "799285f7c9ec7763ae62c05c3d5eee7fe403aa693ba208924632e7541ceb5ce2"
+      },
+      "reference_sha256": {
+        "before": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
+        "after": "afe9d11264cdeab657c3b21d4cfe6683adb5edcad270510c62398bf7867d2ab9"
+      },
+      "scientific": {
+        "records_before": "d643130c05253bfc5af858c373a7d693694c4d656b4c1650e8fd561ea2a40b01",
+        "records_after": "d643130c05253bfc5af858c373a7d693694c4d656b4c1650e8fd561ea2a40b01",
+        "added_records": {},
+        "catalog_before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+        "catalog_after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+      },
+      "files": {
+        "peritheos/data/materials/platinum.eosmat": {
+          "before": "3e12f36d12db33cc4f571a91d01b2dd14d5e13ffa8f75b3c993f2adfd6ec1866",
+          "after": "ebe8ecb6e544903c8e74ee326720d10abb2d069ebb7d2b05a97710ba85eb52db"
+        },
+        "peritheos/data/audits/platinum.audit.json": {
+          "before": "6bee4083e41159d9f6133322bdd63c79ef5ba570fb470b3f26ffbd7fe9ab84bd",
+          "after": "6bee4083e41159d9f6133322bdd63c79ef5ba570fb470b3f26ffbd7fe9ab84bd"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "16a8bd3f2096f6e493a9972c497831460a862fddc1ffe92284fd6fbb4cbfcddf",
+          "catalog_revision_sha256": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
+          "catalog_revision_content_sha256": "ba9fc0b78c8c30f1583acb8c513a5f0ac2edae9b9fb14480ffc046a3e3cea6aa",
+          "after_record_sha256": "3e12f36d12db33cc4f571a91d01b2dd14d5e13ffa8f75b3c993f2adfd6ec1866",
+          "after_audit_sha256": "6bee4083e41159d9f6133322bdd63c79ef5ba570fb470b3f26ffbd7fe9ab84bd",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              11,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              12,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              13,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              14,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              15,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            [
+              16,
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            [
+              17,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              18,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              19,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              20,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "default_flags": [
+            [
+              20,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "pressure_range_status",
+                "determination_method",
+                "equation_kind",
+                "volume_basis",
+                "notes",
+                "network_reconstruction_audit",
+                "fit_datasets",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                1,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                2,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                4,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "source_reconstruction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                7,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                8,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                11,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                12,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check",
+                "reproduction"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              7,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              8,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              9,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              10,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              11,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              12,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              13,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              14,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              15,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              16,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              17,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              18,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              19,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              20,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ],
+            [
+              1,
+              {
+                "created": true
+              }
+            ],
+            [
+              2,
+              {
+                "created": true
+              }
+            ],
+            [
+              3,
+              {}
+            ],
+            [
+              4,
+              {}
+            ],
+            [
+              5,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              6,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              7,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.0,
+                    298.0
+                  ]
+                }
+              }
+            ],
+            [
+              8,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.0,
+                    298.0
+                  ]
+                }
+              }
+            ],
+            [
+              9,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              10,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              11,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              12,
+              {}
+            ],
+            [
+              13,
+              {}
+            ],
+            [
+              14,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              15,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              16,
+              {}
+            ],
+            [
+              17,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              18,
+              {}
+            ],
+            [
+              19,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "1476230151aa5d150af4869927ae980de44da717fb42bc3721d36111a1b874c0",
+          "after": "afe9d11264cdeab657c3b21d4cfe6683adb5edcad270510c62398bf7867d2ab9"
+        },
+        "catalog_scientific_sha256": {
+          "before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+          "after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/platinum.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "668b332029ffc52db68189dea0b23c2ebd534509af3ce79c92f4e518d23f4a06",
+      "content_sha256": "4798db99485d1bf9a1ce92d0b3daffff2f6e298b6a33c0b49d9cfa77aaa89bf6"
     }
   ]
 }

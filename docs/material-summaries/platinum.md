@@ -1263,7 +1263,7 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 - **Validity:**
     - **Pressure gpa:** \[0.0, 682.402\]
     - **Temperature k:** \[293.0, 1900.0\]
-    - **Volume ratio:** \[0.5945710500165617, 0.9277393176548525\]
+    - **Volume ratio:** \[0.5945710500165617, 1.05600065\]
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 4.0
