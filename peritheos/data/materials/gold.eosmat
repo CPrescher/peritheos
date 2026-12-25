@@ -652,8 +652,11 @@
       "validity": {
         "pressure_gpa": [0.0, 197.039],
         "temperature_k": [293.0, 1324.0],
-        "volume_ratio": [0.6896551215917466, 0.9015563743551953],
-        "pressure_basis": "reference_parameterization"
+        "volume_ratio": [0.6896551215917466, 1.05600858],
+        "pressure_basis": "reference_parameterization",
+        "notes": [
+          "The upper V/V0 bound is the model at 0 GPa and the highest fitted temperature; the measured volume there is smaller."
+        ]
       },
       "determination_method": "experimental",
       "record_kind": "published",

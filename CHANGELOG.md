@@ -122,6 +122,18 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### EOSMAT v5
 
+- `scripts/apply_catalog_revision.py` can correct the particle-velocity interval
+  of a Hugoniot record's `branch_domain`; it undoes byte for byte. A
+  `pressure_basis` it moves to the sidecar's `range_evidence` takes its usual
+  place there.
+- Stated limits that contradicted their own record are corrected in six records
+  by catalog revision, so `check_validity=True` accepts different states; no
+  coefficient changes. The Duffy and Ahrens (1995) MgO, Noguchi et al. (1999)
+  NiO and Brown et al. (2000) iron Hugoniots now accept both ends of their
+  stated ranges. The Zhu et al. (2025) gold and platinum records accept
+  zero-pressure states up to their highest temperature. The Gleason et al.
+  (2008) epsilon-FeOOH V/V0 range is that of its 300 K curve instead of the
+  measured hot volumes.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy

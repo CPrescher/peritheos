@@ -22,7 +22,8 @@ experimental paths:
 - `nickel_oxide_noguchi_1999_linear_hugoniot_2`: Peritheos OLS fit to eight
   final-state B1 NiO observations over 17.7–147.6 GPa, excluding elastic precursors.
 - `iron_brown_2000_linear_hugoniot`: published nominal-iron steel velocity
-  relation, operationally restricted to the solid subset at 39.6–191.8 GPa.
+  relation, operationally restricted to the solid subset
+  (measured pressures 39.6–191.8 GPa).
 - `cementite_nonmagnetic_hu_2019_linear_hugoniot`: published six-shot Fe3C
   velocity relation over the full **85.6–245 GPa** experimental range. Possible
   melting at higher pressures; density data do not resolve the phase state.

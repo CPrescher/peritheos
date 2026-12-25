@@ -208,9 +208,9 @@ Automatic selection for hugoniot calculations.
 - **Reported pressure coverage (GPa):** \[17.7, 147.6\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
-    - **Pressure gpa:** \[17.1, 147.7\]
+    - **Pressure gpa:** \[17.179382, 145.878532\]
     - **Temperature k:** \[298.15, 298.15\]
-    - **Volume ratio:** \[0.6984, 0.9267\]
+    - **Volume ratio:** \[0.69844937, 0.92667691\]
     - **Notes:** The pressure bounds are the fitted line at the observed particle-velocity extremes; the measured pressure extrema are 17.7-147.6 GPa.; The temperature bounds describe the normalized precursor state, not a constant-temperature shock path.
 - **Loading path:** principal
 - **Branch kind:** untransformed

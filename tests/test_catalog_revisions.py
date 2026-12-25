@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from peritheos._eosmat_audit import merge_audit
+from peritheos._eosmat_audit import RANGE_EVIDENCE_FIELDS, merge_audit
 from scripts import apply_catalog_revision as tool
 from scripts import catalog_revisions
 from scripts.apply_check_text import apply_plan as apply_check_text
@@ -953,6 +953,129 @@ def test_legacy_bound_and_new_validity_undo_exactly(repo):
     for request in reversed(requests):
         undo(repo, request["id"])
     assert _tree(repo) == before
+
+
+def test_a_moved_pressure_basis_keeps_the_range_evidence_order(repo):
+    # The order the single-range migration writes, which replaying it from the
+    # pre-split file reproduces (tests/test_eosmat_audit_split.py).
+    assert catalog_revisions.RANGE_EVIDENCE_ORDER == RANGE_EVIDENCE_FIELDS
+    before = _tree(repo)
+    rows = _saved_rows(repo)
+    material, record = _single_form_record(
+        repo,
+        lambda r: (
+            "pressure_basis" in (r.get("validity") or {})
+            and "legacy_validity" in r.get("range_evidence", {})
+            and r["validity"].get("pressure_gpa")
+            == r["range_evidence"].get("data_pressure_gpa")
+            and r["identifier"] in rows
+        ),
+    )
+    low, high = record["validity"]["pressure_gpa"]
+    request = set_request(
+        "t-basis",
+        material,
+        [
+            change(
+                record["identifier"],
+                ["validity", "pressure_gpa"],
+                [low, high],
+                [low, high + 1],
+            )
+        ],
+    )
+    apply(repo, request)
+    evidence = _merged(repo, material)[1][record["identifier"]]["range_evidence"]
+    assert evidence["pressure_basis"] == record["validity"]["pressure_basis"]
+    assert list(evidence) == [k for k in RANGE_EVIDENCE_FIELDS if k in evidence]
+    undo(repo, "t-basis")
+    assert _tree(repo) == before
+
+
+def _hugoniot_record(root: Path) -> tuple[str, dict]:
+    """(material, record) of a bundled Hugoniot record with a refit row."""
+    rows = _saved_rows(root)
+    return next(
+        (path.stem, record)
+        for path in sorted((root / "peritheos/data/materials").glob("*.eosmat"))
+        for record in json.loads(path.read_bytes())["eos_records"]
+        if record.get("equation_kind") == "hugoniot" and record["identifier"] in rows
+    )
+
+
+def test_a_branch_domain_interval_is_corrected_and_undone_exactly(repo):
+    before = _tree(repo)
+    material, record = _hugoniot_record(repo)
+    path = ["branch_domain", "particle_velocity_km_s"]
+    low, high = record["branch_domain"]["particle_velocity_km_s"]
+    value = [low, high + 0.125]
+    request = set_request(
+        "t-domain", material, [change(record["identifier"], path, [low, high], value)]
+    )
+    plan = apply(repo, request)
+    revised = _record(repo, material, record["identifier"])
+    assert revised["branch_domain"] == {
+        **record["branch_domain"],
+        "particle_velocity_km_s": value,
+    }
+    assert list(revised["branch_domain"]) == list(record["branch_domain"])
+    assert revised.get("validity") == record.get("validity")
+    assert any(f"{'.'.join(path)}: " in line for line in plan.shown)
+    assert_history(repo, [material])
+    undo(repo, "t-domain")
+    assert _tree(repo) == before
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [
+        ([-0.1, 2.0], "outside"),
+        ([0.5, 101.0], "outside"),
+        ([2.0, 0.5], "finite numbers"),
+        ([0.5, float("nan")], "finite numbers"),
+    ],
+)
+def test_a_branch_domain_interval_is_validated(pristine, value, reason):
+    material, record = _hugoniot_record(pristine)
+    current = record["branch_domain"]["particle_velocity_km_s"]
+    path = ["branch_domain", "particle_velocity_km_s"]
+    request = set_request(
+        "t", material, [change(record["identifier"], path, current, value)]
+    )
+    with pytest.raises(tool.Refused, match=reason):
+        tool.plan_revision(request, pristine, derived=False)
+
+
+def test_only_the_interval_of_an_existing_branch_domain_is_settable(pristine):
+    material, record = _hugoniot_record(pristine)
+    identifier = record["identifier"]
+    domain = record["branch_domain"]
+    for changes in (
+        change(identifier, ["branch_domain", "kind"], domain["kind"], "recommended"),
+        change(identifier, ["branch_domain"], domain, {}),
+    ):
+        with pytest.raises(tool.Refused, match="protected_field"):
+            tool.plan_revision(
+                set_request("t", material, [changes]), pristine, derived=False
+            )
+    removal = {
+        "record": identifier,
+        "path": ["branch_domain", "particle_velocity_km_s"],
+        "expected": domain["particle_velocity_km_s"],
+        "remove": True,
+    }
+    with pytest.raises(tool.Refused, match="cannot be removed"):
+        tool.plan_revision(
+            set_request("t", material, [removal]), pristine, derived=False
+        )
+    isothermal = _records(pristine, "qandilite")[0]["identifier"]
+    added = change(
+        isothermal, ["branch_domain", "particle_velocity_km_s"], ABSENT, [0.5, 1.0]
+    )
+    with pytest.raises(tool.Refused, match="protected_field"):
+        tool.plan_revision(
+            set_request("t", "qandilite", [added]), pristine, derived=False
+        )
 
 
 def _single_form(root: Path):

@@ -27,8 +27,9 @@
       },
       "validity": {
         "pressure_gpa": [3.81, 21.01],
-        "volume_ratio": [0.9102564102564102, 0.9808446455505279],
-        "pressure_basis": "reported_exactly"
+        "volume_ratio": [0.89827861, 0.97723485],
+        "pressure_basis": "reported_exactly",
+        "notes": ["The V/V0 bounds are the 300 K curve at the pressure bounds; the measured hot volumes are larger."]
       },
       "determination_method": "experimental",
       "record_kind": "published",

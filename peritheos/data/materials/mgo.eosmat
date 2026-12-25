@@ -690,7 +690,7 @@
       "parameter_error_confidence": 0.6826894921370859,
       "validity": {
         "pressure_gpa": [14.0, 133.0],
-        "volume_ratio": [0.6945, 0.9306],
+        "volume_ratio": [0.69460523, 0.93046537],
         "pressure_basis": "reported_exactly",
         "notes": ["The temperature bounds describe the normalized precursor state, not a constant-temperature shock path."]
       },
@@ -721,7 +721,7 @@
       },
       "volume_basis": {"kind": "formula_units", "formula_units": 4.0, "molar_mass_g_mol": 40.304},
       "branch_domain": {
-        "particle_velocity_km_s": [0.5228, 3.3768],
+        "particle_velocity_km_s": [0.522778, 3.376834],
         "kind": "recommended",
         "boundary_status": "inferred",
         "notes": [

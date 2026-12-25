@@ -214,6 +214,10 @@ VALIDITY_BOUNDS = ("pressure_gpa", "temperature_k", "volume_ratio")
 PRESSURE_WINDOW_GPA = (-20.0, 2000.0)
 #: Upper temperature bound of a range, K (the catalog reaches 8500 K).
 TEMPERATURE_MAX_K = 20000.0
+#: The settable limit of a Hugoniot record's branch domain, and its upper end,
+#: km/s: a check against typos.
+BRANCH_DOMAIN_PATH = ["branch_domain", "particle_velocity_km_s"]
+PARTICLE_VELOCITY_MAX_KM_S = 100.0
 #: ``pressure_range_status`` values of the EOSMAT v5 schema.
 PRESSURE_RANGE_STATUSES = (
     "reported_exactly",
@@ -273,6 +277,7 @@ ALLOW_LIST = (
     "(change a bound of an existing validity object, add a bound to it or "
     "create the object; an added bound contains the matching stated "
     "experimental range); "
+    "branch_domain.particle_velocity_km_s (of a Hugoniot record); "
     "volume_basis.molar_mass_g_mol (where the record carries it); "
     "record_kind (published to refit, where the sidecar names a Peritheos fit "
     "of the provenance dataset and the refit reproduces the stored "
@@ -1151,6 +1156,14 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
             )
         kind = "bound"
     elif (
+        path == BRANCH_DOMAIN_PATH
+        and record.get("equation_kind") == "hugoniot"
+        and read_path(record, path) is not ABSENT
+    ):
+        # The other enforced limit of a Hugoniot record; its kind,
+        # boundary_status and notes stay as they are.
+        kind = "branch_domain"
+    elif (
         path == ["volume_basis", "molar_mass_g_mol"]
         and isinstance(record.get("volume_basis"), dict)
         and path[1] in record["volume_basis"]
@@ -1190,7 +1203,7 @@ def _allowed(record: dict, path: list[str], change: Mapping[str, Any]) -> None:
             and item[0] <= item[1]
         )
 
-    if kind in RANGE_FIELDS or kind == "bound":
+    if kind in RANGE_FIELDS or kind in ("bound", "branch_domain"):
         _check_range(path[-1], value, joined)
         return
     if kind == "parameter_covariance":
@@ -1271,6 +1284,12 @@ def _check_range(kind: str, value: Any, where: str) -> None:
         if value[0] <= 0 or value[1] > TEMPERATURE_MAX_K:
             raise Refused(
                 "range", f"{where}: {value} K is outside (0, {TEMPERATURE_MAX_K}] K"
+            )
+    elif kind == BRANCH_DOMAIN_PATH[-1]:
+        if value[0] < 0 or value[1] > PARTICLE_VELOCITY_MAX_KM_S:
+            raise Refused(
+                "range",
+                f"{where}: {value} km/s is outside [0, {PARTICLE_VELOCITY_MAX_KM_S}] km/s",
             )
     elif kind == "volume_ratio" and value[0] <= 0:
         raise Refused("range", f"{where}: {value} must be positive")

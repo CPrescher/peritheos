@@ -395,8 +395,21 @@ VALIDITY_ORDER = (
 PARAMETER_ORDER = ("value", "error", "fixed")
 
 
+#: Key order of a sidecar ``range_evidence`` block, as the single-range
+#: migration writes it (peritheos._eosmat_audit.RANGE_EVIDENCE_FIELDS). A
+#: ``pressure_basis`` moved there goes before ``legacy_validity``.
+RANGE_EVIDENCE_ORDER = (
+    "data_pressure_gpa",
+    "data_temperature_k",
+    "pressure_basis",
+    "legacy_validity",
+)
+
+
 def _key_order(path: list[str]) -> tuple[str, ...]:
     """The canonical key order of the object holding ``path[-1]``, if any."""
+    if len(path) == 2 and path[0] == "range_evidence":
+        return RANGE_EVIDENCE_ORDER
     if len(path) == 2 and path[0] == "validity":
         return VALIDITY_ORDER
     if (len(path) == 3 and path[0] == "parameters") or (
@@ -409,9 +422,10 @@ def _key_order(path: list[str]) -> tuple[str, ...]:
 def ordered_keys(path: list[str], keys: list[str]) -> list[str]:
     """``keys`` of the object at ``path[:-1]`` with ``path[-1]`` added in place.
 
-    A validity bound or a parameter field goes before the first key that
-    follows it in :data:`VALIDITY_ORDER` or :data:`PARAMETER_ORDER`; any other
-    key is appended.
+    A validity bound, a parameter field or a range_evidence field goes before
+    the first key that follows it in :data:`VALIDITY_ORDER`,
+    :data:`PARAMETER_ORDER` or :data:`RANGE_EVIDENCE_ORDER`; any other key is
+    appended.
     """
     key = path[-1]
     if key in keys:

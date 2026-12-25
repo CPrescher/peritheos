@@ -1480,7 +1480,8 @@ Reproduction: **reproduced** · [Reconstruction report](../reconstruction-report
 - **Validity:**
     - **Pressure gpa:** \[0.0, 197.039\]
     - **Temperature k:** \[293.0, 1324.0\]
-    - **Volume ratio:** \[0.6896551215917466, 0.9015563743551953\]
+    - **Volume ratio:** \[0.6896551215917466, 1.05600858\]
+    - **Notes:** The upper V/V0 bound is the model at 0 GPa and the highest fitted temperature; the measured volume there is smaller.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 4.0
