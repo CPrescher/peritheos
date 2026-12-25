@@ -86993,6 +86993,266 @@
       "created_files": [],
       "previous_sha256": "488aaf16bde8c1d037cc284c4a7e97131890d7602926cf10a7e8d92de3d90a94",
       "content_sha256": "962e3870e2ccd27339b1c26655678890450b97127fd6cf6dd68db96c97ebc6be"
+    },
+    {
+      "id": "2026-12-25-nickel-oxide-noguchi-1999-hugoniot-limits",
+      "material": "nickel_oxide",
+      "kind": "set_fields",
+      "date": "2026-12-25",
+      "decided_by": "Clemens Prescher",
+      "reason": "The validity note defines the pressure bounds as the fitted line at the observed particle-velocity extremes, but the stored upper bound, 147.7 GPa, is near the largest measured pressure. At the Table 1 extremes, up = 0.431 and 2.547 km/s, the stored line gives 17.179382 and 145.878532 GPa and V/V0 = 0.92667691 and 0.69844936. The V/V0 bounds are rounded inward.",
+      "source": {
+        "citation": "Noguchi et al. (1999), J. Phys. Chem. Solids 60, 509-514, doi:10.1016/S0022-3697(98)00296-0",
+        "location": "Table 1, p. 510 (final-state particle velocities); bulk density, p. 510"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-25",
+        "statement": "Recomputes the stated pressure and V/V0 limits from the stored line at the printed particle velocities. No third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "validity",
+            "pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            17.1,
+            147.7
+          ],
+          "after_present": true,
+          "after": [
+            17.179382,
+            145.878532
+          ]
+        },
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.6984,
+            0.9267
+          ],
+          "after_present": true,
+          "after": [
+            0.69844937,
+            0.92667691
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.69844937,
+            0.92667691
+          ],
+          "after_present": true,
+          "after": [
+            0.6984,
+            0.9267
+          ]
+        },
+        {
+          "op": "set",
+          "record": "nickel_oxide_noguchi_1999_linear_hugoniot_2",
+          "path": [
+            "validity",
+            "pressure_gpa"
+          ],
+          "before_present": true,
+          "before": [
+            17.179382,
+            145.878532
+          ],
+          "after_present": true,
+          "after": [
+            17.1,
+            147.7
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "fa0f9105632cde39fed7620db6a53695e0ddc315d63214205005469864892828",
+        "after": "b8b76a9651226dbb461f37c0ada3a16bc5a9664d08bcfd1fffe3e914e2744ee9"
+      },
+      "reference_sha256": {
+        "before": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0",
+        "after": "593539ee55b0ac42d0e0c4bce38cedf77085355b5d94869602ee7413e6e29626"
+      },
+      "scientific": {
+        "records_before": "f91ebae7ebe7ee58032b21a8fd8d225bc1b224ac53fb3914280c7c7ccef699f3",
+        "records_after": "f91ebae7ebe7ee58032b21a8fd8d225bc1b224ac53fb3914280c7c7ccef699f3",
+        "added_records": {},
+        "catalog_before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+        "catalog_after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+      },
+      "files": {
+        "peritheos/data/materials/nickel_oxide.eosmat": {
+          "before": "9391209de84fc687977ed6273ed0847f5553988f64d42e4367cb1eb39cc2693f",
+          "after": "e36aad19f78f037a758bde5b88a952374e4066a50323ad064fab2f2e97a99afa"
+        },
+        "peritheos/data/audits/nickel_oxide.audit.json": {
+          "before": "936612bb15d1d7989c60c4567af5c703331078d6402043eb7efb7bd45f935c33",
+          "after": "936612bb15d1d7989c60c4567af5c703331078d6402043eb7efb7bd45f935c33"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "30a0afe3d6aa6e7532aa10aa44b96a056a87a07b9f6b3fd2ccd559d6f43b693f",
+          "catalog_revision_sha256": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0",
+          "catalog_revision_content_sha256": "db365484f95e07d53728b8bbda45573a6cacd765cfd3baa44538b50028c856ff",
+          "after_record_sha256": "9391209de84fc687977ed6273ed0847f5553988f64d42e4367cb1eb39cc2693f",
+          "after_audit_sha256": "936612bb15d1d7989c60c4567af5c703331078d6402043eb7efb7bd45f935c33",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              1,
+              {
+                "default_for": "hugoniot"
+              }
+            ]
+          ],
+          "revised_default_flags": [
+            [
+              0,
+              {
+                "default_for": "equilibrium"
+              }
+            ],
+            [
+              1,
+              {
+                "default_for": "hugoniot"
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "independent_refit"
+              ]
+            }
+          ],
+          "superseded_record_text": [
+            0,
+            1
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ],
+            [
+              1,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.15,
+                    298.15
+                  ]
+                }
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "9e51c89e77bf5943a784791e08cf698b0fb90799db62905501076acc7a261bb0",
+          "after": "593539ee55b0ac42d0e0c4bce38cedf77085355b5d94869602ee7413e6e29626"
+        },
+        "catalog_scientific_sha256": {
+          "before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+          "after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/nickel_oxide.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "68bdcb6e60e42207039d11420bad86d084edef836eb83585ddf7db1675ca5e85",
+      "content_sha256": "058630a50ccb6b4df6b34bef575f5750321edf26157fb7a7cf1dadd9c544f1bd"
     }
   ]
 }
