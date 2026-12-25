@@ -109,7 +109,7 @@ the replacement does not relicense that former thesis transcription.
 
 ## Installed packages and downstream redistribution
 
-The [file and catalog license inventory](https://github.com/CPrescher/peritheos/blob/main/docs/research/license-inventory.md)
+The [file and catalog license inventory](https://github.com/CPrescher/peritheos/blob/main/docs/research/license-inventory-0.17.3.md)
 accounts for the published 0.17.3 archives and records the author-permission
 and packaging updates introduced in 0.17.4. It lists scoped grants and
 unresolved source rights; it is not a blanket redistribution clearance.
@@ -132,9 +132,10 @@ from importlib.resources import files
 print(files("peritheos").joinpath("data/LICENSING.md").read_text(encoding="utf-8"))
 ```
 
-Wheels contain the installed library and its data. Source distributions also
-contain research scripts, reports and selected original artifacts under
-`docs/data/`, including the unchanged Katsura CC BY 4.0 author files. Locally
+Wheels contain the installed library and its data. Up to 0.17.4, the source
+distribution also contained research scripts, reports and selected original
+artifacts under `docs/data/`, including the unchanged Katsura CC BY 4.0 author
+files; the 0.18.0 source distributions do not. Locally
 preserved publisher full texts and private evidence excluded by the build
 configuration are not covered by contributor dedications or distributed by
 virtue of being retained locally. Inspect the actual archive being repackaged;
