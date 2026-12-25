@@ -11,6 +11,7 @@ from scipy.optimize import least_squares
 
 from peritheos import Material, get_material_document
 from peritheos.eos.rt import BM3, Vinet
+from peritheos.errors import MaterialError
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET_SHA256 = "b87e61f6d441d6685e677443b2527be112b400b14637c176301a1b4edd0901f3"
@@ -186,12 +187,9 @@ def test_criniti_2023_preserves_bm3_vinet_choice_and_source_limitations():
     assert records[VINET_ID]["parameter_covariance"] is None
     assert records[BM3_ID]["validity"]["pressure_gpa"] == [0.0, 38.0]
     assert records[VINET_ID]["validity"]["pressure_gpa"] == [0.0, 38.0]
-    assert records[BM3_ID]["validity"]["volume_ratio"][0] == pytest.approx(
-        71.302 / 83.68
-    )
-    assert records[VINET_ID]["validity"]["volume_ratio"][0] == pytest.approx(
-        71.302 / 83.68
-    )
+    # The lower V/V0 bounds are the published fits at 38 GPa.
+    assert records[BM3_ID]["validity"]["volume_ratio"] == [0.852364, 1.0]
+    assert records[VINET_ID]["validity"]["volume_ratio"] == [0.852238, 1.0]
     assert records[BM3_ID]["pressure_calibration"]["recalculation"]["status"] == (
         "missing_calibrant_observations"
     )
@@ -199,3 +197,33 @@ def test_criniti_2023_preserves_bm3_vinet_choice_and_source_limitations():
         "Low-spin state EOS" in issue
         for issue in records[BM3_ID]["scientific_validation"]["unresolved_issues"]
     )
+
+
+@pytest.mark.parametrize(
+    ("identifier", "fit_pressure"), [(BM3_ID, 38.1081), (VINET_ID, 38.0599)]
+)
+def test_criniti_2023_stated_limits_agree_and_exclude_the_highest_fitted_row(
+    identifier, fit_pressure
+):
+    document, _, _, rows = _document_and_rows()
+    material = Material.from_eosmat(document)
+    record = {item.identifier: item for item in material.eos_records}[identifier]
+
+    # Every stated bound is accepted in both directions.
+    for pressure in record.validity.pressure_gpa:
+        record.volume(pressure, 293.0, check_validity=True)
+    for ratio in record.validity.volume_ratio:
+        record.pressure(ratio * record.reference_volume, 293.0, check_validity=True)
+
+    fitted = [row for row in rows if row["used_in_room_temperature_fit"] == "1"]
+    refused = []
+    for row in fitted:
+        record.volume(float(row["pressure_gpa"]), 293.0, check_validity=True)
+        try:
+            record.pressure(float(row["volume_a3"]), 293.0, check_validity=True)
+        except MaterialError:
+            refused.append((row["pressure_gpa"], row["volume_a3"]))
+    # At its measured volume the published fit gives slightly more than 38 GPa.
+    assert refused == [("37.92", "71.302")]
+    assert record.pressure(71.302, 293.0) == pytest.approx(fit_pressure, abs=1e-4)
+    assert 71.302 / record.reference_volume < record.validity.volume_ratio[0]
