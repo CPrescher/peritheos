@@ -2,7 +2,7 @@
   "schema": "peritheos.eos-structure-rights-review.v1",
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
-  "policy_sha256": "c01478eb163deeff834be8b42c4df81d873598b9e1591eccebdf958a79af4785",
+  "policy_sha256": "af7d30f3c1cedd44c3f62bef59bdd90e9e542794341c81f37ac261455b719321",
   "catalog_scientific_sha256": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
   "limits": [
@@ -225,7 +225,7 @@
     "peritheos/data/materials/forsterite.eosmat": "a4e19e5e01f584b331a39af5919cb6b0dd6e77138051c094176d556ca465d1b5",
     "peritheos/data/materials/geo2_rutile.eosmat": "50f70ee6eaf48de5f0d9e77fc8c4c8fa92ffc86f717a9234a5f7260bf45b2e15",
     "peritheos/data/materials/goethite.eosmat": "e08637a1fc4e71718c059042cc5553f60ac843d96a0a8ce376829d08d7a5d8d7",
-    "peritheos/data/materials/gold.eosmat": "7938de6babf4b00120d3a95b2f13f21c45ff39ea8ae881672da33058355d860a",
+    "peritheos/data/materials/gold.eosmat": "f8779feaf56468e2d1008616c2f2fdc47e1f5f99348eff0332a5d649f3b8ef6b",
     "peritheos/data/materials/graphite.eosmat": "047575d489710ef8b26d2cc5e5c09d84211e03c6f843c635d9c72972dee8d5f2",
     "peritheos/data/materials/grossular.eosmat": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
     "peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat": "1802d6f805cc15b11da3fe25f9f16657354eee6f193648ced8b756d39c39c37c",
@@ -9405,8 +9405,8 @@
       "material": "gold",
       "identifier": "gold_zhu_2025_pvt",
       "evidence": "peritheos/data/materials/gold.eosmat#/eos_records/14",
-      "source_sha256": "8c16d853d967381f4304de469c2a102e71d647fea671fe2c6e9e1beae9b28cf3",
-      "runtime_sha256": "e890dc7a6edb52e67ae2da2409d429291659fff9b851faef1dbaeaba77c5c9f4",
+      "source_sha256": "5972a5637b8a5e43e9bd6c49e5dd064bd59d8257447f800ab66349d72e3c9f26",
+      "runtime_sha256": "f11c4b97b047c8e9031bd6a821239af0ab886afcec4b334541aeaf8106cddd48",
       "assessment": "numerical_parameter_assessment",
       "source_license": "No new source grant established by this review",
       "reference": {

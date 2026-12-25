@@ -88603,6 +88603,918 @@
       "created_files": [],
       "previous_sha256": "4f2aa162369db6d4aed2ed4aa895458d63188a9bd9d36154940c74dfe9c121c2",
       "content_sha256": "1ad5e99eb79e138b46a8342a57c070c50a5d0ed629b163e6741398d12671ce85"
+    },
+    {
+      "id": "2026-12-25-gold-zhu-2025-volume-limit",
+      "material": "gold",
+      "kind": "set_fields",
+      "date": "2026-12-25",
+      "decided_by": "Clemens Prescher",
+      "reason": "The upper V/V0 bound covered only the shock rows, so the record refused every zero-pressure thermal-expansion row it was fitted to and its own 0 GPa bound at all stated temperatures. The new bound is V/V0 of the record at its stated 0 GPa and 1324 K bounds, 1.05600858; it contains the largest fitted volume, 71.52157497/67.85 = 1.05411312. Internal-consistency computation; the paper itself was not opened for this revision.",
+      "source": {
+        "citation": "Zhu, Ye, Sun, Katsura and Caracas (2025), ESSOAr preprint version 1, doi:10.22541/essoar.176236186.65259830/v1; data release Mendeley Data version 3, doi:10.17632/6kxnhc2g73.3",
+        "location": "Au/Au_high_T.dat, last row (1324 K), as bundled in zhu_2025_au_zero_pressure_thermal_expansion; coefficients as stored"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-25",
+        "statement": "Recomputes the stated upper V/V0 limit from the stored coefficients. No third-party content is added."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "set",
+          "record": "gold_zhu_2025_pvt",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.6896551215917466,
+            0.9015563743551953
+          ],
+          "after_present": true,
+          "after": [
+            0.6896551215917466,
+            1.05600858
+          ]
+        }
+      ],
+      "reverse": [
+        {
+          "op": "set",
+          "record": "gold_zhu_2025_pvt",
+          "path": [
+            "validity",
+            "volume_ratio"
+          ],
+          "before_present": true,
+          "before": [
+            0.6896551215917466,
+            1.05600858
+          ],
+          "after_present": true,
+          "after": [
+            0.6896551215917466,
+            0.9015563743551953
+          ]
+        }
+      ],
+      "document_sha256": {
+        "before": "bdfba6984caadfe793d303fdff0a2f3698bb60cf148d55178855721d25a9156d",
+        "after": "c922a649f0219cca83dacb4f6a4f65a1c4a784314764fd54eff1ea5b351d8af8"
+      },
+      "reference_sha256": {
+        "before": "7938de6babf4b00120d3a95b2f13f21c45ff39ea8ae881672da33058355d860a",
+        "after": "f8779feaf56468e2d1008616c2f2fdc47e1f5f99348eff0332a5d649f3b8ef6b"
+      },
+      "scientific": {
+        "records_before": "406d45e35914732024a00f472455f6d2b37cf6a08b9f31f184e09d3cc8f7867d",
+        "records_after": "406d45e35914732024a00f472455f6d2b37cf6a08b9f31f184e09d3cc8f7867d",
+        "added_records": {},
+        "catalog_before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+        "catalog_after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+      },
+      "files": {
+        "peritheos/data/materials/gold.eosmat": {
+          "before": "9be815d98b4ea843a09a31ce34eae725469b5783a3e57f43e14dd314f9c6f6c4",
+          "after": "ff47dae793372b705c3179a29a74b20d9f060a415ac7fcdef55b8e7896ab3504"
+        },
+        "peritheos/data/audits/gold.audit.json": {
+          "before": "ce15dff39be883f14034daa15dfc59a0e2fecc88da3f6afeead395e6d2de2606",
+          "after": "ce15dff39be883f14034daa15dfc59a0e2fecc88da3f6afeead395e6d2de2606"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "4080811e1a7f001c662757a244b0d171f2eb00775651377d20228cd91ed9b13f",
+          "catalog_revision_sha256": "7938de6babf4b00120d3a95b2f13f21c45ff39ea8ae881672da33058355d860a",
+          "catalog_revision_content_sha256": "c390f6ff5d37d605227b8b5c83e66d6f211fce3f62c62d70f544f6318e592773",
+          "after_record_sha256": "9be815d98b4ea843a09a31ce34eae725469b5783a3e57f43e14dd314f9c6f6c4",
+          "after_audit_sha256": "ce15dff39be883f14034daa15dfc59a0e2fecc88da3f6afeead395e6d2de2606",
+          "layout": "v4",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "generic_notes": [
+            [
+              1,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              13,
+              0
+            ],
+            [
+              14,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              2,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              4,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              5,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              6,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              7,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              8,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              9,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              10,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              11,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              12,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              13,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              14,
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            [
+              15,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              16,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              17,
+              [
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            [
+              18,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            [
+              19,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              20,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            [
+              21,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "added_default_records": true,
+          "default_flags": [
+            [
+              4,
+              {
+                "default": true
+              }
+            ],
+            [
+              21,
+              {
+                "default": false
+              }
+            ],
+            [
+              22,
+              {
+                "default": false
+              }
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                1,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                5,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                6,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check",
+                "source_reconstruction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                10,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                13,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                14,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "primary_data_check",
+                "reproduction"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                15
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "thermal",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "volume_basis",
+                "notes",
+                "source_coefficient_rounding",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            },
+            {
+              "path": [
+                "eos_records",
+                22
+              ],
+              "keys": [
+                "identifier",
+                "label",
+                "model",
+                "temperature_ref",
+                "parameters",
+                "thermal",
+                "parameter_error_confidence",
+                "experimental_pressure_range_gpa",
+                "experimental_temperature_range_k",
+                "pressure_range_status",
+                "validity",
+                "determination_method",
+                "record_kind",
+                "equation_kind",
+                "default",
+                "volume_basis",
+                "notes",
+                "supporting_references",
+                "fit_datasets",
+                "parameter_covariance",
+                "reference",
+                "pressure_calibration",
+                "evidence"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              1,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              2,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              3,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              4,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              5,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              6,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              7,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              8,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              9,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              10,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              11,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              12,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              13,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              14,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              15,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              16,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              17,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              18,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              19,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              20,
+              {
+                "record_note": null
+              }
+            ],
+            [
+              21,
+              {
+                "warning_reason": null,
+                "record_note": null
+              }
+            ],
+            [
+              22,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "statement_corrections": [
+            22
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ],
+            [
+              1,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.0,
+                    298.0
+                  ]
+                }
+              }
+            ],
+            [
+              2,
+              {
+                "created": true
+              }
+            ],
+            [
+              3,
+              {}
+            ],
+            [
+              4,
+              {}
+            ],
+            [
+              5,
+              {
+                "created": true
+              }
+            ],
+            [
+              6,
+              {}
+            ],
+            [
+              7,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.0,
+                    298.0
+                  ]
+                }
+              }
+            ],
+            [
+              8,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              9,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              10,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    298.0,
+                    298.0
+                  ]
+                }
+              }
+            ],
+            [
+              11,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              12,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              13,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              14,
+              {}
+            ],
+            [
+              15,
+              {}
+            ],
+            [
+              16,
+              {}
+            ],
+            [
+              17,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              18,
+              {}
+            ],
+            [
+              19,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              20,
+              {
+                "dropped": {
+                  "temperature_k": [
+                    300.0,
+                    300.0
+                  ]
+                }
+              }
+            ],
+            [
+              22,
+              {}
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "7938de6babf4b00120d3a95b2f13f21c45ff39ea8ae881672da33058355d860a",
+          "after": "f8779feaf56468e2d1008616c2f2fdc47e1f5f99348eff0332a5d649f3b8ef6b"
+        },
+        "catalog_scientific_sha256": {
+          "before": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a",
+          "after": "fc5232dc71ea9812cfccdaa93efd0d9c548a2271665354589f512748d8c0566a"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/material-summaries/gold.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": "8d704b9db9d96588d375481bcf5d286726990ca4fead3b30ac9ac9107c8bb252",
+      "content_sha256": "c6a1c75bfd7c829527011962e3eed5738a3bbd6839d3fb13993d3751f6b42461"
     }
   ]
 }
