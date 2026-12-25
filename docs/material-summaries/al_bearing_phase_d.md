@@ -86,8 +86,8 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[0.0, 20.53\]
     - **Temperature k:** \[300.0, 300.0\]
-    - **Volume ratio:** \[0.8996655518394651, 1.0\]
-    - **Notes:** The lower volume-ratio bound is the smallest 300 K observation, 78.01/86.71.
+    - **Volume ratio:** \[0.899652, 1.0\]
+    - **Notes:** The lower V/V0 bound is the published fit at the highest measured pressure, not the smallest measured volume.
 - **Printed parameter errors:** confidence level not stated; used as 1 sigma
 
 Room-temperature BM3 on the Tsuchiya (2003) gold pressure scale (Table 1); the experiment also used Au and NaCl pressure standards. V0 is fixed to the in situ 300 K zero-pressure observation. The paper's high-temperature BM3 and pressure-scale-free elastic parameterizations are not represented because its text and Table 1 disagree on them.

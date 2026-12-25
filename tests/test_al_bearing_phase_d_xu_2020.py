@@ -163,6 +163,8 @@ def test_xu_2020_published_bm3_executes_and_reproduces_observations():
     }
     assert source["parameter_covariance"] is None
     assert source["validity"]["pressure_gpa"] == [0.0, 20.53]
+    # The lower bound is the published fit at 20.53 GPa.
+    assert source["validity"]["volume_ratio"] == [0.899652, 1.0]
     assert source["pressure_calibration"]["methods"][0]["reference"]["doi"] == (
         "10.1029/2003JB002446"
     )
@@ -174,7 +176,7 @@ def test_xu_2020_published_bm3_executes_and_reproduces_observations():
     assert record.eos.bulk_modulus(86.71) == pytest.approx(143.0, rel=1.0e-13)
     assert record.pressure(78.01, 300.0) == pytest.approx(20.53, abs=0.01)
     assert record.pressure(80.07, 300.0) == pytest.approx(14.18, abs=0.17)
-    for pressure in (0.0, 5.0, 14.18, 20.5):
+    for pressure in (0.0, 5.0, 14.18, 20.53):
         volume = record.volume(pressure, 300.0, check_validity=True)
         assert record.pressure(volume, 300.0, check_validity=True) == pytest.approx(
             pressure, rel=1.0e-11, abs=1.0e-12

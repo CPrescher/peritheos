@@ -8,7 +8,7 @@
     "peritheos/data/materials/akimotoite.eosmat": "9e0ad696feedc66584a70850fa2b058ec2aea22013116f9e4fd8a3727d8f7334",
     "peritheos/data/materials/al2o3_perovskite.eosmat": "6a1981f1cc4766644d4c60c99719e76f7dc1fd7deaf04f9c4677f89c978b0b2f",
     "peritheos/data/materials/al2o3_post_perovskite.eosmat": "3e90fce67682690b7b908cd1983c093408348712425eb3beba4eced6c29c7c26",
-    "peritheos/data/materials/al_bearing_phase_d.eosmat": "9dd4ead13d3a3167757c612269ac842a417e5c2cdf9aa5e31684982f95b0a681",
+    "peritheos/data/materials/al_bearing_phase_d.eosmat": "899c0a71891a7f6dbdcf80b354d5c951baf3be25e5b1760bd3ca9d5bff50188a",
     "peritheos/data/materials/almandine.eosmat": "e4b785e14e2ee0a8bdf85b3a1e2c7a1401c97b1d3458d975556da5e87a21930e",
     "peritheos/data/materials/alpha_quartz.eosmat": "032c2ac28792e1671a34679983c0397801b44e0d7ebd7cb3e651b5ae3e0a3414",
     "peritheos/data/materials/alumina.eosmat": "d8808d47f8f7ea07c6f18f638c850b7f46ad99bb9ab5b9a5d239e0bfd5e8d4c0",
@@ -433,6 +433,9 @@
   "catalog_revisions": {
     "ledger": "docs/data/catalog-revisions.json",
     "materials": {
+      "al_bearing_phase_d": [
+        "2026-12-25-al-bearing-phase-d-xu-2020-volume-limit"
+      ],
       "alpha_quartz": [
         "2026-11-28-alpha_quartz-default"
       ],

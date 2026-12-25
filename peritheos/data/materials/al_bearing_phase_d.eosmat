@@ -31,9 +31,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 20.53],
-        "volume_ratio": [0.8996655518394651, 1.0],
+        "volume_ratio": [0.899652, 1.0],
         "pressure_basis": "reported_exactly",
-        "notes": ["The lower volume-ratio bound is the smallest 300 K observation, 78.01/86.71."]
+        "notes": [
+          "The lower V/V0 bound is the published fit at the highest measured pressure, not the smallest measured volume."
+        ]
       },
       "determination_method": "experimental",
       "record_kind": "published",
