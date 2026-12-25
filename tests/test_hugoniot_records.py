@@ -7,7 +7,12 @@ import numpy as np
 import pytest
 from jsonschema import Draft202012Validator
 
-from peritheos import eosmat_schema, get_material_document, validate_eosmat_document
+from peritheos import (
+    eosmat_schema,
+    get_material_document,
+    materials,
+    validate_eosmat_document,
+)
 from peritheos.errors import EosmatError, MaterialError, UnsupportedOperationError
 from peritheos.fitting import fit_linear_us_up
 from peritheos.hugoniot import LinearUsUpHugoniot
@@ -21,6 +26,12 @@ from peritheos.materials import (
     Material,
     ValidityRange,
 )
+
+
+def test_materials_exports_every_hugoniot_vocabulary():
+    vocabularies = {name for name in vars(materials) if name.startswith("HUGONIOT_")}
+    assert vocabularies
+    assert vocabularies <= set(materials.__all__)
 
 
 @pytest.fixture

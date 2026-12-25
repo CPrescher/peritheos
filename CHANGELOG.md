@@ -609,6 +609,10 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Fixed
 
+- `peritheos.materials.__all__` lists `HUGONIOT_PATH_KINDS` and
+  `HUGONIOT_BOUNDARY_STATUSES`, the accepted values of
+  `HugoniotRecord.path_kind` and `HugoniotBranchDomain.boundary_status`, like
+  the module's other Hugoniot vocabularies.
 - `AsymptoticDebyeTabulatedPressure.bulk_modulus`,
   `isothermal_compressibility` and `thermal_expansivity` work at the bounds
   of the stated reconstruction domain (for example `V/V0` = 0.6 and 1.0 and
