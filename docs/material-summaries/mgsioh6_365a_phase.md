@@ -90,8 +90,8 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[0.0, 41.0\]
     - **Temperature k:** \[300.0, 300.0\]
-    - **Volume ratio:** \[0.767993, 1.002622\]
-    - **Notes:** The 3.65 Å phase is expected to form from the 10 Å phase near 9-10 GPa; below that pressure it was retained metastably.
+    - **Volume ratio:** \[0.771012, 1.0\]
+    - **Notes:** The 3.65 Å phase is expected to form from the 10 Å phase near 9-10 GPa; below that pressure it was retained metastably.; The highest-pressure observation and the low-pressure observations measured slightly above V0 lie outside by their volumes.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 2.0
@@ -193,12 +193,13 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/mgs
     - **Locator:** 2199-2208
     - **DOI:** 10.2138/am-2015-5312
 - **Reference temperature (K):** 300.0
+- **Reported pressure coverage (GPa):** \[0.0, 41.0\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
-    - **Pressure gpa:** \[0.0, 41.0\]
+    - **Pressure gpa:** \[0.0, 39.122713\]
     - **Temperature k:** \[300.0, 300.0\]
-    - **Volume ratio:** \[0.767993, 1.002622\]
-    - **Notes:** Do not extrapolate K0'' outside the measured compression range.
+    - **Volume ratio:** \[0.767993, 1.0\]
+    - **Notes:** Do not extrapolate K0'' outside the measured compression range.; The upper pressure is the fit at the smallest volume measured. The observation there, at higher pressure, lies outside, as do volumes measured above V0.
 - **Volume basis:**
     - **Kind:** formula\_units
     - **Formula units:** 2.0

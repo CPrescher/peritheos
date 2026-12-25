@@ -150,6 +150,15 @@ All notable changes to Peritheos are documented here. The project follows
   to 97.0 GPa. States beyond the limits, among them the one that
   Figure 3 plots at 230 Å³ without tabulating it, are refused with
   `check_validity=True`; no coefficient changes.
+- The stated limits of the two experimental Mookherjee et al. (2015) records of
+  the 3.65 Å phase now follow their published fits instead of the largest and
+  smallest measured volumes, so both ends are accepted with
+  `check_validity=True`; no coefficient changes. The third-order record keeps
+  0-41 GPa, with V/V0 0.771012 to 1. The fourth-order record ends at the
+  smallest measured volume, V/V0 0.767993, where its fit gives 39.122713 GPa.
+  Low-pressure observations with volumes slightly above V0 are now refused at
+  their measured volumes. The 41 GPa observation is refused by the third-order
+  record at its measured volume and by the fourth-order record at its pressure.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy

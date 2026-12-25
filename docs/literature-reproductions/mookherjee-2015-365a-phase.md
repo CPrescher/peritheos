@@ -101,7 +101,7 @@ The sample was synthesized at 10 GPa and 425 °C for 77 h. Three symmetric DAC r
 
 The GGA calculation used the P2₁ primitive model crystal, PAW in VASP, a 1000 eV cutoff, and a 2×2×2 Monkhorst-Pack mesh; energies were converged within 5 meV/atom. Its `temperature_ref=0 K` records a static-lattice calculation, while the experimental records use nominal ambient 300 K. The GGA V0 is 3.8% larger than experimental V0, exactly as the paper notes; the two bases are not conflated.
 
-The experimental validity envelope 0–41 GPa describes observation coverage, not equilibrium phase stability. The authors discuss formation from the hydrous 10 Å phase near 9–10 GPa and metastable retention below that range. The theoretical range is the published fit at the volume limits of Table 3 and is likewise not a phase-stability assertion.
+The observations span 0–41 GPa. The BM3 record states that range, with the V/V0 of its fit at both ends. The BM4 record ends at the smallest measured volume, where its fit gives 39.12 GPa. Neither range asserts equilibrium phase stability. The authors discuss formation from the hydrous 10 Å phase near 9–10 GPa and metastable retention below that range. The theoretical range is the published fit at the volume limits of Table 3 and is likewise not a phase-stability assertion.
 
 ## Files and checks
 

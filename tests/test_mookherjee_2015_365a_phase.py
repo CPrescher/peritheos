@@ -132,6 +132,60 @@ def test_primary_source_finite_strain_equations_match_executable_records():
         assert np.asarray(actual) == pytest.approx(expected, abs=1.0e-12)
 
 
+@pytest.mark.parametrize(
+    (
+        "identifier",
+        "pressure_gpa",
+        "volume_ratio",
+        "refused_volumes",
+        "refused_pressures",
+    ),
+    [
+        (
+            "mgsioh6_365a_phase_mookherjee_2015_bm3_experimental_1",
+            (0.0, 41.0),
+            (0.771012, 1.0),
+            {"ambient_001", "I_c_038", "I_d_010", "I_d_011", "I_d_012"},
+            set(),
+        ),
+        (
+            "mgsioh6_365a_phase_mookherjee_2015_bm4_experimental_sensitivity_2",
+            (0.0, 39.122713),
+            (0.767993, 1.0),
+            {"ambient_001", "I_d_010", "I_d_011", "I_d_012"},
+            {"I_c_038"},
+        ),
+    ],
+)
+def test_mookherjee_experimental_limits_are_the_published_fits(
+    identifier, pressure_gpa, volume_ratio, refused_volumes, refused_pressures
+):
+    record = get_eos_record(identifier)
+    assert record.validity.pressure_gpa == pressure_gpa
+    assert record.validity.volume_ratio == volume_ratio
+    # The data span stays that of the observations.
+    span = record.overview()["ranges"]["experimental"]["pressure_gpa"]
+    assert list(span) == [0.0, 41.0]
+
+    for pressure in pressure_gpa:
+        record.volume(pressure, check_validity=True)
+    for ratio in volume_ratio:
+        record.pressure(ratio * record.reference_volume, check_validity=True)
+
+    def refused(method, column):
+        rows = set()
+        for row in _rows():
+            try:
+                method(float(row[column]), check_validity=True)
+            except MaterialError:
+                rows.add(row["point_id"])
+        return rows
+
+    # Volumes slightly above V0 at 0-0.4 GPa, and the 41 GPa observation.
+    assert refused(record.pressure, "volume_a3_conventional_cell") == refused_volumes
+    assert refused(record.volume, "pressure_gpa") == refused_pressures
+
+
 def test_mookherjee_gga_limits_are_the_fit_at_the_volume_limits_of_table_3():
     record = get_eos_record(
         "mgsioh6_365a_phase_mookherjee_2015_gga_bm4_model_crystal_3"
