@@ -122,6 +122,10 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### EOSMAT v5
 
+- `scripts/apply_catalog_revision.py` can correct the particle-velocity interval
+  of a Hugoniot record's `branch_domain`; it undoes byte for byte. A
+  `pressure_basis` it moves to the sidecar's `range_evidence` takes its usual
+  place there.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy

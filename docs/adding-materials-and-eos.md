@@ -469,7 +469,8 @@ reference-isotherm or thermal parameter), `parameter_error_confidence`,
 that already carries it), `temperature_ref`, `experimental_pressure_range_gpa`,
 `experimental_temperature_range_k`, `pressure_range_status`, the
 `pressure_gpa`, `temperature_k` and `volume_ratio` bounds of a `validity`
-object, `volume_basis.molar_mass_g_mol` (only on a record that already
+object, `branch_domain.particle_velocity_km_s` of a Hugoniot record,
+`volume_basis.molar_mass_g_mol` (only on a record that already
 carries it), and `record_kind` and `evidence.fit_provenance` as described
 next. Everything else is refused, among it the identifier, all
 other text (use the text tools), `check`, `model`, the thermal model and its laws,
@@ -558,6 +559,14 @@ longer equals the data span moves `validity.pressure_basis` to
 `range_evidence.pressure_basis`, where it describes the data span, and a
 bound set back to the data span moves it back. The revision records the
 move, and undo reverses it.
+
+A Hugoniot record enforces two limits: `validity` and the particle-velocity
+interval `branch_domain.particle_velocity_km_s`. A revision may correct the
+interval (two finite numbers from 0 to 100 km/s, lower first); the domain's
+`kind`, `boundary_status` and `notes` are not settable. Check that both limits
+accept the same states: the interval is compared without the rounding allowance
+a `validity` bound has, so round an interval solved from pressure bounds
+outward.
 
 `volume_basis.molar_mass_g_mol` is a convenience value stating the amount of
 material behind each volume, not a published coefficient: it is not
