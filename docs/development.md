@@ -144,6 +144,21 @@ CPU oversubscription on small hosted runners. Superseded runs in the same
 branch and matrix mode are cancelled; a full compatibility run is kept separate
 from routine runs.
 
+### Updating locked dependencies
+
+Dependabot opens weekly pull requests for the GitHub Actions and for the locked
+Python packages that have one version for every supported Python. It cannot
+update a package whose newer releases dropped Python 3.9, so
+`.github/dependabot.yml` excludes those from version updates. Update them by
+hand, for example:
+
+```bash
+uv lock --upgrade-package numpy --upgrade-package scipy
+```
+
+`uv` keeps an older version for Python 3.9 where needed. Run the full matrix on
+the branch, because the versions differ between Python versions.
+
 ### Test selection and profiling
 
 The routine Python job uses the explicit module list in
