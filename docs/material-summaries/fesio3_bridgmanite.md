@@ -86,7 +86,7 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[-10.0, 150.0\]
     - **Temperature k:** \[0.0, 0.0\]
-    - **Volume ratio:** \[0.718447, 1.050881\]
+    - **Volume ratio:** \[0.718452, 1.050883\]
     - **Notes:** The source energy grid corresponds to -10, 0, 25, 50, 75, 100, 125 and 150 GPa.
 - **Volume basis:**
     - **Kind:** formula\_units

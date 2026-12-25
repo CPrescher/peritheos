@@ -89,10 +89,10 @@ Automatic selection for equilibrium calculations.
 - **Validity:**
     - **Pressure gpa:** \[0.0, 38.0\]
     - **Temperature k:** \[291.0, 295.0\]
-    - **Volume ratio:** \[0.85207935, 1.0\]
+    - **Volume ratio:** \[0.852364, 1.0\]
     - **Notes:** Room-temperature pre-crossover fit only; it does not represent the changed compression behavior above 38 GPa.; The paper places the broad Fe3+ spin crossover at about 30-65 GPa, so the 0-38 GPa interval is not a high-spin stability field.
 
-Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records.
+Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records. The highest fitted observation (37.92 GPa) lies outside the stated range by its volume: this BM3 gives slightly more than 38 GPa there.
 
 <details markdown="1">
 <summary>Source review</summary>
@@ -195,8 +195,8 @@ Reproduction: **close** · [Reconstruction report](../reconstruction-reports/fe_
 - **Validity:**
     - **Pressure gpa:** \[0.0, 38.0\]
     - **Temperature k:** \[291.0, 295.0\]
-    - **Volume ratio:** \[0.85207935, 1.0\]
-    - **Notes:** Do not extrapolate through the changed compression behavior above 38 GPa.
+    - **Volume ratio:** \[0.852238, 1.0\]
+    - **Notes:** Do not extrapolate through the changed compression behavior above 38 GPa.; The highest fitted observation (37.92 GPa) lies outside by its volume: this Vinet curve gives slightly more than 38 GPa there.
 
 Published alternative to the BM3 record over the same room-temperature pre-crossover observations: the first Vinet row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants are not stored as records.
 

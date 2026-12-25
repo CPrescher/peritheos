@@ -31,7 +31,7 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 38.0],
-        "volume_ratio": [0.85207935, 1.0],
+        "volume_ratio": [0.852364, 1.0],
         "notes": [
           "Room-temperature pre-crossover fit only; it does not represent the changed compression behavior above 38 GPa.",
           "The paper places the broad Fe3+ spin crossover at about 30-65 GPa, so the 0-38 GPa interval is not a high-spin stability field."
@@ -39,7 +39,7 @@
       },
       "determination_method": "experimental",
       "record_kind": "published",
-      "notes": "Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records.",
+      "notes": "Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records. The highest fitted observation (37.92 GPa) lies outside the stated range by its volume: this BM3 gives slightly more than 38 GPa there.",
       "fit_datasets": ["fe_bearing_al_phase_d_criniti_2023_table1_compression"],
       "reference": {
         "authors": ["Criniti", "Ishii", "Kurnosov", "Glazyrin", "Husband", "Boffa Ballaran"],
@@ -82,8 +82,11 @@
       "parameter_covariance": null,
       "validity": {
         "pressure_gpa": [0.0, 38.0],
-        "volume_ratio": [0.85207935, 1.0],
-        "notes": ["Do not extrapolate through the changed compression behavior above 38 GPa."]
+        "volume_ratio": [0.852238, 1.0],
+        "notes": [
+          "Do not extrapolate through the changed compression behavior above 38 GPa.",
+          "The highest fitted observation (37.92 GPa) lies outside by its volume: this Vinet curve gives slightly more than 38 GPa there."
+        ]
       },
       "determination_method": "experimental",
       "record_kind": "published",

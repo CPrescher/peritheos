@@ -134,6 +134,14 @@ All notable changes to Peritheos are documented here. The project follows
   zero-pressure states up to their highest temperature. The Gleason et al.
   (2008) epsilon-FeOOH V/V0 range is that of its 300 K curve instead of the
   measured hot volumes.
+- The stated V/V0 limits of five more records now agree with their stated
+  pressure limits, so both ends are accepted with `check_validity=True`; no
+  coefficient changes. They are the published fit at the stated pressures:
+  Cohen and Lin (2014) FeSiO3 bridgmanite, Finkelstein et al. (2017) Mw78
+  (neon), Xu et al. (2020) Al-bearing phase D and both Criniti et al. (2023)
+  Fe-bearing Al-phase D records. The highest fitted row of Criniti et al.
+  (37.92 GPa) is still refused at its measured volume, where the fits give
+  slightly more than the stated 38 GPa.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy
@@ -641,10 +649,9 @@ All notable changes to Peritheos are documented here. The project follows
   7.1e-7 relative (Akber-Knutson et al. 2005 GGA, Kawai 2012 CF and NAL,
   Cohen and Lin 2014 FeSiO3 post-perovskite, Anderson et al. 1989 gold at
   3000 K and Finkelstein et al. 2017 in helium). Endpoints that miss by
-  more than the bound's stated precision are still refused, among them
-  `fesio3_bridgmanite_cohen_lin_2014_vinet_1` at -10 GPa (2.4e-6 in `V/V0`)
-  and every record with a larger mismatch. Catalog search uses the same
-  closed intervals.
+  more than the bound's stated precision are still refused, for example
+  `platinum_dorogokupets_oganov_2007_vinet_4` at 262.523 GPa and 3000 K.
+  Catalog search uses the same closed intervals.
 - `Maltby2024Published.volume` (and the `argon_fcc_maltby_2024_published`
   record's `volume`) names the documented 8--26 cm^3/mol volume window when
   no stable root lies inside it, for example at 0.51 GPa and 300 K, whose

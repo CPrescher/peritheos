@@ -15,10 +15,12 @@ from peritheos.materials import _BOUND_RELATIVE_TOLERANCE, _closed_interval
 ROUND_OFF_PRESSURE_ENDPOINTS = [
     ("bridgmanite_akber_knutson_2005_gga_bm3", 0.0, -10.440117),
     ("bridgmanite_akber_knutson_2005_gga_bm3", 0.0, 230.833063),
+    ("fesio3_bridgmanite_cohen_lin_2014_vinet_1", 0.0, -10.0),
     ("fesio3_post_perovskite_cohen_lin_2014_vinet_1", 0.0, -10.0),
     ("fesio3_post_perovskite_ii_cohen_lin_2014_vinet_1", 0.0, -10.0),
     ("fesio3_post_perovskite_ii_cohen_lin_2014_vinet_1", 0.0, 150.0),
     ("gold_anderson_1989_bm3_1", 3000.0, 222.44),
+    ("mg0215fe0762vac0023o_finkelstein_2017_bm3_neon_cubic_2", 300.0, 19.244),
     (
         "mg09375al0125si09375o3_bridgmanite_akber_knutson_2005_gga_bm3",
         0.0,
@@ -40,6 +42,7 @@ ROUND_OFF_PRESSURE_ENDPOINTS = [
 ROUND_OFF_VOLUME_RATIO_ENDPOINTS = [
     ("al2o3_perovskite_akber_knutson_2005_gga_bm3", 0.0, 0.65),
     ("al2o3_post_perovskite_akber_knutson_2005_gga_bm3", 0.0, 1.05),
+    ("fesio3_bridgmanite_cohen_lin_2014_vinet_1", 0.0, 0.718452),
     ("fesio3_post_perovskite_cohen_lin_2014_vinet_1", 0.0, 0.700886),
     ("mg0215fe0762vac0023o_finkelstein_2017_bm3_helium_1", 300.0, 0.792358),
     ("mgal00625h00625si09375o3_bridgmanite_akber_knutson_2005_gga_bm3", 0.0, 0.65),
@@ -50,8 +53,6 @@ ROUND_OFF_VOLUME_RATIO_ENDPOINTS = [
 ]
 # The model misses these stated bounds by more than their stored precision.
 MISMATCHED_PRESSURE_ENDPOINTS = [
-    # 1.050881 is 2.4e-6 below the model's V/V0 at -10 GPa (six decimals).
-    ("fesio3_bridgmanite_cohen_lin_2014_vinet_1", 0.0, -10.0),
     # 262.523 GPa is the source table, 0.017 GPa above the model at V/V0 0.7.
     ("platinum_dorogokupets_oganov_2007_vinet_4", 3000.0, 262.523),
     ("ca0988mg0918fe0078mn0016c2o6_dolomite_mao_2011_bm3_1", 300.0, 17.0),

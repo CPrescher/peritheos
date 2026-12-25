@@ -1740,7 +1740,7 @@ A section without an **Assessment and likely origin** list has no record-specifi
 
 **Source/data scope.** All 26 rows are bundled. The 21 rows at or below 38 GPa are flagged as the room-temperature BM3/Vinet fit selection; the five higher-pressure rows are retained as observations across the changed compression regime.
 
-**Registered source-fit note.** Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records.
+**Registered source-fit note.** Room-temperature fit of the first BM3 row of Table 2, with V0, K0 and K0' all free. The two ambient-volume-fixed variants in Table 2 are not stored as records. The highest fitted observation (37.92 GPa) lies outside the stated range by its volume: this BM3 gives slightly more than 38 GPa there.
 
 **Assessment and likely origin.**
 - The magnitude is similar for `V0`, `K0`, `K0_prime`, but the quoted two-sigma intervals do not overlap. Differences in weighting, rounding, covariance, or the fitted residual variable remain plausible.

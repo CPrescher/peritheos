@@ -347,7 +347,10 @@ def test_a_hand_written_ledger_entry_passes_but_never_hides_an_edited_entry(repo
     # against the base revision even with every digest recomputed.
     edited = copy.deepcopy(ledger)
     last = max(
-        i for i, e in enumerate(edited["revisions"]) if e["material"] == material
+        i
+        for i, e in enumerate(edited["revisions"])
+        if e["material"] == material
+        and any((f["target"], f["field"]) == ("material", "notes") for f in e["fields"])
     )
     for item in edited["revisions"][last]["fields"]:
         if (item["target"], item["field"]) == ("material", "notes"):
