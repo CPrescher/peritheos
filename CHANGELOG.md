@@ -142,6 +142,12 @@ All notable changes to Peritheos are documented here. The project follows
   Fe-bearing Al-phase D records. The highest fitted row of Criniti et al.
   (37.92 GPa) is still refused at its measured volume, where the fits give
   slightly more than the stated 38 GPa.
+- The stated limits of the Mookherjee et al. (2015) GGA record of the 3.65 Å
+  phase are now the published fit at the volume limits of the calculated
+  states in the paper's Table 3 (120 and 220 Å³): -5.893017 to 93.825207 GPa
+  instead of -8 to 115 GPa. States beyond them, among them the one that
+  Figure 3 plots at 230 Å³ without tabulating it, are refused with
+  `check_validity=True`; no coefficient changes.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy
