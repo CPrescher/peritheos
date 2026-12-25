@@ -3287,9 +3287,10 @@ Automatic selection for hugoniot calculations.
     - **Source:** Journal of Applied Physics 88, 5496–5498
     - **DOI:** 10.1063/1.1319320
 - **Reference temperature (K):** 300
+- **Reported pressure coverage (GPa):** \[39.6, 191.8\]
 - **Coverage provenance:** reported\_exactly
 - **Validity:**
-    - **Pressure gpa:** \[39.6, 191.8\]
+    - **Pressure gpa:** \[40.416, 192.219213\]
     - **Temperature k:** \[300, 300\]
     - **Notes:** No shock temperatures are reported. The temperature bounds describe the normalized initial state, not a constant-temperature shock path.
 - **Loading path:** principal
