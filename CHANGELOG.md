@@ -159,6 +159,10 @@ All notable changes to Peritheos are documented here. The project follows
   Low-pressure observations with volumes slightly above V0 are now refused at
   their measured volumes. The 41 GPa observation is refused by the third-order
   record at its measured volume and by the fourth-order record at its pressure.
+- The notes of the Finkelstein et al. (2017) Mw78 helium record say that its
+  highest fitted row (55.542 GPa) is refused with `check_validity=True` at its
+  measured volume, where the fit gives a higher pressure. Its limits and
+  coefficients are unchanged.
 - State one range per record: `validity`. It takes the pressure basis
   (`pressure_basis`, the codes of the former top-level
   `pressure_range_status`). Readers still accept the legacy

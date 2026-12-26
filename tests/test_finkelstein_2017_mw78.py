@@ -11,6 +11,7 @@ from scipy.optimize import least_squares
 
 from peritheos import Material, get_material_document, validate_eosmat_document
 from peritheos.eos.rt import BM3
+from peritheos.errors import MaterialError
 from peritheos.pressure_calibrations import get_pressure_calibration
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -172,6 +173,31 @@ def test_finkelstein_2017_cubic_records_preserve_parameters_and_priors():
             assert record.pressure(volume, 300.0, check_validity=True) == pytest.approx(
                 pressure, rel=1.0e-11
             )
+
+
+def test_finkelstein_2017_helium_limits_exclude_the_highest_fitted_row_by_volume():
+    document, _, _, rows, material = _document_dataset_rows_and_material()
+    source = {record["identifier"]: record for record in document["eos_records"]}
+    record = {item.identifier: item for item in material.eos_records}[HELIUM_ID]
+    assert record.validity.pressure_gpa == (0.0, 55.542)
+    assert record.validity.volume_ratio == (0.792358, 1.0)
+
+    refused = []
+    for row in rows:
+        if row["used_in_helium_cubic_fit"] != "1":
+            continue
+        record.volume(float(row["pressure_gpa"]), 300.0, check_validity=True)
+        try:
+            record.pressure(float(row["cubic_volume_a3"]), 300.0, check_validity=True)
+        except MaterialError:
+            refused.append((row["pressure_gpa"], row["cubic_volume_a3"]))
+    assert refused == [("55.542", "62.40")]
+    assert record.pressure(62.40, 300.0) == pytest.approx(56.0708, abs=1e-4)
+    assert 62.40 / record.reference_volume < record.validity.volume_ratio[0]
+    assert (
+        "(55.542 GPa) lies outside the stated range by its volume"
+        in source[HELIUM_ID]["notes"]
+    )
 
 
 def test_finkelstein_2017_curves_reproduce_rows_and_source_density_benchmarks():
