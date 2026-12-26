@@ -31816,7 +31816,7 @@
       "selection": "used_in_helium_cubic_fit=1",
       "solver_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
       "solver_success": true,
-      "source_notes": "Fit to the helium-medium cubic-cell data with an ambient V0 prior of 78.94 ± 0.1 Å³; V0 is not fixed, and K0 and K0' are free. The errors are the source's 1-sigma standard errors.",
+      "source_notes": "Fit to the helium-medium cubic-cell data with an ambient V0 prior of 78.94 ± 0.1 Å³; V0 is not fixed, and K0 and K0' are free. The errors are the source's 1-sigma standard errors. The highest fitted observation (55.542 GPa) lies outside the stated range by its volume: this BM3 gives more than 55.542 GPa there.",
       "status": "parity"
     },
     {
