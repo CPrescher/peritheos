@@ -343,13 +343,17 @@ def ledger_outcome(record):
     }
 
 
-def energy_panel():
-    """Figure 2 states with both equations, for the reconstruction report."""
-    result = static_fit()
+def energy_panel(refit):
+    """Figure 2 states with both equations, for the reconstruction report.
+
+    ``refit`` holds the stored V0, K0 and K0'. Nothing is fitted here: the best
+    energy offset for given coefficients is the mean difference.
+    """
     v, e = static_states()
     grid = np.linspace(v.min(), v.max(), 160)
-    source = (result["published_energy_offset_ev"], *STATIC)
-    fitted = tuple(result["parameters"].values())
+    source, fitted = (
+        (float(np.mean(e - bm3_energy(v, 0.0, *c))), *c) for c in (STATIC, refit)
+    )
     return {
         "x": v,
         "observed": 125 * (e - fitted[0]),

@@ -105,3 +105,24 @@ def test_greigite_transitions_and_structure():
     assert math.sqrt(3) * a * (u - 0.125) == pytest.approx(2.1491, abs=1e-3)
     octahedral = a * math.sqrt((0.5 - u) ** 2 + 2 * (0.25 - u) ** 2)
     assert octahedral == pytest.approx(2.466, abs=0.002)
+
+
+def test_report_plots_use_stored_coefficients_without_fitting(monkeypatch):
+    # A fit while drawing would make the figures depend on platform roundoff.
+    from peritheos import get_material_document
+    from scripts import reproduce_fe3s_additions as fe3s
+    from scripts.reconstruction_diagnostics import diagnostic_comparison
+
+    def no_fit(*args, **kwargs):
+        raise AssertionError("a report plot ran a fit")
+
+    monkeypatch.setattr(audit, "least_squares", no_fit)
+    monkeypatch.setattr(fe3s, "least_squares", no_fit)
+    fe3s.reproduce.cache_clear()
+    for material, name, panels in (
+        ("fes_liquid", "fes_liquid_morard_2018_1650k_vinet", 2),
+        ("fe3s", "fe3s_valencia_2022_static_bm3", 1),
+    ):
+        document = get_material_document(material)
+        stored = next(r for r in document["eos_records"] if r["identifier"] == name)
+        assert len(diagnostic_comparison(document, stored).panels) == panels

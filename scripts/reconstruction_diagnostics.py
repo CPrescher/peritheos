@@ -87,7 +87,8 @@ def panel(title, x, observed, source, refit, xlabel, ylabel, unit, **kwargs):
 def static_energy_comparison(record):
     from scripts.reproduce_fe3s_additions import energy_panel
 
-    data = energy_panel()
+    refit = coefficients(record, "refit")
+    data = energy_panel(tuple(refit[k] for k in ("V0", "K0", "K0_prime")))
     return DiagnosticComparison(
         [
             panel(
@@ -106,9 +107,10 @@ def static_energy_comparison(record):
     )
 
 
-def liquid_sound_comparison():
+def liquid_sound_comparison(record):
     from scripts.reproduce_fe_s_phases import liquid_panels
 
+    refit = coefficients(record, "refit")
     return DiagnosticComparison(
         [
             panel(
@@ -122,7 +124,7 @@ def liquid_sound_comparison():
                 sigma=data["sigma"],
                 curves=[("1900 K", data["grid"], *data["curves"])],
             )
-            for data in liquid_panels()
+            for data in liquid_panels((refit["K0"], refit["K0_prime"]))
         ],
         "K0 and K0' are fitted to both panels together. The velocities are digitized from Figure 9; their temperatures are assumed to be 1900 K.",
         independent_refit=True,
@@ -163,7 +165,7 @@ def diagnostic_comparison(document, record):
     if kind == "static_energy_volume":
         return static_energy_comparison(record)
     if kind == "liquid_velocity_density":
-        return liquid_sound_comparison()
+        return liquid_sound_comparison(record)
     if record["eos"]["type"] == "LinearUsUpHugoniot":
         from scripts.validate_primary_eos_refits import _load_rows
 

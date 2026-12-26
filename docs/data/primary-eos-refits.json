@@ -62250,24 +62250,24 @@
       "observations": 6,
       "parameters": [
         {
-          "difference": 0.29076300575324154,
+          "difference": 0.29168577641804205,
           "parameter": "K0",
           "published": 16.5,
           "published_error": 0.5,
-          "refit": 16.79076300575324,
-          "refit_error": 0.7031653513790612,
-          "relative_difference": 0.017622000348681305,
+          "refit": 16.791685776418042,
+          "refit_error": 0.7043463184469019,
+          "relative_difference": 0.0176779258435177,
           "similar": true,
           "within_combined_2sigma": true
         },
         {
-          "difference": 0.0664331474557418,
+          "difference": 0.066051151500373,
           "parameter": "K0_prime",
           "published": 6.21,
           "published_error": null,
-          "refit": 6.276433147455742,
-          "refit_error": 0.2918079876519826,
-          "relative_difference": 0.010697769316544575,
+          "refit": 6.276051151500373,
+          "refit_error": 0.2923450735513292,
+          "relative_difference": 0.0106362562802533,
           "similar": true,
           "within_combined_2sigma": null
         }
@@ -62277,7 +62277,7 @@
       "primary_source": "https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf",
       "qualification": "The temperatures of the velocity runs are not published in the sources read; 1900 K is the temperature printed on the figures. At 1650 K the same fit gives K0 = 14.9 GPa and K0' = 6.6. The thermal law is inferred from the paper's Figure 10.",
       "record_identifier": "fes_liquid_morard_2018_1650k_vinet",
-      "reduced_chi_square": 3.7418995036841074,
+      "reduced_chi_square": 3.741897878541662,
       "reproduction_report": "docs/literature-reproductions/fe-s-phases.md",
       "selection": "Four plotted Fe49S51 sound velocities and both Table 1 densities, all at 1900 K.",
       "solver_success": true,

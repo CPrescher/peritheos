@@ -116,8 +116,8 @@ def liquid_state(pressure, temperature=1900.0, k0=LIQUID[1], kp=LIQUID[2]):
     """
     v0 = LIQUID[0]
     v = brentq(lambda x: vinet(x, v0, k0, kp) - pressure, 0.4 * v0, 1.2 * v0)
-    h = 1e-5
-    bulk = -(vinet(v * (1 + h), v0, k0, kp) - vinet(v * (1 - h), v0, k0, kp)) / (2 * h)
+    x, eta = (v / v0) ** (1 / 3), 1.5 * (kp - 1)
+    bulk = k0 / x**2 * math.exp(eta * (1 - x)) * (1 + (eta * x + 1) * (1 - x))
     alpha = ALPHA0 * math.exp(-kp * (1 - v / v0))
     step = temperature - T_LIQUID
     # (d alpha / dP)_T = -alpha K0' (V/V0) / KT
@@ -279,10 +279,9 @@ def ledger_outcome(record) -> dict:
     return greigite_outcome(record)
 
 
-def liquid_panels() -> list[dict]:
-    """Fitted velocities and densities with both models, for the report."""
+def liquid_panels(fitted) -> list[dict]:
+    """Velocities and densities with the published and the stored refit K0, K0'."""
     sound, density = liquid_data()
-    fitted = tuple(liquid_fit()["parameters"].values())
     result = []
     for index, (title, table, name, unit) in enumerate(
         (
