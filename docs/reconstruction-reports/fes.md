@@ -36,6 +36,7 @@ stays in EOSMAT and the ledger.
 | EOS record | Reproduction | Warning |
 | --- | --- | --- |
 | [Ono and Kikegawa (2006), BM3](#record-fes_ono_2006_bm3_1) | **reproduced** |  |
+| [Ono et al. (2008), static GGA BM3](#record-fes_ono_2008_gga_bm3) | **close** |  |
 
 <a id="record-fes_ono_2006_bm3_1"></a>
 
@@ -96,3 +97,68 @@ Both fits use the same 8 recovered audit input rows. **Volume coordinate:** unit
 - **Reduced chi square:** 8.47826
 
 </details>
+
+<a id="record-fes_ono_2008_gga_bm3"></a>
+
+## Ono et al. (2008), static GGA BM3
+
+**close** · `fes_ono_2008_gga_bm3` · `BM3` · [Coefficients and source](../material-summaries/fes.md#record-fes_ono_2008_gga_bm3)
+
+**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.
+
+### Method
+
+- **Dataset identifiers:** fes\_ono\_2008\_figure2\_fes\_vi\_digitized
+- **Observations:** 6
+- **Fit kind:** isothermal\_pv
+- **Selection:** all rows
+- **Objective:** errors\_in\_variables
+- **Absolute sigma:** True
+- **Free parameters:** V0; K0; K0\_prime
+- **Fixed parameters:** None declared
+
+### Curves and residuals
+
+![Original/source and refitted curves with pressure residuals for fes_ono_2008_gga_bm3](figures/fes_ono_2008_gga_bm3-curves.svg#only-light)
+![Original/source and refitted curves with pressure residuals for fes_ono_2008_gga_bm3](figures/fes_ono_2008_gga_bm3-curves-dark.svg#only-dark)
+
+| Fit | Pressure RMS error (GPa) |
+| --- | ---: |
+| Original / source fit | 0.422 |
+| Reconstruction / refit | 0.0658 |
+
+Both fits use the same 6 recovered audit input rows. **Volume coordinate:** volume\_a3\_conventional\_cell. **Row selection:** all rows.
+
+### Coefficients
+
+![Source/target and reconstructed central values for fes_ono_2008_gga_bm3](figures/fes_ono_2008_gga_bm3.svg#only-light)
+![Source/target and reconstructed central values for fes_ono_2008_gga_bm3](figures/fes_ono_2008_gga_bm3-dark.svg#only-dark)
+
+| Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
+| --- | --- | --- | --- | --- | --- |
+| V0 | 96.24 | Not reported | 96.21 | 0.18 | Free |
+| K0 | 175.7 | Not reported | 171 | 5 | Free |
+| K0\_prime | 4.39 | Not reported | 4.59 | 0.12 | Free |
+
+<details markdown="1">
+<summary>Recorded diagnostics, covariance and additional protocol</summary>
+
+- **Columns:**
+    - **Pressure:** pressure\_gpa
+    - **Temperature:** Not specified
+    - **Volume:** volume\_a3\_conventional\_cell
+- **Observed pressure range gpa:** 13.17; 113.43
+- **Observed temperature range k:** Not specified
+- **Observed volume range:** 70.024; 90.069
+- **Degrees of freedom:** 3
+- **Solver success:** True
+- **Solver message:** Both \`ftol\` and \`xtol\` termination conditions are satisfied.
+- **Rmse gpa:** 0.0145913
+- **Published rmse gpa:** 0.422069
+- **Reduced chi square:** 0.179629
+
+</details>
+
+### More evidence
+
+- [Earlier detailed record investigation](../primary-eos-refits.md#investigation-fes_ono_2008_gga_bm3).

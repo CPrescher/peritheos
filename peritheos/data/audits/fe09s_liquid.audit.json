@@ -1,0 +1,141 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "fe09s_liquid",
+  "records": {
+    "fe09s_liquid_brown_1984_linear_hugoniot": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "shock_wave",
+            "reference": {
+              "authors": ["Brown", "Ahrens", "Shampine"],
+              "year": 1984,
+              "title": "Hugoniot data for pyrrhotite and the Earth's core",
+              "source": "Journal of Geophysical Research",
+              "volume": "89",
+              "issue": "B7",
+              "locator": "6041-6048",
+              "doi": "10.1029/JB089iB07p06041"
+            },
+            "source_location": "Results, pages 6043-6044",
+            "scope": "Impedance matching to the flyer and driver metals; pressure follows from rho0, Us and up."
+          }
+        ],
+        "recalculation": {"status": "not_applicable", "notes": "No static pressure scale is used."},
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "similar",
+            "scope": "parameter_agreement",
+            "source_status": "similar",
+            "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+            "qualifications": [
+              "Usage recommendation: qualified_use",
+              "No coefficient errors, confidence level or covariance are published.",
+              "Melting is an interpretation of the velocity break; no temperature or structure measurement confirms it.",
+              "Shot LGG12 lies in the pressure range but is not in the source fit."
+            ],
+            "parameters": [
+              {
+                "parameter": "c0",
+                "published": 3.865,
+                "published_error": null,
+                "refit": 3.865361570009378,
+                "refit_error": 0.05924319669140159,
+                "difference": 0.0003615700093777541,
+                "relative_difference": 9.354980837716793e-05,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "s",
+                "published": 1.351,
+                "published_error": null,
+                "refit": 1.3513599069394506,
+                "refit_error": 0.013087779617007082,
+                "difference": 0.00035990693945064933,
+                "relative_difference": 0.00026640039929729783,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "linear_us_up_hugoniot",
+              "objective": "shock_velocity_residuals",
+              "selection": "finite up_km_s and us_km_s; fit_branch=liquid; 5 rows",
+              "columns": {"particle_velocity": "up_km_s", "shock_velocity": "us_km_s"},
+              "absolute_sigma": false,
+              "free_parameters": ["c0", "s"],
+              "fixed_parameters": ["V0", "rho0", "P0"],
+              "observations": 5,
+              "degrees_of_freedom": 3,
+              "solver_success": true,
+              "solver_message": "`gtol` termination condition is satisfied.",
+              "rmse_shock_velocity_km_s": 0.012700083932098207,
+              "reduced_chi_square": 0.00026882021980389835,
+              "dataset_identifiers": ["fe09s_liquid_shock_table"]
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["equation", "parameters", "units", "initial_density", "composition", "fit_selection", "validity"],
+          "primary_source_check": {
+            "access_url": "https://authors.library.caltech.edu/records/a9hbr-hg715",
+            "doi": "10.1029/jb089ib07p06041",
+            "locations": [
+              "Table 1, page 6042",
+              "Table 2, page 6043",
+              "Figure 3 and Results, page 6044",
+              "Ahrens (1979), Table 3, pages 987-988"
+            ],
+            "finding": "Figure 3 prints Us = 3.865 + 1.351 up and rho0 = 4.613 +/- 0.010 Mg/m3 for the liquid. Fitting shots LGG19, 298, 299, 300 and 307 reproduces every printed digit; their mean density is 4.6126.",
+            "record_note": "c0, s and rho0 from Figure 3 (page 6044); V0 computed from rho0 and the Fe0.9S molar mass. An equal-weight fit of the five shots reproduces the printed values."
+          },
+          "primary_data_check": {
+            "status": "bundled",
+            "audit_date": "2026-12-26",
+            "dataset_identifiers": ["fe09s_liquid_shock_table"],
+            "source_locations": ["Brown et al. (1984) Table 2", "Ahrens (1979) Table 3"],
+            "finding": "All final shock states of both tables are transcribed. The rows used for the two lines satisfy the Rankine-Hugoniot relations within rounding; shots 381, 376, 360 and 385 do not."
+          },
+          "unresolved": [
+            "No coefficient errors, confidence level or covariance are published.",
+            "Melting is an interpretation of the velocity break; no temperature or structure measurement confirms it.",
+            "Shot LGG12 lies in the pressure range but is not in the source fit."
+          ],
+          "usage_recommendation": "qualified_use",
+          "warning_reason": "Melting is inferred from a break in the Us-up trend; shock temperature was not measured."
+        },
+        "parameter_provenance": {
+          "determination_method": "Shock experiments; Tables 2 and 3 of the two papers.",
+          "V0": "Computed: M/(rho0 NA) with M = 82.3205 g/mol for Fe0.9S.",
+          "rho0": "Figure 3, page 6044: 4.613 +/- 0.01 Mg/m3.",
+          "c0": "Figure 3, page 6044: 3.865 km/s.",
+          "s": "Figure 3, page 6044: 1.351.",
+          "P0": "Ambient initial state.",
+          "uncertainties": "Coefficient errors are not published."
+        },
+        "fit_provenance": {
+          "software": {"name": "Peritheos fit_linear_us_up", "version": "0.18.0"},
+          "refined_parameters": ["c0", "s"],
+          "fixed_parameters": ["V0", "rho0", "P0"],
+          "statistics": {"observations": 5, "degrees_of_freedom": 3, "shock_velocity_rmse_km_s": 0.012700083932098207},
+          "dataset": "fe09s_liquid_shock_table",
+          "selection": {
+            "particle_velocity_column": "up_km_s",
+            "shock_velocity_column": "us_km_s",
+            "flag_column": "fit_branch",
+            "flag_value": "liquid"
+          },
+          "objective": "equal-weight shock-velocity residuals; the paper does not state weights for this line"
+        }
+      }
+    }
+  }
+}

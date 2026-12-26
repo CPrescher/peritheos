@@ -1,0 +1,333 @@
+{
+  "format_version": 5,
+  "identifier": "pyrite",
+  "name": "Pyrite",
+  "formula": "FeS2",
+  "phase": "cubic pyrite-type FeS2",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 4,
+  "default_records": {"equilibrium": "pyrite_thompson_2016_vinet_debye_quadratic"},
+  "eos_records": [
+    {
+      "identifier": "pyrite_thompson_2016_vinet_debye_quadratic",
+      "label": "Thompson et al. (2016), Vinet, Debye + anharmonic",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 1 (row 1a) and Table 2 of the accepted manuscript; the journal version was not available. The abstract prints a different set (KT = 141.2(18) GPa, KT' = 5.56(24), q = 2.06(27)) that matches neither Table 1 row.",
+        "audit": "../audits/pyrite.audit.json#pyrite_thompson_2016_vinet_debye_quadratic"
+      },
+      "model": "Vinet",
+      "temperature_ref": 300,
+      "parameters": {
+        "V0": {"value": 158.9467995098806, "error": 0.06642156268695387, "fixed": true},
+        "K0": {"value": 139.7, "error": 1.5},
+        "K0_prime": {"value": 5.69, "error": 0.19}
+      },
+      "thermal": {
+        "model": "DebyeQuadraticThermalPressure",
+        "parameters": {
+          "Tr": {"value": 300, "error": null, "fixed": true},
+          "theta0": {"value": 624, "error": 14, "fixed": true},
+          "gamma0": {"value": 1.39, "error": null, "fixed": true},
+          "q": {"value": 2.04, "error": 0.28},
+          "n": {"value": 3, "error": null, "fixed": true},
+          "A": {"value": 7.347889678228166e-08, "error": 7.841621395737568e-09, "fixed": true},
+          "m": {"value": 1.04, "error": null}
+        },
+        "notes": "The paper's term (gamma/V)*A2*(T²-300²)/2 with A2 = 2.53(27)e-3 J/K²/mol is stored as A*(V/V0)^m*(T²-300²), A = gamma0*A2/(2*V0) and m = q-1; m is not independent of q."
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 78.75],
+        "temperature_k": [300, 2446],
+        "notes": ["Heated data start at 14.75 GPa and 1012 K; lower pressures were measured only at room temperature."]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Mie-Grüneisen-Debye thermal pressure plus the paper's quadratic anharmonic and electronic term. The authors found no resolvable volume dependence of A2, so this is a pressure equation and not a caloric potential: do not derive heat capacity or entropy from it.",
+      "fit_datasets": ["pyrite_thompson_2016_table_s1_pvt", "pyrite_merkel_2002_table1_ne1"],
+      "reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "equation_kind": "thermal"
+    },
+    {
+      "identifier": "pyrite_thompson_2016_bm3_debye_quadratic",
+      "label": "Thompson et al. (2016), BM3, Debye + anharmonic",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 1 (row 1b) and Table 2 of the accepted manuscript; the journal version was not available. The abstract prints a different set (KT = 141.2(18) GPa, KT' = 5.56(24), q = 2.06(27)) that matches neither Table 1 row.",
+        "audit": "../audits/pyrite.audit.json#pyrite_thompson_2016_bm3_debye_quadratic"
+      },
+      "model": "BM3",
+      "temperature_ref": 300,
+      "parameters": {
+        "V0": {"value": 158.9467995098806, "error": 0.06642156268695387, "fixed": true},
+        "K0": {"value": 140.2, "error": 1.5},
+        "K0_prime": {"value": 5.52, "error": 0.19}
+      },
+      "thermal": {
+        "model": "DebyeQuadraticThermalPressure",
+        "parameters": {
+          "Tr": {"value": 300, "error": null, "fixed": true},
+          "theta0": {"value": 624, "error": 14, "fixed": true},
+          "gamma0": {"value": 1.4, "error": null, "fixed": true},
+          "q": {"value": 2.14, "error": 0.29},
+          "n": {"value": 3, "error": null, "fixed": true},
+          "A": {"value": 7.342248223986628e-08, "error": 1.3163393230254908e-08, "fixed": true},
+          "m": {"value": 1.14, "error": null}
+        },
+        "notes": "The paper's term (gamma/V)*A2*(T²-300²)/2 with A2 = 2.51(45)e-3 J/K²/mol is stored as A*(V/V0)^m*(T²-300²), A = gamma0*A2/(2*V0) and m = q-1; m is not independent of q."
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 78.75],
+        "temperature_k": [300, 2446],
+        "notes": ["Heated data start at 14.75 GPa and 1012 K; lower pressures were measured only at room temperature."]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Mie-Grüneisen-Debye thermal pressure plus the paper's quadratic anharmonic and electronic term. The authors found no resolvable volume dependence of A2, so this is a pressure equation and not a caloric potential: do not derive heat capacity or entropy from it.",
+      "fit_datasets": ["pyrite_thompson_2016_table_s1_pvt", "pyrite_merkel_2002_table1_ne1"],
+      "reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "equation_kind": "thermal"
+    },
+    {
+      "identifier": "pyrite_merkel_2002_bm3",
+      "label": "Merkel et al. (2002), BM3, neon medium",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 4 (run NE1, K0' free), repeated in the conclusion on p. 9; V0 is fixed at the cube of the stated zero-pressure lattice constant 5.417(5) Å.",
+        "audit": "../audits/pyrite.audit.json#pyrite_merkel_2002_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 293,
+      "parameters": {
+        "V0": {"value": 158.95584671299997, "error": 0.440158335, "fixed": true},
+        "K0": {"value": 133.5, "error": 5.2},
+        "K0_prime": {"value": 5.73, "error": 0.58}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 41.44]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "The authors' preferred quasihydrostatic fit (run NE1). Their nonhydrostatic runs are not stored: radial diffraction gives 121 to 193 GPa at K0' = 4, depending on the angle to the load axis.",
+      "fit_datasets": ["pyrite_merkel_2002_table1_ne1"],
+      "reference": {
+        "authors": ["Merkel, S.", "Jephcoat, A. P.", "Shu, J.", "Mao, H.-K.", "Gillet, P.", "Hemley, R. J."],
+        "year": 2002,
+        "title": "Equation of state, elasticity, and shear strength of pyrite under high pressure",
+        "source": "Physics and Chemistry of Minerals",
+        "volume": "29",
+        "locator": "1-9",
+        "doi": "10.1007/s002690100207"
+      },
+      "equation_kind": "isothermal"
+    }
+  ],
+  "aliases": ["FeS2 pyrite", "iron disulfide"],
+  "symmetry": "CUBIC",
+  "space_group": "Pa-3",
+  "space_group_number": 205,
+  "lattice": {"a": 5.417, "b": 5.417, "c": 5.417, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "4a", "multiplicity": 4, "x": 0.0, "y": 0.0, "z": 0.0, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "8c", "multiplicity": 8, "x": 0.3848, "y": 0.3848, "z": 0.3848, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "Structure at 1 bar from a single-crystal refinement of natural pyrite, independent of the EOS records. The sulfur coordinate is kept fixed under compression.",
+  "datasets": [
+    {
+      "identifier": "pyrite_thompson_2016_table_s1_pvt",
+      "kind": "pressure_volume_temperature",
+      "description": "All 58 X-ray diffraction observations of pyrite by Thompson et al.: 46 laser-heated and 12 at 300 K.",
+      "reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "source_location": "Supplemental Table S1, accepted manuscript pp. 22-23",
+      "source_url": "https://www.osti.gov/servlets/purl/1338345",
+      "license": "Source data reuse terms unspecified; see pyrite-compression.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "sample_pattern", "quantity": "observation_identifier", "unit": "1", "role": "flag"},
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "pressure_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {"name": "molar_volume_cm3_mol", "quantity": "molar_volume", "unit": "cm^3/mol", "role": "value"},
+        {
+          "name": "molar_volume_uncertainty_cm3_mol",
+          "quantity": "molar_volume",
+          "unit": "cm^3/mol",
+          "role": "uncertainty",
+          "of": "molar_volume_cm3_mol"
+        },
+        {"name": "temperature_k", "quantity": "temperature", "unit": "K", "role": "value"},
+        {
+          "name": "temperature_uncertainty_k",
+          "quantity": "temperature",
+          "unit": "K",
+          "role": "uncertainty",
+          "of": "temperature_k"
+        }
+      ],
+      "resource": {
+        "path": "datasets/pyrite-thompson-2016-table-s1.csv",
+        "sha256": "58992b469116dfe5a049ef6c58411dca85275c94e667a581757b2e3e8e1d9985",
+        "media_type": "text/csv"
+      },
+      "used_by_eos_records": ["pyrite_thompson_2016_vinet_debye_quadratic", "pyrite_thompson_2016_bm3_debye_quadratic"],
+      "uncertainty": {
+        "reported_as": "parenthesized uncertainties in the last printed digits",
+        "confidence_level": null,
+        "covariance": "not_reported",
+        "missing": "No temperature error is given for the 300 K rows."
+      },
+      "notes": "Runs B9, B10 and B16 were laser-heated in KBr; run L17 was compressed at room temperature in neon with gold. Temperatures already include the source's 3% axial-gradient correction."
+    },
+    {
+      "identifier": "pyrite_merkel_2002_table1_ne1",
+      "kind": "pressure_volume",
+      "description": "All eight compression rows of pyrite in neon at 293 K (run NE1) by Merkel et al.",
+      "reference": {
+        "authors": ["Merkel, S.", "Jephcoat, A. P.", "Shu, J.", "Mao, H.-K.", "Gillet, P.", "Hemley, R. J."],
+        "year": 2002,
+        "title": "Equation of state, elasticity, and shear strength of pyrite under high pressure",
+        "source": "Physics and Chemistry of Minerals",
+        "volume": "29",
+        "locator": "1-9",
+        "doi": "10.1007/s002690100207"
+      },
+      "source_location": "Table 1, p. 3",
+      "source_url": "https://repository.geologyscience.ru/server/api/core/bitstreams/115b0705-243f-4bc8-bc13-35b5632f60e2/content",
+      "license": "Source data reuse terms unspecified; see pyrite-compression.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "pressure_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {"name": "a_angstrom", "quantity": "lattice_parameter", "unit": "angstrom", "role": "value"},
+        {
+          "name": "a_uncertainty_angstrom",
+          "quantity": "lattice_parameter",
+          "unit": "angstrom",
+          "role": "uncertainty",
+          "of": "a_angstrom"
+        },
+        {"name": "molar_volume_cm3_mol", "quantity": "molar_volume", "unit": "cm^3/mol", "role": "value"},
+        {
+          "name": "molar_volume_uncertainty_cm3_mol",
+          "quantity": "molar_volume",
+          "unit": "cm^3/mol",
+          "role": "uncertainty",
+          "of": "molar_volume_cm3_mol"
+        },
+        {"name": "volume_ratio", "quantity": "volume_ratio", "unit": "1", "role": "value"},
+        {
+          "name": "volume_ratio_uncertainty",
+          "quantity": "volume_ratio",
+          "unit": "1",
+          "role": "uncertainty",
+          "of": "volume_ratio"
+        }
+      ],
+      "resource": {
+        "path": "datasets/pyrite-merkel-2002-table1.csv",
+        "sha256": "655d18e136776369f6346459c8b7c16b5ef11a83d4d044a729ca4755017af1aa",
+        "media_type": "text/csv"
+      },
+      "used_by_eos_records": [
+        "pyrite_thompson_2016_vinet_debye_quadratic",
+        "pyrite_thompson_2016_bm3_debye_quadratic",
+        "pyrite_merkel_2002_bm3"
+      ],
+      "uncertainty": {"reported_as": "plus-minus values", "confidence_level": null, "covariance": "not_reported"},
+      "notes": "Ruby pressures as printed. The fixed ambient cell a0 = 5.417(5) Å is stated on p. 2 and is not a table row."
+    }
+  ],
+  "source": {
+    "structure": {
+      "reference": {
+        "authors": ["Fujii, T.", "Yoshida, A.", "Tanaka, K.", "Marumo, F.", "Noda, Y."],
+        "year": 1986,
+        "title": "High pressure compressibilities of pyrite and cattierite",
+        "source": "Mineralogical Journal",
+        "volume": "13",
+        "locator": "202-211",
+        "doi": "10.2465/minerj.13.202"
+      },
+      "source_location": "Table 1, p. 203 (a = 5.4170(1) Å at 1 bar) and Table 2, p. 206 (x = 0.3848(1) at 1 bar)",
+      "source_url": "https://www.jstage.jst.go.jp/article/minerj/13/4/13_4_202/_pdf"
+    },
+    "source_manifest": "datasets/pyrite-compression-source.json"
+  },
+  "crystal_system": "cubic"
+}

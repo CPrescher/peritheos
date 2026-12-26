@@ -1,0 +1,77 @@
+{
+  "format_version": 5,
+  "identifier": "fes_b2",
+  "name": "FeS (CsCl-type, B2)",
+  "formula": "FeS",
+  "phase": "CsCl-type, B2, non-magnetic, Pm-3m",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 1,
+  "default_records": {"equilibrium": "fes_b2_ono_2008_gga_bm3"},
+  "eos_records": [
+    {
+      "identifier": "fes_b2_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "check": {
+        "reproduction": "untested",
+        "compared": "none",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.",
+        "audit": "../audits/fes_b2.audit.json#fes_b2_ono_2008_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 23.15, "error": null},
+        "K0": {"value": 172.5, "error": null},
+        "K0_prime": {"value": 4.54, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 100.0],
+        "pressure_basis": "theoretical",
+        "notes": ["The range is the extent of the CsCl-type curve in Figure 4; the fit interval is not printed."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation of non-magnetic CsCl-type FeS, metastable at every pressure in this calculation.",
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "equation_kind": "isothermal"
+    }
+  ],
+  "aliases": ["B2 FeS", "CsCl-type FeS", "FeS-B2"],
+  "cell_contents": "One FeS (2 atoms) in the primitive cubic cell.",
+  "symmetry": "CUBIC",
+  "space_group": "Pm-3m",
+  "space_group_number": 221,
+  "lattice": {"a": 2.85004, "b": 2.85004, "c": 2.85004, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "1a", "x": 0.0, "y": 0.0, "z": 0.0, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "1b", "x": 0.5, "y": 0.5, "z": 0.5, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "Cubic CsCl-type FeS, called FeS-VII by Sata et al. and FeS-VIII by Terranova and de Leeuw (2017); the FeS-VII of Ono et al. is the Pmmn phase. The calculation finds it metastable. The site positions are fixed by symmetry and the axis is the cube root of the stored V0.",
+  "source": {
+    "structure_reference": {
+      "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+      "year": 2008,
+      "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+      "source": "Earth and Planetary Science Letters",
+      "volume": "272",
+      "locator": "481-487",
+      "doi": "10.1016/j.epsl.2008.05.017"
+    },
+    "structure_location": "Table 3, metastable NM-CsCl, Pm-3m; a derived as the cube root of the printed V0",
+    "structure_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf"
+  }
+}

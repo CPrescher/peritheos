@@ -55,7 +55,7 @@ from peritheos.materials import (
     list_eos_records,
     list_materials,
 )
-from tests.catalog_state import added_records, validation_count
+from tests.catalog_state import added_materials, added_records, validation_count
 
 DORFMAN_EOS_RECORDS = (
     AU_DORFMAN_2012,
@@ -78,7 +78,7 @@ def test_catalog_listing_lookup_and_material_filter():
         validation_count("primary_source_validated")
         + validation_count("not_reproduced")
     )
-    assert len(materials) == 232
+    assert len({m.identifier for m in materials} - set(added_materials())) == 232
     assert all(isinstance(item, EOSRecord) for item in records)
     assert all(isinstance(item, Material) for item in materials)
     assert [item.identifier for item in records] == sorted(

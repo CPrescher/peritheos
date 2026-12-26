@@ -21,6 +21,7 @@ from peritheos import (
 )
 from peritheos.__main__ import main
 from peritheos.observations import observation_material_fingerprint
+from tests.catalog_state import material_count
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,7 +42,7 @@ def semantic(document):
 def test_entire_catalog_migrates_with_every_scientific_field_and_source_array_intact():
     validator = Draft202012Validator(eosmat_schema(5))
     paths = sorted((ROOT / "peritheos/data/materials").glob("*.eosmat"))
-    assert len(paths) == 235
+    assert len(paths) == material_count()
     for path in paths:
         original = json.loads(path.read_text(encoding="utf-8"))
         before = copy.deepcopy(original)

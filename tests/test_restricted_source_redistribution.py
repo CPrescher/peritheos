@@ -61,7 +61,7 @@ def test_optional_package_keeps_restricted_source_flags_and_excludes_lineage(
     manifest = json.loads((package / "manifest.json").read_bytes())
     review = json.loads((package / "redistribution-review.json").read_bytes())
     assert review["restricted_source_review"] == PROOF
-    assert manifest["dataset_count"] == 465
+    assert manifest["dataset_count"] == 477
     entries = {e["review_key"]: e for e in review["entries"]}
     selected = {
         e["review_key"]: e
@@ -100,7 +100,12 @@ def test_optional_package_keeps_restricted_source_flags_and_excludes_lineage(
             ).read_bytes()
     assert len([e for e in review["entries"] if e["decision"] == "hold"]) == 5
     assert (
-        sum(e["source_status"] == "restricted_source" for e in review["entries"]) == 22
+        sum(
+            e["source_status"] == "restricted_source"
+            and e["review_key"] not in review["fe_s_dataset_review"]["entries"]
+            for e in review["entries"]
+        )
+        == 22
     )
     assert (
         package / "notices/restricted-source-numerical.LICENSE.md"

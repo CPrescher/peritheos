@@ -20,8 +20,8 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Pressure unit | GPa |
 | Temperature unit | K |
 | Volume unit | Å³ per conventional unit cell |
-| Stored EOS records | 1 |
-| Observation datasets | 1 |
+| Stored EOS records | 2 |
+| Observation datasets | 2 |
 
 FeS-VI coordinates refined at 56 GPa and 300 K by Ono et al., Earth and Planetary Science Letters 272, 481-487 (2008), doi:10.1016/j.epsl.2008.05.017. Cell axes were cyclically permuted into the standard Pnma setting without changing d-spacings.
 
@@ -35,12 +35,14 @@ FeS-VI coordinates refined at 56 GPa and 300 K by Ono et al., Earth and Planetar
 | Record | Model | Reference temperature (K) | Reproduction | Warning | Source status | Availability |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Ono and Kikegawa (2006), BM3](#record-fes_ono_2006_bm3_1) | BM3 | Not specified | reproduced |  | primary source validated | Executable |
+| [Ono et al. (2008), static GGA BM3](#record-fes_ono_2008_gga_bm3) | BM3 | 0.0 | close |  | primary source validated | Executable |
 
 ### Reference coefficients
 
 | Record | V0 (Å³ per cell) | K0 (GPa) | K0′ |
 | --- | --- | --- | --- |
 | [Ono and Kikegawa (2006), BM3](#record-fes_ono_2006_bm3_1) | 99.5 ± 0.7 | 156.0 ± 6.0 | 4.0 (fixed) |
+| [Ono et al. (2008), static GGA BM3](#record-fes_ono_2008_gga_bm3) | 96.24 | 175.7 | 4.39 |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -126,6 +128,96 @@ Automatic selection for equilibrium calculations.
 
 </details>
 
+<a id="record-fes_ono_2008_gga_bm3"></a>
+
+## Ono et al. (2008), static GGA BM3
+
+`fes_ono_2008_gga_bm3` · Executable
+
+Reproduction: **close** · [Reconstruction report](../reconstruction-reports/fes.md#record-fes_ono_2008_gga_bm3)
+
+**Source check:** Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.
+
+| Component | Parameter | Value | Reported error | Fixed |
+| --- | --- | --- | --- | --- |
+| Primary | V0 | 96.24 | Not reported | Not listed |
+| Primary | K0 | 175.7 | Not reported | Not listed |
+| Primary | K0\_prime | 4.39 | Not reported | Not listed |
+
+- **Record kind:** published
+- **Origin of the parameterization:** theoretical
+- **Equation kind:** isothermal
+- **Reference:**
+    - **Authors:** Ono; Oganov; Brodholt; Vočadlo; Wood; Lyakhov; Glass; Côté; Price
+    - **Year:** 2008
+    - **Title:** High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 272
+    - **Locator:** 481-487
+    - **DOI:** 10.1016/j.epsl.2008.05.017
+- **Reference temperature (K):** 0.0
+- **Coverage provenance:** theoretical
+- **Validity:**
+    - **Pressure gpa:** \[0.0, 130.0\]
+    - **Notes:** Figure 2 shows calculated states from about 13 to 114 GPa and Table 4 gives the cell at 130 GPa.; Below about 13 GPa the curve is an extrapolation.
+- **Printed parameter errors:** confidence level not stated; used as 1 sigma
+
+Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).
+
+<details markdown="1">
+<summary>Source review</summary>
+
+- **Audit date:** 2026-12-26
+- **Verified fields:** composition; phase; equation; parameters; units; reference\_state; theoretical\_method
+- **Primary source check:**
+    - **Access URL:** https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf
+    - **DOI:** 10.1016/j.epsl.2008.05.017
+    - **Locations:** Section 2.1; Section 3.2; Table 3; Figure 4; Table 2; Figure 2; Table 4
+    - **Finding:** Table 3 gives the static GGA BM3 of FeS-VI. The calculated cells of Table 2 (78.52 A3 at 56 GPa) and Table 4 (68.193 A3 at 130 GPa) give 56.04 and 129.95 GPa. Six calculated points digitized from Figure 2 and refitted give V0 = 96.2 A3, K0 = 172 GPa and K0' = 4.6.
+- **Primary data check:**
+    - **Status:** plot\_only
+    - **Audit date:** 2026-12-26
+    - **Digitized dataset identifiers:** fes\_ono\_2008\_figure2\_fes\_vi\_digitized
+    - **Source locations:** Table 3; Figure 2; Table 2; Table 4
+    - **Finding:** The six calculated states were read from Figure 2; they are not tabulated.
+
+</details>
+
+<details markdown="1">
+<summary>Pressure calibration</summary>
+
+- **Status:** not\_applicable
+- **Methods:**
+    - **Kind:** ab\_initio
+    - **Reference:**
+        - **Authors:** Ono; Oganov; Brodholt; Vočadlo; Wood; Lyakhov; Glass; Côté; Price
+        - **Year:** 2008
+        - **Title:** High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores
+        - **Source:** Earth and Planetary Science Letters
+        - **Volume:** 272
+        - **Locator:** 481-487
+        - **DOI:** 10.1016/j.epsl.2008.05.017
+    - **Source location:** Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.
+    - **Scope:** static 0 K GGA energy-volume calculation
+- **Recalculation:**
+    - **Status:** not\_applicable
+    - **Notes:** No experimental pressure calibration applies to a static first-principles model.
+- **Audit date:** 2026-12-26
+
+</details>
+
+<details markdown="1">
+<summary>Parameter provenance</summary>
+
+- **Origin of the parameterization:** Static GGA calculation of non-magnetic MnP-type FeS, Pnma; all three coefficients come from one fit to calculated states.
+- **Equation:** Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.
+- **V0:** Table 3: 96.24 A3 per Pnma cell (Z = 4), the same basis as Figure 2 and Tables 2 and 4.
+- **K0:** Table 3, 'Cal. (this study)': 175.7 GPa; no error printed.
+- **K0 prime:** Table 3, 'Cal. (this study)': 4.39; no error printed.
+- **Model:** Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.
+
+</details>
+
 ## Observation datasets
 
 ### fes\_ono\_2006\_table1\_compression
@@ -145,3 +237,24 @@ Automatic selection for equilibrium calculations.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fes-ono-2006-table1-compression.csv)
 — SHA-256 `ef257f65725bf52a5c7bd6c5d12d654591220e3d3c6bfe24a2cca27b8895496d`.
+
+### fes\_ono\_2008\_figure2\_fes\_vi\_digitized
+
+- **Description:** The six calculated non-magnetic MnP-type (FeS-VI) states of Figure 2.
+- **Kind:** pressure\_volume\_digitized
+- **Reference:**
+    - **Authors:** Ono; Oganov; Brodholt; Vočadlo; Wood; Lyakhov; Glass; Côté; Price
+    - **Year:** 2008
+    - **Title:** High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 272
+    - **Locator:** 481-487
+    - **DOI:** 10.1016/j.epsl.2008.05.017
+- **Source location:** Figure 2, FeS-VI markers
+- **Associated EOS records:** None declared
+- **Uncertainty:**
+    - **Published error bars:** none plotted
+    - **Scope:** The uncertainty columns are estimated reading errors.
+- **Notes:** Calculated values, not measurements.
+
+6 rows embedded in the EOSMAT source.

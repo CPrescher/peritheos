@@ -1,0 +1,185 @@
+{
+  "format_version": 5,
+  "identifier": "fe09s_liquid",
+  "name": "Liquid Fe0.9S (shocked pyrrhotite)",
+  "formula": "Fe0.9S",
+  "phase": "liquid Fe0.9S on the pyrrhotite Hugoniot",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 1,
+  "default_records": {"hugoniot": "fe09s_liquid_brown_1984_linear_hugoniot"},
+  "eos_records": [
+    {
+      "identifier": "fe09s_liquid_brown_1984_linear_hugoniot",
+      "label": "Brown et al. (1984), liquid Fe0.9S Hugoniot",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for c0 and s, so they could not be tested against twice the combined error.",
+        "warning": "Qualified use only; see the audit.",
+        "warning_reason": "Melting is inferred from a break in the Us-up trend; shock temperature was not measured.",
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "c0, s and rho0 from Figure 3 (page 6044); V0 computed from rho0 and the Fe0.9S molar mass. An equal-weight fit of the five shots reproduces the printed values.",
+        "audit": "../audits/fe09s_liquid.audit.json#fe09s_liquid_brown_1984_linear_hugoniot"
+      },
+      "model": "LinearUsUpHugoniot",
+      "temperature_ref": 300,
+      "parameters": {
+        "V0": {"value": 29.6328650074, "error": null, "fixed": true},
+        "rho0": {"value": 4.613, "error": 0.01, "fixed": true},
+        "c0": {"value": 3.865, "error": null},
+        "s": {"value": 1.351, "error": null},
+        "P0": {"value": 0.0, "error": null, "fixed": true}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [151.92, 274.7],
+        "notes": [
+          "A shock path: temperature rises along it and was not measured.",
+          "The pressure bounds are the fitted line at the lowest and highest particle velocities, not the measured pressures."
+        ]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Linear Us-up fit to the five highest-pressure shots on natural pyrrhotite. V0 and rho0 describe the crystalline starting pyrrhotite, not the liquid at zero pressure. The source infers melting between 100 and 150 GPa from the break in the Us-up data.",
+      "fit_datasets": ["fe09s_liquid_shock_table"],
+      "reference": {
+        "authors": ["Brown", "Ahrens", "Shampine"],
+        "year": 1984,
+        "title": "Hugoniot data for pyrrhotite and the Earth's core",
+        "source": "Journal of Geophysical Research",
+        "volume": "89",
+        "issue": "B7",
+        "locator": "6041-6048",
+        "doi": "10.1029/JB089iB07p06041"
+      },
+      "equation_kind": "hugoniot",
+      "loading_path": "principal",
+      "branch_kind": "transformed",
+      "initial_state": {
+        "phase": "natural monoclinic pyrrhotite crystals, about Fe0.9S",
+        "material_identifier": "pyrrhotite",
+        "temperature_k": 300,
+        "temperature_basis": "Conventional value for the ambient precursor; no numeric temperature is printed.",
+        "pressure_gpa": 0.0,
+        "density_g_cm3": 4.613,
+        "density_basis": "Mean measured bulk density of the fitted shots; the error width is as printed, its meaning is not stated."
+      },
+      "volume_basis": {
+        "kind": "formula_units",
+        "formula_units": 1.0,
+        "molar_mass_g_mol": 82.3205,
+        "notes": "Fe0.9S with Fe 55.845 and S 32.06 g/mol. V0 is the precursor volume."
+      },
+      "branch_domain": {
+        "particle_velocity_km_s": [3.70989677, 5.36103606],
+        "kind": "experimental_coverage",
+        "boundary_status": "reported_exactly",
+        "notes": ["Coverage of the fitted shots, not a phase boundary."]
+      },
+      "sample_composition": "Natural pyrrhotite crystals; microprobe analyses Fe0.858S to Fe0.903S, one with 0.004 Ni. The papers call the material Fe0.9S."
+    }
+  ],
+  "aliases": ["molten pyrrhotite", "shock-melted Fe0.9S"],
+  "cell_contents": "Volumes are per Fe0.9S formula unit; no crystallographic cell is implied.",
+  "atom_sites": [],
+  "peaks": [],
+  "notes": "A non-crystalline material. The format's cell volume is used as a one-formula-unit volume. The shock states were made from crystalline pyrrhotite.",
+  "datasets": [
+    {
+      "identifier": "fe09s_liquid_shock_table",
+      "kind": "shock_hugoniot",
+      "description": "Final shock states of natural pyrrhotite: sixteen shots of Ahrens (1979) and six of Brown et al. (1984). fit_branch marks the shots used for each published line.",
+      "source_location": "Ahrens (1979) Table 3, pages 987-988; Brown et al. (1984) Table 2, page 6043",
+      "source_url": "https://doi.org/10.1029/JB089iB07p06041",
+      "reference": {
+        "authors": ["Brown", "Ahrens", "Shampine"],
+        "year": 1984,
+        "title": "Hugoniot data for pyrrhotite and the Earth's core",
+        "source": "Journal of Geophysical Research",
+        "volume": "89",
+        "issue": "B7",
+        "locator": "6041-6048",
+        "doi": "10.1029/JB089iB07p06041"
+      },
+      "columns": [
+        {"name": "shot", "quantity": "experiment_identifier", "unit": "1", "role": "flag"},
+        {"name": "source", "quantity": "source_identifier", "unit": "1", "role": "flag"},
+        {"name": "flyer_driver", "quantity": "flyer_material", "unit": "1", "role": "flag"},
+        {"name": "projectile_velocity_km_s", "quantity": "projectile_velocity", "unit": "km/s", "role": "value"},
+        {
+          "name": "projectile_velocity_km_s_error",
+          "quantity": "projectile_velocity",
+          "unit": "km/s",
+          "role": "uncertainty",
+          "of": "projectile_velocity_km_s"
+        },
+        {"name": "rho0_g_cm3", "quantity": "initial_density", "unit": "g/cm^3", "role": "value"},
+        {
+          "name": "rho0_g_cm3_error",
+          "quantity": "initial_density",
+          "unit": "g/cm^3",
+          "role": "uncertainty",
+          "of": "rho0_g_cm3"
+        },
+        {"name": "us_km_s", "quantity": "shock_velocity", "unit": "km/s", "role": "value"},
+        {"name": "us_km_s_error", "quantity": "shock_velocity", "unit": "km/s", "role": "uncertainty", "of": "us_km_s"},
+        {"name": "up_km_s", "quantity": "particle_velocity", "unit": "km/s", "role": "value"},
+        {
+          "name": "up_km_s_error",
+          "quantity": "particle_velocity",
+          "unit": "km/s",
+          "role": "uncertainty",
+          "of": "up_km_s"
+        },
+        {
+          "name": "up_km_s_error_us",
+          "quantity": "particle_velocity",
+          "unit": "km/s",
+          "role": "uncertainty",
+          "of": "up_km_s"
+        },
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "pressure_gpa_error",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "pressure_gpa_error_us",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {"name": "density_g_cm3", "quantity": "density", "unit": "g/cm^3", "role": "value"},
+        {
+          "name": "density_g_cm3_error",
+          "quantity": "density",
+          "unit": "g/cm^3",
+          "role": "uncertainty",
+          "of": "density_g_cm3"
+        },
+        {
+          "name": "density_g_cm3_error_us",
+          "quantity": "density",
+          "unit": "g/cm^3",
+          "role": "uncertainty",
+          "of": "density_g_cm3"
+        },
+        {"name": "fit_branch", "quantity": "fit_selection", "unit": "1", "role": "flag"}
+      ],
+      "resource": {
+        "path": "datasets/pyrrhotite-ahrens-1979-brown-1984-hugoniot.csv",
+        "sha256": "fd3ddb467c73501900acb4d014121878196141d32e9c13351e2adc598fea6e69",
+        "media_type": "text/csv"
+      },
+      "notes": "Ahrens errors are two parts: from particle or impact velocity (*_error) and from shock velocity (*_error_us). The Us errors of Brown et al. are standard experimental errors. The 0.50 km/s projectile error of shot 385 is as printed. Free-surface, release and phase-change columns of Ahrens are not transcribed; without them rho0, Us and up do not reproduce P and density of shots 381, 376, 360 and 385. The solid selection is read from Figure 3, not listed in the text.",
+      "used_by_eos_records": ["fe09s_liquid_brown_1984_linear_hugoniot"],
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights."
+    }
+  ]
+}

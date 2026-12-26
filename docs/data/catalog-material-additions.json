@@ -1,0 +1,203 @@
+{
+  "schema": "peritheos.catalog-material-additions.v1",
+  "scope": "New materials added after the audit split. scientific_sha256 is the material's fingerprint in the scientific snapshot when it was added; records holds the headline facts of its records at that time.",
+  "additions": [
+    {
+      "id": "2026-12-26-fe-s-phases",
+      "date": "2026-12-26",
+      "reason": "Adds published equations of state for Fe-S phases the catalog lacked: pyrite, five FeS polymorphs, C37-type Fe2S, greigite, and FeS and Fe0.9S liquids.",
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "statement": "Published equation coefficients and structural numbers transcribed as attributed facts; no text, figure or publisher file is reproduced. The bundled data tables are reviewed separately in docs/data/numerical-redistribution-review.json. No source licence is granted or inferred."
+      },
+      "catalog_scientific_sha256": {
+        "before": "c6fcc31920a6a0acb0027ce36f1ebd2d3aab181a810f43633c3208d7a8e93f95",
+        "after": "ffb46eb06d32376e2e35b03b3b2a02f2abbcd55fa58546e1edebc93750ca7d51"
+      },
+      "materials": {
+        "fe09s_liquid": {
+          "scientific_sha256": "7b4e48c3704aeddb68e1d487e6a08ffb070eb41a12c0124b99aada3e31a68ff2",
+          "records": {
+            "fe09s_liquid_brown_1984_linear_hugoniot": {
+              "validation": "primary_source_validated",
+              "reproduction": "close",
+              "compared": "published_fit",
+              "with_warning": true,
+              "refit_status": "similar",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1029/JB089iB07p06041"
+            }
+          }
+        },
+        "fe2s_c37": {
+          "scientific_sha256": "38ee0e939808b9c10f70f3cebf031fedd9e1eb8674bdbecfc995526d0bd78fc2",
+          "records": {
+            "fe2s_c37_bazhanova_2017_bm3_1": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "source_equation",
+              "with_warning": false,
+              "refit_status": "source_reconstruction",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.3367/UFNe.2017.03.038079"
+            }
+          }
+        },
+        "fes_b2": {
+          "scientific_sha256": "fb43166ad6a70b65bad9e9fc36abd2b9fcda125fa5585729085a7b544189e651",
+          "records": {
+            "fes_b2_ono_2008_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "none",
+              "with_warning": false,
+              "refit_status": "not_refittable",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1016/j.epsl.2008.05.017"
+            }
+          }
+        },
+        "fes_ii": {
+          "scientific_sha256": "c4d6805d441b6426f07b3988e88e0e0ec41e5d501021880afcf14f87e6ac49c2",
+          "records": {
+            "fes_ii_ono_2008_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "close",
+              "compared": "published_fit",
+              "with_warning": true,
+              "refit_status": "similar",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1016/j.epsl.2008.05.017"
+            }
+          }
+        },
+        "fes_iii": {
+          "scientific_sha256": "edec836d3fef91027ffcf8b4a6170308d94a6a9a63abd864bd7e3008e680a2d8",
+          "records": {
+            "fes_iii_ono_2008_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "none",
+              "with_warning": false,
+              "refit_status": "not_refittable",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1016/j.epsl.2008.05.017"
+            }
+          }
+        },
+        "fes_liquid": {
+          "scientific_sha256": "93f437a47d26ee142fdc5c4babaa8b72769c2cd51896773dcf62051ade81ac6c",
+          "records": {
+            "fes_liquid_morard_2018_1650k_vinet": {
+              "validation": "primary_source_validated",
+              "reproduction": "close",
+              "compared": "published_fit",
+              "with_warning": false,
+              "refit_status": "similar",
+              "calibration_status": "partially_resolved",
+              "recalculation": "missing_calibrant_observations",
+              "source_doi": "10.2138/am-2018-6405"
+            }
+          }
+        },
+        "fes_vii_pmmn": {
+          "scientific_sha256": "bed12aaf74a02028c1b7f020206b5803a415efb10678c9acb1b6ba9cdf30e324",
+          "records": {
+            "fes_vii_pmmn_ono_2008_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "none",
+              "with_warning": false,
+              "refit_status": "not_refittable",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "fes_vii_pmmn_bazhanova_2017_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "close",
+              "compared": "published_fit",
+              "with_warning": false,
+              "refit_status": "similar",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.3367/UFNe.2017.03.038079"
+            }
+          }
+        },
+        "greigite": {
+          "scientific_sha256": "aea91e1182c80e958a260915832d6e0cbde24a76967444ea2f7bc1f571471dc7",
+          "records": {
+            "greigite_huang_2017_gga_u_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "source_equation",
+              "with_warning": false,
+              "refit_status": "source_reconstruction",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1038/srep46334"
+            }
+          }
+        },
+        "pyrite": {
+          "scientific_sha256": "d03ef5a5d96f9d4b398fc6784349e651dd7bcf4319bc6712535acff7cd7710ec",
+          "records": {
+            "pyrite_thompson_2016_vinet_debye_quadratic": {
+              "validation": "primary_source_validated",
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "with_warning": false,
+              "refit_status": "parity",
+              "calibration_status": "partially_resolved",
+              "recalculation": "missing_calibrant_observations",
+              "source_doi": "10.2138/am-2016-5527"
+            },
+            "pyrite_thompson_2016_bm3_debye_quadratic": {
+              "validation": "primary_source_validated",
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "with_warning": false,
+              "refit_status": "parity",
+              "calibration_status": "partially_resolved",
+              "recalculation": "missing_calibrant_observations",
+              "source_doi": "10.2138/am-2016-5527"
+            },
+            "pyrite_merkel_2002_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "with_warning": false,
+              "refit_status": "parity",
+              "calibration_status": "unresolved",
+              "recalculation": "missing_calibrant_observations",
+              "source_doi": "10.1007/s002690100207"
+            }
+          }
+        },
+        "troilite": {
+          "scientific_sha256": "06d0e16a396df93bd16fd67f646a01195fbdcbbc40d37b90c925618a148f46e9",
+          "records": {
+            "troilite_ono_2008_gga_bm3": {
+              "validation": "primary_source_validated",
+              "reproduction": "untested",
+              "compared": "none",
+              "with_warning": true,
+              "refit_status": "not_refittable",
+              "calibration_status": "not_applicable",
+              "recalculation": "not_applicable",
+              "source_doi": "10.1016/j.epsl.2008.05.017"
+            }
+          }
+        }
+      },
+      "content_sha256": "2821cee5f5fb2bbb23b230db6fc01a65d0f2989ff5ef2119464ce27309cd4cad"
+    }
+  ]
+}

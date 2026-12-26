@@ -206,6 +206,7 @@ def test_source_covariance_propagates_in_public_cell_units(name):
 
 
 def test_preservation_receipt_rejects_changes_to_new_or_old_scientific_values():
+    from scripts.catalog_additions import prior_additions_snapshot
     from scripts.catalog_revisions import prior_revision_snapshot
     from scripts.scientific_source_snapshot import (
         assert_snapshot_lineage,
@@ -221,10 +222,11 @@ def test_preservation_receipt_rejects_changes_to_new_or_old_scientific_values():
     assert_snapshot_lineage(snapshot, proof["before_scientific_sha256"])
     # Catalog revisions (such as the pyrope default) are the newest step and
     # reject any change to a revised material first. Reverse them through the
-    # ledger, as assert_snapshot_lineage does, so the tamper reaches the
-    # preservation receipt itself.
+    # ledger, and remove the materials added since, as assert_snapshot_lineage
+    # does, so the tamper reaches the preservation receipt itself.
     previous = prior_revision_snapshot(snapshot)
     assert previous is not None
+    previous = prior_additions_snapshot(previous) or previous
     assert_snapshot_lineage(
         previous, proof["before_scientific_sha256"], _revisions_checked=True
     )

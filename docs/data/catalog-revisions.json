@@ -92110,6 +92110,3254 @@
       "created_files": [],
       "previous_sha256": "9bdf14047d8602fd34b45f53323c10ec6fba0e9b7de3c425903ff3f06f4de8d5",
       "content_sha256": "dd5b70eeb3e7eebee776f9d3ab31a52ce969c96912b07b075d9324aeb73e036a"
+    },
+    {
+      "id": "2026-12-26-fe3s-thompson-2020-300k",
+      "material": "fe3s",
+      "kind": "add_record",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the 300 K equation from the combined data to 197 GPa; the bundled Fei et al. (2000) equation ends near 40 GPa.",
+      "source": {
+        "citation": "Thompson et al. (2020), Earth Planet. Sci. Lett. 534, 116080, doi:10.1016/j.epsl.2020.116080",
+        "location": "Accepted manuscript, Table 1, combined 300 K row, PDF page 32"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "same_basis": true,
+        "statement": "Coefficients transcribed as facts from the open accepted manuscript (CC BY-NC-ND per OpenAlex); no text, figure or table is reproduced. The digitized marker coordinates are reviewed with their dataset declarations."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_record",
+          "record": {
+            "identifier": "fe3s_thompson_2020_combined_300k_bm3",
+            "label": "Thompson et al. (2020), combined 300 K BM3",
+            "check": {
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "warning": null,
+              "source_check": "verified",
+              "source_checked_on": "2026-12-26",
+              "source_note": "Coefficients from the combined 300 K row of Table 1 in the accepted manuscript. The abstract and text print the K0' error as 1, Table 1 as 0.1. The typeset article was not seen.",
+              "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_combined_300k_bm3"
+            },
+            "model": "BM3",
+            "temperature_ref": 300.0,
+            "parameters": {
+              "V0": {
+                "value": 377.0,
+                "error": null,
+                "fixed": true
+              },
+              "K0": {
+                "value": 126.0,
+                "error": 2.0
+              },
+              "K0_prime": {
+                "value": 5.1,
+                "error": 0.1
+              }
+            },
+            "parameter_error_confidence": null,
+            "validity": {
+              "pressure_gpa": [
+                0.0,
+                196.9
+              ],
+              "notes": [
+                "The upper limit is the highest 300 K marker of Figure 3, from Kamada et al. (2014)."
+              ]
+            },
+            "determination_method": "experimental",
+            "record_kind": "published",
+            "notes": "Fit to four new points and the 300 K data of Seagle (2006), Chen (2007) and Kamada (2014), the first two with recalculated pressures. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "fit_datasets": [
+              "fe3s_thompson_2020_figure3_300k_digitized"
+            ],
+            "reference": {
+              "authors": [
+                "Thompson",
+                "Komabayashi",
+                "Breton",
+                "Suehiro",
+                "Glazyrin",
+                "Pakhomova",
+                "Ohishi"
+              ],
+              "year": 2020,
+              "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "534",
+              "locator": "116080",
+              "doi": "10.1016/j.epsl.2020.116080"
+            },
+            "pressure_calibration": {
+              "status": "partially_resolved",
+              "methods": [
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "NaCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote a",
+                  "scope": "Seagle et al. (2006) 300 K data, recalculated by Thompson et al.",
+                  "notes": "The bundled record nacl_b2_fei_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "Au",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote b",
+                  "scope": "Chen et al. (2007) 300 K data, recalculated by Thompson et al.",
+                  "reference_eos_record": "gold_fei_2007_vinet_2"
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "not stated by Thompson et al.",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Discussion, manuscript lines 285-289",
+                  "scope": "Kamada et al. (2014) 300 K data",
+                  "notes": "The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "KCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Tateno",
+                      "Komabayashi",
+                      "Hirose",
+                      "Hirao",
+                      "Ohishi"
+                    ],
+                    "year": 2019,
+                    "source": "American Mineralogist",
+                    "doi": "10.2138/am-2019-6779"
+                  },
+                  "source_location": "Methods, manuscript lines 178-192",
+                  "scope": "New data at 43-70 GPa",
+                  "notes": "Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "FeO (B1)",
+                  "reference": {
+                    "authors": [
+                      "Fischer",
+                      "Campbell",
+                      "Shofner",
+                      "Lord",
+                      "Dera",
+                      "Prakapenka"
+                    ],
+                    "year": 2011,
+                    "source": "Earth and Planetary Science Letters",
+                    "doi": "10.1016/j.epsl.2011.02.025"
+                  },
+                  "source_location": "Methods, manuscript lines 175-192",
+                  "scope": "New data at 118-126 GPa"
+                }
+              ],
+              "recalculation": {
+                "status": "not_possible",
+                "notes": "The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available."
+              },
+              "audit_date": "2026-12-26"
+            },
+            "evidence": {
+              "reproduction": {
+                "assessment": {
+                  "status": "parity",
+                  "scope": "parameter_agreement",
+                  "source_status": "parity",
+                  "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+                  "qualifications": [
+                    "Fitted to digitized markers. The Seagle and Chen pressures are Thompson et al.'s recalculated values, not the original ones."
+                  ],
+                  "parameters": [
+                    {
+                      "parameter": "K0",
+                      "published": 126.0,
+                      "published_error": 2.0,
+                      "refit": 125.27945748596146,
+                      "refit_error": 1.6916035346222837,
+                      "difference": -0.7205425140385415,
+                      "relative_difference": 0.005718591381258266,
+                      "similar": true,
+                      "within_combined_2sigma": true
+                    },
+                    {
+                      "parameter": "K0_prime",
+                      "published": 5.1,
+                      "published_error": 0.1,
+                      "refit": 5.080195736410358,
+                      "refit_error": 0.07533898210165205,
+                      "difference": -0.01980426358964138,
+                      "relative_difference": 0.0038831889391453688,
+                      "similar": true,
+                      "within_combined_2sigma": true
+                    }
+                  ],
+                  "fit": {
+                    "fit_kind": "independent_300k_pressure_fit",
+                    "objective": "unweighted pressure residuals; source weights not stated",
+                    "selection": "All 300 K markers of Figure 3: Kamada (2014), Chen (2007), Seagle (2006) and four new points.",
+                    "absolute_sigma": false,
+                    "free_parameters": [
+                      "K0",
+                      "K0_prime"
+                    ],
+                    "fixed_parameters": [
+                      "V0"
+                    ],
+                    "observations": 117,
+                    "observed_pressure_range_gpa": [
+                      -0.064,
+                      196.924
+                    ],
+                    "degrees_of_freedom": 115,
+                    "solver_success": true,
+                    "rmse_gpa": 2.426398400949428,
+                    "published_rmse_gpa": 2.5770566525691065,
+                    "dataset_identifiers": [
+                      "fe3s_thompson_2020_figure3_300k_digitized"
+                    ],
+                    "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md"
+                  },
+                  "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/fe3s/#record-fe3s_thompson_2020_combined_300k_bm3",
+                  "report_path": "docs/reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_combined_300k_bm3",
+                  "report": "docs/data/primary-eos-refits.json"
+                }
+              },
+              "scientific_validation": {
+                "status": "primary_source_validated",
+                "audit_date": "2026-12-26",
+                "verified_fields": [
+                  "equation",
+                  "parameters",
+                  "units",
+                  "reference_state",
+                  "phase",
+                  "published_uncertainties",
+                  "validity"
+                ],
+                "primary_source_check": {
+                  "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+                  "doi": "10.1016/j.epsl.2020.116080",
+                  "locations": [
+                    "Table 1 (manuscript PDF page 32)",
+                    "Table 2 (page 33)",
+                    "Figures 3-5 (pages 36-38)"
+                  ],
+                  "finding": "Table 1 of the accepted manuscript gives V0 = 377.0 A^3 (fixed), K0 = 126(2) GPa and K0' = 5.1(1) for the combined 300 K data. The abstract and text print K0' = 5.1 +/- 1. The typeset article was not seen.",
+                  "record_note": "Coefficients from the combined 300 K row of Table 1 in the accepted manuscript. The abstract and text print the K0' error as 1, Table 1 as 0.1. The typeset article was not seen."
+                },
+                "primary_data_check": {
+                  "status": "plot_only",
+                  "audit_date": "2026-12-26",
+                  "digitized_dataset_identifiers": [
+                    "fe3s_thompson_2020_figure3_300k_digitized"
+                  ],
+                  "source_locations": [
+                    "Figure 3 (manuscript PDF page 36)"
+                  ],
+                  "finding": "All 117 plotted 300 K markers were read from the vector figure: Kamada 71, Chen 23, Seagle 19 and four new points. The new P-V-T rows are in supplementary Table S1, which the open manuscript does not contain."
+                },
+                "reported_inconsistencies": [
+                  {
+                    "field": "parameters.K0_prime.error",
+                    "table_1": 0.1,
+                    "abstract_and_text": 1,
+                    "resolution": "The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1."
+                  }
+                ]
+              },
+              "parameter_provenance": {
+                "determination_method": "X-ray diffraction in a diamond anvil cell; Methods.",
+                "V0": "Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).",
+                "K0": "Table 1, combined 300 K row: 126(2) GPa.",
+                "K0_prime": "Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1.",
+                "temperature_ref": "Table 1, room-temperature rows; 300 K."
+              }
+            }
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_record",
+          "record": "fe3s_thompson_2020_combined_300k_bm3"
+        }
+      ],
+      "document_sha256": {
+        "before": "877252ec40cb5733aa1424960b26925583e38d9cce34009ffe46dd928f2cb88f",
+        "after": "e084d9d0aa26f6a6305438634b42f1f8f12fa565f562524ac56ccee46ce29dea"
+      },
+      "reference_sha256": {
+        "before": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+        "after": "ae4846f513e460a539f87335b9614fde5bf826d19bf74067a56e3641ae5274b5"
+      },
+      "scientific": {
+        "records_before": "54dd65864ddd7e2a5feaee0f3b7285841fa54200ce2527c130065e7a3555c4e6",
+        "records_after": "62d52c23eb5286c577fec9f8db6c5721ab6837e614b4241be595b3c3bd170fda",
+        "added_records": {
+          "fe3s_thompson_2020_combined_300k_bm3": "8dfe1b7b21f6b511901fc239c439e9cb260ffcbdf911470284ca1a7379438394"
+        },
+        "catalog_before": "1bff7800ebe6800275373b40580d69150a4aedd6ce176dc48b8a9ddb99f87187",
+        "catalog_after": "80160768ef866f10451555cd7c24c6a45e6baff9c28e1c4e9df0ece595334730"
+      },
+      "files": {
+        "peritheos/data/materials/fe3s.eosmat": {
+          "before": "f7d9bcb213007cbbdc328f6ace1cd5884a4e1777b1a6f72fb507d48259f7a0d3",
+          "after": "b96657065b537d3185e70493af38afe398a41baac7a2b3c6a547cf51996833bb"
+        },
+        "peritheos/data/audits/fe3s.audit.json": {
+          "before": "04dbe3737dce8166332a37606c233253bcfd2887e05ccccde50c4dc7247e9f65",
+          "after": "4d9fb0eb17852b8486c1e99f36fd5c60d08d7e23458e3b0dd45e6ed3afcb9bd1"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "after_record_sha256": "f7d9bcb213007cbbdc328f6ace1cd5884a4e1777b1a6f72fb507d48259f7a0d3",
+          "after_audit_sha256": "04dbe3737dce8166332a37606c233253bcfd2887e05ccccde50c4dc7247e9f65",
+          "added_check": [
+            0
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "after": "ae4846f513e460a539f87335b9614fde5bf826d19bf74067a56e3641ae5274b5"
+        },
+        "catalog_scientific_sha256": {
+          "before": "1bff7800ebe6800275373b40580d69150a4aedd6ce176dc48b8a9ddb99f87187",
+          "after": "80160768ef866f10451555cd7c24c6a45e6baff9c28e1c4e9df0ece595334730"
+        }
+      },
+      "refit_rows": {
+        "fe3s_thompson_2020_combined_300k_bm3": {
+          "before": null,
+          "after": {
+            "absolute_sigma": false,
+            "dataset_identifiers": [
+              "fe3s_thompson_2020_figure3_300k_digitized"
+            ],
+            "degrees_of_freedom": 115,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "independent_300k_pressure_fit",
+            "fixed_parameters": [
+              "V0"
+            ],
+            "free_parameters": [
+              "K0",
+              "K0_prime"
+            ],
+            "label": "Thompson et al. (2020), combined 300 K BM3",
+            "material_identifier": "fe3s",
+            "model": "BM3",
+            "objective": "unweighted pressure residuals; source weights not stated",
+            "observations": 117,
+            "observed_pressure_range_gpa": [
+              -0.064,
+              196.924
+            ],
+            "parameters": [
+              {
+                "difference": -0.7205425140385415,
+                "parameter": "K0",
+                "published": 126.0,
+                "published_error": 2.0,
+                "refit": 125.27945748596146,
+                "refit_error": 1.6916035346222837,
+                "relative_difference": 0.005718591381258266,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "difference": -0.01980426358964138,
+                "parameter": "K0_prime",
+                "published": 5.1,
+                "published_error": 0.1,
+                "refit": 5.080195736410358,
+                "refit_error": 0.07533898210165205,
+                "relative_difference": 0.0038831889391453688,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "primary_data_finding": "All 117 plotted 300 K markers were read from the vector figure: Kamada 71, Chen 23, Seagle 19 and four new points. The new P-V-T rows are in supplementary Table S1, which the open manuscript does not contain.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+            "published_rmse_gpa": 2.5770566525691065,
+            "qualification": "Fitted to digitized markers. The Seagle and Chen pressures are Thompson et al.'s recalculated values, not the original ones.",
+            "record_identifier": "fe3s_thompson_2020_combined_300k_bm3",
+            "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+            "rmse_gpa": 2.426398400949428,
+            "selection": "All 300 K markers of Figure 3: Kamada (2014), Chen (2007), Seagle (2006) and four new points.",
+            "solver_success": true,
+            "source_notes": "Fit to four new points and the 300 K data of Seagle (2006), Chen (2007) and Kamada (2014), the first two with recalculated pressures. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/hugoniot-material-inventory.csv",
+        "docs/data/license-inventory/eos-source-groups.csv",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/fe3s.md",
+        "docs/material-summaries/index.md",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/fe3s.md",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json",
+        "peritheos/data/materials/manifest.json",
+        "peritheos/data/primary-source-audit.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3.svg"
+      ],
+      "previous_sha256": null,
+      "content_sha256": "88d299463cb8dd9490a4e0d06fc811be80038688eb733d5166e4a2126edc4dff"
+    },
+    {
+      "id": "2026-12-26-fe3s-thompson-2020-mgd",
+      "material": "fe3s",
+      "kind": "add_record",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the first thermal equation for tetragonal Fe3S to the catalog.",
+      "source": {
+        "citation": "Thompson et al. (2020), Earth Planet. Sci. Lett. 534, 116080, doi:10.1016/j.epsl.2020.116080",
+        "location": "Accepted manuscript, Table 1, last row, PDF page 32"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "same_basis": true,
+        "statement": "Coefficients transcribed as facts from the open accepted manuscript (CC BY-NC-ND per OpenAlex); no text, figure or table is reproduced. The digitized marker coordinates are reviewed with their dataset declarations."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_record",
+          "record": {
+            "identifier": "fe3s_thompson_2020_bm3_mgd",
+            "label": "Thompson et al. (2020), BM3 + MGD",
+            "check": {
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "warning": null,
+              "source_check": "verified",
+              "source_checked_on": "2026-12-26",
+              "source_note": "Coefficients from Table 1 of the accepted manuscript (row with q fixed). The equation returns the six volumes of Table 2. The typeset article was not seen.",
+              "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_bm3_mgd"
+            },
+            "model": "BM3",
+            "temperature_ref": 300.0,
+            "parameters": {
+              "V0": {
+                "value": 377.0,
+                "error": null,
+                "fixed": true
+              },
+              "K0": {
+                "value": 126.0,
+                "error": 2.0,
+                "fixed": true
+              },
+              "K0_prime": {
+                "value": 5.1,
+                "error": 0.1,
+                "fixed": true
+              }
+            },
+            "thermal": {
+              "model": "MieGruneisenDebye",
+              "parameters": {
+                "Tr": {
+                  "value": 300.0,
+                  "error": null,
+                  "fixed": true
+                },
+                "theta0": {
+                  "value": 417.0,
+                  "error": null,
+                  "fixed": true
+                },
+                "gamma0": {
+                  "value": 1.01,
+                  "error": 0.03
+                },
+                "q": {
+                  "value": 1.0,
+                  "error": null,
+                  "fixed": true
+                },
+                "n": {
+                  "value": 4.0,
+                  "error": null,
+                  "fixed": true
+                }
+              },
+              "debye_temperature_law": "integrated_gruneisen",
+              "notes": "The Debye temperature is the value for hcp Fe, not a measurement on Fe3S."
+            },
+            "parameter_error_confidence": null,
+            "validity": {
+              "pressure_gpa": [
+                0.0,
+                196.9
+              ],
+              "temperature_k": [
+                300.0,
+                2530.0
+              ],
+              "notes": [
+                "Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.",
+                "The upper temperature limit is the highest measured temperature."
+              ]
+            },
+            "determination_method": "experimental",
+            "record_kind": "published",
+            "notes": "The cold coefficients were fitted first to the combined 300 K data and held fixed in the thermal fit; their errors are from that first fit. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "fit_datasets": [
+              "fe3s_thompson_2020_figures4_5_heated_digitized"
+            ],
+            "reference": {
+              "authors": [
+                "Thompson",
+                "Komabayashi",
+                "Breton",
+                "Suehiro",
+                "Glazyrin",
+                "Pakhomova",
+                "Ohishi"
+              ],
+              "year": 2020,
+              "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "534",
+              "locator": "116080",
+              "doi": "10.1016/j.epsl.2020.116080"
+            },
+            "pressure_calibration": {
+              "status": "partially_resolved",
+              "methods": [
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "NaCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote a",
+                  "scope": "Seagle et al. (2006) 300 K data, recalculated by Thompson et al.",
+                  "notes": "The bundled record nacl_b2_fei_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "Au",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote b",
+                  "scope": "Chen et al. (2007) 300 K data, recalculated by Thompson et al.",
+                  "reference_eos_record": "gold_fei_2007_vinet_2"
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "not stated by Thompson et al.",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Discussion, manuscript lines 285-289",
+                  "scope": "Kamada et al. (2014) 300 K data",
+                  "notes": "The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "KCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Tateno",
+                      "Komabayashi",
+                      "Hirose",
+                      "Hirao",
+                      "Ohishi"
+                    ],
+                    "year": 2019,
+                    "source": "American Mineralogist",
+                    "doi": "10.2138/am-2019-6779"
+                  },
+                  "source_location": "Methods, manuscript lines 178-192",
+                  "scope": "New data at 43-70 GPa",
+                  "notes": "Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "FeO (B1)",
+                  "reference": {
+                    "authors": [
+                      "Fischer",
+                      "Campbell",
+                      "Shofner",
+                      "Lord",
+                      "Dera",
+                      "Prakapenka"
+                    ],
+                    "year": 2011,
+                    "source": "Earth and Planetary Science Letters",
+                    "doi": "10.1016/j.epsl.2011.02.025"
+                  },
+                  "source_location": "Methods, manuscript lines 175-192",
+                  "scope": "New data at 118-126 GPa"
+                }
+              ],
+              "recalculation": {
+                "status": "not_possible",
+                "notes": "The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available."
+              },
+              "audit_date": "2026-12-26"
+            },
+            "evidence": {
+              "reproduction": {
+                "assessment": {
+                  "status": "parity",
+                  "scope": "parameter_agreement",
+                  "source_status": "parity",
+                  "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+                  "qualifications": [
+                    "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated."
+                  ],
+                  "parameters": [
+                    {
+                      "parameter": "gamma0",
+                      "published": 1.01,
+                      "published_error": 0.03,
+                      "refit": 0.9988011372096066,
+                      "refit_error": 0.03113968574930061,
+                      "difference": -0.011198862790393393,
+                      "relative_difference": 0.011087982960785538,
+                      "similar": true,
+                      "within_combined_2sigma": true
+                    }
+                  ],
+                  "fit": {
+                    "fit_kind": "thermal_pressure_fit",
+                    "objective": "unweighted pressure residuals; source weights not stated",
+                    "selection": "All 79 heated markers of Figure 4.",
+                    "columns": {
+                      "pressure": "pressure_gpa",
+                      "temperature": "temperature_k",
+                      "volume": "volume_a3_conventional_cell"
+                    },
+                    "absolute_sigma": false,
+                    "free_parameters": [
+                      "gamma0"
+                    ],
+                    "fixed_parameters": [
+                      "V0",
+                      "K0",
+                      "K0_prime",
+                      "Tr",
+                      "theta0",
+                      "q",
+                      "n"
+                    ],
+                    "observations": 79,
+                    "observed_pressure_range_gpa": [
+                      44.299,
+                      126.363
+                    ],
+                    "observed_temperature_range_k": [
+                      1305.6,
+                      2526.4
+                    ],
+                    "degrees_of_freedom": 78,
+                    "solver_success": true,
+                    "rmse_gpa": 1.5043223629962843,
+                    "published_rmse_gpa": 1.5055684296502858,
+                    "dataset_identifiers": [
+                      "fe3s_thompson_2020_figures4_5_heated_digitized"
+                    ],
+                    "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md"
+                  },
+                  "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/fe3s/#record-fe3s_thompson_2020_bm3_mgd",
+                  "report_path": "docs/reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_bm3_mgd",
+                  "report": "docs/data/primary-eos-refits.json"
+                }
+              },
+              "scientific_validation": {
+                "status": "primary_source_validated",
+                "audit_date": "2026-12-26",
+                "verified_fields": [
+                  "equation",
+                  "parameters",
+                  "units",
+                  "reference_state",
+                  "phase",
+                  "published_uncertainties",
+                  "validity"
+                ],
+                "primary_source_check": {
+                  "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+                  "doi": "10.1016/j.epsl.2020.116080",
+                  "locations": [
+                    "Table 1 (manuscript PDF page 32)",
+                    "Table 2 (page 33)",
+                    "Figures 3-5 (pages 36-38)"
+                  ],
+                  "finding": "Table 1 gives gamma0 = 1.01(3) with q = 1 and theta0 = 417 K fixed, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. A variant with q free, gamma0 = 0.9(1) and q = 0.6(5) in Table 1 but 0.7 +/- 0.5 in the text, is not stored. This equation returns all six Table 2 volumes to the last printed digit. The typeset article was not seen.",
+                  "record_note": "Coefficients from Table 1 of the accepted manuscript (row with q fixed). The equation returns the six volumes of Table 2. The typeset article was not seen."
+                },
+                "primary_data_check": {
+                  "status": "plot_only",
+                  "audit_date": "2026-12-26",
+                  "digitized_dataset_identifiers": [
+                    "fe3s_thompson_2020_figures4_5_heated_digitized"
+                  ],
+                  "source_locations": [
+                    "Figures 1, 4 and 5 (manuscript PDF)"
+                  ],
+                  "finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available."
+                },
+                "reported_inconsistencies": [
+                  {
+                    "field": "parameters.K0_prime.error",
+                    "table_1": 0.1,
+                    "abstract_and_text": 1,
+                    "resolution": "The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1."
+                  },
+                  {
+                    "field": "Figure 5 vertical axis",
+                    "printed": "calculated minus observed",
+                    "resolution": "With the temperatures of Figure 1 the published equations return the plotted misfits within 0.25% as observed minus calculated; with the printed sign they differ by 4.9%. No stored value depends on it."
+                  }
+                ]
+              },
+              "parameter_provenance": {
+                "determination_method": "X-ray diffraction in a diamond anvil cell; Methods.",
+                "V0": "Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).",
+                "K0": "Table 1, combined 300 K row: 126(2) GPa. Fixed in the thermal fit.",
+                "K0_prime": "Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1. Fixed in the thermal fit.",
+                "temperature_ref": "Table 1, room-temperature rows; 300 K.",
+                "gamma0": "Table 1: 1.01(3).",
+                "q": "Table 1: 1, fixed.",
+                "theta0": "Table 1: 417 K, fixed; from hcp Fe, Dewaele et al. (2006).",
+                "n": "Four atoms per Fe3S formula unit.",
+                "Tr": "300 K, the reference of the cold fit."
+              }
+            }
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_record",
+          "record": "fe3s_thompson_2020_bm3_mgd"
+        }
+      ],
+      "document_sha256": {
+        "before": "e084d9d0aa26f6a6305438634b42f1f8f12fa565f562524ac56ccee46ce29dea",
+        "after": "49169516485a2da7f526ff2481552437a6fca5936229820a27af9a28cf356138"
+      },
+      "reference_sha256": {
+        "before": "ae4846f513e460a539f87335b9614fde5bf826d19bf74067a56e3641ae5274b5",
+        "after": "cb0a30cff161f51cd9cdfd933121ba66f9908f5aedabd234a04dcf47701a0a76"
+      },
+      "scientific": {
+        "records_before": "62d52c23eb5286c577fec9f8db6c5721ab6837e614b4241be595b3c3bd170fda",
+        "records_after": "695cc4f4f1df3e60dea46814718bdcf2557eda6d496364e7441cbf817641ee2e",
+        "added_records": {
+          "fe3s_thompson_2020_bm3_mgd": "c0bbcd902c4ec0efeaf06d3f9324934995fb84b8fdeb6c51be9ad4752aefd4b1"
+        },
+        "catalog_before": "80160768ef866f10451555cd7c24c6a45e6baff9c28e1c4e9df0ece595334730",
+        "catalog_after": "99a339217fe767daa777faa6080ac1cf70612ec0d57113825932f0c2bf4a7500"
+      },
+      "files": {
+        "peritheos/data/materials/fe3s.eosmat": {
+          "before": "b96657065b537d3185e70493af38afe398a41baac7a2b3c6a547cf51996833bb",
+          "after": "789eb87b79ab4c2e90878422d5d5abbc7a45740f66875fd71d1feaf620abba16"
+        },
+        "peritheos/data/audits/fe3s.audit.json": {
+          "before": "4d9fb0eb17852b8486c1e99f36fd5c60d08d7e23458e3b0dd45e6ed3afcb9bd1",
+          "after": "5b35cf13d6b782dc8ea138af53ba0338d143848f087473a5adf8513d88ee43ac"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "catalog_revision_sha256": "ae4846f513e460a539f87335b9614fde5bf826d19bf74067a56e3641ae5274b5",
+          "catalog_revision_content_sha256": "88d299463cb8dd9490a4e0d06fc811be80038688eb733d5166e4a2126edc4dff",
+          "after_record_sha256": "b96657065b537d3185e70493af38afe398a41baac7a2b3c6a547cf51996833bb",
+          "after_audit_sha256": "4d9fb0eb17852b8486c1e99f36fd5c60d08d7e23458e3b0dd45e6ed3afcb9bd1",
+          "added_check": [
+            0,
+            1
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "ae4846f513e460a539f87335b9614fde5bf826d19bf74067a56e3641ae5274b5",
+          "after": "cb0a30cff161f51cd9cdfd933121ba66f9908f5aedabd234a04dcf47701a0a76"
+        },
+        "catalog_scientific_sha256": {
+          "before": "80160768ef866f10451555cd7c24c6a45e6baff9c28e1c4e9df0ece595334730",
+          "after": "99a339217fe767daa777faa6080ac1cf70612ec0d57113825932f0c2bf4a7500"
+        }
+      },
+      "refit_rows": {
+        "fe3s_thompson_2020_bm3_mgd": {
+          "before": null,
+          "after": {
+            "absolute_sigma": false,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_conventional_cell"
+            },
+            "dataset_identifiers": [
+              "fe3s_thompson_2020_figures4_5_heated_digitized"
+            ],
+            "degrees_of_freedom": 78,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "thermal_pressure_fit",
+            "fixed_parameters": [
+              "V0",
+              "K0",
+              "K0_prime",
+              "Tr",
+              "theta0",
+              "q",
+              "n"
+            ],
+            "free_parameters": [
+              "gamma0"
+            ],
+            "label": "Thompson et al. (2020), BM3 + MGD",
+            "material_identifier": "fe3s",
+            "model": "BM3",
+            "objective": "unweighted pressure residuals; source weights not stated",
+            "observations": 79,
+            "observed_pressure_range_gpa": [
+              44.299,
+              126.363
+            ],
+            "observed_temperature_range_k": [
+              1305.6,
+              2526.4
+            ],
+            "parameters": [
+              {
+                "difference": -0.011198862790393393,
+                "parameter": "gamma0",
+                "published": 1.01,
+                "published_error": 0.03,
+                "refit": 0.9988011372096066,
+                "refit_error": 0.03113968574930061,
+                "relative_difference": 0.011087982960785538,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "primary_data_finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+            "published_rmse_gpa": 1.5055684296502858,
+            "qualification": "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.",
+            "record_identifier": "fe3s_thompson_2020_bm3_mgd",
+            "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+            "rmse_gpa": 1.5043223629962843,
+            "selection": "All 79 heated markers of Figure 4.",
+            "solver_success": true,
+            "source_notes": "The cold coefficients were fitted first to the combined 300 K data and held fixed in the thermal fit; their errors are from that first fit. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/hugoniot-material-inventory.csv",
+        "docs/data/license-inventory/eos-source-groups.csv",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/fe3s.md",
+        "docs/material-summaries/index.md",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/fe3s.md",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json",
+        "peritheos/data/materials/manifest.json",
+        "peritheos/data/primary-source-audit.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd.svg"
+      ],
+      "previous_sha256": "9853f5600e015382083110db95b0e274499822f4b7dfa1840feddc02d79da1de",
+      "content_sha256": "76be2091a21dbaa6e62a6d80905d8e71440cce1a32997c54a72a4e582f71c749"
+    },
+    {
+      "id": "2026-12-26-fe3s-thompson-2020-linear",
+      "material": "fe3s",
+      "kind": "add_record",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the paper's alternative constant-slope thermal term.",
+      "source": {
+        "citation": "Thompson et al. (2020), Earth Planet. Sci. Lett. 534, 116080, doi:10.1016/j.epsl.2020.116080",
+        "location": "Accepted manuscript, Table 1, first high-temperature row of this study, PDF page 32"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "same_basis": true,
+        "statement": "Coefficients transcribed as facts from the open accepted manuscript (CC BY-NC-ND per OpenAlex); no text, figure or table is reproduced. The digitized marker coordinates are reviewed with their dataset declarations."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_record",
+          "record": {
+            "identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+            "label": "Thompson et al. (2020), BM3 + linear thermal pressure",
+            "check": {
+              "reproduction": "reproduced",
+              "compared": "published_fit",
+              "warning": null,
+              "source_check": "verified",
+              "source_checked_on": "2026-12-26",
+              "source_note": "Coefficients from Table 1 of the accepted manuscript (high-temperature row with constant thermal-pressure slope). The typeset article was not seen.",
+              "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_bm3_linear_thermal"
+            },
+            "model": "BM3",
+            "temperature_ref": 300.0,
+            "parameters": {
+              "V0": {
+                "value": 377.0,
+                "error": null,
+                "fixed": true
+              },
+              "K0": {
+                "value": 126.0,
+                "error": 2.0,
+                "fixed": true
+              },
+              "K0_prime": {
+                "value": 5.1,
+                "error": 0.1,
+                "fixed": true
+              }
+            },
+            "thermal": {
+              "model": "LinearThermalPressure",
+              "parameters": {
+                "Tr": {
+                  "value": 300.0,
+                  "error": null,
+                  "fixed": true
+                },
+                "alpha_KT": {
+                  "value": 0.0035,
+                  "error": 0.0001
+                }
+              }
+            },
+            "parameter_error_confidence": null,
+            "validity": {
+              "pressure_gpa": [
+                0.0,
+                196.9
+              ],
+              "temperature_k": [
+                300.0,
+                2530.0
+              ],
+              "notes": [
+                "Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.",
+                "The upper temperature limit is the highest measured temperature."
+              ]
+            },
+            "determination_method": "experimental",
+            "record_kind": "published",
+            "notes": "Alternative thermal term fitted to the same heated data as the Mie-Gruneisen-Debye equation. The cold coefficients were fitted first and held fixed; the abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "fit_datasets": [
+              "fe3s_thompson_2020_figures4_5_heated_digitized"
+            ],
+            "reference": {
+              "authors": [
+                "Thompson",
+                "Komabayashi",
+                "Breton",
+                "Suehiro",
+                "Glazyrin",
+                "Pakhomova",
+                "Ohishi"
+              ],
+              "year": 2020,
+              "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "534",
+              "locator": "116080",
+              "doi": "10.1016/j.epsl.2020.116080"
+            },
+            "pressure_calibration": {
+              "status": "partially_resolved",
+              "methods": [
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "NaCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote a",
+                  "scope": "Seagle et al. (2006) 300 K data, recalculated by Thompson et al.",
+                  "notes": "The bundled record nacl_b2_fei_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "Au",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Table 1, footnote b",
+                  "scope": "Chen et al. (2007) 300 K data, recalculated by Thompson et al.",
+                  "reference_eos_record": "gold_fei_2007_vinet_2"
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "not stated by Thompson et al.",
+                  "reference": {
+                    "authors": [
+                      "Fei",
+                      "Ricolleau",
+                      "Frank",
+                      "Mibe",
+                      "Shen",
+                      "Prakapenka"
+                    ],
+                    "year": 2007,
+                    "source": "Proceedings of the National Academy of Sciences",
+                    "doi": "10.1073/pnas.0609013104"
+                  },
+                  "source_location": "Discussion, manuscript lines 285-289",
+                  "scope": "Kamada et al. (2014) 300 K data",
+                  "notes": "The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "KCl-B2",
+                  "reference": {
+                    "authors": [
+                      "Tateno",
+                      "Komabayashi",
+                      "Hirose",
+                      "Hirao",
+                      "Ohishi"
+                    ],
+                    "year": 2019,
+                    "source": "American Mineralogist",
+                    "doi": "10.2138/am-2019-6779"
+                  },
+                  "source_location": "Methods, manuscript lines 178-192",
+                  "scope": "New data at 43-70 GPa",
+                  "notes": "Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond."
+                },
+                {
+                  "kind": "equation_of_state",
+                  "calibrant": "FeO (B1)",
+                  "reference": {
+                    "authors": [
+                      "Fischer",
+                      "Campbell",
+                      "Shofner",
+                      "Lord",
+                      "Dera",
+                      "Prakapenka"
+                    ],
+                    "year": 2011,
+                    "source": "Earth and Planetary Science Letters",
+                    "doi": "10.1016/j.epsl.2011.02.025"
+                  },
+                  "source_location": "Methods, manuscript lines 175-192",
+                  "scope": "New data at 118-126 GPa"
+                }
+              ],
+              "recalculation": {
+                "status": "not_possible",
+                "notes": "The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available."
+              },
+              "audit_date": "2026-12-26"
+            },
+            "evidence": {
+              "reproduction": {
+                "assessment": {
+                  "status": "parity",
+                  "scope": "parameter_agreement",
+                  "source_status": "parity",
+                  "basis": "Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.",
+                  "qualifications": [
+                    "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated."
+                  ],
+                  "parameters": [
+                    {
+                      "parameter": "alpha_KT",
+                      "published": 0.0035,
+                      "published_error": 0.0001,
+                      "refit": 0.003430248309657029,
+                      "refit_error": 0.00010631244210686213,
+                      "difference": -6.9751690342971e-05,
+                      "relative_difference": 0.019929054383706,
+                      "similar": true,
+                      "within_combined_2sigma": true
+                    }
+                  ],
+                  "fit": {
+                    "fit_kind": "thermal_pressure_fit",
+                    "objective": "unweighted pressure residuals; source weights not stated",
+                    "selection": "All 79 heated markers of Figure 4.",
+                    "columns": {
+                      "pressure": "pressure_gpa",
+                      "temperature": "temperature_k",
+                      "volume": "volume_a3_conventional_cell"
+                    },
+                    "absolute_sigma": false,
+                    "free_parameters": [
+                      "alpha_KT"
+                    ],
+                    "fixed_parameters": [
+                      "V0",
+                      "K0",
+                      "K0_prime",
+                      "Tr"
+                    ],
+                    "observations": 79,
+                    "observed_pressure_range_gpa": [
+                      44.299,
+                      126.363
+                    ],
+                    "observed_temperature_range_k": [
+                      1305.6,
+                      2526.4
+                    ],
+                    "degrees_of_freedom": 78,
+                    "solver_success": true,
+                    "rmse_gpa": 1.5105582941798938,
+                    "published_rmse_gpa": 1.514720813030306,
+                    "dataset_identifiers": [
+                      "fe3s_thompson_2020_figures4_5_heated_digitized"
+                    ],
+                    "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md"
+                  },
+                  "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/fe3s/#record-fe3s_thompson_2020_bm3_linear_thermal",
+                  "report_path": "docs/reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_bm3_linear_thermal",
+                  "report": "docs/data/primary-eos-refits.json"
+                }
+              },
+              "scientific_validation": {
+                "status": "primary_source_validated",
+                "audit_date": "2026-12-26",
+                "verified_fields": [
+                  "equation",
+                  "parameters",
+                  "units",
+                  "reference_state",
+                  "phase",
+                  "published_uncertainties",
+                  "validity"
+                ],
+                "primary_source_check": {
+                  "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+                  "doi": "10.1016/j.epsl.2020.116080",
+                  "locations": [
+                    "Table 1 (manuscript PDF page 32)",
+                    "Table 2 (page 33)",
+                    "Figures 3-5 (pages 36-38)"
+                  ],
+                  "finding": "Table 1 gives alpha*K_T = 0.0035(1) GPa/K, constant, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. The typeset article was not seen.",
+                  "record_note": "Coefficients from Table 1 of the accepted manuscript (high-temperature row with constant thermal-pressure slope). The typeset article was not seen."
+                },
+                "primary_data_check": {
+                  "status": "plot_only",
+                  "audit_date": "2026-12-26",
+                  "digitized_dataset_identifiers": [
+                    "fe3s_thompson_2020_figures4_5_heated_digitized"
+                  ],
+                  "source_locations": [
+                    "Figures 1, 4 and 5 (manuscript PDF)"
+                  ],
+                  "finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available."
+                },
+                "reported_inconsistencies": [
+                  {
+                    "field": "parameters.K0_prime.error",
+                    "table_1": 0.1,
+                    "abstract_and_text": 1,
+                    "resolution": "The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1."
+                  },
+                  {
+                    "field": "Figure 5 vertical axis",
+                    "printed": "calculated minus observed",
+                    "resolution": "With the temperatures of Figure 1 the published equations return the plotted misfits within 0.25% as observed minus calculated; with the printed sign they differ by 4.9%. No stored value depends on it."
+                  }
+                ]
+              },
+              "parameter_provenance": {
+                "determination_method": "X-ray diffraction in a diamond anvil cell; Methods.",
+                "V0": "Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).",
+                "K0": "Table 1, combined 300 K row: 126(2) GPa. Fixed in the thermal fit.",
+                "K0_prime": "Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1. Fixed in the thermal fit.",
+                "temperature_ref": "Table 1, room-temperature rows; 300 K.",
+                "alpha_KT": "Table 1, alpha0*K0 column: 0.0035(1) GPa/K.",
+                "Tr": "300 K, the reference of the cold fit."
+              }
+            }
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_record",
+          "record": "fe3s_thompson_2020_bm3_linear_thermal"
+        }
+      ],
+      "document_sha256": {
+        "before": "49169516485a2da7f526ff2481552437a6fca5936229820a27af9a28cf356138",
+        "after": "50c4f20ec9be1edf5b00e9b770090316bebd6dc1a97e6e0db65998b9b9d7f779"
+      },
+      "reference_sha256": {
+        "before": "cb0a30cff161f51cd9cdfd933121ba66f9908f5aedabd234a04dcf47701a0a76",
+        "after": "061331fe6431b3a4f3e2b2e3055e1fc0c1cf2b05bf7f100fb9e7c653090813a7"
+      },
+      "scientific": {
+        "records_before": "695cc4f4f1df3e60dea46814718bdcf2557eda6d496364e7441cbf817641ee2e",
+        "records_after": "468fd90d782cb5a2e3c6584f4d15bf31d894daf3c961e1fc546e34c16e265c5f",
+        "added_records": {
+          "fe3s_thompson_2020_bm3_linear_thermal": "cef93fc0a5883af0d64151aa05400b3f0b4e333cff21942e42b71af8a50d6ba5"
+        },
+        "catalog_before": "99a339217fe767daa777faa6080ac1cf70612ec0d57113825932f0c2bf4a7500",
+        "catalog_after": "608a2b4379cf1057b8fc6ac6353d0ac32b6283d07f81bd21580c06819358263e"
+      },
+      "files": {
+        "peritheos/data/materials/fe3s.eosmat": {
+          "before": "789eb87b79ab4c2e90878422d5d5abbc7a45740f66875fd71d1feaf620abba16",
+          "after": "69b661a347672b81d56448cc79017cbc2cb8a3d6cc8095aeed40da7adcd2ac8a"
+        },
+        "peritheos/data/audits/fe3s.audit.json": {
+          "before": "5b35cf13d6b782dc8ea138af53ba0338d143848f087473a5adf8513d88ee43ac",
+          "after": "25e5b13edab5e0cfa9c9626f37b72b1676b4a27e131c8b590175ca48e3f0ca27"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "catalog_revision_sha256": "cb0a30cff161f51cd9cdfd933121ba66f9908f5aedabd234a04dcf47701a0a76",
+          "catalog_revision_content_sha256": "76be2091a21dbaa6e62a6d80905d8e71440cce1a32997c54a72a4e582f71c749",
+          "after_record_sha256": "789eb87b79ab4c2e90878422d5d5abbc7a45740f66875fd71d1feaf620abba16",
+          "after_audit_sha256": "5b35cf13d6b782dc8ea138af53ba0338d143848f087473a5adf8513d88ee43ac",
+          "added_check": [
+            0,
+            1,
+            2
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "cb0a30cff161f51cd9cdfd933121ba66f9908f5aedabd234a04dcf47701a0a76",
+          "after": "061331fe6431b3a4f3e2b2e3055e1fc0c1cf2b05bf7f100fb9e7c653090813a7"
+        },
+        "catalog_scientific_sha256": {
+          "before": "99a339217fe767daa777faa6080ac1cf70612ec0d57113825932f0c2bf4a7500",
+          "after": "608a2b4379cf1057b8fc6ac6353d0ac32b6283d07f81bd21580c06819358263e"
+        }
+      },
+      "refit_rows": {
+        "fe3s_thompson_2020_bm3_linear_thermal": {
+          "before": null,
+          "after": {
+            "absolute_sigma": false,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": "temperature_k",
+              "volume": "volume_a3_conventional_cell"
+            },
+            "dataset_identifiers": [
+              "fe3s_thompson_2020_figures4_5_heated_digitized"
+            ],
+            "degrees_of_freedom": 78,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "thermal_pressure_fit",
+            "fixed_parameters": [
+              "V0",
+              "K0",
+              "K0_prime",
+              "Tr"
+            ],
+            "free_parameters": [
+              "alpha_KT"
+            ],
+            "label": "Thompson et al. (2020), BM3 + linear thermal pressure",
+            "material_identifier": "fe3s",
+            "model": "BM3",
+            "objective": "unweighted pressure residuals; source weights not stated",
+            "observations": 79,
+            "observed_pressure_range_gpa": [
+              44.299,
+              126.363
+            ],
+            "observed_temperature_range_k": [
+              1305.6,
+              2526.4
+            ],
+            "parameters": [
+              {
+                "difference": -6.9751690342971e-05,
+                "parameter": "alpha_KT",
+                "published": 0.0035,
+                "published_error": 0.0001,
+                "refit": 0.003430248309657029,
+                "refit_error": 0.00010631244210686213,
+                "relative_difference": 0.019929054383706,
+                "similar": true,
+                "within_combined_2sigma": true
+              }
+            ],
+            "primary_data_finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+            "published_rmse_gpa": 1.514720813030306,
+            "qualification": "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.",
+            "record_identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+            "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+            "rmse_gpa": 1.5105582941798938,
+            "selection": "All 79 heated markers of Figure 4.",
+            "solver_success": true,
+            "source_notes": "Alternative thermal term fitted to the same heated data as the Mie-Gruneisen-Debye equation. The cold coefficients were fitted first and held fixed; the abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+            "status": "parity"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/hugoniot-material-inventory.csv",
+        "docs/data/license-inventory/eos-source-groups.csv",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/fe3s.md",
+        "docs/material-summaries/index.md",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/fe3s.md",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json",
+        "peritheos/data/materials/manifest.json",
+        "peritheos/data/primary-source-audit.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal.svg"
+      ],
+      "previous_sha256": "3f01a1704afa8762698e138012c94057ec7e737c3d243cd8744242ac3ee4681d",
+      "content_sha256": "65e487435710c88d59e3a40bea3123c45846b0090976b9ce3a5cc0f34d4d3a36"
+    },
+    {
+      "id": "2026-12-26-fe3s-valencia-2022-static",
+      "material": "fe3s",
+      "kind": "add_record",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds a density-functional equation for tetragonal Fe3S.",
+      "source": {
+        "citation": "Valencia et al. (2022), Am. Mineral. 107, 248-256, doi:10.2138/am-2021-7268",
+        "location": "Accepted manuscript, Table 1, static row"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "same_basis": true,
+        "statement": "Coefficients transcribed as facts from the open accepted manuscript; no text, figure or table is reproduced. The digitized marker coordinates are reviewed with their dataset declarations."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_record",
+          "record": {
+            "identifier": "fe3s_valencia_2022_static_bm3",
+            "label": "Valencia et al. (2022), static PBEsol, ferromagnetic BM3",
+            "check": {
+              "reproduction": "close",
+              "compared": "published_fit",
+              "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+              "warning": null,
+              "source_check": "verified",
+              "source_checked_on": "2026-12-26",
+              "source_note": "Coefficients from the static row of Table 1 in the accepted manuscript, which gives no errors. The typeset article was not seen.",
+              "audit": "../audits/fe3s.audit.json#fe3s_valencia_2022_static_bm3"
+            },
+            "model": "BM3",
+            "temperature_ref": 0.0,
+            "parameters": {
+              "V0": {
+                "value": 339.0,
+                "error": null
+              },
+              "K0": {
+                "value": 175.0,
+                "error": null
+              },
+              "K0_prime": {
+                "value": 5.1,
+                "error": null
+              }
+            },
+            "parameter_error_confidence": null,
+            "validity": {
+              "pressure_gpa": [
+                0.0,
+                50.0
+              ],
+              "pressure_basis": "theoretical",
+              "notes": [
+                "The paper treats Fe3S as ferromagnetic below 50 GPa and non-magnetic above."
+              ]
+            },
+            "determination_method": "theoretical",
+            "record_kind": "published",
+            "notes": "Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.",
+            "fit_datasets": [
+              "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+            ],
+            "reference": {
+              "authors": [
+                "Valencia",
+                "De Moya",
+                "Morard",
+                "Allan",
+                "Pinilla"
+              ],
+              "year": 2022,
+              "title": "Ab initio study of structural, elastic and thermodynamic properties of Fe3S at high pressure: Implications for planetary cores",
+              "source": "American Mineralogist",
+              "volume": "107",
+              "locator": "248-256",
+              "doi": "10.2138/am-2021-7268"
+            },
+            "pressure_calibration": {
+              "status": "not_applicable",
+              "methods": [
+                {
+                  "kind": "ab_initio",
+                  "source_location": "Methods, manuscript lines 84-106",
+                  "scope": "static total-energy calculations"
+                }
+              ],
+              "recalculation": {
+                "status": "not_applicable",
+                "notes": "No experimental pressure scale applies."
+              },
+              "audit_date": "2026-12-26"
+            },
+            "evidence": {
+              "reproduction": {
+                "assessment": {
+                  "status": "similar",
+                  "scope": "parameter_agreement",
+                  "source_status": "similar",
+                  "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+                  "qualifications": [
+                    "Fitted to all 16 plotted ferromagnetic states, as the text describes. The paper treats Fe3S as non-magnetic above 50 GPa; the states below 50 GPa alone give V0 = 339.2, K0 = 173 and K0' = 5.1. The paper does not state the volume range."
+                  ],
+                  "parameters": [
+                    {
+                      "parameter": "V0",
+                      "published": 339.0,
+                      "published_error": null,
+                      "refit": 338.426167821689,
+                      "refit_error": 0.218194561036594,
+                      "difference": -0.5738321783110223,
+                      "relative_difference": 0.0016927202900030155,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    },
+                    {
+                      "parameter": "K0",
+                      "published": 175.0,
+                      "published_error": null,
+                      "refit": 173.0262471541764,
+                      "refit_error": 1.813555542698582,
+                      "difference": -1.9737528458236113,
+                      "relative_difference": 0.011278587690420637,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    },
+                    {
+                      "parameter": "K0_prime",
+                      "published": 5.1,
+                      "published_error": null,
+                      "refit": 5.738914938846023,
+                      "refit_error": 0.12973984736401717,
+                      "difference": 0.6389149388460238,
+                      "relative_difference": 0.12527743898941643,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    }
+                  ],
+                  "fit": {
+                    "fit_kind": "static_energy_volume",
+                    "objective": "unweighted energy residuals; source weights not stated",
+                    "selection": "All 16 ferromagnetic tetragonal markers of Figure 2.",
+                    "absolute_sigma": false,
+                    "free_parameters": [
+                      "V0",
+                      "K0",
+                      "K0_prime"
+                    ],
+                    "fixed_parameters": [],
+                    "observations": 16,
+                    "degrees_of_freedom": 12,
+                    "solver_success": true,
+                    "dataset_identifiers": [
+                      "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+                    ],
+                    "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md"
+                  },
+                  "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/fe3s/#record-fe3s_valencia_2022_static_bm3",
+                  "report_path": "docs/reconstruction-reports/fe3s.md#record-fe3s_valencia_2022_static_bm3",
+                  "report": "docs/data/primary-eos-refits.json"
+                }
+              },
+              "scientific_validation": {
+                "status": "primary_source_validated",
+                "audit_date": "2026-12-26",
+                "verified_fields": [
+                  "equation",
+                  "parameters",
+                  "units",
+                  "phase",
+                  "theoretical_method"
+                ],
+                "primary_source_check": {
+                  "access_url": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+                  "doi": "10.2138/am-2021-7268",
+                  "locations": [
+                    "Results, manuscript lines 127-130",
+                    "Table 1 (manuscript line 633)",
+                    "Figure 2",
+                    "Figure 6"
+                  ],
+                  "finding": "Table 1 gives the static ferromagnetic tetragonal phase V0 = 339.0 A^3 per unit cell, K0 = 175 GPa, K0' = 5.1, without errors. The table also gives a 300 K set, 346.0 A^3, 166 GPa, 5.2, which is not stored because it does not follow the paper's own 300 K curve in Figure 6: it lies 2.2 A^3 low at 200 GPa. The typeset article was not seen.",
+                  "record_note": "Coefficients from the static row of Table 1 in the accepted manuscript, which gives no errors. The typeset article was not seen."
+                },
+                "primary_data_check": {
+                  "status": "plot_only",
+                  "audit_date": "2026-12-26",
+                  "digitized_dataset_identifiers": [
+                    "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+                  ],
+                  "source_locations": [
+                    "Figure 2 (manuscript PDF page 29)"
+                  ],
+                  "finding": "The 16 ferromagnetic tetragonal energies were read from the raster Figure 2. The paper does not state which volumes it fitted."
+                }
+              },
+              "parameter_provenance": {
+                "determination_method": "Calculated static energies; Methods and Results.",
+                "equation": "Manuscript lines 127-130: third-order Birch-Murnaghan fit.",
+                "V0": "Table 1, static row: 339.0 A^3 per unit cell of eight formula units.",
+                "K0": "Table 1, static row: 175 GPa.",
+                "K0_prime": "Table 1, static row: 5.1.",
+                "uncertainties": "None reported.",
+                "method": "VASP, PAW, PBEsol, 600 eV cutoff."
+              }
+            }
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_record",
+          "record": "fe3s_valencia_2022_static_bm3"
+        }
+      ],
+      "document_sha256": {
+        "before": "50c4f20ec9be1edf5b00e9b770090316bebd6dc1a97e6e0db65998b9b9d7f779",
+        "after": "1c950fab5fc72631688053d86d79fcf3bd33fd1420c8bc5fa24c6bb2c2ed70d8"
+      },
+      "reference_sha256": {
+        "before": "061331fe6431b3a4f3e2b2e3055e1fc0c1cf2b05bf7f100fb9e7c653090813a7",
+        "after": "c5c41286b79edcdce2ca26cdecd259396801e7d20583aec05b329d2b520b76a6"
+      },
+      "scientific": {
+        "records_before": "468fd90d782cb5a2e3c6584f4d15bf31d894daf3c961e1fc546e34c16e265c5f",
+        "records_after": "0ebf002ea99801b2bf836d0ad2ebe7c34f3acee0f2576dff58bd33aa206d70d5",
+        "added_records": {
+          "fe3s_valencia_2022_static_bm3": "8e904e70bc0b8079d2053a96c4eda615febb3644bf797ed1cd2b02bc9bf6783b"
+        },
+        "catalog_before": "608a2b4379cf1057b8fc6ac6353d0ac32b6283d07f81bd21580c06819358263e",
+        "catalog_after": "851c609b3aa48939d21b333305735ff8bf020d8d3556bb8e08fe87b5d2fe9710"
+      },
+      "files": {
+        "peritheos/data/materials/fe3s.eosmat": {
+          "before": "69b661a347672b81d56448cc79017cbc2cb8a3d6cc8095aeed40da7adcd2ac8a",
+          "after": "5452e38b8e9e4d8b7eeef7354400415f17040b8c3d00f7c16bdf179284c5e6e0"
+        },
+        "peritheos/data/audits/fe3s.audit.json": {
+          "before": "25e5b13edab5e0cfa9c9626f37b72b1676b4a27e131c8b590175ca48e3f0ca27",
+          "after": "1d4c70049a2b966f35214d29a01c181943011a441b8c17037432c05c4f0a13f6"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "catalog_revision_sha256": "061331fe6431b3a4f3e2b2e3055e1fc0c1cf2b05bf7f100fb9e7c653090813a7",
+          "catalog_revision_content_sha256": "65e487435710c88d59e3a40bea3123c45846b0090976b9ce3a5cc0f34d4d3a36",
+          "after_record_sha256": "69b661a347672b81d56448cc79017cbc2cb8a3d6cc8095aeed40da7adcd2ac8a",
+          "after_audit_sha256": "25e5b13edab5e0cfa9c9626f37b72b1676b4a27e131c8b590175ca48e3f0ca27",
+          "added_check": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "061331fe6431b3a4f3e2b2e3055e1fc0c1cf2b05bf7f100fb9e7c653090813a7",
+          "after": "c5c41286b79edcdce2ca26cdecd259396801e7d20583aec05b329d2b520b76a6"
+        },
+        "catalog_scientific_sha256": {
+          "before": "608a2b4379cf1057b8fc6ac6353d0ac32b6283d07f81bd21580c06819358263e",
+          "after": "851c609b3aa48939d21b333305735ff8bf020d8d3556bb8e08fe87b5d2fe9710"
+        }
+      },
+      "refit_rows": {
+        "fe3s_valencia_2022_static_bm3": {
+          "before": null,
+          "after": {
+            "absolute_sigma": false,
+            "dataset_identifiers": [
+              "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+            ],
+            "degrees_of_freedom": 12,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "static_energy_volume",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "V0",
+              "K0",
+              "K0_prime"
+            ],
+            "label": "Valencia et al. (2022), static PBEsol, ferromagnetic BM3",
+            "material_identifier": "fe3s",
+            "model": "BM3",
+            "objective": "unweighted energy residuals; source weights not stated",
+            "observations": 16,
+            "parameters": [
+              {
+                "difference": -0.5738321783110223,
+                "parameter": "V0",
+                "published": 339.0,
+                "published_error": null,
+                "refit": 338.426167821689,
+                "refit_error": 0.218194561036594,
+                "relative_difference": 0.0016927202900030155,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -1.9737528458236113,
+                "parameter": "K0",
+                "published": 175.0,
+                "published_error": null,
+                "refit": 173.0262471541764,
+                "refit_error": 1.813555542698582,
+                "relative_difference": 0.011278587690420637,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.6389149388460238,
+                "parameter": "K0_prime",
+                "published": 5.1,
+                "published_error": null,
+                "refit": 5.738914938846023,
+                "refit_error": 0.12973984736401717,
+                "relative_difference": 0.12527743898941643,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "primary_data_finding": "The 16 ferromagnetic tetragonal energies were read from the raster Figure 2. The paper does not state which volumes it fitted.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+            "published_rmse_mev_per_formula_unit": 31.158665175868215,
+            "qualification": "Fitted to all 16 plotted ferromagnetic states, as the text describes. The paper treats Fe3S as non-magnetic above 50 GPa; the states below 50 GPa alone give V0 = 339.2, K0 = 173 and K0' = 5.1. The paper does not state the volume range.",
+            "record_identifier": "fe3s_valencia_2022_static_bm3",
+            "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+            "rmse_mev_per_formula_unit": 8.00701297184846,
+            "selection": "All 16 ferromagnetic tetragonal markers of Figure 2.",
+            "solver_success": true,
+            "source_notes": "Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.",
+            "status": "similar"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/hugoniot-material-inventory.csv",
+        "docs/data/license-inventory/eos-source-groups.csv",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/fe3s.md",
+        "docs/material-summaries/index.md",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/fe3s.md",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json",
+        "peritheos/data/materials/manifest.json",
+        "peritheos/data/primary-source-audit.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_valencia_2022_static_bm3.svg"
+      ],
+      "previous_sha256": "fe16f148cfef027abd3a4fcf6fdd9641235c65e99bd9ea0ca88e3de1d73421d6",
+      "content_sha256": "b4a5117323e0e379b4391a0d2f28ac172a0b312b461dc64167bab7edd961729d"
+    },
+    {
+      "id": "2026-12-26-fe3s-thompson-valencia-datasets",
+      "material": "fe3s",
+      "kind": "add_datasets",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the digitized figure points to which the Thompson et al. (2020) and Valencia et al. (2022) equations are refitted.",
+      "source": {
+        "citation": "Thompson et al. (2020), doi:10.1016/j.epsl.2020.116080; Valencia et al. (2022), doi:10.2138/am-2021-7268",
+        "location": "Thompson accepted manuscript, Figures 1 and 3-5; Valencia accepted manuscript, Figure 2"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "statement": "Digitized numerical coordinates only; no figure, text or page layout is reproduced. The Thompson manuscript is CC BY-NC-ND per OpenAlex and the Valencia manuscript states no licence; neither is relicensed. Admitted as numerical facts, as for the NC/ND sources already reviewed."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_dataset",
+          "dataset": {
+            "identifier": "fe3s_thompson_2020_figure3_300k_digitized",
+            "kind": "pressure_volume_digitized",
+            "description": "The 117 room-temperature markers of Figure 3: Kamada et al. (2014), Chen et al. (2007), Seagle et al. (2006) and four new points.",
+            "reference": {
+              "authors": [
+                "Thompson",
+                "Komabayashi",
+                "Breton",
+                "Suehiro",
+                "Glazyrin",
+                "Pakhomova",
+                "Ohishi"
+              ],
+              "year": 2020,
+              "source": "Earth and Planetary Science Letters",
+              "volume": "534",
+              "locator": "116080",
+              "doi": "10.1016/j.epsl.2020.116080"
+            },
+            "source_location": "Figure 3 (manuscript PDF page 36)",
+            "source_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+            "license": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+            "columns": [
+              {
+                "name": "plot_order",
+                "quantity": "index",
+                "unit": "dimensionless",
+                "role": "value"
+              },
+              {
+                "name": "source_series",
+                "quantity": "source",
+                "unit": "dimensionless",
+                "role": "value"
+              },
+              {
+                "name": "pressure_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "value"
+              },
+              {
+                "name": "volume_a3_conventional_cell",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "value"
+              },
+              {
+                "name": "pressure_digitization_uncertainty_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "uncertainty",
+                "of": "pressure_gpa"
+              },
+              {
+                "name": "volume_digitization_uncertainty_a3",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "uncertainty",
+                "of": "volume_a3_conventional_cell"
+              }
+            ],
+            "resource": {
+              "path": "datasets/fe3s-thompson-2020-figure3-300k-vector-digitized.csv",
+              "sha256": "cf20590bb93e4a1b869b512e1dd33c0321844a9173494d4ab86b08e7b5123b03",
+              "media_type": "text/csv"
+            },
+            "used_by_eos_records": [
+              "fe3s_thompson_2020_combined_300k_bm3",
+              "fe3s_thompson_2020_bm3_mgd",
+              "fe3s_thompson_2020_bm3_linear_thermal"
+            ],
+            "uncertainty": {
+              "published_error_bars": "plotted, not transcribed",
+              "scope": "The uncertainty columns are reading errors, not experimental errors."
+            },
+            "provenance": {
+              "type": "digitized_from_figure",
+              "method": "Marker centres (centroids for triangles) from the vector paths of the manuscript PDF; axes calibrated on the frame.",
+              "digitized_on": "2026-12-26"
+            },
+            "notes": "The Seagle and Chen pressures are the values recalculated by Thompson et al., not those of the original papers. The marker at -0.06 GPa is the ambient point within reading error."
+          }
+        },
+        {
+          "op": "add_dataset",
+          "dataset": {
+            "identifier": "fe3s_thompson_2020_figures4_5_heated_digitized",
+            "kind": "pressure_volume_temperature_digitized",
+            "description": "The 79 heated points of Figure 4 with their temperatures from Figure 1 and their plotted misfits to both thermal equations from Figure 5.",
+            "reference": {
+              "authors": [
+                "Thompson",
+                "Komabayashi",
+                "Breton",
+                "Suehiro",
+                "Glazyrin",
+                "Pakhomova",
+                "Ohishi"
+              ],
+              "year": 2020,
+              "source": "Earth and Planetary Science Letters",
+              "volume": "534",
+              "locator": "116080",
+              "doi": "10.1016/j.epsl.2020.116080"
+            },
+            "source_location": "Figures 1, 4 and 5 (manuscript PDF)",
+            "source_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+            "license": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+            "columns": [
+              {
+                "name": "plot_order",
+                "quantity": "index",
+                "unit": "dimensionless",
+                "role": "value"
+              },
+              {
+                "name": "pressure_marker",
+                "quantity": "calibrant",
+                "unit": "dimensionless",
+                "role": "value"
+              },
+              {
+                "name": "temperature_k",
+                "quantity": "temperature",
+                "unit": "K",
+                "role": "value"
+              },
+              {
+                "name": "temperature_bin_min_k",
+                "quantity": "temperature",
+                "unit": "K",
+                "role": "value"
+              },
+              {
+                "name": "temperature_bin_max_k",
+                "quantity": "temperature",
+                "unit": "K",
+                "role": "value"
+              },
+              {
+                "name": "pressure_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "value"
+              },
+              {
+                "name": "volume_a3_conventional_cell",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "value"
+              },
+              {
+                "name": "misfit_linear_thermal_percent",
+                "quantity": "relative_pressure_misfit",
+                "unit": "percent",
+                "role": "value"
+              },
+              {
+                "name": "misfit_mgd_percent",
+                "quantity": "relative_pressure_misfit",
+                "unit": "percent",
+                "role": "value"
+              },
+              {
+                "name": "pressure_digitization_uncertainty_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "uncertainty",
+                "of": "pressure_gpa"
+              },
+              {
+                "name": "volume_digitization_uncertainty_a3",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "uncertainty",
+                "of": "volume_a3_conventional_cell"
+              },
+              {
+                "name": "misfit_digitization_uncertainty_percent",
+                "quantity": "relative_pressure_misfit",
+                "unit": "percent",
+                "role": "uncertainty",
+                "of": "misfit_mgd_percent"
+              },
+              {
+                "name": "temperature_digitization_uncertainty_k",
+                "quantity": "temperature",
+                "unit": "K",
+                "role": "uncertainty",
+                "of": "temperature_k"
+              }
+            ],
+            "resource": {
+              "path": "datasets/fe3s-thompson-2020-figures4-5-heated-vector-digitized.csv",
+              "sha256": "5214ddd26babaca71f87cb75e6a8bcd9f17f44f66a81a0fc111bd49269679bb6",
+              "media_type": "text/csv"
+            },
+            "used_by_eos_records": [
+              "fe3s_thompson_2020_bm3_mgd",
+              "fe3s_thompson_2020_bm3_linear_thermal"
+            ],
+            "uncertainty": {
+              "published_error_bars": "plotted, not transcribed",
+              "scope": "The uncertainty columns are reading errors, not experimental errors."
+            },
+            "provenance": {
+              "type": "digitized_from_figure",
+              "method": "Marker centres (centroids for triangles) from the vector paths of the manuscript PDF; axes calibrated on the frames. Figure 4 and 5 markers are paired by drawing order, marker and pressure. Figure 1 temperatures are paired by marker, temperature bin and pressure (within 0.13 GPa); near-equal pressures follow the drawing order.",
+              "digitized_on": "2026-12-26"
+            },
+            "notes": "The misfits are as plotted. The axis label says calculated minus observed, but the points are consistent only with the opposite sign."
+          }
+        },
+        {
+          "op": "add_dataset",
+          "dataset": {
+            "identifier": "fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+            "kind": "energy_volume_digitized",
+            "description": "The 16 calculated static energies of ferromagnetic tetragonal Fe3S in Figure 2.",
+            "reference": {
+              "authors": [
+                "Valencia",
+                "De Moya",
+                "Morard",
+                "Allan",
+                "Pinilla"
+              ],
+              "year": 2022,
+              "source": "American Mineralogist",
+              "volume": "107",
+              "locator": "248-256",
+              "doi": "10.2138/am-2021-7268"
+            },
+            "source_location": "Figure 2 (manuscript PDF page 29)",
+            "source_url": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+            "license": "Source data reuse terms unspecified; see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+            "columns": [
+              {
+                "name": "plot_order",
+                "quantity": "index",
+                "unit": "dimensionless",
+                "role": "value"
+              },
+              {
+                "name": "volume_a3_formula_unit",
+                "quantity": "volume",
+                "unit": "angstrom^3/formula_unit",
+                "role": "value"
+              },
+              {
+                "name": "energy_ev_formula_unit",
+                "quantity": "energy",
+                "unit": "eV/formula_unit",
+                "role": "value"
+              },
+              {
+                "name": "volume_digitization_uncertainty_a3",
+                "quantity": "volume",
+                "unit": "angstrom^3/formula_unit",
+                "role": "uncertainty",
+                "of": "volume_a3_formula_unit"
+              },
+              {
+                "name": "energy_digitization_uncertainty_ev",
+                "quantity": "energy",
+                "unit": "eV/formula_unit",
+                "role": "uncertainty",
+                "of": "energy_ev_formula_unit"
+              }
+            ],
+            "resource": {
+              "path": "datasets/fe3s-valencia-2022-figure2-tetragonal-fm-digitized.csv",
+              "sha256": "dc3adf60f4bf2253271cab9ccf52f3271851e26384787df4d7b7ea5171ebacf5",
+              "media_type": "text/csv"
+            },
+            "used_by_eos_records": [
+              "fe3s_valencia_2022_static_bm3"
+            ],
+            "uncertainty": {
+              "published_error_bars": "none plotted",
+              "scope": "The uncertainty columns are reading errors."
+            },
+            "provenance": {
+              "type": "digitized_from_figure",
+              "method": "Marker outlines and connecting line fitted to the embedded raster image, leaving out pixels covered by the other series; axes calibrated on the ticks.",
+              "digitized_on": "2026-12-26"
+            },
+            "notes": "Calculated values, not measurements. The absolute energy depends on the assumed centroid shift; energy differences do not."
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_dataset",
+          "dataset": "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+        },
+        {
+          "op": "remove_dataset",
+          "dataset": "fe3s_thompson_2020_figures4_5_heated_digitized"
+        },
+        {
+          "op": "remove_dataset",
+          "dataset": "fe3s_thompson_2020_figure3_300k_digitized"
+        }
+      ],
+      "document_sha256": {
+        "before": "1c950fab5fc72631688053d86d79fcf3bd33fd1420c8bc5fa24c6bb2c2ed70d8",
+        "after": "ad13a1b828efe9908f1f229cbecfaf55376da5d56c86c3f90d018127d6fc2336"
+      },
+      "reference_sha256": {
+        "before": "c5c41286b79edcdce2ca26cdecd259396801e7d20583aec05b329d2b520b76a6",
+        "after": "2bcad4a3222ba94567a110ce82cf0a15453e3b4800a817927e6fa1e570f377d8"
+      },
+      "scientific": {
+        "records_before": "0ebf002ea99801b2bf836d0ad2ebe7c34f3acee0f2576dff58bd33aa206d70d5",
+        "records_after": "0ebf002ea99801b2bf836d0ad2ebe7c34f3acee0f2576dff58bd33aa206d70d5",
+        "added_records": {},
+        "added_datasets": {
+          "fe3s_thompson_2020_figure3_300k_digitized": "596916fd08f6afc22f80a82641f91a88d029b288075381784384f83c090b9ee9",
+          "fe3s_thompson_2020_figures4_5_heated_digitized": "576a23149b210edc8fe4d767f2156e56586ad54e6017c20a35c923df978763b9",
+          "fe3s_valencia_2022_figure2_tetragonal_fm_digitized": "6eb6a049e8345baac32e7449fdf5fe0d0841d8431097ce966b00dc16b0e28640"
+        },
+        "catalog_before": "851c609b3aa48939d21b333305735ff8bf020d8d3556bb8e08fe87b5d2fe9710",
+        "catalog_after": "ad27dc98b7d7ecf3a6b447d979610606b62f8e95bb822058c80866239fb16f5e"
+      },
+      "files": {
+        "peritheos/data/materials/fe3s.eosmat": {
+          "before": "5452e38b8e9e4d8b7eeef7354400415f17040b8c3d00f7c16bdf179284c5e6e0",
+          "after": "0b4e83fe0addbb0b5b47c8c4e7f31e03f7f5a18fa7a97741d81283e015da949e"
+        },
+        "peritheos/data/audits/fe3s.audit.json": {
+          "before": "1d4c70049a2b966f35214d29a01c181943011a441b8c17037432c05c4f0a13f6",
+          "after": "1d4c70049a2b966f35214d29a01c181943011a441b8c17037432c05c4f0a13f6"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+          "catalog_revision_sha256": "c5c41286b79edcdce2ca26cdecd259396801e7d20583aec05b329d2b520b76a6",
+          "catalog_revision_content_sha256": "b4a5117323e0e379b4391a0d2f28ac172a0b312b461dc64167bab7edd961729d",
+          "after_record_sha256": "5452e38b8e9e4d8b7eeef7354400415f17040b8c3d00f7c16bdf179284c5e6e0",
+          "after_audit_sha256": "1d4c70049a2b966f35214d29a01c181943011a441b8c17037432c05c4f0a13f6",
+          "added_check": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "check_text": [
+            [
+              0,
+              {
+                "record_note": null
+              }
+            ]
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "c5c41286b79edcdce2ca26cdecd259396801e7d20583aec05b329d2b520b76a6",
+          "after": "2bcad4a3222ba94567a110ce82cf0a15453e3b4800a817927e6fa1e570f377d8"
+        },
+        "catalog_scientific_sha256": {
+          "before": "851c609b3aa48939d21b333305735ff8bf020d8d3556bb8e08fe87b5d2fe9710",
+          "after": "ad27dc98b7d7ecf3a6b447d979610606b62f8e95bb822058c80866239fb16f5e"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/material-summaries/fe3s.md",
+        "docs/material-summaries/index.md",
+        "docs/reconstruction-reports/fe3s.md",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-curves.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_linear_thermal-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_bm3_mgd-curves.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fe3s_thompson_2020_combined_300k_bm3-curves.svg"
+      ],
+      "previous_sha256": "6253eae6a0d390f76c824ff135dd18e42ac0882a2a8af28203aa14f593e89df0",
+      "content_sha256": "eda873c8272a12cba759ddf4de75d2c9843131860bc03f336cc0f57e6a741ffe"
+    },
+    {
+      "id": "2026-12-26-fes-ono-2008-figure2-dataset",
+      "material": "fes",
+      "kind": "add_datasets",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the six calculated FeS-VI states to which the static equation of Ono et al. (2008) is refitted.",
+      "source": {
+        "citation": "Ono et al. (2008), High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores, Earth Planet. Sci. Lett. 272, 481-487, doi:10.1016/j.epsl.2008.05.017",
+        "location": "Figure 2"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "statement": "Digitized numerical coordinates only; no figure, text or page layout is reproduced. The source states no reuse licence and is not relicensed. Admitted as numerical facts."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_dataset",
+          "dataset": {
+            "identifier": "fes_ono_2008_figure2_fes_vi_digitized",
+            "kind": "pressure_volume_digitized",
+            "description": "The six calculated non-magnetic MnP-type (FeS-VI) states of Figure 2.",
+            "reference": {
+              "authors": [
+                "Ono",
+                "Oganov",
+                "Brodholt",
+                "Vočadlo",
+                "Wood",
+                "Lyakhov",
+                "Glass",
+                "Côté",
+                "Price"
+              ],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "source_location": "Figure 2, FeS-VI markers",
+            "source_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+            "columns": [
+              {
+                "name": "pressure_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "value"
+              },
+              {
+                "name": "volume_a3_conventional_cell",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "value"
+              },
+              {
+                "name": "pressure_digitization_uncertainty_gpa",
+                "quantity": "pressure",
+                "unit": "GPa",
+                "role": "uncertainty",
+                "of": "pressure_gpa"
+              },
+              {
+                "name": "volume_digitization_uncertainty_a3",
+                "quantity": "volume",
+                "unit": "angstrom^3/conventional_unit_cell",
+                "role": "uncertainty",
+                "of": "volume_a3_conventional_cell"
+              }
+            ],
+            "rows": [
+              [
+                13.17,
+                90.069,
+                0.1,
+                0.05
+              ],
+              [
+                28.106,
+                84.99,
+                0.1,
+                0.05
+              ],
+              [
+                48.34,
+                80.012,
+                0.1,
+                0.05
+              ],
+              [
+                55.553,
+                78.529,
+                0.1,
+                0.05
+              ],
+              [
+                75.716,
+                75.01,
+                0.1,
+                0.05
+              ],
+              [
+                113.43,
+                70.024,
+                0.1,
+                0.05
+              ]
+            ],
+            "uncertainty": {
+              "published_error_bars": "none plotted",
+              "scope": "The uncertainty columns are estimated reading errors."
+            },
+            "provenance": {
+              "type": "digitized_from_figure",
+              "method": "Marker centres from the 200 dpi page image; linear axes fitted to all ticks.",
+              "digitized_on": "2026-12-26"
+            },
+            "notes": "Calculated values, not measurements.",
+            "used_by_eos_records": []
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_dataset",
+          "dataset": "fes_ono_2008_figure2_fes_vi_digitized"
+        }
+      ],
+      "document_sha256": {
+        "before": "4fe4e07623f2d76bde7a170dc954819b4e2a2a1e73d8b5633990cb9bc3177769",
+        "after": "e4eac4248f9f8adbfd198a1d62aa18774900a1ae5ba050b3fa9dfc20f0cdf1f0"
+      },
+      "reference_sha256": {
+        "before": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
+        "after": "644402e755157e3b23f5d8a5c931f8895967c60cb4b5da0a0734fc30b2aedc2c"
+      },
+      "scientific": {
+        "records_before": "695f50bc7a14d4b6a9f80707877f6851ef7f1e3594c3f7ea5c36f3ca759feb17",
+        "records_after": "695f50bc7a14d4b6a9f80707877f6851ef7f1e3594c3f7ea5c36f3ca759feb17",
+        "added_records": {},
+        "added_datasets": {
+          "fes_ono_2008_figure2_fes_vi_digitized": "48b988cb13cc30cfaa9eb40951366cb78f6778543d34e99c51ab69a87b4060b4"
+        },
+        "catalog_before": "ad27dc98b7d7ecf3a6b447d979610606b62f8e95bb822058c80866239fb16f5e",
+        "catalog_after": "c7ac96e5148611cbd64294d19c010fd17984c6f50ad8ab7ec6078e8ef539d822"
+      },
+      "files": {
+        "peritheos/data/materials/fes.eosmat": {
+          "before": "c0306d63b2047b80a9c548db68f0f961d6b9eb8f8ee9b296ad12abd15abb5049",
+          "after": "7482a070095203eb71ef48007966bd3f4c94c596dec86bcf9d36d0ed476bf03b"
+        },
+        "peritheos/data/audits/fes.audit.json": {
+          "before": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f",
+          "after": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
+          "after_record_sha256": "c0306d63b2047b80a9c548db68f0f961d6b9eb8f8ee9b296ad12abd15abb5049",
+          "after_audit_sha256": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f",
+          "added_check": [
+            0
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
+          "after": "644402e755157e3b23f5d8a5c931f8895967c60cb4b5da0a0734fc30b2aedc2c"
+        },
+        "catalog_scientific_sha256": {
+          "before": "ad27dc98b7d7ecf3a6b447d979610606b62f8e95bb822058c80866239fb16f5e",
+          "after": "c7ac96e5148611cbd64294d19c010fd17984c6f50ad8ab7ec6078e8ef539d822"
+        }
+      },
+      "refit_rows": {},
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/material-summaries/fes.md",
+        "docs/material-summaries/index.md",
+        "peritheos/data/eos-structure-rights-review.json"
+      ],
+      "created_files": [],
+      "previous_sha256": null,
+      "content_sha256": "696f5a1fd06d0ce8bf17e038278d04d9d2e520b0371c41753c04a4c96e369044"
+    },
+    {
+      "id": "2026-12-26-fes-ono-2008-static-gga",
+      "material": "fes",
+      "kind": "add_record",
+      "date": "2026-12-26",
+      "decided_by": "Clemens Prescher",
+      "reason": "Adds the published static GGA Birch-Murnaghan fit of non-magnetic FeS-VI by Ono et al. (2008), Table 3, beside the experimental fit of Ono and Kikegawa (2006). The default record does not change.",
+      "source": {
+        "citation": "Ono et al. (2008), High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores, Earth Planet. Sci. Lett. 272, 481-487, doi:10.1016/j.epsl.2008.05.017",
+        "location": "Table 3, NM MnP (FeS VI), 'Cal. (this study)', page 484"
+      },
+      "rights": {
+        "reviewed_by": "Clemens Prescher",
+        "date": "2026-12-26",
+        "same_basis": true,
+        "statement": "Coefficients transcribed from Table 3 of the published article; no text, figure or data table is reproduced."
+      },
+      "acknowledge_check_change": {},
+      "forward": [
+        {
+          "op": "add_record",
+          "record": {
+            "identifier": "fes_ono_2008_gga_bm3",
+            "label": "Ono et al. (2008), static GGA BM3",
+            "check": {
+              "reproduction": "close",
+              "compared": "published_fit",
+              "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+              "warning": null,
+              "source_check": "verified",
+              "source_checked_on": "2026-12-26",
+              "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.",
+              "audit": "../audits/fes.audit.json#fes_ono_2008_gga_bm3"
+            },
+            "model": "BM3",
+            "temperature_ref": 0.0,
+            "parameters": {
+              "V0": {
+                "value": 96.24,
+                "error": null
+              },
+              "K0": {
+                "value": 175.7,
+                "error": null
+              },
+              "K0_prime": {
+                "value": 4.39,
+                "error": null
+              }
+            },
+            "parameter_error_confidence": null,
+            "parameter_covariance": null,
+            "validity": {
+              "pressure_gpa": [
+                0.0,
+                130.0
+              ],
+              "pressure_basis": "theoretical",
+              "notes": [
+                "Figure 2 shows calculated states from about 13 to 114 GPa and Table 4 gives the cell at 130 GPa.",
+                "Below about 13 GPa the curve is an extrapolation."
+              ]
+            },
+            "determination_method": "theoretical",
+            "record_kind": "published",
+            "notes": "Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).",
+            "fit_datasets": [
+              "fes_ono_2008_figure2_fes_vi_digitized"
+            ],
+            "reference": {
+              "authors": [
+                "Ono",
+                "Oganov",
+                "Brodholt",
+                "Vočadlo",
+                "Wood",
+                "Lyakhov",
+                "Glass",
+                "Côté",
+                "Price"
+              ],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "equation_kind": "isothermal",
+            "pressure_calibration": {
+              "status": "not_applicable",
+              "methods": [
+                {
+                  "kind": "ab_initio",
+                  "reference": {
+                    "authors": [
+                      "Ono",
+                      "Oganov",
+                      "Brodholt",
+                      "Vočadlo",
+                      "Wood",
+                      "Lyakhov",
+                      "Glass",
+                      "Côté",
+                      "Price"
+                    ],
+                    "year": 2008,
+                    "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+                    "source": "Earth and Planetary Science Letters",
+                    "volume": "272",
+                    "locator": "481-487",
+                    "doi": "10.1016/j.epsl.2008.05.017"
+                  },
+                  "source_location": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.",
+                  "scope": "static 0 K GGA energy-volume calculation"
+                }
+              ],
+              "recalculation": {
+                "status": "not_applicable",
+                "notes": "No experimental pressure calibration applies to a static first-principles model."
+              },
+              "audit_date": "2026-12-26"
+            },
+            "evidence": {
+              "reproduction": {
+                "assessment": {
+                  "status": "similar",
+                  "scope": "parameter_agreement",
+                  "source_status": "similar",
+                  "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+                  "parameters": [
+                    {
+                      "parameter": "V0",
+                      "published": 96.24,
+                      "published_error": null,
+                      "refit": 96.2134772406502,
+                      "refit_error": 0.17877199706858793,
+                      "difference": -0.026522759349788316,
+                      "relative_difference": 0.00027558976880494925,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    },
+                    {
+                      "parameter": "K0",
+                      "published": 175.7,
+                      "published_error": null,
+                      "refit": 170.9848781791264,
+                      "refit_error": 4.602408777492128,
+                      "difference": -4.715121820873577,
+                      "relative_difference": 0.026836208428421042,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    },
+                    {
+                      "parameter": "K0_prime",
+                      "published": 4.39,
+                      "published_error": null,
+                      "refit": 4.58977789716041,
+                      "refit_error": 0.12319395566159125,
+                      "difference": 0.19977789716041006,
+                      "relative_difference": 0.04550749365840776,
+                      "similar": true,
+                      "within_combined_2sigma": null
+                    }
+                  ],
+                  "fit": {
+                    "fit_kind": "isothermal_pv",
+                    "objective": "errors_in_variables",
+                    "selection": "all rows",
+                    "columns": {
+                      "pressure": "pressure_gpa",
+                      "temperature": null,
+                      "volume": "volume_a3_conventional_cell"
+                    },
+                    "absolute_sigma": true,
+                    "free_parameters": [
+                      "V0",
+                      "K0",
+                      "K0_prime"
+                    ],
+                    "fixed_parameters": [],
+                    "observations": 6,
+                    "observed_pressure_range_gpa": [
+                      13.17,
+                      113.43
+                    ],
+                    "observed_temperature_range_k": null,
+                    "observed_volume_range": [
+                      70.024,
+                      90.069
+                    ],
+                    "degrees_of_freedom": 3,
+                    "solver_success": true,
+                    "solver_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+                    "rmse_gpa": 0.014591254564323171,
+                    "published_rmse_gpa": 0.42206883219583935,
+                    "reduced_chi_square": 0.17962886703108683,
+                    "dataset_identifiers": [
+                      "fes_ono_2008_figure2_fes_vi_digitized"
+                    ]
+                  },
+                  "report_url": "https://peritheos.readthedocs.io/en/latest/reconstruction-reports/fes/#record-fes_ono_2008_gga_bm3",
+                  "report_path": "docs/reconstruction-reports/fes.md#record-fes_ono_2008_gga_bm3",
+                  "report": "docs/data/primary-eos-refits.json"
+                }
+              },
+              "scientific_validation": {
+                "status": "primary_source_validated",
+                "audit_date": "2026-12-26",
+                "verified_fields": [
+                  "composition",
+                  "phase",
+                  "equation",
+                  "parameters",
+                  "units",
+                  "reference_state",
+                  "theoretical_method"
+                ],
+                "primary_source_check": {
+                  "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+                  "doi": "10.1016/j.epsl.2008.05.017",
+                  "locations": [
+                    "Section 2.1",
+                    "Section 3.2",
+                    "Table 3",
+                    "Figure 4",
+                    "Table 2",
+                    "Figure 2",
+                    "Table 4"
+                  ],
+                  "finding": "Table 3 gives the static GGA BM3 of FeS-VI. The calculated cells of Table 2 (78.52 A3 at 56 GPa) and Table 4 (68.193 A3 at 130 GPa) give 56.04 and 129.95 GPa. Six calculated points digitized from Figure 2 and refitted give V0 = 96.2 A3, K0 = 172 GPa and K0' = 4.6.",
+                  "record_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors."
+                },
+                "primary_data_check": {
+                  "status": "plot_only",
+                  "audit_date": "2026-12-26",
+                  "digitized_dataset_identifiers": [
+                    "fes_ono_2008_figure2_fes_vi_digitized"
+                  ],
+                  "source_locations": [
+                    "Table 3",
+                    "Figure 2",
+                    "Table 2",
+                    "Table 4"
+                  ],
+                  "finding": "The six calculated states were read from Figure 2; they are not tabulated."
+                }
+              },
+              "parameter_provenance": {
+                "determination_method": "Static GGA calculation of non-magnetic MnP-type FeS, Pnma; all three coefficients come from one fit to calculated states.",
+                "equation": "Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.",
+                "V0": "Table 3: 96.24 A3 per Pnma cell (Z = 4), the same basis as Figure 2 and Tables 2 and 4.",
+                "K0": "Table 3, 'Cal. (this study)': 175.7 GPa; no error printed.",
+                "K0_prime": "Table 3, 'Cal. (this study)': 4.39; no error printed.",
+                "model": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U."
+              }
+            }
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "op": "remove_record",
+          "record": "fes_ono_2008_gga_bm3"
+        }
+      ],
+      "document_sha256": {
+        "before": "e4eac4248f9f8adbfd198a1d62aa18774900a1ae5ba050b3fa9dfc20f0cdf1f0",
+        "after": "e0bdf410e099b9aae5040c926205dee6cb7495972d3b0dae3be6c6747fee9823"
+      },
+      "reference_sha256": {
+        "before": "644402e755157e3b23f5d8a5c931f8895967c60cb4b5da0a0734fc30b2aedc2c",
+        "after": "7e7ba9bf3961dded3b82ef04dcc9b611fb099847dc7d2a1867f76c002bdb1419"
+      },
+      "scientific": {
+        "records_before": "695f50bc7a14d4b6a9f80707877f6851ef7f1e3594c3f7ea5c36f3ca759feb17",
+        "records_after": "231d079c3710f8e63372b73fb86ae14f88e92e74bc9efca7bca24b62ddb14415",
+        "added_records": {
+          "fes_ono_2008_gga_bm3": "16c3fb9fe60527337056ac2d43f4da26dc55b990ecc779e3b637a13a7179b4e1"
+        },
+        "catalog_before": "c7ac96e5148611cbd64294d19c010fd17984c6f50ad8ab7ec6078e8ef539d822",
+        "catalog_after": "c6fcc31920a6a0acb0027ce36f1ebd2d3aab181a810f43633c3208d7a8e93f95"
+      },
+      "files": {
+        "peritheos/data/materials/fes.eosmat": {
+          "before": "7482a070095203eb71ef48007966bd3f4c94c596dec86bcf9d36d0ed476bf03b",
+          "after": "cb9dd16859d2d989c0b9a449c6401348f42905de7a890025c1c2dc701c1664d8"
+        },
+        "peritheos/data/audits/fes.audit.json": {
+          "before": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f",
+          "after": "c6b0c2825ad58560295a776c8610bfb7e0fb6ebaad9efe033952e05cd8f811eb"
+        }
+      },
+      "split_binding": {
+        "before": {
+          "before_sha256": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
+          "catalog_revision_sha256": "644402e755157e3b23f5d8a5c931f8895967c60cb4b5da0a0734fc30b2aedc2c",
+          "catalog_revision_content_sha256": "696f5a1fd06d0ce8bf17e038278d04d9d2e520b0371c41753c04a4c96e369044",
+          "after_record_sha256": "7482a070095203eb71ef48007966bd3f4c94c596dec86bcf9d36d0ed476bf03b",
+          "after_audit_sha256": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f",
+          "added_check": [
+            0
+          ],
+          "generic_notes": [
+            [
+              0,
+              0
+            ]
+          ],
+          "generic_qualifications": [
+            [
+              0,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ]
+          ],
+          "object_orders": [
+            {
+              "path": [
+                "eos_records",
+                0,
+                "evidence",
+                "scientific_validation"
+              ],
+              "keys": [
+                "status",
+                "note",
+                "audit_date",
+                "verified_fields",
+                "primary_source_check",
+                "migration_source",
+                "primary_data_check"
+              ]
+            }
+          ],
+          "superseded_material_text": true,
+          "superseded_record_text": [
+            0
+          ],
+          "single_range": [
+            [
+              0,
+              {
+                "created": true
+              }
+            ]
+          ]
+        }
+      },
+      "policy": {
+        "material_sha256": {
+          "before": "644402e755157e3b23f5d8a5c931f8895967c60cb4b5da0a0734fc30b2aedc2c",
+          "after": "7e7ba9bf3961dded3b82ef04dcc9b611fb099847dc7d2a1867f76c002bdb1419"
+        },
+        "catalog_scientific_sha256": {
+          "before": "c7ac96e5148611cbd64294d19c010fd17984c6f50ad8ab7ec6078e8ef539d822",
+          "after": "c6fcc31920a6a0acb0027ce36f1ebd2d3aab181a810f43633c3208d7a8e93f95"
+        }
+      },
+      "refit_rows": {
+        "fes_ono_2008_gga_bm3": {
+          "before": null,
+          "after": {
+            "absolute_sigma": true,
+            "columns": {
+              "pressure": "pressure_gpa",
+              "temperature": null,
+              "volume": "volume_a3_conventional_cell"
+            },
+            "dataset_identifiers": [
+              "fes_ono_2008_figure2_fes_vi_digitized"
+            ],
+            "degrees_of_freedom": 3,
+            "experimental_pressure_range_gpa": null,
+            "experimental_temperature_range_k": null,
+            "fit_kind": "isothermal_pv",
+            "fixed_parameters": [],
+            "free_parameters": [
+              "V0",
+              "K0",
+              "K0_prime"
+            ],
+            "label": "Ono et al. (2008), static GGA BM3",
+            "material_identifier": "fes",
+            "model": "BM3",
+            "objective": "errors_in_variables",
+            "observations": 6,
+            "observed_pressure_range_gpa": [
+              13.17,
+              113.43
+            ],
+            "observed_temperature_range_k": null,
+            "observed_volume_range": [
+              70.024,
+              90.069
+            ],
+            "parameters": [
+              {
+                "difference": -0.026522759349788316,
+                "parameter": "V0",
+                "published": 96.24,
+                "published_error": null,
+                "refit": 96.2134772406502,
+                "refit_error": 0.17877199706858793,
+                "relative_difference": 0.00027558976880494925,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": -4.715121820873577,
+                "parameter": "K0",
+                "published": 175.7,
+                "published_error": null,
+                "refit": 170.9848781791264,
+                "refit_error": 4.602408777492128,
+                "relative_difference": 0.026836208428421042,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "difference": 0.19977789716041006,
+                "parameter": "K0_prime",
+                "published": 4.39,
+                "published_error": null,
+                "refit": 4.58977789716041,
+                "refit_error": 0.12319395566159125,
+                "relative_difference": 0.04550749365840776,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "primary_data_finding": "The six calculated states were read from Figure 2; they are not tabulated.",
+            "primary_data_status": "plot_only",
+            "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "published_rmse_gpa": 0.42206883219583935,
+            "record_identifier": "fes_ono_2008_gga_bm3",
+            "reduced_chi_square": 0.17962886703108683,
+            "rmse_gpa": 0.014591254564323171,
+            "selection": "all rows",
+            "solver_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+            "solver_success": true,
+            "source_notes": "Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).",
+            "status": "similar"
+          }
+        }
+      },
+      "written_files": [
+        "docs/catalog-coverage.md",
+        "docs/data/catalog-coverage.json",
+        "docs/data/eos-structure-rights-policy.json",
+        "docs/data/hugoniot-material-inventory.csv",
+        "docs/data/license-inventory/eos-source-groups.csv",
+        "docs/data/license-inventory/eos-structure-review.csv",
+        "docs/data/primary-eos-refits.json",
+        "docs/material-summaries/fes.md",
+        "docs/material-summaries/index.md",
+        "docs/paper-investigation-ledger.md",
+        "docs/primary-eos-refits.md",
+        "docs/reconstruction-reports/fes.md",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-curves.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3.svg",
+        "docs/reconstruction-reports/index.md",
+        "peritheos/data/eos-structure-rights-review.json",
+        "peritheos/data/materials/manifest.json",
+        "peritheos/data/primary-source-audit.json"
+      ],
+      "created_files": [
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-curves-dark.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-curves.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3-dark.svg",
+        "docs/reconstruction-reports/figures/fes_ono_2008_gga_bm3.svg"
+      ],
+      "previous_sha256": "6498a6fb66a73152f1d5a6642706686c86283868e6055848b182fea13dade25a",
+      "content_sha256": "e32e37d7069d8320f19b5ad35a029b791160f84b27502e32888f3412cc9b8195"
     }
   ]
 }

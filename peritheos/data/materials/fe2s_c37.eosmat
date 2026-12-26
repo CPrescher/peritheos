@@ -1,0 +1,110 @@
+{
+  "format_version": 5,
+  "identifier": "fe2s_c37",
+  "name": "Iron sulfide Fe2S (C37)",
+  "formula": "Fe2S",
+  "phase": "Co2Si-type (C37) orthorhombic",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 4,
+  "default_records": {"equilibrium": "fe2s_c37_bazhanova_2017_bm3_1"},
+  "eos_records": [
+    {
+      "identifier": "fe2s_c37_bazhanova_2017_bm3_1",
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "check": {
+        "reproduction": "untested",
+        "compared": "source_equation",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3; V0 converted from Å³/atom (×12). The Table 1 cell at 300 GPa gives 299.76 GPa with these coefficients.",
+        "audit": "../audits/fe2s_c37.audit.json#fe2s_c37_bazhanova_2017_bm3_1"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 128.28, "error": null},
+        "K0": {"value": 210.11, "error": null},
+        "K0_prime": {"value": 4.74, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [100.0, 400.0],
+        "pressure_basis": "theoretical",
+        "notes": ["The paper's Fe-S study range; the fit interval is printed for FeS only (25-450 GPa), not for Fe2S."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static DFT calculation without thermal or zero-point pressure. Published V0 = 10.69 Å³/atom; stored per conventional cell (×12). V0 and K0 are zero-pressure fit coefficients of a phase the paper studies only at high pressure.",
+      "reference": {
+        "authors": ["Bazhanova", "Roizen", "Oganov"],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "issue": "10",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "equation_kind": "isothermal",
+      "volume_basis": {"kind": "formula_units", "formula_units": 4.0, "molar_mass_g_mol": 143.75},
+      "sample_composition": "Stoichiometric Fe2S; static nonmagnetic GGA model crystal."
+    }
+  ],
+  "aliases": ["Fe2S-Pnma high-pressure phase", "Co2Si-type Fe2S"],
+  "cell_contents": "Four Fe2S formula units (12 atoms) in the primitive orthorhombic Pnma cell.",
+  "symmetry": "ORTHORHOMBIC",
+  "space_group": "Pnma",
+  "space_group_number": 62,
+  "lattice": {"a": 4.234, "b": 3.178, "c": 5.984, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {
+      "element": "Fe",
+      "wyckoff": "4c",
+      "site_multiplicity": 4,
+      "x": 0.6665,
+      "y": 0.25,
+      "z": 0.4304,
+      "occupancy": 1.0,
+      "source_label": "Fe (first row)"
+    },
+    {
+      "element": "Fe",
+      "wyckoff": "4c",
+      "site_multiplicity": 4,
+      "x": 0.4687,
+      "y": 0.75,
+      "z": 0.2053,
+      "occupancy": 1.0,
+      "source_label": "Fe (second row)"
+    },
+    {
+      "element": "S",
+      "wyckoff": "4c",
+      "site_multiplicity": 4,
+      "x": 0.7885,
+      "y": 0.75,
+      "z": 0.6052,
+      "occupancy": 1.0,
+      "source_label": "S"
+    }
+  ],
+  "peaks": [],
+  "notes": "Lattice and sites are the calculated 300 GPa structure, not an ambient cell. The source names only the space group Pnma; C37 is assigned here from its c/a of 1.41 and five-fold Fe-S coordination of both Fe sites. The lower-pressure Co2P-type (C23) and hexagonal Fe2P-type (C22) forms of Fe2S are different phases.",
+  "source": {
+    "structure_reference": {
+      "authors": ["Bazhanova", "Roizen", "Oganov"],
+      "year": 2017,
+      "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+      "source": "Physics-Uspekhi",
+      "volume": "60",
+      "issue": "10",
+      "locator": "1025-1032",
+      "doi": "10.3367/UFNe.2017.03.038079"
+    },
+    "structure_location": "Table 1, Fe2S (Pnma) at 300 GPa, page 1028",
+    "article_url": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+    "article_sha256": "fda902966dd9a568dc61a66cb6bd1828dbc879b84f2b83272bcf7b3573862fee"
+  }
+}

@@ -18,6 +18,7 @@ from scripts.review_eos_structure_rights import (
 from scripts.scientific_source_snapshot import scientific_sha256
 from scripts.split_eosmat_audits import pre_split_view
 from tests.catalog_state import (
+    added_materials,
     added_records,
     expected,
     material_count,
@@ -34,11 +35,13 @@ def test_complete_review_is_source_bound_and_scientific_content_is_unchanged():
     assert review["counts"]["materials"] == material_count()
     assert review["counts"]["eos_records"] == record_count()
     # The review of the catalog curated before the catalog revision ledger;
-    # each added record carries its own rights statement in the ledger.
+    # each added record or material carries its own rights statement in the
+    # ledger or in the additions receipt.
     added = {
         e["key"]
         for e in review["entries"]
-        if e["kind"] == "eos" and e["identifier"] in added_records()
+        if e["material"] in added_materials()
+        or (e["kind"] == "eos" and e["identifier"] in added_records())
     }
     entries = [e for e in review["entries"] if e["key"] not in added]
     groups = {
@@ -74,7 +77,7 @@ def test_complete_review_is_source_bound_and_scientific_content_is_unchanged():
     new_groups = {
         e["reference"].get("doi") or digest(e["reference"])
         for e in review["entries"]
-        if e["key"] in added
+        if e["key"] in added and e["kind"] == "eos"
     } - groups
     want = expected()
     assert review["counts"]["eos_source_groups"] == (
@@ -226,8 +229,8 @@ def test_both_exports_preserve_upstream_notices_review_and_runtime_science(tmp_p
     )
     assert not list(core_data.rglob("*.csv"))
     manifest = json.loads((optional_data / "manifest.json").read_bytes())
-    assert manifest["total_dataset_count"] == 467
-    assert len(manifest["resources"]) == 406
+    assert manifest["total_dataset_count"] == 479
+    assert len(manifest["resources"]) == 412
     assert not any(
         "campbell-2009-tables-s4-s5" in path
         or "sakai-2025-table-s8-calibration-lineage" in path

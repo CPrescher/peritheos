@@ -1,0 +1,88 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "greigite",
+  "records": {
+    "greigite_huang_2017_gga_u_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "source_location": "Methods",
+            "scope": "PAW-PBE total energies in VASP with U = 2.5 eV and J = 1 eV on iron"
+          }
+        ],
+        "recalculation": {"status": "not_applicable", "notes": "No experimental pressure scale applies."},
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "source_reconstruction",
+            "scope": "source_equation",
+            "source_status": "source_reconstruction",
+            "basis": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.",
+            "qualifications": [
+              "No coefficient errors or covariance are published.",
+              "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.",
+              "The k-point and U-value tests are in a supplement that was not opened."
+            ],
+            "fit": {
+              "fit_kind": "source_curve_validation_only",
+              "selection": "The ten FIM-SP states of Figure 5.",
+              "fixed_parameters": [],
+              "observations": 10,
+              "comparison_scope": "source_equation",
+              "dataset_identifiers": ["greigite_huang_2017_figure5_fim_sp_digitized"],
+              "reproduction_report": "docs/literature-reproductions/fe-s-phases.md"
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["equation", "parameters", "units", "reference_state", "phase", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/",
+            "doi": "10.1038/srep46334",
+            "locations": ["Table 1, row FIM-SP", "Results", "Methods", "Figure 5"],
+            "finding": "Table 1 labels its volumes per formula unit; with Z = 8 the cell is 966.4 Å3, close to measured greigite cells of 960-967 Å3.",
+            "record_note": "Coefficients from Table 1, row FIM-SP; V0 converted from Å³ per formula unit (×8)."
+          },
+          "primary_data_check": {
+            "status": "plot_only",
+            "audit_date": "2026-12-26",
+            "digitized_dataset_identifiers": ["greigite_huang_2017_figure5_fim_sp_digitized"],
+            "source_locations": ["Table 1", "Figure 5"],
+            "finding": "The ten FIM-SP states were read from Figure 5. Their pressures probably come from the authors' own fit. The calculated energies are not published."
+          },
+          "independent_refit": {
+            "classification": "published_checkpoint_parity_not_row_refit",
+            "method": "Equal-enthalpy pressures and volume steps between the four equations of Table 1.",
+            "parameters": {
+              "calculated_transition_pressures_gpa": [3.38, 8.61, 16.8],
+              "published_transition_pressures_gpa": [3.4, 8.5, 17.0],
+              "calculated_volume_steps_percent": [9.7, 4.99, 3.29],
+              "published_volume_steps_percent": [9.7, 5.1, 3.1]
+            },
+            "finding": "The three printed transition pressures are reproduced within the rounding of Table 1."
+          },
+          "unresolved": [
+            "No coefficient errors or covariance are published.",
+            "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.",
+            "The k-point and U-value tests are in a supplement that was not opened."
+          ]
+        },
+        "parameter_provenance": {
+          "determination_method": "Static PAW-PBE+U total energies; Methods.",
+          "equation": "Table 1 caption: third-order Birch-Murnaghan.",
+          "V0": "Table 1: 120.8 Å3 per formula unit times 8.",
+          "K0": "Table 1: 56.6 GPa.",
+          "K0_prime": "Table 1: 3.8.",
+          "uncertainties": "None published."
+        }
+      }
+    }
+  }
+}

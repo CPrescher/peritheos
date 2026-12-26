@@ -1,0 +1,136 @@
+{
+  "format_version": 5,
+  "identifier": "fes_ii",
+  "name": "FeS-II (MnP-type)",
+  "formula": "FeS",
+  "phase": "FeS-II, antiferromagnetic MnP-type, Pnma",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 4,
+  "default_records": {"equilibrium": "fes_ii_ono_2008_gga_bm3"},
+  "eos_records": [
+    {
+      "identifier": "fes_ii_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+        "warning": "Not recommended for quantitative use.",
+        "warning_reason": "The calculated volumes are below the measured ones, so a measured volume gives a wrong pressure.",
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.",
+        "audit": "../audits/fes_ii.audit.json#fes_ii_ono_2008_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 109.57, "error": null},
+        "K0": {"value": 73.1, "error": null},
+        "K0_prime": {"value": 0.94, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 6.8],
+        "pressure_basis": "theoretical",
+        "notes": ["The range is the extent of the calculated points and curve in Figures 2 and 4."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation, not a 300 K fit; the paper reports calculated volumes below the measured ones, so measured volumes give wrong pressures. Table 2 lists its calculated 105.00 Å³ cell at 4 GPa, but Figure 2 and these coefficients place it near 3 GPa.",
+      "fit_datasets": ["fes_ii_ono_2008_figure2_digitized"],
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "equation_kind": "isothermal"
+    }
+  ],
+  "aliases": ["FeS II", "MnP-type FeS-II"],
+  "cell_contents": "Four FeS (8 atoms) in the orthorhombic Pnma cell.",
+  "symmetry": "ORTHORHOMBIC",
+  "space_group": "Pnma",
+  "space_group_number": 62,
+  "lattice": {"a": 5.592, "b": 3.297, "c": 5.695, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "4c", "x": 0.015, "y": 0.25, "z": 0.1947, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "4c", "x": 0.2166, "y": 0.25, "z": 0.5736, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "Low-pressure antiferromagnetic MnP-type FeS, stable at 300 K between about 3 and 7 GPa. FeS-VI has the same space group but is non-magnetic and denser. Cell and coordinates are the calculated ones of Ono et al. (2008), Table 2.",
+  "datasets": [
+    {
+      "identifier": "fes_ii_ono_2008_figure2_digitized",
+      "kind": "pressure_volume_digitized",
+      "description": "The four calculated antiferromagnetic MnP-type states of Figure 2.",
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "source_location": "Figure 2, FeS-II markers",
+      "source_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        }
+      ],
+      "rows": [
+        [-0.116, 109.6, 0.2, 0.09],
+        [0.473, 108.755, 0.2, 0.09],
+        [3.053, 105.06, 0.1, 0.05],
+        [6.801, 100.044, 0.1, 0.05]
+      ],
+      "used_by_eos_records": ["fes_ii_ono_2008_gga_bm3"],
+      "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are estimated reading errors."},
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres from the 200 dpi page image; linear axes fitted to all ticks.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "Calculated values, not measurements. The first two markers overlap each other and the axis; their reading errors are doubled."
+    }
+  ],
+  "source": {
+    "structure_reference": {
+      "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+      "year": 2008,
+      "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+      "source": "Earth and Planetary Science Letters",
+      "volume": "272",
+      "locator": "481-487",
+      "doi": "10.1016/j.epsl.2008.05.017"
+    },
+    "structure_location": "Table 2, antiferromagnetic MnP-type phase, calculated (this study), 0 K",
+    "structure_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf"
+  }
+}

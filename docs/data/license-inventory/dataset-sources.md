@@ -1,6 +1,6 @@
 # Dataset source-rights index
 
-Generated from 470 material dataset entries in the research checkout. This is a source index, not the shipping list of either Python package. Entries can share files and are not counts of independent experiments. See [the current package inventory](../../research/license-inventory.md) for the 0.18.0 contents and the meaning of these labels. A source group does not give every item the same license.
+Generated from 482 material dataset entries in the research checkout. This is a source index, not the shipping list of either Python package. Entries can share files and are not counts of independent experiments. See [the current package inventory](../../research/license-inventory.md) for the 0.18.0 contents and the meaning of these labels. A source group does not give every item the same license.
 
 | Source | Dataset entries | Materials | Recorded statuses |
 | --- | ---: | --- | --- |
@@ -25,6 +25,7 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Lv 2016: 10.1007/s00269-015-0794-1](https://doi.org/10.1007/s00269-015-0794-1) | 1 | qandilite | limited_or_unspecified_source |
 | [Dubrovinsky 1997: 10.1007/s002690050070](https://doi.org/10.1007/s002690050070) | 1 | mgo | open_source_declared |
 | [Fiquet 1999: 10.1007/s002690050246](https://doi.org/10.1007/s002690050246) | 1 | mgo | open_source_declared |
+| [Merkel, S. 2002: 10.1007/s002690100207](https://doi.org/10.1007/s002690100207) | 1 | pyrite | limited_or_unspecified_source |
 | [Angel 2022: 10.1007/s00410-022-01918-5](https://doi.org/10.1007/s00410-022-01918-5) | 3 | grossular ; pyrope | limited_or_unspecified_source |
 | [Redfern 1999: 10.1007/s004100050471](https://doi.org/10.1007/s004100050471) | 1 | calcite | source_terms_not_recorded |
 | [Xiao 2025: 10.1007/s10765-024-03469-2](https://doi.org/10.1007/s10765-024-03469-2) | 1 | argon_fcc | open_license_declared |
@@ -43,10 +44,12 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Guignot 2007: 10.1016/j.epsl.2007.01.025](https://doi.org/10.1016/j.epsl.2007.01.025) | 2 | mgsio3_post_perovskite | source_terms_not_recorded |
 | [Komabayashi 2008: 10.1016/j.epsl.2007.10.036](https://doi.org/10.1016/j.epsl.2007.10.036) | 1 | mgsio3_post_perovskite | source_terms_not_recorded |
 | [Seagle 2008: 10.1016/j.epsl.2007.11.004](https://doi.org/10.1016/j.epsl.2007.11.004) | 2 | fe_fcc ; feo | source_terms_not_recorded |
+| [Ono 2008: 10.1016/j.epsl.2008.05.017](https://doi.org/10.1016/j.epsl.2008.05.017) | 2 | fes ; fes_ii | limited_or_unspecified_source |
 | [Campbell 2009: 10.1016/j.epsl.2009.07.022](https://doi.org/10.1016/j.epsl.2009.07.022) | 14 | fe_fcc ; feo ; nickel ; nickel_oxide_b1 | limited_or_unspecified_source ; source_terms_not_recorded |
 | [Marquardt 2009: 10.1016/j.epsl.2009.08.017](https://doi.org/10.1016/j.epsl.2009.08.017) | 3 | mg090fe010o | source_terms_not_recorded |
 | [Fischer 2011: 10.1016/j.epsl.2011.02.025](https://doi.org/10.1016/j.epsl.2011.02.025) | 2 | feo ; feo_b8_2 | source_terms_not_recorded |
 | [Fischer 2012: 10.1016/j.epsl.2012.09.022](https://doi.org/10.1016/j.epsl.2012.09.022) | 1 | fe073si027_d03 | source_terms_not_recorded |
+| [Thompson 2020: 10.1016/j.epsl.2020.116080](https://doi.org/10.1016/j.epsl.2020.116080) | 2 | fe3s | restricted_source |
 | [Frank 2004: 10.1016/j.gca.2003.12.007](https://doi.org/10.1016/j.gca.2003.12.007) | 1 | ice_vii | source_terms_not_recorded |
 | [Gerward 2005: 10.1016/j.jallcom.2005.04.008](https://doi.org/10.1016/j.jallcom.2005.04.008) | 2 | cerium_dioxide ; praseodymium_dioxide | source_terms_not_recorded |
 | [Fedotenko 2020: 10.1016/j.jallcom.2020.156179](https://doi.org/10.1016/j.jallcom.2020.156179) | 1 | palladium | source_terms_not_recorded |
@@ -116,6 +119,7 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Liu 1973: 10.1029/JB078i035p08470](https://doi.org/10.1029/JB078i035p08470) | 1 | sro | source_terms_not_recorded |
 | [Mao 1974: 10.1029/JB079i008p01165](https://doi.org/10.1029/JB079i008p01165) | 1 | fe3o4 | source_terms_not_recorded |
 | [Sato 1981: 10.1029/JB086iB12p11773](https://doi.org/10.1029/JB086iB12p11773) | 1 | sro_b2 | source_terms_not_recorded |
+| [Brown 1984: 10.1029/JB089iB07p06041](https://doi.org/10.1029/JB089iB07p06041) | 1 | fe09s_liquid | limited_or_unspecified_source |
 | [Richet 1988: 10.1029/JB093iB12p15279](https://doi.org/10.1029/JB093iB12p15279) | 2 | cao ; cao_b2 | source_terms_not_recorded |
 | [Richet 1989: 10.1029/JB094iB03p03037](https://doi.org/10.1029/JB094iB03p03037) | 1 | mgfe60o | source_terms_not_recorded |
 | [Bass 1989: 10.1029/JB094iB06p07621](https://doi.org/10.1029/JB094iB06p07621) | 1 | grossular | limited_or_unspecified_source |
@@ -136,6 +140,7 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Anzellini 2025: 10.1038/s43246-025-00963-4](https://doi.org/10.1038/s43246-025-00963-4) | 2 | iridium | restricted_source |
 | [Tsuchiya 2015: 10.1038/srep15534](https://doi.org/10.1038/srep15534) | 1 | phase_h | source_terms_not_recorded |
 | [Sakai 2016: 10.1038/srep22652](https://doi.org/10.1038/srep22652) | 2 | mgsio3_post_perovskite | open_license_declared |
+| [Huang 2017: 10.1038/srep46334](https://doi.org/10.1038/srep46334) | 1 | greigite | limited_or_unspecified_source |
 | [Muhammad 2024: 10.1039/D4NR00093E](https://doi.org/10.1039/D4NR00093E) | 1 | boron_nitride_hexagonal | source_terms_not_recorded |
 | [Brown 2000: 10.1063/1.1319320](https://doi.org/10.1063/1.1319320) | 1 | iron | limited_or_unspecified_source |
 | [Clendenen 1966: 10.1063/1.1726610](https://doi.org/10.1063/1.1726610) | 1 | coo | source_terms_not_recorded |
@@ -222,14 +227,17 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Du, Clark and Walker 2015: 10.2138/am-2015-4752](https://doi.org/10.2138/am-2015-4752) | 1 | grossular | limited_or_unspecified_source |
 | [Mookherjee 2015: 10.2138/am-2015-5312](https://doi.org/10.2138/am-2015-5312) | 1 | mgsioh6_365a_phase | source_terms_not_recorded |
 | [Solomatova 2016: 10.2138/am-2016-5510](https://doi.org/10.2138/am-2016-5510) | 2 | mg0490fe0483ti0027o | source_terms_not_recorded |
+| [Thompson, E. C. 2016: 10.2138/am-2016-5527](https://doi.org/10.2138/am-2016-5527) | 1 | pyrite | limited_or_unspecified_source |
 | [Milani et al. 2017: 10.2138/am-2017-5855](https://doi.org/10.2138/am-2017-5855) | 2 | grossular | limited_or_unspecified_source |
 | [Finkelstein 2017: 10.2138/am-2017-5966](https://doi.org/10.2138/am-2017-5966) | 1 | mg0215fe0762vac0023o_b1 | source_terms_not_recorded |
 | [Chen 2018: 10.2138/am-2018-6087](https://doi.org/10.2138/am-2018-6087) | 1 | ca_perovskite_tetragonal | source_terms_not_recorded |
 | [Chidester 2018: 10.2138/am-2018-6212](https://doi.org/10.2138/am-2018-6212) | 2 | tho2_cotunnite ; thorianite | source_terms_not_recorded |
+| [Morard 2018: 10.2138/am-2018-6405](https://doi.org/10.2138/am-2018-6405) | 2 | fes_liquid | limited_or_unspecified_source |
 | [Schulze 2018: 10.2138/am-2018-6562](https://doi.org/10.2138/am-2018-6562) | 1 | phase_egg | source_terms_not_recorded |
 | [Mookherjee 2019: 10.2138/am-2019-6694](https://doi.org/10.2138/am-2019-6694) | 2 | phase_egg | source_terms_not_recorded |
 | [Tateno 2019: 10.2138/am-2019-6779](https://doi.org/10.2138/am-2019-6779) | 2 | kcl | source_terms_not_recorded |
 | [Lv 2020: 10.2138/am-2020-7279](https://doi.org/10.2138/am-2020-7279) | 1 | calcium_carbonate_post_aragonite | source_terms_not_recorded |
+| [Valencia 2022: 10.2138/am-2021-7268](https://doi.org/10.2138/am-2021-7268) | 1 | fe3s | limited_or_unspecified_source |
 | [Sun 2022: 10.2138/am-2021-7913](https://doi.org/10.2138/am-2021-7913) | 1 | ca_perovskite_tetragonal | limited_or_unspecified_source |
 | [Qin 2023: 10.2138/am-2022-8432](https://doi.org/10.2138/am-2022-8432) | 2 | na088al099fe013si094o4_calcium_ferrite ; na093al102si100o4_calcium_ferrite | source_terms_not_recorded |
 | [Fu 2023: 10.2138/am-2022-8435](https://doi.org/10.2138/am-2022-8435) | 1 | mg088fe010al014si090o3_bridgmanite | source_terms_not_recorded |
@@ -253,6 +261,7 @@ Generated from 470 material dataset entries in the research checkout. This is a 
 | [Zhu 2025: 10.22541/essoar.176236186.65259830/v1](https://doi.org/10.22541/essoar.176236186.65259830/v1) | 5 | gold ; mgo ; platinum | open_source_declared |
 | [Suzuki 2016: 10.2465/jmps.160719c](https://doi.org/10.2465/jmps.160719c) | 1 | e_feooh | limited_or_unspecified_source |
 | [Le Godec 2014: 10.3103/S1063457614010092](https://doi.org/10.3103/S1063457614010092) | 1 | boron_phosphide | source_terms_not_recorded |
+| [Bazhanova 2017: 10.3367/UFNe.2017.03.038079](https://doi.org/10.3367/UFNe.2017.03.038079) | 1 | fes_vii_pmmn | limited_or_unspecified_source |
 | [Koemets 2023: 10.3389/fchem.2023.1258389](https://doi.org/10.3389/fchem.2023.1258389) | 1 | mg05fe05al05si05o3_bridgmanite | source_terms_not_recorded |
 | [Zhang 2025: 10.3390/cryst15030221](https://doi.org/10.3390/cryst15030221) | 1 | iron | open_license_declared |
 | [Miozzi 2020: 10.3390/min10020100](https://doi.org/10.3390/min10020100) | 4 | iron | limited_or_unspecified_source |

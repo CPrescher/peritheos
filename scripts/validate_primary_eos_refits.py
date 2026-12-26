@@ -5870,6 +5870,31 @@ def validate_all(materials: list[str] | None = None) -> dict[str, Any]:
                 from scripts.reproduce_phase_e_crichton_ross_2000 import ledger_outcome
 
                 outcome = ledger_outcome(record)
+            elif record["identifier"].startswith(
+                ("fe3s_thompson_2020_", "fe3s_valencia_2022_")
+            ):
+                from scripts.reproduce_fe3s_additions import ledger_outcome
+
+                outcome = ledger_outcome(record)
+            elif record["identifier"] in {
+                "pyrite_merkel_2002_bm3",
+                "pyrite_thompson_2016_vinet_debye_quadratic",
+                "pyrite_thompson_2016_bm3_debye_quadratic",
+            }:
+                from scripts.reproduce_pyrite_thompson_2016 import ledger_outcome
+
+                outcome = ledger_outcome(record)
+            elif record["identifier"] in {
+                "fes_liquid_morard_2018_1650k_vinet",
+                "greigite_huang_2017_gga_u_bm3",
+            }:
+                from scripts.reproduce_fe_s_phases import ledger_outcome
+
+                outcome = ledger_outcome(record)
+            elif record["identifier"] == "fe2s_c37_bazhanova_2017_bm3_1":
+                from scripts.reproduce_bazhanova_2017_fe2s import ledger_outcome
+
+                outcome = ledger_outcome(record)
             elif record["identifier"] == "gold_sakai_2025_rydberg_stacey_1":
                 from scripts.catalog_addition_outcomes import sakai_gold_outcome
 

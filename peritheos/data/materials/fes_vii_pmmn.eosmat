@@ -1,0 +1,189 @@
+{
+  "format_version": 5,
+  "identifier": "fes_vii_pmmn",
+  "name": "FeS-VII (Pmmn)",
+  "formula": "FeS",
+  "phase": "FeS-VII of Ono et al. (2008), non-magnetic, Pmmn",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 2,
+  "default_records": {"equilibrium": "fes_vii_pmmn_ono_2008_gga_bm3"},
+  "eos_records": [
+    {
+      "identifier": "fes_vii_pmmn_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "check": {
+        "reproduction": "untested",
+        "compared": "none",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.",
+        "audit": "../audits/fes_vii_pmmn.audit.json#fes_vii_pmmn_ono_2008_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 46.95, "error": null},
+        "K0": {"value": 176.0, "error": null},
+        "K0_prime": {"value": 4.35, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 130.0],
+        "pressure_basis": "theoretical",
+        "notes": ["Figure 4 draws the curve to 100 GPa and Table 4 gives the cell at 130 GPa; the fit interval is not printed."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation of non-magnetic Pmmn FeS. The paper prints a 3.7% volume reduction from FeS-VI at 135 GPa, but its Table 3 coefficients give 2.5%.",
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "equation_kind": "isothermal"
+    },
+    {
+      "identifier": "fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3; V0 converted from Å³ per atom (×4). No errors are printed.",
+        "audit": "../audits/fes_vii_pmmn.audit.json#fes_vii_pmmn_bazhanova_2017_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 46.84, "error": null},
+        "K0": {"value": 170.02, "error": null},
+        "K0_prime": {"value": 4.5, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [25.0, 450.0],
+        "pressure_basis": "theoretical",
+        "notes": ["The range is the printed fit interval; V0 is an extrapolation below it."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation of non-magnetic Pmmn FeS. Published V0 = 11.71 Å³ per atom; stored per cell of four atoms. The calculated structure is not stable on decompression to 20 GPa.",
+      "fit_datasets": ["fes_vii_pmmn_bazhanova_2017_figure2c_digitized"],
+      "reference": {
+        "authors": ["Bazhanova", "Roizen", "Oganov"],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "equation_kind": "isothermal"
+    }
+  ],
+  "aliases": ["Pmmn FeS", "FeS-Pmmn"],
+  "cell_contents": "Two FeS (4 atoms) in the orthorhombic Pmmn cell, origin choice 1.",
+  "symmetry": "ORTHORHOMBIC",
+  "space_group": "Pmmn",
+  "space_group_number": 59,
+  "lattice": {"a": 2.5059, "b": 3.8494, "c": 3.4401, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "2b", "x": 0.0, "y": 0.5, "z": 0.35783, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "2a", "x": 0.0, "y": 0.0, "z": 0.14545, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "Predicted distorted NaCl-type phase, calculated to follow FeS-VI above about 120 to 135 GPa and not observed. The name FeS-VII is also used for the CsCl-type (B2) phase by Sata et al., which is a separate material here. Cell and coordinates are the 130 GPa structure of Ono et al. (2008), Table 4.",
+  "datasets": [
+    {
+      "identifier": "fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "kind": "pressure_volume_digitized",
+      "description": "The 18 calculated Pmmn FeS states of Figure 2c, 25 to 450 GPa.",
+      "reference": {
+        "authors": ["Bazhanova", "Roizen", "Oganov"],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "source_location": "Figure 2c of arXiv:1703.01214v2",
+      "source_url": "https://arxiv.org/abs/1703.01214v2",
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        }
+      ],
+      "rows": [
+        [24.945, 41.91, 0.32, 0.025],
+        [50.261, 38.6408, 0.32, 0.025],
+        [74.956, 36.398, 0.32, 0.025],
+        [100.258, 34.6696, 0.32, 0.025],
+        [124.949, 33.3136, 0.32, 0.025],
+        [150.305, 32.146, 0.32, 0.025],
+        [174.984, 31.1656, 0.32, 0.025],
+        [200.296, 30.2772, 0.32, 0.025],
+        [224.977, 29.4824, 0.32, 0.025],
+        [250.3, 28.8272, 0.32, 0.025],
+        [274.989, 28.1748, 0.32, 0.025],
+        [300.336, 27.6152, 0.32, 0.025],
+        [325.006, 27.1, 0.32, 0.025],
+        [350.281, 26.5852, 0.32, 0.025],
+        [374.978, 26.1648, 0.32, 0.025],
+        [400.337, 25.7444, 0.32, 0.025],
+        [425.049, 25.372, 0.32, 0.025],
+        [450.233, 24.9964, 0.32, 0.025]
+      ],
+      "used_by_eos_records": ["fes_vii_pmmn_bazhanova_2017_gga_bm3"],
+      "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are estimated reading errors."},
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres from the raster figure; linear axes fitted to the ticks. Volumes per atom times four atoms per cell.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "Calculated values, not measurements. The pressures as read lie within about 0.5 GPa of multiples of 25 GPa."
+    }
+  ],
+  "source": {
+    "structure_reference": {
+      "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+      "year": 2008,
+      "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+      "source": "Earth and Planetary Science Letters",
+      "volume": "272",
+      "locator": "481-487",
+      "doi": "10.1016/j.epsl.2008.05.017"
+    },
+    "structure_location": "Table 4, Pmmn, optimized at 130 GPa, 0 K; coordinates in origin choice 1 reproduce the printed Fe-S distances",
+    "structure_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf"
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "fes_vii_pmmn",
+  "records": {
+    "fes_vii_pmmn_ono_2008_gga_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "reference": {
+              "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "source_location": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.",
+            "scope": "static 0 K GGA energy-volume calculation"
+          }
+        ],
+        "recalculation": {
+          "status": "not_applicable",
+          "notes": "No experimental pressure calibration applies to a static first-principles model."
+        },
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "not_refittable",
+            "scope": "parameter_agreement",
+            "source_status": "not_refittable",
+            "basis": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+            "fit": {
+              "fixed_parameters": [],
+              "dataset_identifiers": []
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["composition", "phase", "equation", "parameters", "units", "reference_state", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "doi": "10.1016/j.epsl.2008.05.017",
+            "locations": ["Section 2.1", "Section 3.2", "Table 3", "Figure 4", "Table 4"],
+            "finding": "Table 3 gives the static GGA BM3 of Pmmn FeS. The 130 GPa cell of Table 4 (33.184 A3) gives 130.90 GPa with these coefficients. The printed 3.7% volume reduction at 135 GPa is contradicted by Table 3 (2.5%) and by the Table 4 cells (2.7% at 130 GPa).",
+            "record_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors."
+          },
+          "primary_data_check": {
+            "status": "parameterization_and_plot_only",
+            "audit_date": "2026-12-26",
+            "source_locations": ["Table 3", "Figure 4", "Table 4"],
+            "finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit."
+          }
+        },
+        "parameter_provenance": {
+          "determination_method": "Static GGA calculation of non-magnetic FeS, Pmmn; all three coefficients come from one fit to calculated states.",
+          "equation": "Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.",
+          "V0": "Table 3: 46.95 A3 per Pmmn cell (Z = 2); 23.475 A3 per FeS agrees with Figure 4.",
+          "K0": "Table 3, 'Cal. (this study)': 176.0 GPa; no error printed.",
+          "K0_prime": "Table 3, 'Cal. (this study)': 4.35; no error printed.",
+          "model": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U."
+        }
+      }
+    },
+    "fes_vii_pmmn_bazhanova_2017_gga_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "reference": {
+              "authors": ["Bazhanova", "Roizen", "Oganov"],
+              "year": 2017,
+              "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+              "source": "Physics-Uspekhi",
+              "volume": "60",
+              "locator": "1025-1032",
+              "doi": "10.3367/UFNe.2017.03.038079"
+            },
+            "source_location": "Computational method: VASP PAW, GGA, static 0 K.",
+            "scope": "static 0 K GGA energy-volume calculation"
+          }
+        ],
+        "recalculation": {
+          "status": "not_applicable",
+          "notes": "No experimental pressure calibration applies to a static first-principles model."
+        },
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "similar",
+            "scope": "parameter_agreement",
+            "source_status": "similar",
+            "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+            "qualifications": [
+              "The paper does not state the fit residual. An unweighted fit in pressure gives K0 = 167 GPa, one in volume 160 GPa."
+            ],
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 46.84,
+                "published_error": null,
+                "refit": 47.03938854662872,
+                "refit_error": 0.13260454699135585,
+                "difference": 0.1993885466287182,
+                "relative_difference": 0.004256800739297997,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0",
+                "published": 170.02,
+                "published_error": null,
+                "refit": 163.1332917552291,
+                "refit_error": 3.601923050317896,
+                "difference": -6.886708244770915,
+                "relative_difference": 0.040505283171220534,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 4.5,
+                "published_error": null,
+                "refit": 4.573376716808463,
+                "refit_error": 0.03956203711786449,
+                "difference": 0.07337671680846292,
+                "relative_difference": 0.016305937068547313,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "isothermal_pv",
+              "objective": "errors_in_variables",
+              "selection": "all rows",
+              "columns": {"pressure": "pressure_gpa", "temperature": null, "volume": "volume_a3_conventional_cell"},
+              "absolute_sigma": true,
+              "free_parameters": ["V0", "K0", "K0_prime"],
+              "fixed_parameters": [],
+              "observations": 18,
+              "observed_pressure_range_gpa": [24.945, 450.233],
+              "observed_temperature_range_k": null,
+              "observed_volume_range": [24.9964, 41.91],
+              "degrees_of_freedom": 15,
+              "solver_success": true,
+              "solver_message": "`ftol` termination condition is satisfied.",
+              "rmse_gpa": 0.12761662263036527,
+              "published_rmse_gpa": 0.9769909773148593,
+              "reduced_chi_square": 0.5830271521521981,
+              "dataset_identifiers": ["fes_vii_pmmn_bazhanova_2017_figure2c_digitized"]
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["composition", "phase", "equation", "parameters", "units", "reference_state", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+            "doi": "10.3367/UFNe.2017.03.038079",
+            "locations": ["Computational method", "Table 1", "Table 3 and footnote"],
+            "finding": "Table 3 gives the static GGA BM3 of Pmmn FeS and its footnote the 25-450 GPa interval. The 300 GPa cell of Table 1 (27.638 A3) gives 299.89 GPa with these coefficients. The journal article and arXiv version 2 print the same values.",
+            "record_note": "Coefficients from Table 3; V0 converted from Å³ per atom (×4). No errors are printed."
+          },
+          "primary_data_check": {
+            "status": "plot_only",
+            "audit_date": "2026-12-26",
+            "digitized_dataset_identifiers": ["fes_vii_pmmn_bazhanova_2017_figure2c_digitized"],
+            "source_locations": ["Table 1", "Table 3", "Figure 2c"],
+            "finding": "The 18 calculated states of the printed 25-450 GPa fit interval were read from Figure 2c; they are not tabulated."
+          },
+          "unresolved": [
+            "The paper does not state the fit residual. An unweighted fit in pressure gives K0 = 167 GPa, one in volume 160 GPa."
+          ]
+        },
+        "parameter_provenance": {
+          "determination_method": "Static GGA calculation of non-magnetic Pmmn FeS; all three coefficients come from one fit over 25-450 GPa.",
+          "equation": "Table 3 caption: third-order Birch-Murnaghan equations of state.",
+          "V0": "Table 3: 11.71 A3 per atom; times 4 atoms per Pmmn cell (Z = 2) gives 46.84 A3.",
+          "K0": "Table 3, 'Pmmn-FeS': 170.02 GPa; no error printed.",
+          "K0_prime": "Table 3, 'Pmmn-FeS': 4.5; no error printed.",
+          "model": "Computational method: VASP PAW, GGA, static 0 K."
+        }
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@ from peritheos._eosmat_format import format_eosmat
 from peritheos.errors import EosmatError
 from scripts import apply_record_text as tool
 from scripts import revise_pattern_inputs as inputs_tool
+from scripts.catalog_revisions import material_revisions
 from scripts.split_eosmat_audits import (
     RECEIPT,
     pre_split_bytes,
@@ -57,14 +58,14 @@ def calculated_materials(root=ROOT):
 
 
 def unrevised_material():
-    """A calculated-pattern material whose sidecar keeps no source original."""
+    """A calculated-pattern material without a source original or revision."""
     for material in calculated_materials():
         block = _json(ROOT, f"peritheos/data/audits/{material}.audit.json").get(
             MATERIAL_AUDIT_KEY, {}
         )
-        if "source" not in block:
+        if "source" not in block and not material_revisions(material):
             return material
-    pytest.skip("every calculated-pattern material already has a source original")
+    pytest.skip("every calculated-pattern material is already revised")
 
 
 def material_without_qualification():

@@ -1,35 +1,35 @@
 {
   "format": "peritheos.catalog-coverage",
   "format_version": 1,
-  "material_files_sha256": "56e363a96e231f689876c8ef3c50026f545f36713aa4fbe8f95331b1d6097f1f",
+  "material_files_sha256": "74cb15b04869b72f1333c4f8b870da582aac8807102e86a8971af3f8ca145ee9",
   "summary": {
-    "stored_materials": 235,
-    "stored_records": 688,
-    "executable_materials": 232,
-    "executable_records": 685,
-    "source_records": 633,
+    "stored_materials": 245,
+    "stored_records": 706,
+    "executable_materials": 242,
+    "executable_records": 703,
+    "source_records": 651,
     "pressure_scale_reference_variants": 52,
-    "materials_with_thermal_eos": 66,
+    "materials_with_thermal_eos": 68,
     "executable_equation_kinds": {
-      "hugoniot": 4,
-      "isothermal": 542,
-      "thermal": 139
+      "hugoniot": 5,
+      "isothermal": 555,
+      "thermal": 143
     },
     "stored_validation": {
       "deferred": 3,
       "not_reproduced": 18,
-      "primary_source_validated": 667
+      "primary_source_validated": 685
     },
     "executable_calibration_status": {
-      "not_applicable": 164,
-      "partially_resolved": 194,
+      "not_applicable": 175,
+      "partially_resolved": 200,
       "resolved": 240,
-      "unresolved": 87
+      "unresolved": 88
     },
     "executable_recalculation_status": {
-      "missing_calibrant_observations": 200,
-      "not_applicable": 161,
-      "not_possible": 127,
+      "missing_calibrant_observations": 204,
+      "not_applicable": 172,
+      "not_possible": 130,
       "ready": 136,
       "reference_eos_not_bundled": 54,
       "reference_model_not_supported": 7
@@ -39,11 +39,11 @@
   },
   "ledgers": {
     "refit_outcomes": {
-      "not_refittable": 178,
-      "parity": 358,
+      "not_refittable": 182,
+      "parity": 364,
       "parity_not_achieved": 61,
-      "similar": 73,
-      "source_reconstruction": 18
+      "similar": 79,
+      "source_reconstruction": 20
     },
     "missing_from_refit_ledger": [],
     "absent_from_catalog_refit_entries": [],
@@ -997,6 +997,22 @@
       "datasets": 1
     },
     {
+      "identifier": "fe09s_liquid",
+      "name": "Liquid Fe0.9S (shocked pyrrhotite)",
+      "formula": "Fe0.9S",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fe09s_liquid.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 0,
+      "thermal_records": 0,
+      "hugoniot_records": 1,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 1
+    },
+    {
       "identifier": "fe2o3",
       "name": "Fe2O3",
       "formula": "Fe2O3",
@@ -1011,6 +1027,22 @@
         "primary_source_validated": 1
       },
       "datasets": 1
+    },
+    {
+      "identifier": "fe2s_c37",
+      "name": "Iron sulfide Fe2S (C37)",
+      "formula": "Fe2S",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fe2s_c37.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 0
     },
     {
       "identifier": "fe3o4",
@@ -1034,15 +1066,15 @@
       "formula": "Fe3S",
       "family_id": null,
       "input_file": "peritheos/data/materials/fe3s.eosmat",
-      "stored_records": 1,
-      "executable_records": 1,
-      "isothermal_records": 1,
-      "thermal_records": 0,
+      "stored_records": 5,
+      "executable_records": 5,
+      "isothermal_records": 3,
+      "thermal_records": 2,
       "hugoniot_records": 0,
       "validation": {
-        "primary_source_validated": 1
+        "primary_source_validated": 5
       },
-      "datasets": 1
+      "datasets": 4
     },
     {
       "identifier": "fe_bearing_al_phase_d",
@@ -1179,6 +1211,38 @@
       "formula": "FeS",
       "family_id": null,
       "input_file": "peritheos/data/materials/fes.eosmat",
+      "stored_records": 2,
+      "executable_records": 2,
+      "isothermal_records": 2,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 2
+      },
+      "datasets": 2
+    },
+    {
+      "identifier": "fes_b2",
+      "name": "FeS (CsCl-type, B2)",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fes_b2.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 0
+    },
+    {
+      "identifier": "fes_ii",
+      "name": "FeS-II (MnP-type)",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fes_ii.eosmat",
       "stored_records": 1,
       "executable_records": 1,
       "isothermal_records": 1,
@@ -1188,6 +1252,38 @@
         "primary_source_validated": 1
       },
       "datasets": 1
+    },
+    {
+      "identifier": "fes_iii",
+      "name": "FeS-III (monoclinic)",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fes_iii.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 0
+    },
+    {
+      "identifier": "fes_liquid",
+      "name": "Liquid FeS",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fes_liquid.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 2
     },
     {
       "identifier": "fes_vi",
@@ -1204,6 +1300,22 @@
         "primary_source_validated": 1
       },
       "datasets": 5
+    },
+    {
+      "identifier": "fes_vii_pmmn",
+      "name": "FeS-VII (Pmmn)",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/fes_vii_pmmn.eosmat",
+      "stored_records": 2,
+      "executable_records": 2,
+      "isothermal_records": 2,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 2
+      },
+      "datasets": 1
     },
     {
       "identifier": "fesi_b2",
@@ -1372,6 +1484,22 @@
       "formula": "C",
       "family_id": null,
       "input_file": "peritheos/data/materials/graphite.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 1
+    },
+    {
+      "identifier": "greigite",
+      "name": "Greigite",
+      "formula": "Fe3S4",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/greigite.eosmat",
       "stored_records": 1,
       "executable_records": 1,
       "isothermal_records": 1,
@@ -3116,6 +3244,22 @@
       "datasets": 0
     },
     {
+      "identifier": "pyrite",
+      "name": "Pyrite",
+      "formula": "FeS2",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/pyrite.eosmat",
+      "stored_records": 3,
+      "executable_records": 3,
+      "isothermal_records": 1,
+      "thermal_records": 2,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 3
+      },
+      "datasets": 2
+    },
+    {
       "identifier": "pyrope",
       "name": "Pyrope",
       "formula": "Mg3Al2Si3O12",
@@ -3642,6 +3786,22 @@
         "primary_source_validated": 1
       },
       "datasets": 1
+    },
+    {
+      "identifier": "troilite",
+      "name": "Troilite (FeS-I)",
+      "formula": "FeS",
+      "family_id": null,
+      "input_file": "peritheos/data/materials/troilite.eosmat",
+      "stored_records": 1,
+      "executable_records": 1,
+      "isothermal_records": 1,
+      "thermal_records": 0,
+      "hugoniot_records": 0,
+      "validation": {
+        "primary_source_validated": 1
+      },
+      "datasets": 0
     },
     {
       "identifier": "tungsten",
@@ -5676,8 +5836,26 @@
       "source_audit_present": true
     },
     {
+      "identifier": "fe09s_liquid_brown_1984_linear_hugoniot",
+      "material_identifier": "fe09s_liquid",
+      "executable": true,
+      "equation_kind": "hugoniot",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
       "identifier": "fe2o3_schouwink_2011_bm2_1",
       "material_identifier": "fe2o3",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fe2s_c37_bazhanova_2017_bm3_1",
+      "material_identifier": "fe2s_c37",
       "executable": true,
       "equation_kind": "isothermal",
       "scientific_validation": "primary_source_validated",
@@ -5695,6 +5873,42 @@
     },
     {
       "identifier": "fe3s_fei_2000_bm3_1",
+      "material_identifier": "fe3s",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fe3s_thompson_2020_combined_300k_bm3",
+      "material_identifier": "fe3s",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fe3s_thompson_2020_bm3_mgd",
+      "material_identifier": "fe3s",
+      "executable": true,
+      "equation_kind": "thermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+      "material_identifier": "fe3s",
+      "executable": true,
+      "equation_kind": "thermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fe3s_valencia_2022_static_bm3",
       "material_identifier": "fe3s",
       "executable": true,
       "equation_kind": "isothermal",
@@ -5829,10 +6043,73 @@
       "source_audit_present": true
     },
     {
+      "identifier": "fes_ono_2008_gga_bm3",
+      "material_identifier": "fes",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_b2_ono_2008_gga_bm3",
+      "material_identifier": "fes_b2",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_ii_ono_2008_gga_bm3",
+      "material_identifier": "fes_ii",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_iii_ono_2008_gga_bm3",
+      "material_identifier": "fes_iii",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_liquid_morard_2018_1650k_vinet",
+      "material_identifier": "fes_liquid",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
       "identifier": "fes_vi_morard_2026_bm3_mgd",
       "material_identifier": "fes_vi",
       "executable": true,
       "equation_kind": "thermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_vii_pmmn_ono_2008_gga_bm3",
+      "material_identifier": "fes_vii_pmmn",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "material_identifier": "fes_vii_pmmn",
+      "executable": true,
+      "equation_kind": "isothermal",
       "scientific_validation": "primary_source_validated",
       "refit_ledger_present": true,
       "source_audit_present": true
@@ -6173,6 +6450,15 @@
     {
       "identifier": "graphite_hanfland_1989_murnaghan_1",
       "material_identifier": "graphite",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "greigite_huang_2017_gga_u_bm3",
+      "material_identifier": "greigite",
       "executable": true,
       "equation_kind": "isothermal",
       "scientific_validation": "primary_source_validated",
@@ -9222,6 +9508,33 @@
       "source_audit_present": true
     },
     {
+      "identifier": "pyrite_thompson_2016_vinet_debye_quadratic",
+      "material_identifier": "pyrite",
+      "executable": true,
+      "equation_kind": "thermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "pyrite_thompson_2016_bm3_debye_quadratic",
+      "material_identifier": "pyrite",
+      "executable": true,
+      "equation_kind": "thermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "pyrite_merkel_2002_bm3",
+      "material_identifier": "pyrite",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
       "identifier": "pyrope_milani_2015_bm3_1",
       "material_identifier": "pyrope",
       "executable": true,
@@ -9827,6 +10140,15 @@
     {
       "identifier": "titanium_omega_dewaele_2015_vinet_1",
       "material_identifier": "titanium_omega",
+      "executable": true,
+      "equation_kind": "isothermal",
+      "scientific_validation": "primary_source_validated",
+      "refit_ledger_present": true,
+      "source_audit_present": true
+    },
+    {
+      "identifier": "troilite_ono_2008_gga_bm3",
+      "material_identifier": "troilite",
       "executable": true,
       "equation_kind": "isothermal",
       "scientific_validation": "primary_source_validated",

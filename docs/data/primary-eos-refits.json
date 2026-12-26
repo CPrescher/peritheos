@@ -18192,6 +18192,263 @@
       "status": "similar"
     },
     {
+      "absolute_sigma": false,
+      "dataset_identifiers": [
+        "fe3s_thompson_2020_figure3_300k_digitized"
+      ],
+      "degrees_of_freedom": 115,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "independent_300k_pressure_fit",
+      "fixed_parameters": [
+        "V0"
+      ],
+      "free_parameters": [
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Thompson et al. (2020), combined 300 K BM3",
+      "material_identifier": "fe3s",
+      "model": "BM3",
+      "objective": "unweighted pressure residuals; source weights not stated",
+      "observations": 117,
+      "observed_pressure_range_gpa": [
+        -0.064,
+        196.924
+      ],
+      "parameters": [
+        {
+          "difference": -0.7205425140385415,
+          "parameter": "K0",
+          "published": 126.0,
+          "published_error": 2.0,
+          "refit": 125.27945748596146,
+          "refit_error": 1.6916035346222837,
+          "relative_difference": 0.005718591381258266,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.01980426358964138,
+          "parameter": "K0_prime",
+          "published": 5.1,
+          "published_error": 0.1,
+          "refit": 5.080195736410358,
+          "refit_error": 0.07533898210165205,
+          "relative_difference": 0.0038831889391453688,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "All 117 plotted 300 K markers were read from the vector figure: Kamada 71, Chen 23, Seagle 19 and four new points. The new P-V-T rows are in supplementary Table S1, which the open manuscript does not contain.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+      "published_rmse_gpa": 2.5770566525691065,
+      "qualification": "Fitted to digitized markers. The Seagle and Chen pressures are Thompson et al.'s recalculated values, not the original ones.",
+      "record_identifier": "fe3s_thompson_2020_combined_300k_bm3",
+      "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+      "rmse_gpa": 2.426398400949428,
+      "selection": "All 300 K markers of Figure 3: Kamada (2014), Chen (2007), Seagle (2006) and four new points.",
+      "solver_success": true,
+      "source_notes": "Fit to four new points and the 300 K data of Seagle (2006), Chen (2007) and Kamada (2014), the first two with recalculated pressures. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "status": "parity"
+    },
+    {
+      "absolute_sigma": false,
+      "columns": {
+        "pressure": "pressure_gpa",
+        "temperature": "temperature_k",
+        "volume": "volume_a3_conventional_cell"
+      },
+      "dataset_identifiers": [
+        "fe3s_thompson_2020_figures4_5_heated_digitized"
+      ],
+      "degrees_of_freedom": 78,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "thermal_pressure_fit",
+      "fixed_parameters": [
+        "V0",
+        "K0",
+        "K0_prime",
+        "Tr",
+        "theta0",
+        "q",
+        "n"
+      ],
+      "free_parameters": [
+        "gamma0"
+      ],
+      "label": "Thompson et al. (2020), BM3 + MGD",
+      "material_identifier": "fe3s",
+      "model": "BM3",
+      "objective": "unweighted pressure residuals; source weights not stated",
+      "observations": 79,
+      "observed_pressure_range_gpa": [
+        44.299,
+        126.363
+      ],
+      "observed_temperature_range_k": [
+        1305.6,
+        2526.4
+      ],
+      "parameters": [
+        {
+          "difference": -0.011198862790393393,
+          "parameter": "gamma0",
+          "published": 1.01,
+          "published_error": 0.03,
+          "refit": 0.9988011372096066,
+          "refit_error": 0.03113968574930061,
+          "relative_difference": 0.011087982960785538,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+      "published_rmse_gpa": 1.5055684296502858,
+      "qualification": "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.",
+      "record_identifier": "fe3s_thompson_2020_bm3_mgd",
+      "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+      "rmse_gpa": 1.5043223629962843,
+      "selection": "All 79 heated markers of Figure 4.",
+      "solver_success": true,
+      "source_notes": "The cold coefficients were fitted first to the combined 300 K data and held fixed in the thermal fit; their errors are from that first fit. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "status": "parity"
+    },
+    {
+      "absolute_sigma": false,
+      "columns": {
+        "pressure": "pressure_gpa",
+        "temperature": "temperature_k",
+        "volume": "volume_a3_conventional_cell"
+      },
+      "dataset_identifiers": [
+        "fe3s_thompson_2020_figures4_5_heated_digitized"
+      ],
+      "degrees_of_freedom": 78,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "thermal_pressure_fit",
+      "fixed_parameters": [
+        "V0",
+        "K0",
+        "K0_prime",
+        "Tr"
+      ],
+      "free_parameters": [
+        "alpha_KT"
+      ],
+      "label": "Thompson et al. (2020), BM3 + linear thermal pressure",
+      "material_identifier": "fe3s",
+      "model": "BM3",
+      "objective": "unweighted pressure residuals; source weights not stated",
+      "observations": 79,
+      "observed_pressure_range_gpa": [
+        44.299,
+        126.363
+      ],
+      "observed_temperature_range_k": [
+        1305.6,
+        2526.4
+      ],
+      "parameters": [
+        {
+          "difference": -6.9751690342971e-05,
+          "parameter": "alpha_KT",
+          "published": 0.0035,
+          "published_error": 0.0001,
+          "refit": 0.003430248309657029,
+          "refit_error": 0.00010631244210686213,
+          "relative_difference": 0.019929054383706,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+      "published_rmse_gpa": 1.514720813030306,
+      "qualification": "Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.",
+      "record_identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+      "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+      "rmse_gpa": 1.5105582941798938,
+      "selection": "All 79 heated markers of Figure 4.",
+      "solver_success": true,
+      "source_notes": "Alternative thermal term fitted to the same heated data as the Mie-Gruneisen-Debye equation. The cold coefficients were fitted first and held fixed; the abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "status": "parity"
+    },
+    {
+      "absolute_sigma": false,
+      "dataset_identifiers": [
+        "fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+      ],
+      "degrees_of_freedom": 12,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "static_energy_volume",
+      "fixed_parameters": [],
+      "free_parameters": [
+        "V0",
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Valencia et al. (2022), static PBEsol, ferromagnetic BM3",
+      "material_identifier": "fe3s",
+      "model": "BM3",
+      "objective": "unweighted energy residuals; source weights not stated",
+      "observations": 16,
+      "parameters": [
+        {
+          "difference": -0.5738321783110223,
+          "parameter": "V0",
+          "published": 339.0,
+          "published_error": null,
+          "refit": 338.426167821689,
+          "refit_error": 0.218194561036594,
+          "relative_difference": 0.0016927202900030155,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": -1.9737528458236113,
+          "parameter": "K0",
+          "published": 175.0,
+          "published_error": null,
+          "refit": 173.0262471541764,
+          "refit_error": 1.813555542698582,
+          "relative_difference": 0.011278587690420637,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.6389149388460238,
+          "parameter": "K0_prime",
+          "published": 5.1,
+          "published_error": null,
+          "refit": 5.738914938846023,
+          "refit_error": 0.12973984736401717,
+          "relative_difference": 0.12527743898941643,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "The 16 ferromagnetic tetragonal energies were read from the raster Figure 2. The paper does not state which volumes it fitted.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+      "published_rmse_mev_per_formula_unit": 31.158665175868215,
+      "qualification": "Fitted to all 16 plotted ferromagnetic states, as the text describes. The paper treats Fe3S as non-magnetic above 50 GPa; the states below 50 GPa alone give V0 = 339.2, K0 = 173 and K0' = 5.1. The paper does not state the volume range.",
+      "record_identifier": "fe3s_valencia_2022_static_bm3",
+      "reproduction_report": "docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md",
+      "rmse_mev_per_formula_unit": 8.00701297184846,
+      "selection": "All 16 ferromagnetic tetragonal markers of Figure 2.",
+      "solver_success": true,
+      "source_notes": "Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.",
+      "status": "similar"
+    },
+    {
       "absolute_sigma": true,
       "columns": {
         "pressure": "pressure_gpa",
@@ -19291,6 +19548,88 @@
       "solver_success": true,
       "source_notes": null,
       "status": "parity"
+    },
+    {
+      "absolute_sigma": true,
+      "columns": {
+        "pressure": "pressure_gpa",
+        "temperature": null,
+        "volume": "volume_a3_conventional_cell"
+      },
+      "dataset_identifiers": [
+        "fes_ono_2008_figure2_fes_vi_digitized"
+      ],
+      "degrees_of_freedom": 3,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "isothermal_pv",
+      "fixed_parameters": [],
+      "free_parameters": [
+        "V0",
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "fes",
+      "model": "BM3",
+      "objective": "errors_in_variables",
+      "observations": 6,
+      "observed_pressure_range_gpa": [
+        13.17,
+        113.43
+      ],
+      "observed_temperature_range_k": null,
+      "observed_volume_range": [
+        70.024,
+        90.069
+      ],
+      "parameters": [
+        {
+          "difference": -0.026522759349788316,
+          "parameter": "V0",
+          "published": 96.24,
+          "published_error": null,
+          "refit": 96.2134772406502,
+          "refit_error": 0.17877199706858793,
+          "relative_difference": 0.00027558976880494925,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": -4.715121820873577,
+          "parameter": "K0",
+          "published": 175.7,
+          "published_error": null,
+          "refit": 170.9848781791264,
+          "refit_error": 4.602408777492128,
+          "relative_difference": 0.026836208428421042,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.19977789716041006,
+          "parameter": "K0_prime",
+          "published": 4.39,
+          "published_error": null,
+          "refit": 4.58977789716041,
+          "refit_error": 0.12319395566159125,
+          "relative_difference": 0.04550749365840776,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "The six calculated states were read from Figure 2; they are not tabulated.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "published_rmse_gpa": 0.42206883219583935,
+      "record_identifier": "fes_ono_2008_gga_bm3",
+      "reduced_chi_square": 0.17962886703108683,
+      "rmse_gpa": 0.014591254564323171,
+      "selection": "all rows",
+      "solver_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+      "solver_success": true,
+      "source_notes": "Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).",
+      "status": "similar"
     },
     {
       "author_input_followup": {
@@ -61649,6 +61988,467 @@
       "weighting": "Equal Us weights; printed Up treated as exact only for this diagnostic. Both quoted velocity widths are retained in the plot, not used as statistical sigmas."
     },
     {
+      "absolute_sigma": false,
+      "columns": {
+        "particle_velocity": "up_km_s",
+        "shock_velocity": "us_km_s"
+      },
+      "dataset_identifiers": [
+        "fe09s_liquid_shock_table"
+      ],
+      "degrees_of_freedom": 3,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "linear_us_up_hugoniot",
+      "fixed_parameters": [
+        "V0",
+        "rho0",
+        "P0"
+      ],
+      "free_parameters": [
+        "c0",
+        "s"
+      ],
+      "label": "Brown et al. (1984), liquid Fe0.9S Hugoniot",
+      "material_identifier": "fe09s_liquid",
+      "model": "LinearUsUpHugoniot",
+      "objective": "shock_velocity_residuals",
+      "observations": 5,
+      "observed_particle_velocity_range_km_s": [
+        3.71,
+        5.361
+      ],
+      "observed_shock_velocity_range_km_s": [
+        8.873,
+        11.097
+      ],
+      "parameters": [
+        {
+          "difference": 0.0003615700093777541,
+          "parameter": "c0",
+          "published": 3.865,
+          "published_error": null,
+          "refit": 3.865361570009378,
+          "refit_error": 0.05924319669140159,
+          "relative_difference": 9.354980837716793e-05,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.00035990693945064933,
+          "parameter": "s",
+          "published": 1.351,
+          "published_error": null,
+          "refit": 1.3513599069394506,
+          "refit_error": 0.013087779617007082,
+          "relative_difference": 0.00026640039929729783,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "All final shock states of both tables are transcribed. The rows used for the two lines satisfy the Rankine-Hugoniot relations within rounding; shots 381, 376, 360 and 385 do not.",
+      "primary_data_status": "bundled",
+      "primary_source": "https://authors.library.caltech.edu/records/a9hbr-hg715",
+      "record_identifier": "fe09s_liquid_brown_1984_linear_hugoniot",
+      "reduced_chi_square": 0.00026882021980389835,
+      "rmse_shock_velocity_km_s": 0.012700083932098207,
+      "selection": "finite up_km_s and us_km_s; fit_branch=liquid; 5 rows",
+      "solver_message": "`gtol` termination condition is satisfied.",
+      "solver_success": true,
+      "source_notes": "Linear Us-up fit to the five highest-pressure shots on natural pyrrhotite. V0 and rho0 describe the crystalline starting pyrrhotite, not the liquid at zero pressure. The source infers melting between 100 and 150 GPa from the break in the Us-up data.",
+      "status": "similar",
+      "usage_recommendation": "qualified_use"
+    },
+    {
+      "comparison_scope": "source_equation",
+      "dataset_identifiers": [],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "source_curve_validation_only",
+      "fixed_parameters": [],
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "material_identifier": "fe2s_c37",
+      "model": "BM3",
+      "primary_data_finding": "No energy-volume or pressure-volume states of Fe2S are tabulated or plotted. The 300 GPa cell of Table 1 and the formation enthalpies of Figure 3a check the equation but do not fix its coefficients.",
+      "primary_data_status": "parameterization_and_independent_table_checkpoints",
+      "primary_source": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+      "qualification": "The compression states are not published, so the coefficients cannot be refitted. The equation returns the 300 GPa cell of Table 1 and, with the paper's Fe and S equations, the pressure change of the plotted formation enthalpies within reading error.",
+      "record_identifier": "fe2s_c37_bazhanova_2017_bm3_1",
+      "reproduction_report": "docs/literature-reproductions/bazhanova-2017-fe2s.md",
+      "selection": "The 300 GPa cell of Table 1 and the formation enthalpies of Figure 3a at 100, 200, 300 and 400 GPa.",
+      "source_equation_check": {
+        "formation_enthalpy_steps": [
+          {
+            "mean_volume_from_enthalpy_a3_per_atom": 7.734648142558269,
+            "mean_volume_from_eos_a3_per_atom": 7.734493654183648,
+            "pressure_gpa": [
+              100,
+              200
+            ],
+            "reading_error_a3_per_atom": 0.006797459775360224
+          },
+          {
+            "mean_volume_from_enthalpy_a3_per_atom": 6.983039303045374,
+            "mean_volume_from_eos_a3_per_atom": 6.985057168737311,
+            "pressure_gpa": [
+              200,
+              300
+            ],
+            "reading_error_a3_per_atom": 0.006797459775360224
+          },
+          {
+            "mean_volume_from_enthalpy_a3_per_atom": 6.491376015205012,
+            "mean_volume_from_eos_a3_per_atom": 6.488470429228864,
+            "pressure_gpa": [
+              300,
+              400
+            ],
+            "reading_error_a3_per_atom": 0.006797459775360224
+          }
+        ],
+        "pressure_at_table_1_volume_gpa": 299.7610794375077
+      },
+      "source_notes": "Static DFT calculation without thermal or zero-point pressure. Published V0 = 10.69 Å³/atom; stored per conventional cell (×12). V0 and K0 are zero-pressure fit coefficients of a phase the paper studies only at high pressure.",
+      "status": "source_reconstruction"
+    },
+    {
+      "dataset_identifiers": [],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fixed_parameters": [],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "fes_b2",
+      "model": "BM3",
+      "primary_data_finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit.",
+      "primary_data_status": "parameterization_and_plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "reason": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit.",
+      "record_identifier": "fes_b2_ono_2008_gga_bm3",
+      "source_notes": "Static 0 K calculation of non-magnetic CsCl-type FeS, metastable at every pressure in this calculation.",
+      "status": "not_refittable"
+    },
+    {
+      "absolute_sigma": true,
+      "columns": {
+        "pressure": "pressure_gpa",
+        "temperature": null,
+        "volume": "volume_a3_conventional_cell"
+      },
+      "dataset_identifiers": [
+        "fes_ii_ono_2008_figure2_digitized"
+      ],
+      "degrees_of_freedom": 1,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "isothermal_pv",
+      "fixed_parameters": [],
+      "free_parameters": [
+        "V0",
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "fes_ii",
+      "model": "BM3",
+      "objective": "errors_in_variables",
+      "observations": 4,
+      "observed_pressure_range_gpa": [
+        -0.116,
+        6.801
+      ],
+      "observed_temperature_range_k": null,
+      "observed_volume_range": [
+        100.044,
+        109.6
+      ],
+      "parameters": [
+        {
+          "difference": -0.13076673435907082,
+          "parameter": "V0",
+          "published": 109.57,
+          "published_error": null,
+          "refit": 109.43923326564092,
+          "refit_error": 0.23638195516732916,
+          "relative_difference": 0.001193453813626639,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.3524716985401426,
+          "parameter": "K0",
+          "published": 73.1,
+          "published_error": null,
+          "refit": 73.45247169854014,
+          "refit_error": 7.160015498067366,
+          "relative_difference": 0.004821774261835056,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.07368628548802625,
+          "parameter": "K0_prime",
+          "published": 0.94,
+          "published_error": null,
+          "refit": 1.0136862854880262,
+          "refit_error": 1.5519341451019255,
+          "relative_difference": 0.07838966541279388,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "The four calculated states were read from Figure 2; they are not tabulated.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "published_rmse_gpa": 0.07212424595216514,
+      "record_identifier": "fes_ii_ono_2008_gga_bm3",
+      "reduced_chi_square": 0.004330907283515878,
+      "rmse_gpa": 0.006263055502971126,
+      "selection": "all rows",
+      "solver_message": "`ftol` termination condition is satisfied.",
+      "solver_success": true,
+      "source_notes": "Static 0 K calculation, not a 300 K fit; the paper reports calculated volumes below the measured ones, so measured volumes give wrong pressures. Table 2 lists its calculated 105.00 Å³ cell at 4 GPa, but Figure 2 and these coefficients place it near 3 GPa.",
+      "status": "similar",
+      "usage_recommendation": "not_recommended_for_quantitative_use"
+    },
+    {
+      "dataset_identifiers": [],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fixed_parameters": [],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "fes_iii",
+      "model": "BM3",
+      "primary_data_finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.006 Å³ per FeS; that is not independent data for a refit.",
+      "primary_data_status": "parameterization_and_plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "reason": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.006 Å³ per FeS; that is not independent data for a refit.",
+      "record_identifier": "fes_iii_ono_2008_gga_bm3",
+      "source_notes": "Static 0 K calculation, not a 300 K fit.",
+      "status": "not_refittable"
+    },
+    {
+      "absolute_sigma": false,
+      "dataset_identifiers": [
+        "fes_liquid_morard_2018_figure9_velocity",
+        "fes_liquid_morard_2018_table1"
+      ],
+      "degrees_of_freedom": 4,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "liquid_velocity_density",
+      "fixed_parameters": [
+        "V0"
+      ],
+      "free_parameters": [
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Morard et al. (2018), liquid FeS 1650 K Vinet",
+      "material_identifier": "fes_liquid",
+      "model": "Vinet",
+      "objective": "velocity and density residuals weighted by the plotted and printed errors",
+      "observations": 6,
+      "parameters": [
+        {
+          "difference": 0.29168577641804205,
+          "parameter": "K0",
+          "published": 16.5,
+          "published_error": 0.5,
+          "refit": 16.791685776418042,
+          "refit_error": 0.7043463184469019,
+          "relative_difference": 0.0176779258435177,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": 0.066051151500373,
+          "parameter": "K0_prime",
+          "published": 6.21,
+          "published_error": null,
+          "refit": 6.276051151500373,
+          "refit_error": 0.2923450735513292,
+          "relative_difference": 0.0106362562802533,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "Two FeS densities are tabulated and four sound velocities plotted. The temperatures of the velocity runs are not published in the sources read.",
+      "primary_data_status": "partial",
+      "primary_source": "https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf",
+      "qualification": "The temperatures of the velocity runs are not published in the sources read; 1900 K is the temperature printed on the figures. At 1650 K the same fit gives K0 = 14.9 GPa and K0' = 6.6. The thermal law is inferred from the paper's Figure 10.",
+      "record_identifier": "fes_liquid_morard_2018_1650k_vinet",
+      "reduced_chi_square": 3.741897878541662,
+      "reproduction_report": "docs/literature-reproductions/fe-s-phases.md",
+      "selection": "Four plotted Fe49S51 sound velocities and both Table 1 densities, all at 1900 K.",
+      "solver_success": true,
+      "source_notes": "Only the 1650 K reference isotherm; the source adds thermal expansion through an Anderson-Grüneisen relation that is not stored. Published V0 = 11.8 cm³/mol is per mole of atoms; stored per FeS formula unit (×2). V0 is a literature zero-pressure density corrected to 1650 K.",
+      "status": "similar"
+    },
+    {
+      "dataset_identifiers": [],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fixed_parameters": [],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "fes_vii_pmmn",
+      "model": "BM3",
+      "primary_data_finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+      "primary_data_status": "parameterization_and_plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "reason": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+      "record_identifier": "fes_vii_pmmn_ono_2008_gga_bm3",
+      "source_notes": "Static 0 K calculation of non-magnetic Pmmn FeS. The paper prints a 3.7% volume reduction from FeS-VI at 135 GPa, but its Table 3 coefficients give 2.5%.",
+      "status": "not_refittable"
+    },
+    {
+      "absolute_sigma": true,
+      "columns": {
+        "pressure": "pressure_gpa",
+        "temperature": null,
+        "volume": "volume_a3_conventional_cell"
+      },
+      "dataset_identifiers": [
+        "fes_vii_pmmn_bazhanova_2017_figure2c_digitized"
+      ],
+      "degrees_of_freedom": 15,
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "isothermal_pv",
+      "fixed_parameters": [],
+      "free_parameters": [
+        "V0",
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "material_identifier": "fes_vii_pmmn",
+      "model": "BM3",
+      "objective": "errors_in_variables",
+      "observations": 18,
+      "observed_pressure_range_gpa": [
+        24.945,
+        450.233
+      ],
+      "observed_temperature_range_k": null,
+      "observed_volume_range": [
+        24.9964,
+        41.91
+      ],
+      "parameters": [
+        {
+          "difference": 0.1993885466287182,
+          "parameter": "V0",
+          "published": 46.84,
+          "published_error": null,
+          "refit": 47.03938854662872,
+          "refit_error": 0.13260454699135585,
+          "relative_difference": 0.004256800739297997,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": -6.886708244770915,
+          "parameter": "K0",
+          "published": 170.02,
+          "published_error": null,
+          "refit": 163.1332917552291,
+          "refit_error": 3.601923050317896,
+          "relative_difference": 0.040505283171220534,
+          "similar": true,
+          "within_combined_2sigma": null
+        },
+        {
+          "difference": 0.07337671680846292,
+          "parameter": "K0_prime",
+          "published": 4.5,
+          "published_error": null,
+          "refit": 4.573376716808463,
+          "refit_error": 0.03956203711786449,
+          "relative_difference": 0.016305937068547313,
+          "similar": true,
+          "within_combined_2sigma": null
+        }
+      ],
+      "primary_data_finding": "The 18 calculated states of the printed 25-450 GPa fit interval were read from Figure 2c; they are not tabulated.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+      "published_rmse_gpa": 0.9769909773148593,
+      "record_identifier": "fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "reduced_chi_square": 0.5830271521521981,
+      "rmse_gpa": 0.12761662263036527,
+      "selection": "all rows",
+      "solver_message": "`ftol` termination condition is satisfied.",
+      "solver_success": true,
+      "source_notes": "Static 0 K calculation of non-magnetic Pmmn FeS. Published V0 = 11.71 Å³ per atom; stored per cell of four atoms. The calculated structure is not stable on decompression to 20 GPa.",
+      "status": "similar"
+    },
+    {
+      "comparison_scope": "source_equation",
+      "dataset_identifiers": [
+        "greigite_huang_2017_figure5_fim_sp_digitized"
+      ],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fit_kind": "source_curve_validation_only",
+      "fixed_parameters": [],
+      "label": "Huang et al. (2017), static GGA+U BM3",
+      "material_identifier": "greigite",
+      "model": "BM3",
+      "observations": 10,
+      "primary_data_finding": "The ten FIM-SP states were read from Figure 5. Their pressures probably come from the authors' own fit. The calculated energies are not published.",
+      "primary_data_status": "plot_only",
+      "primary_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/",
+      "qualification": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.",
+      "record_identifier": "greigite_huang_2017_gga_u_bm3",
+      "reproduction_report": "docs/literature-reproductions/fe-s-phases.md",
+      "selection": "The ten FIM-SP states of Figure 5.",
+      "source_equation_check": {
+        "plotted_states": {
+          "observations": 10,
+          "parameters": {
+            "K0": 55.5967000808049,
+            "K0_prime": 4.0466084438671635,
+            "V0": 966.8237697904221
+          },
+          "published_rmse_gpa": 0.022010146879655662,
+          "rmse_gpa": 0.01843495382041999,
+          "standard_errors": {
+            "K0": 0.974018855212988,
+            "K0_prime": 0.4184891133884127,
+            "V0": 0.27739984634263
+          }
+        },
+        "transitions": [
+          {
+            "from": "FIM-SP",
+            "pressure_gpa": 3.3845108437325027,
+            "printed_pressure_gpa": 3.4,
+            "printed_volume_step_percent": 9.7,
+            "to": "FIM-CS",
+            "volume_step_percent": 9.697003306120532
+          },
+          {
+            "from": "FIM-CS",
+            "pressure_gpa": 8.61441030091699,
+            "printed_pressure_gpa": 8.5,
+            "printed_volume_step_percent": 5.1,
+            "to": "FM1-CS",
+            "volume_step_percent": 4.9891581841928545
+          },
+          {
+            "from": "FM1-CS",
+            "pressure_gpa": 16.79816602303477,
+            "printed_pressure_gpa": 17.0,
+            "printed_volume_step_percent": 3.1,
+            "to": "FM2-CS",
+            "volume_step_percent": 3.2928806585869608
+          }
+        ]
+      },
+      "source_notes": "Static DFT calculation for the ferrimagnetic inverse spinel, without thermal or zero-point pressure. Published V0 = 120.8 Å³ per formula unit; stored per conventional cell (×8).",
+      "status": "source_reconstruction"
+    },
+    {
       "assessment_basis": "Published parameterization verified by independent quadrature and official EosFit checks; complete original joint fit is unavailable.",
       "dataset_identifiers": [],
       "experimental_pressure_range_gpa": [
@@ -61682,6 +62482,243 @@
         "All 52 Gwanmesia rows and the other recovered source tables are available separately. Original Thiéblot measurement errors, exact author volume normalization/anchors, assigned coordinate errors, Isaak expansion specimen processing and original joint-fit confidence/covariance remain unresolved. Diagnostic estimates are not source errors.",
         "This named numerical assessment alone does not establish author-workflow reproduction, physical accuracy or recommendation for use."
       ]
+    },
+    {
+      "dataset_identifiers": [
+        "pyrite_thompson_2016_table_s1_pvt",
+        "pyrite_merkel_2002_table1_ne1"
+      ],
+      "experimental_pressure_range_gpa": [
+        3.1,
+        78.75
+      ],
+      "experimental_temperature_range_k": [
+        293,
+        2446
+      ],
+      "fit_kind": "staged_pvt",
+      "fixed_parameters": [
+        "V0",
+        "Tr",
+        "theta0",
+        "gamma0",
+        "n",
+        "A"
+      ],
+      "free_parameters": [
+        "rt_eos.K0",
+        "rt_eos.K0_prime",
+        "q"
+      ],
+      "label": "Thompson et al. (2016), Vinet, Debye + anharmonic",
+      "material_identifier": "pyrite",
+      "model": "Vinet",
+      "objective": "effective_variance",
+      "observations": 66,
+      "observed_pressure_range_gpa": [
+        3.1,
+        78.75
+      ],
+      "observed_temperature_range_k": [
+        293.0,
+        2446.0
+      ],
+      "parameters": [
+        {
+          "difference": 0.23135168916471116,
+          "parameter": "rt_eos.K0",
+          "published": 139.7,
+          "published_error": 1.5,
+          "refit": 139.9313516891647,
+          "refit_error": 2.6459211173193684,
+          "relative_difference": 0.0016560607671060213,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.05878874166781678,
+          "parameter": "rt_eos.K0_prime",
+          "published": 5.69,
+          "published_error": 0.19,
+          "refit": 5.631211258332184,
+          "refit_error": 0.2982964470882763,
+          "relative_difference": 0.010331940539159363,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.12092958909356488,
+          "parameter": "q",
+          "published": 2.04,
+          "published_error": 0.28,
+          "refit": 1.9190704109064352,
+          "refit_error": 0.2754470487400022,
+          "relative_difference": 0.059279210339982784,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "All 58 Table S1 rows and the eight neon-medium rows of Merkel et al. that the paper adds to its room-temperature fit.",
+      "primary_data_status": "bundled",
+      "primary_source": "https://www.osti.gov/servlets/purl/1338345",
+      "published_rmse_gpa": 1.2979897245157055,
+      "qualification": "Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither.",
+      "reason": "Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither.",
+      "record_identifier": "pyrite_thompson_2016_vinet_debye_quadratic",
+      "solver_success": true,
+      "source_notes": "Mie-Grüneisen-Debye thermal pressure plus the paper's quadratic anharmonic and electronic term. The authors found no resolvable volume dependence of A2, so this is a pressure equation and not a caloric potential: do not derive heat capacity or entropy from it.",
+      "status": "parity"
+    },
+    {
+      "dataset_identifiers": [
+        "pyrite_thompson_2016_table_s1_pvt",
+        "pyrite_merkel_2002_table1_ne1"
+      ],
+      "experimental_pressure_range_gpa": [
+        3.1,
+        78.75
+      ],
+      "experimental_temperature_range_k": [
+        293,
+        2446
+      ],
+      "fit_kind": "staged_pvt",
+      "fixed_parameters": [
+        "V0",
+        "Tr",
+        "theta0",
+        "gamma0",
+        "n",
+        "A"
+      ],
+      "free_parameters": [
+        "rt_eos.K0",
+        "rt_eos.K0_prime",
+        "q"
+      ],
+      "label": "Thompson et al. (2016), BM3, Debye + anharmonic",
+      "material_identifier": "pyrite",
+      "model": "BM3",
+      "objective": "effective_variance",
+      "observations": 66,
+      "observed_pressure_range_gpa": [
+        3.1,
+        78.75
+      ],
+      "observed_temperature_range_k": [
+        293.0,
+        2446.0
+      ],
+      "parameters": [
+        {
+          "difference": 0.43448217374782416,
+          "parameter": "rt_eos.K0",
+          "published": 140.2,
+          "published_error": 1.5,
+          "refit": 140.6344821737478,
+          "refit_error": 2.693986388204117,
+          "relative_difference": 0.0030990169311542384,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.0724605524709796,
+          "parameter": "rt_eos.K0_prime",
+          "published": 5.52,
+          "published_error": 0.19,
+          "refit": 5.44753944752902,
+          "refit_error": 0.31238195182979916,
+          "relative_difference": 0.013126911679525292,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.11828080578325562,
+          "parameter": "q",
+          "published": 2.14,
+          "published_error": 0.29,
+          "refit": 2.0217191942167445,
+          "refit_error": 0.3008735324411799,
+          "relative_difference": 0.05527140457161477,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "All 58 Table S1 rows and the eight neon-medium rows of Merkel et al. that the paper adds to its room-temperature fit.",
+      "primary_data_status": "bundled",
+      "primary_source": "https://www.osti.gov/servlets/purl/1338345",
+      "published_rmse_gpa": 1.3704980645002436,
+      "qualification": "Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither.",
+      "reason": "Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither.",
+      "record_identifier": "pyrite_thompson_2016_bm3_debye_quadratic",
+      "solver_success": true,
+      "source_notes": "Mie-Grüneisen-Debye thermal pressure plus the paper's quadratic anharmonic and electronic term. The authors found no resolvable volume dependence of A2, so this is a pressure equation and not a caloric potential: do not derive heat capacity or entropy from it.",
+      "status": "parity"
+    },
+    {
+      "dataset_identifiers": [
+        "pyrite_merkel_2002_table1_ne1"
+      ],
+      "experimental_pressure_range_gpa": [
+        6.3,
+        41.44
+      ],
+      "experimental_temperature_range_k": null,
+      "fit_kind": "isothermal_pv",
+      "fixed_parameters": [
+        "V0"
+      ],
+      "free_parameters": [
+        "K0",
+        "K0_prime"
+      ],
+      "label": "Merkel et al. (2002), BM3, neon medium",
+      "material_identifier": "pyrite",
+      "model": "BM3",
+      "objective": "effective_variance",
+      "observations": 8,
+      "observed_pressure_range_gpa": [
+        6.3,
+        41.44
+      ],
+      "observed_temperature_range_k": [
+        293.0,
+        293.0
+      ],
+      "parameters": [
+        {
+          "difference": 0.7248359476937765,
+          "parameter": "K0",
+          "published": 133.5,
+          "published_error": 5.2,
+          "refit": 134.22483594769378,
+          "refit_error": 4.960433475533414,
+          "relative_difference": 0.005429482754260498,
+          "similar": true,
+          "within_combined_2sigma": true
+        },
+        {
+          "difference": -0.048990749728766936,
+          "parameter": "K0_prime",
+          "published": 5.73,
+          "published_error": 0.58,
+          "refit": 5.6810092502712335,
+          "refit_error": 0.6395693299809713,
+          "relative_difference": 0.00854986906261203,
+          "similar": true,
+          "within_combined_2sigma": true
+        }
+      ],
+      "primary_data_finding": "All eight rows of run NE1. The ambient lattice constant is stated in the text only.",
+      "primary_data_status": "bundled",
+      "primary_source": "https://repository.geologyscience.ru/server/api/core/bitstreams/115b0705-243f-4bc8-bc13-35b5632f60e2/content",
+      "published_rmse_gpa": 0.5069294686221573,
+      "qualification": "V0 fixed at the ambient 5.417 Å cell; effective pressure-volume variance. The paper does not state its weights.",
+      "reason": "V0 fixed at the ambient 5.417 Å cell; effective pressure-volume variance. The paper does not state its weights.",
+      "record_identifier": "pyrite_merkel_2002_bm3",
+      "solver_success": true,
+      "source_notes": "The authors' preferred quasihydrostatic fit (run NE1). Their nonhydrostatic runs are not stored: radial diffraction gives 121 to 193 GPa at K0' = 4, depending on the angle to the load axis.",
+      "status": "parity"
     },
     {
       "assessment_basis": "Conditional parameter agreement from the complete 194-observation author-processed input regression. All five free parameters meet the recorded combined-error and numerical similarity criteria; the separate final-log comparison differs by less than 0.01 reported standard errors. Published source coefficients/covariance remain unchanged.",
@@ -61842,14 +62879,31 @@
       ],
       "covariance_convention": "Conditional inverse-information covariance with final effective coordinate weights frozen, multiplied by chi-square/189; parameter order follows free_parameters",
       "source_notes": "Published q-compromise pressure approximation: theta0 and gamma/V are constant, and there is no q parameter. V0 is adopted from Holland and Powell (2011). The model gives P-V-T, pressure derivatives and parameter uncertainty, not a caloric potential or a mixing model."
+    },
+    {
+      "dataset_identifiers": [],
+      "experimental_pressure_range_gpa": null,
+      "experimental_temperature_range_k": null,
+      "fixed_parameters": [],
+      "label": "Ono et al. (2008), static GGA BM3",
+      "material_identifier": "troilite",
+      "model": "BM3",
+      "primary_data_finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+      "primary_data_status": "parameterization_and_plot_only",
+      "primary_source": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "reason": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+      "record_identifier": "troilite_ono_2008_gga_bm3",
+      "source_notes": "Static 0 K calculation, not a 300 K fit; its V0 is about 6% below the measured ambient cell, so measured volumes give wrong pressures. Published V0 = 682.80 Å³ for 24 FeS; stored per 12 FeS. The negative K0' makes extrapolation above the stated range unsafe.",
+      "status": "not_refittable",
+      "usage_recommendation": "not_recommended_for_quantitative_use"
     }
   ],
   "summary": {
-    "total": 688,
-    "not_refittable": 178,
-    "parity": 358,
+    "total": 706,
+    "not_refittable": 182,
+    "parity": 364,
     "parity_not_achieved": 61,
-    "similar": 73,
-    "source_reconstruction": 18
+    "similar": 79,
+    "source_reconstruction": 20
   }
 }

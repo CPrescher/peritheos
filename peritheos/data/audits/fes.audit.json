@@ -117,6 +117,124 @@
         "notes": "Ono and Kikegawa report V0 = 99.5(7) A^3 and K0 = 156(6) GPa with K0' fixed at 4.0.",
         "superseded_on": "2026-11-28"
       }
+    },
+    "fes_ono_2008_gga_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "reference": {
+              "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "source_location": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.",
+            "scope": "static 0 K GGA energy-volume calculation"
+          }
+        ],
+        "recalculation": {
+          "status": "not_applicable",
+          "notes": "No experimental pressure calibration applies to a static first-principles model."
+        },
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "similar",
+            "scope": "parameter_agreement",
+            "source_status": "similar",
+            "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+            "parameters": [
+              {
+                "parameter": "V0",
+                "published": 96.24,
+                "published_error": null,
+                "refit": 96.2134772406502,
+                "refit_error": 0.17877199706858793,
+                "difference": -0.026522759349788316,
+                "relative_difference": 0.00027558976880494925,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0",
+                "published": 175.7,
+                "published_error": null,
+                "refit": 170.9848781791264,
+                "refit_error": 4.602408777492128,
+                "difference": -4.715121820873577,
+                "relative_difference": 0.026836208428421042,
+                "similar": true,
+                "within_combined_2sigma": null
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 4.39,
+                "published_error": null,
+                "refit": 4.58977789716041,
+                "refit_error": 0.12319395566159125,
+                "difference": 0.19977789716041006,
+                "relative_difference": 0.04550749365840776,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "isothermal_pv",
+              "objective": "errors_in_variables",
+              "selection": "all rows",
+              "columns": {"pressure": "pressure_gpa", "temperature": null, "volume": "volume_a3_conventional_cell"},
+              "absolute_sigma": true,
+              "free_parameters": ["V0", "K0", "K0_prime"],
+              "fixed_parameters": [],
+              "observations": 6,
+              "observed_pressure_range_gpa": [13.17, 113.43],
+              "observed_temperature_range_k": null,
+              "observed_volume_range": [70.024, 90.069],
+              "degrees_of_freedom": 3,
+              "solver_success": true,
+              "solver_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+              "rmse_gpa": 0.014591254564323171,
+              "published_rmse_gpa": 0.42206883219583935,
+              "reduced_chi_square": 0.17962886703108683,
+              "dataset_identifiers": ["fes_ono_2008_figure2_fes_vi_digitized"]
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["composition", "phase", "equation", "parameters", "units", "reference_state", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "doi": "10.1016/j.epsl.2008.05.017",
+            "locations": ["Section 2.1", "Section 3.2", "Table 3", "Figure 4", "Table 2", "Figure 2", "Table 4"],
+            "finding": "Table 3 gives the static GGA BM3 of FeS-VI. The calculated cells of Table 2 (78.52 A3 at 56 GPa) and Table 4 (68.193 A3 at 130 GPa) give 56.04 and 129.95 GPa. Six calculated points digitized from Figure 2 and refitted give V0 = 96.2 A3, K0 = 172 GPa and K0' = 4.6.",
+            "record_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors."
+          },
+          "primary_data_check": {
+            "status": "plot_only",
+            "audit_date": "2026-12-26",
+            "digitized_dataset_identifiers": ["fes_ono_2008_figure2_fes_vi_digitized"],
+            "source_locations": ["Table 3", "Figure 2", "Table 2", "Table 4"],
+            "finding": "The six calculated states were read from Figure 2; they are not tabulated."
+          }
+        },
+        "parameter_provenance": {
+          "determination_method": "Static GGA calculation of non-magnetic MnP-type FeS, Pnma; all three coefficients come from one fit to calculated states.",
+          "equation": "Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.",
+          "V0": "Table 3: 96.24 A3 per Pnma cell (Z = 4), the same basis as Figure 2 and Tables 2 and 4.",
+          "K0": "Table 3, 'Cal. (this study)': 175.7 GPa; no error printed.",
+          "K0_prime": "Table 3, 'Cal. (this study)': 4.39; no error printed.",
+          "model": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U."
+        }
+      }
     }
   }
 }

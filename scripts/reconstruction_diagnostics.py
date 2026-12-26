@@ -84,6 +84,53 @@ def panel(title, x, observed, source, refit, xlabel, ylabel, unit, **kwargs):
     return DiagnosticPanel(title, *arrays, xlabel, ylabel, unit, **kwargs)
 
 
+def static_energy_comparison(record):
+    from scripts.reproduce_fe3s_additions import energy_panel
+
+    refit = coefficients(record, "refit")
+    data = energy_panel(tuple(refit[k] for k in ("V0", "K0", "K0_prime")))
+    return DiagnosticComparison(
+        [
+            panel(
+                "Calculated energies of ferromagnetic Fe₃S",
+                data["x"],
+                data["observed"],
+                *data["predictions"],
+                "Volume (Å³ per cell)",
+                "Energy (meV per Fe₃S)",
+                "meV per Fe₃S",
+                curves=[("0 K", data["grid"], *data["curves"])],
+            )
+        ],
+        "Energies are relative to the fitted minimum. The published equation prints no reference energy; its curve is shifted to the mean energy of the plotted states.",
+        independent_refit=True,
+    )
+
+
+def liquid_sound_comparison(record):
+    from scripts.reproduce_fe_s_phases import liquid_panels
+
+    refit = coefficients(record, "refit")
+    return DiagnosticComparison(
+        [
+            panel(
+                data["title"],
+                data["x"],
+                data["observed"],
+                *data["predictions"],
+                "Pressure (GPa)",
+                f"{data['title'].removeprefix('Liquid FeS ').removesuffix(' at 1900 K').capitalize()} ({data['unit']})",
+                data["unit"],
+                sigma=data["sigma"],
+                curves=[("1900 K", data["grid"], *data["curves"])],
+            )
+            for data in liquid_panels((refit["K0"], refit["K0_prime"]))
+        ],
+        "K0 and K0' are fitted to both panels together. The velocities are digitized from Figure 9; their temperatures are assumed to be 1900 K.",
+        independent_refit=True,
+    )
+
+
 def diagnostic_comparison(document, record):
     rid = record["identifier"]
     fit = record["reproduction"]["assessment"].get("fit", {})
@@ -115,6 +162,10 @@ def diagnostic_comparison(document, record):
         "platinum_zhu_2025_pvt",
     }:
         return zhu_expansion_comparison(record)
+    if kind == "static_energy_volume":
+        return static_energy_comparison(record)
+    if kind == "liquid_velocity_density":
+        return liquid_sound_comparison(record)
     if record["eos"]["type"] == "LinearUsUpHugoniot":
         from scripts.validate_primary_eos_refits import _load_rows
 
@@ -131,6 +182,8 @@ def diagnostic_comparison(document, record):
             xkey, ykey = columns["particle_velocity"], columns["shock_velocity"]
         if rid == "mgo_b1_duffy_ahrens_1995_hugoniot_5":
             rows = [r for r in rows if str(r["used_in_published_hugoniot_fit"]) == "1"]
+        if rid == "fe09s_liquid_brown_1984_linear_hugoniot":
+            rows = [r for r in rows if r["fit_branch"] == "liquid"]
         x, y = values(rows, xkey), values(rows, ykey)
         if len(x) != fit["observations"]:
             raise ValueError("Shock-velocity row selection differs from the audit")

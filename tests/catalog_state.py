@@ -5,7 +5,8 @@ catalog revision ledger (``docs/data/catalog-revisions.json``), as literals.
 The expected current totals are ``BASE`` plus the effect of the ledger's
 revisions, computed from the ledger alone: each added record's stored content
 (headline, statuses, calibration) and each acknowledged headline change or
-refit-row change. ``tests/test_catalog_manifest.py`` asserts that the actual
+refit-row change; and plus the materials of the additions receipt
+(``docs/data/catalog-material-additions.json``), from the facts it stores. ``tests/test_catalog_manifest.py`` asserts that the actual
 catalog, the manifest and these expectations agree, so a record lost or
 duplicated without a revision fails there even when the manifest was
 rewritten to match.
@@ -86,8 +87,21 @@ def _revisions(root: Path = ROOT) -> list[dict[str, Any]]:
 
 
 def added_records(root: Path = ROOT) -> set[str]:
-    """Records added by catalog revisions (absent from the pre-ledger catalog)."""
-    return set(_added(root))
+    """Records absent from the pre-ledger catalog: added to an existing material
+    by a catalog revision, or with a new material of the additions receipt."""
+    return set(_added(root)).union(*added_materials(root).values())
+
+
+def added_materials(root: Path = ROOT) -> dict[str, dict[str, dict[str, Any]]]:
+    """Record facts of each material the additions receipt holds."""
+    path = root / "docs/data/catalog-material-additions.json"
+    if not path.exists():
+        return {}
+    return {
+        material: binding["records"]
+        for addition in json.loads(path.read_text(encoding="utf-8"))["additions"]
+        for material, binding in addition["materials"].items()
+    }
 
 
 def _added(root: Path = ROOT) -> dict[str, dict[str, Any]]:
@@ -139,6 +153,23 @@ def expected(root: Path = ROOT) -> dict[str, Any]:
         bump("recalculation", calibration["recalculation"]["status"])
         if (record.get("reference") or {}).get("doi") != thermodynamic:
             result["numerical_parameter_assessment"] += 1
+    for records in added_materials(root).values():
+        result["materials"] += 1
+        for facts in records.values():
+            result["records"] += 1
+            bump("validation", facts["validation"])
+            bump("source_check", SOURCE_CHECK.get(facts["validation"]))
+            for key in (
+                "reproduction",
+                "compared",
+                "refit_status",
+                "calibration_status",
+                "recalculation",
+            ):
+                bump(key, facts[key])
+            result["with_warning"] += facts["with_warning"]
+            if facts["source_doi"] != thermodynamic:
+                result["numerical_parameter_assessment"] += 1
     for revision in _revisions(root):
         for fields in revision.get("acknowledge_check_change", {}).values():
             for field, change in fields.items():

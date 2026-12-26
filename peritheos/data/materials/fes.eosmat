@@ -36,6 +36,51 @@
         "locator": "1941-1944",
         "doi": "10.2138/am.2006.2347"
       }
+    },
+    {
+      "identifier": "fes_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors.",
+        "audit": "../audits/fes.audit.json#fes_ono_2008_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 96.24, "error": null},
+        "K0": {"value": 175.7, "error": null},
+        "K0_prime": {"value": 4.39, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 130.0],
+        "pressure_basis": "theoretical",
+        "notes": [
+          "Figure 2 shows calculated states from about 13 to 114 GPa and Table 4 gives the cell at 130 GPa.",
+          "Below about 13 GPa the curve is an extrapolation."
+        ]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).",
+      "fit_datasets": ["fes_ono_2008_figure2_fes_vi_digitized"],
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "equation_kind": "isothermal"
     }
   ],
   "aliases": ["orthorhombic FeS"],
@@ -118,6 +163,62 @@
         "doi": "10.2138/am.2006.2347"
       },
       "used_by_eos_records": ["fes_ono_2006_bm3_1"]
+    },
+    {
+      "identifier": "fes_ono_2008_figure2_fes_vi_digitized",
+      "kind": "pressure_volume_digitized",
+      "description": "The six calculated non-magnetic MnP-type (FeS-VI) states of Figure 2.",
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "source_location": "Figure 2, FeS-VI markers",
+      "source_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        }
+      ],
+      "rows": [
+        [13.17, 90.069, 0.1, 0.05],
+        [28.106, 84.99, 0.1, 0.05],
+        [48.34, 80.012, 0.1, 0.05],
+        [55.553, 78.529, 0.1, 0.05],
+        [75.716, 75.01, 0.1, 0.05],
+        [113.43, 70.024, 0.1, 0.05]
+      ],
+      "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are estimated reading errors."},
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres from the 200 dpi page image; linear axes fitted to all ticks.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "Calculated values, not measurements.",
+      "used_by_eos_records": []
     }
   ]
 }

@@ -86,7 +86,7 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Fe0.9Ni0.1 alloy (hcp)](fe09ni01_hcp.md) | Fe0.9Ni0.1 | 21 | 1 |
 | [Fe2O3](fe2o3.md) | Fe2O3 | 1 | 1 |
 | [Fe3O4](fe3o4.md) | Fe3O4 | 1 | 1 |
-| [Fe3S](fe3s.md) | Fe3S | 1 | 1 |
+| [Fe3S](fe3s.md) | Fe3S | 5 | 4 |
 | [FeH2](feh2.md) | FeH2 | 1 | 1 |
 | [FeH3](feh3.md) | FeH3 | 1 | 1 |
 | [FeO (B8)](feo_b8_2.md) | FeO | 1 | 2 |
@@ -117,7 +117,11 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Ferropericlase B1 Mw94](mgfe94o_b1.md) | Mg0.058Fe0.942O | 1 | 1 |
 | [Ferropericlase rhombohedral Mw94](mgfe94o_rhombohedral.md) | Mg0.058Fe0.942O | 1 | 1 |
 | [Ferrous ringwoodite (Fe2SiO4)](ferrous_ringwoodite.md) | Fe2SiO4 | 1 | 1 |
-| [FeS-VI](fes.md) | FeS | 1 | 1 |
+| [FeS (CsCl-type, B2)](fes_b2.md) | FeS | 1 | 0 |
+| [FeS-II (MnP-type)](fes_ii.md) | FeS | 1 | 1 |
+| [FeS-III (monoclinic)](fes_iii.md) | FeS | 1 | 0 |
+| [FeS-VI](fes.md) | FeS | 2 | 2 |
+| [FeS-VII (Pmmn)](fes_vii_pmmn.md) | FeS | 2 | 1 |
 | [FeSi (B20)](fesi_b20.md) | FeSi | 2 | 1 |
 | [FeSi (B2; Peritheos refits)](fesi_b2.md) | FeSi | 2 | 1 |
 | [Fe–16 wt% Si (D03)](fe073si027_d03.md) | Fe0.73Si0.27 | 1 | 1 |
@@ -128,6 +132,7 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Goethite](goethite.md) | FeOOH | 1 | 1 |
 | [Gold](gold.md) | Au | 23 | 30 |
 | [Graphite](graphite.md) | C | 1 | 1 |
+| [Greigite](greigite.md) | Fe3S4 | 1 | 1 |
 | [Grossular](grossular.md) | Ca3Al2Si3O12 | 1 | 12 |
 | [Hydrous silica CaCl2 type (Nisr 2017)](hydrous_silica_cacl2_nisr_2017.md) | Si0.954O2H0.184 | 1 | 2 |
 | [Hydrous stishovite (Nisr 2017)](hydrous_stishovite_nisr_2017.md) | Si0.954O2H0.184 | 1 | 2 |
@@ -141,12 +146,15 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Iron carbide (orthorhombic Fe7C3)](iron_carbide_fe7c3.md) | Fe7C3 | 1 | 2 |
 | [Iron silicate post-perovskite](fesio3_post_perovskite.md) | FeSiO3 | 1 | 0 |
 | [Iron silicate post-perovskite II](fesio3_post_perovskite_ii.md) | FeSiO3 | 1 | 0 |
+| [Iron sulfide Fe2S (C37)](fe2s_c37.md) | Fe2S | 1 | 0 |
 | [Iron sulfide FeS-VI](fes_vi.md) | FeS | 1 | 5 |
 | [KLB-1 Ca-perovskite](klb1_ca_perovskite.md) | CaSiO3 | 1 | 1 |
 | [Larnite](larnite.md) | Ca2SiO4 | 1 | 0 |
 | [Lead (fcc)](lead_fcc.md) | Pb | 2 | 1 |
 | [Lead (hcp)](lead_hcp.md) | Pb | 3 | 3 |
 | [Li](li_bcc.md) | Li | 1 | 1 |
+| [Liquid Fe0.9S (shocked pyrrhotite)](fe09s_liquid.md) | Fe0.9S | 1 | 1 |
+| [Liquid FeS](fes_liquid.md) | FeS | 1 | 2 |
 | [Liquid iron silicate](fesio3_liquid.md) | FeSiO3 | 1 | 2 |
 | [Liquid MgO](mgo_liquid.md) | MgO | 1 | 0 |
 | [Liquid MgSiO3](mgsio3_liquid.md) | MgSiO3 | 1 | 2 |
@@ -198,6 +206,7 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Potassium chloride (B2)](kcl.md) | KCl | 10 | 10 |
 | [Praseodymium dioxide (fluorite)](praseodymium_dioxide.md) | PrO2 | 1 | 1 |
 | [Pseudowollastonite](pseudowollastonite.md) | CaSiO3 | 1 | 0 |
+| [Pyrite](pyrite.md) | FeS2 | 3 | 2 |
 | [Pyrope](pyrope.md) | Mg3Al2Si3O12 | 2 | 3 |
 | [Rh2O3(II)-type alumina](alumina_rh2o3_ii.md) | Al2O3 | 1 | 1 |
 | [Rhenium](rhenium.md) | Re | 6 | 8 |
@@ -233,6 +242,7 @@ detects drift). See [Reading and editing EOSMAT](../eosmat-authoring.md).
 | [Titanite-structured CaSi2O5](casio2o5_titanite.md) | CaSi2O5 | 1 | 0 |
 | [Titanium (alpha)](titanium_alpha.md) | Ti | 1 | 1 |
 | [Titanium (omega)](titanium_omega.md) | Ti | 1 | 1 |
+| [Troilite (FeS-I)](troilite.md) | FeS | 1 | 0 |
 | [Tungsten](tungsten.md) | W | 7 | 4 |
 | [Vanadium (bcc)](vanadium_bcc.md) | V | 1 | 2 |
 | [Wadsleyite](wadsleyite.md) | Mg2SiO4 | 1 | 1 |

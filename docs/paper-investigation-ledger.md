@@ -31,7 +31,7 @@ produce an executable record.
 
 ## Summary
 
-The register covers **377 primary papers**: **273** support the 688 audited catalog records and **104** were investigated without adding a production record.
+The register covers **386 primary papers**: **282** support the 706 audited catalog records and **104** were investigated without adding a production record.
 No numerical refit attempt failed before producing a comparison. The adverse
 outcomes are instead explicit coefficient discrepancies, unavailable direct
 refits, or acceptance-gate holds.
@@ -39,12 +39,12 @@ refits, or acceptance-gate holds.
 | Paper-level outcome | Papers |
 |---|---:|
 | Original unreproduced; independent refit available | 4 |
-| Reproduced | 180 |
-| Partly reproduced | 16 |
+| Reproduced | 186 |
+| Partly reproduced | 18 |
 | Mixed: reproduced and discrepant records | 8 |
 | Coefficient parity not achieved | 8 |
 | Direct refit unavailable | 59 |
-| Source reconstruction | 4 |
+| Source reconstruction | 5 |
 | Withheld: could not reproduce | 7 |
 | Deferred: incomplete source/model mapping | 91 |
 
@@ -984,7 +984,7 @@ for every row above are in the
 
 ## Papers with unavailable direct refits
 
-These **68 papers** contain 178 records for which a
+These **69 papers** contain 182 records for which a
 source-faithful coefficient refit could not be performed. A paper can also
 have other records that were reproduced.
 
@@ -1048,6 +1048,7 @@ Papers not yet listed there remain unassessed for outreach.
 | [Muñoz and Kunc (1993)](https://doi.org/10.1088/0953-8984/5/33/010) | `indium_nitride_munoz_1993_murnaghan_1` | This is a first-principles study. The calculated E(V) points are plotted but not tabulated; Table 1 contains only the fitted theoretical parameters. |
 | [Oganov and Dorogokupets (2003)](https://doi.org/10.1103/physrevb.67.224110) | `mgo_oganov_2003_ecp_large_core_static_bm3`, `mgo_oganov_2003_ecp_small_core_static_bm3`, `mgo_oganov_2003_paw_large_core_static_bm3`, `mgo_oganov_2003_pressure_corrected_0k_bm3`, `mgo_oganov_2003_pressure_corrected_1000k_bm3`, `mgo_oganov_2003_pressure_corrected_2000k_bm3`, `mgo_oganov_2003_pressure_corrected_298k_bm3`, `mgo_oganov_2003_pressure_corrected_3000k_bm3`, `mgo_oganov_2003_pressure_corrected_4000k_bm3` | The complete coefficients are tabulated but the fitted energy-volume grid is not published. No numerical energy-volume grid is published. The coefficients and plotted curve are published; no row-level thermal grid is deposited. No row-level thermal grid is published. Coefficients and curve are published; underlying thermal grid is not. |
 | [Ono (2013)](https://doi.org/10.3390/e15104300) | `ca_perovskite_ono_2013_bm3_log_thermal` | The article states that 27 high-temperature AIMD states were fitted but does not tabulate their P-V-T values, fit weights, residual statistic, or covariance. |
+| [Ono et al. (2008)](https://doi.org/10.1016/j.epsl.2008.05.017) | `fes_b2_ono_2008_gga_bm3`, `fes_iii_ono_2008_gga_bm3`, `fes_vii_pmmn_ono_2008_gga_bm3`, `troilite_ono_2008_gga_bm3` | The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit. The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.006 Å³ per FeS; that is not independent data for a refit. The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit. |
 | [Sagatova et al. (2021)](https://doi.org/10.1134/s0016702921080073) | `breyite_sagatova_2021_gga_300k_vinet`, `ca_perovskite_tetragonal_sagatova_2021_gga_300k_vinet`, `ca_perovskite_tetragonal_sagatova_2021_lda_300k_vinet`, `casio2o5_titanite_sagatova_2021_gga_300k_vinet`, `larnite_sagatova_2021_gga_300k_vinet`, `pseudowollastonite_sagatova_2021_gga_300k_vinet`, `wollastonite_sagatova_2021_gga_300k_vinet` | Relative-volume curves are plotted in Figure 6; calculated P-V points are not tabulated. The 300 and 2000 K P-V curves are plotted in Figure 7, but calculated P-V points are not tabulated. |
 | [Sakai et al. (2014)](https://doi.org/10.1016/j.pepi.2013.12.010) | `fe09ni01_hcp_sakai_2014_p2_bm3`, `fe09ni01_hcp_sakai_2014_p2_vinet`, `fe09ni01_hcp_sakai_2014_p3_bm3`, `fe09ni01_hcp_sakai_2014_p3_vinet`, `iron_sakai_2014_p2_bm3`, `iron_sakai_2014_p2_vinet`, `iron_sakai_2014_p3_bm3`, `iron_sakai_2014_p3_vinet`, `nacl_b2_sakai_2014_yokoo_pt_bm3` | Table 2 does not tabulate P2 pressures. Complete scale re-reduction and source g-G V0 regression remain unavailable. Table 2 does not tabulate P3 pressures. Complete scale re-reduction and source g-G V0 regression remain unavailable. Original Sakai (2011a) paired NaCl/Pt calibration observations are not attached to this 2014 paper. Table 2 NaCl values are downstream measurements, not independent P5 calibration constraints. |
 | [Sakai et al. (2025)](https://doi.org/10.1038/s43246-025-00792-5) | `copper_sakai_2025_rydberg_stacey_1`, `iron_sakai_2025_rydberg_stacey_1`, `mgo_sakai_2025_rydberg_stacey_1`, `molybdenum_sakai_2025_rydberg_stacey_1`, `nacl_b2_sakai_2025_rydberg_stacey_1`, `platinum_sakai_2025_rydberg_stacey_1`, `rhenium_sakai_2025_rydberg_stacey_1`, `tungsten_sakai_2025_rydberg_stacey_1` | The bundled grid is calculated from the reported coefficients. Raw simultaneous-volume observations exist in Tables S1-S8, but the multi-stage fit also incorporates earlier studies and does not publish one flat pressure-volume regression table or covariance. Conditional measured-pair subset regressions are replayable. The complete source multi-stage regression and uncertainty remain unreproduced; subset coefficient differences do not establish failure of the full published fit. |
@@ -1098,6 +1099,7 @@ the primary-source and refit ledgers.
 | [Anzellini et al. (2025)](https://doi.org/10.1038/s43246-025-00963-4) | Reproduced | 1 | 1 parity | 1 bundled |
 | [B8 Fe0.94O, Fischer et al. (2011)](https://doi.org/10.1016/j.epsl.2011.02.025) | Reproduced | 2 | 2 parity | 2 bundled |
 | [Baty et al. (2024)](https://doi.org/10.1063/5.0179469) | Partly reproduced | 2 | Experimental Pd BM3 fit not reproduced and not recommended; separate 0 K DFT record preserved. Pd automatic default selection is on hold after the separate Frost audit. | 1 bundled; 1 theoretical parameterization only |
+| [Bazhanova et al. (2017)](https://doi.org/10.3367/ufne.2017.03.038079) | Partly reproduced | 2 | 1 similar; 1 source reconstruction | 1 plot only/digitized |
 | [Bejina et al. (2021)](https://doi.org/10.5194/ejm-33-519-2021) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Belmonte (2017)](https://doi.org/10.3390/min7100183) | Reproduced | 1 | 1 similar | 1 bundled |
 | [Benedict et al. (2014)](https://doi.org/10.1103/physrevb.89.224109) | Coefficient parity not achieved | 1 | 1 parity not achieved | 1 bundled |
@@ -1105,6 +1107,7 @@ the primary-source and refit ledgers.
 | [Bezacier et al. (2014)](https://doi.org/10.1063/1.4894421) | Reproduced | 2 | 1 parity; 1 similar | 2 bundled |
 | [Boffa Ballaran et al. (2007)](https://doi.org/10.2138/am.2007.2715) | Reproduced | 2 | 2 parity | 2 bundled |
 | [Braithwaite (2002), high-pressure solid/melt representations](https://doi.org/10.1063/1.1483512) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
+| [Brown et al. (1984)](https://doi.org/10.1029/jb089ib07p06041) | Reproduced | 1 | 1 similar | 1 bundled |
 | [Brown et al. (2000)](https://doi.org/10.1063/1.1319320) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Bykova et al. (2018)](https://doi.org/10.1038/s41467-018-07265-z) | Partly reproduced | 3 | 2 parity; 1 source reconstruction; Coesite-I/II/III central-coefficient parity is achieved; the author's fit values are reproduced at reported precision using the original files. The recovered 22-row author export contains 21 measured entries plus a derived literature ambient EOS anchor. The pressure-only weights effectively pin V0; volume errors, original EoSFit settings and covariance are not reproduced. The earlier 24-row unweighted failure is preserved as a historical diagnostic. Published coefficients are unchanged. See the [author-file audit](literature-reproductions/bykova-2018-author-fit.md). | 3 bundled |
 | [Campbell and Heinz (1991)](https://doi.org/10.1016/0022-3697(91)90181-x) | Reproduced | 1 | 1 parity | 1 bundled |
@@ -1217,6 +1220,7 @@ the primary-source and refit ledgers.
 | [Holland et al. (2013)](https://doi.org/10.1093/petrology/egt035) | Direct refit unavailable | 7 | 7 direct refit unavailable |  |
 | [Holmes et al. (1989)](https://doi.org/10.1063/1.344177) | Direct refit unavailable | 1 | 1 direct refit unavailable | 1 bundled |
 | [Hu et al. (2019)](https://doi.org/10.1029/2019gl084545) | Reproduced | 1 | 1 parity | 1 bundled |
+| [Huang et al. (2017)](https://doi.org/10.1038/srep46334) | Source reconstruction | 1 | 1 source reconstruction | 1 plot only/digitized |
 | [Inbar and Cohen (1995), MgO thermal properties](https://doi.org/10.1029/95GL01086) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Indoor seismology by probing the Earth's interior by using sound velocity measurements at high pressures and temperatures (2007)](https://doi.org/10.1073/pnas.0608609104) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Irifune et al. (2002)](https://doi.org/10.1007/s00269-002-0275-1) | Reproduced | 1 | 1 parity | 1 bundled |
@@ -1297,6 +1301,7 @@ the primary-source and refit ledgers.
 | [McCarthy and Harrison (1994), MgO bulk properties](https://doi.org/10.1103/PhysRevB.49.8574) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [McHardy et al. (2026)](https://doi.org/10.1103/zp3m-kjpc) | Reproduced | 3 | 3 parity | 3 bundled |
 | [Meng et al. (1994)](https://doi.org/10.1007/bf00203299) | Reproduced | 1 | 1 parity | 1 bundled |
+| [Merkel et al. (2002)](https://doi.org/10.1007/s002690100207) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Metsue and Tsuchiya (2012)](https://doi.org/10.1111/j.1365-246x.2012.05511.x) | Direct refit unavailable | 7 | 7 direct refit unavailable |  |
 | [MgSiO3 elasticity temperature-derivative study (2004)](https://doi.org/10.1029/2003GL018762) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [MgSiO3 interaction-potential study (2007)](https://doi.org/10.1088/1674-0068/20/05/547-551) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
@@ -1308,6 +1313,7 @@ the primary-source and refit ledgers.
 | [Mookherjee et al. (2015)](https://doi.org/10.2138/am-2015-5312) | Partly reproduced | 3 | 1 parity; 1 similar; 1 direct refit unavailable |  |
 | [Mookherjee et al. (2019)](https://doi.org/10.2138/am-2019-6694) | Reproduced | 2 | 1 parity; 1 similar | 2 bundled |
 | [Mookherjee et al. (2019), phase Egg accepted-manuscript alias](https://doi.org/10.2138/am-2018-6694) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
+| [Morard et al. (2018)](https://doi.org/10.2138/am-2018-6405) | Reproduced | 1 | 1 similar |  |
 | [Morard et al. (2026)](https://doi.org/10.1103/h4pj-rvxx) | Reproduced | 1 | 1 parity; FeS source record accepted unchanged on parameter agreement within reported uncertainties (maintainer decision, 2026-10-19). Table S1, paired KCl markers, the selected 167-row author input and the reference cold datasets are bundled separately. Author-input staged fit reproduction is classified similar; the residual-range discrepancy is retained separately. Distributed-GUI fits agree with the console; the residual discrepancy is informational. Exact original workflow remains unverified; see the [source audit](literature-reproductions/morard-2026-fes.md). | 1 bundled |
 | [Morishima et al. (1994), fixed-pressure CaSiO3 thermal expansion](https://doi.org/10.1029/94GL00844) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Mosenfelder et al. (2009)](https://doi.org/10.1029/2008jb005900) | Reproduced | 1 | 1 parity | 1 bundled |
@@ -1325,6 +1331,7 @@ the primary-source and refit ledgers.
 | [Ono et al. (2006)](https://doi.org/10.2138/am.2006.2347) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Ono et al. (2006)](https://doi.org/10.1007/s00269-006-0068-z) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Ono et al. (2006)](https://doi.org/10.2138/am.2006.2118) | Reproduced | 3 | 3 parity | 3 bundled |
+| [Ono et al. (2008)](https://doi.org/10.1016/j.epsl.2008.05.017) | Partly reproduced | 6 | 2 similar; 4 direct refit unavailable | 2 plot only/digitized |
 | [Pamato et al. (2016), NAL elasticity](https://doi.org/10.1002/2016JB013136) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Pepin et al. (2014)](https://doi.org/10.1103/physrevlett.113.265504) | Reproduced | 2 | 2 parity | 2 plot only/digitized |
 | [Performance of an ab initio equation of state for magnesium oxide (2004)](https://doi.org/10.1088/0953-8984/16/30/006) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
@@ -1408,11 +1415,14 @@ the primary-source and refit ledgers.
 | [Thermodynamic estimation the compressibility of ferropericlase under high pressure (2016)](https://doi.org/10.1063/1.4967779) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Thermoelasticity of perovskite: An emerging consensus (1994)](https://doi.org/10.1029/94eo01093) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Thompson and Downs (2008)](https://doi.org/10.2138/am.2008.2684) | Reproduced | 1 | 1 parity | 1 bundled |
+| [Thompson et al. (2016)](https://doi.org/10.2138/am-2016-5527) | Reproduced | 2 | 2 parity | 2 bundled |
 | [Thompson et al. (2017)](https://doi.org/10.1002/2017jb014168) | Reproduced | 1 | 1 parity | 1 bundled |
+| [Thompson et al. (2020)](https://doi.org/10.1016/j.epsl.2020.116080) | Reproduced | 3 | 3 parity | 3 plot only/digitized |
 | [Tsuchiya and Kawamura (2001), B1 oxide elasticity](https://doi.org/10.1063/1.1371498) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Tsuchiya and Mookherjee (2015)](https://doi.org/10.1038/srep15534) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Tsuchiya et al. (2004), MgSiO3 phase transition](https://doi.org/10.1016/j.epsl.2004.05.017) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
 | [Tsuchiya et al. (2004), post-perovskite elasticity](https://doi.org/10.1029/2004GL020278) | Deferred: incomplete source/model mapping | 0 | no production record | investigation evidence only |
+| [Valencia et al. (2022)](https://doi.org/10.2138/am-2021-7268) | Reproduced | 1 | 1 similar | 1 plot only/digitized |
 | [Vanpeteghem et al. (2002)](https://doi.org/10.1029/2001gl014224) | Reproduced | 2 | 2 parity | 2 bundled |
 | [Vanpeteghem et al. (2006)](https://doi.org/10.1029/2005gl024955) | Reproduced | 1 | 1 parity | 1 bundled |
 | [Vijay (2024), generalized Rydberg-Vinet and Stacey thermoelasticity](https://doi.org/10.32908/hthp.v53.1503) | Withheld: could not reproduce | 0 | no production record | investigation evidence only |

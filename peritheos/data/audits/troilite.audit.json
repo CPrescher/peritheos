@@ -1,0 +1,76 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "troilite",
+  "records": {
+    "troilite_ono_2008_gga_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "reference": {
+              "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "source_location": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.",
+            "scope": "static 0 K GGA energy-volume calculation"
+          }
+        ],
+        "recalculation": {
+          "status": "not_applicable",
+          "notes": "No experimental pressure calibration applies to a static first-principles model."
+        },
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "not_refittable",
+            "scope": "parameter_agreement",
+            "source_status": "not_refittable",
+            "basis": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.",
+            "qualifications": ["Usage recommendation: not_recommended_for_quantitative_use"],
+            "fit": {
+              "fixed_parameters": [],
+              "dataset_identifiers": []
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["composition", "phase", "equation", "parameters", "units", "reference_state", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "doi": "10.1016/j.epsl.2008.05.017",
+            "locations": ["Section 2.1", "Section 3.2", "Table 3", "Figure 4"],
+            "finding": "Table 3 gives the static GGA BM3 of troilite. Its printed volume is twice the conventional cell, established from Figure 4 and from the King and Prewitt row of the same table (723.84 A3, twice their 361.95 A3 cell).",
+            "record_note": "Coefficients from Table 3, 'Cal. (this study)'; the printed V0 is for 24 FeS, twice the conventional cell. No errors are printed."
+          },
+          "primary_data_check": {
+            "status": "parameterization_and_plot_only",
+            "audit_date": "2026-12-26",
+            "source_locations": ["Table 3", "Figure 4"],
+            "finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit."
+          },
+          "usage_recommendation": "not_recommended_for_quantitative_use",
+          "warning_reason": "The calculated zero-pressure volume is about 6% below the measured ambient cell."
+        },
+        "parameter_provenance": {
+          "determination_method": "Static GGA calculation of antiferromagnetic troilite, P-62c; all three coefficients come from one fit to calculated states.",
+          "equation": "Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.",
+          "V0": "Table 3 prints 682.80 A3. Figure 4 plots volume per FeS and gives 28.45 A3 at zero pressure, so the printed cell holds 24 FeS; divided by 2 for the conventional Z = 12 cell: 341.40 A3.",
+          "K0": "Table 3, 'Cal. (this study)': 65.2 GPa; no error printed.",
+          "K0_prime": "Table 3, 'Cal. (this study)': -1.28; no error printed.",
+          "model": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U."
+        }
+      }
+    }
+  }
+}

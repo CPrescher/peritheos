@@ -19,8 +19,8 @@ assessments, defined in [EOS labels](../eos-labels.md).
 | Pressure unit | GPa |
 | Temperature unit | K |
 | Volume unit | Å³ per conventional unit cell |
-| Stored EOS records | 1 |
-| Observation datasets | 1 |
+| Stored EOS records | 5 |
+| Observation datasets | 4 |
 
 Fe3P-type topology proxy from meteoritic (Fe,Ni)3P, COD 9007338, with all Ni replaced by Fe and P by S; the atom sites use this proxy. It is not a refined Fe3S structure or a prediction of experimental intensities. The Fe3S reference cell is retained. The peaks are independent kinematic X-ray calculations (0.8-20 Å, sum multiplicity\*\|F\|^2, maximum 100), not measured intensities or lines recovered from a JCPDS card.
 
@@ -34,12 +34,20 @@ Fe3P-type topology proxy from meteoritic (Fe,Ni)3P, COD 9007338, with all Ni rep
 | Record | Model | Reference temperature (K) | Reproduction | Warning | Source status | Availability |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Fei et al. (2000), BM3](#record-fe3s_fei_2000_bm3_1) | BM3 | Not specified | close |  | primary source validated | Executable |
+| [Thompson et al. (2020), combined 300 K BM3](#record-fe3s_thompson_2020_combined_300k_bm3) | BM3 | 300.0 | reproduced |  | primary source validated | Executable |
+| [Thompson et al. (2020), BM3 + MGD](#record-fe3s_thompson_2020_bm3_mgd) | BM3 + MieGruneisenDebye | 300.0 | reproduced |  | primary source validated | Executable |
+| [Thompson et al. (2020), BM3 + linear thermal pressure](#record-fe3s_thompson_2020_bm3_linear_thermal) | BM3 + LinearThermalPressure | 300.0 | reproduced |  | primary source validated | Executable |
+| [Valencia et al. (2022), static PBEsol, ferromagnetic BM3](#record-fe3s_valencia_2022_static_bm3) | BM3 | 0.0 | close |  | primary source validated | Executable |
 
 ### Reference coefficients
 
 | Record | V0 (Å³ per cell) | K0 (GPa) | K0′ |
 | --- | --- | --- | --- |
 | [Fei et al. (2000), BM3](#record-fe3s_fei_2000_bm3_1) | 377.0 ± 0.2 | 150.0 ± 2.0 | 4.0 (fixed) |
+| [Thompson et al. (2020), combined 300 K BM3](#record-fe3s_thompson_2020_combined_300k_bm3) | 377.0 (fixed) | 126.0 ± 2.0 | 5.1 ± 0.1 |
+| [Thompson et al. (2020), BM3 + MGD](#record-fe3s_thompson_2020_bm3_mgd) | 377.0 (fixed) | 126.0 ± 2.0 (fixed) | 5.1 ± 0.1 (fixed) |
+| [Thompson et al. (2020), BM3 + linear thermal pressure](#record-fe3s_thompson_2020_bm3_linear_thermal) | 377.0 (fixed) | 126.0 ± 2.0 (fixed) | 5.1 ± 0.1 (fixed) |
+| [Valencia et al. (2022), static PBEsol, ferromagnetic BM3](#record-fe3s_valencia_2022_static_bm3) | 339.0 | 175.0 | 5.1 |
 
 Values use each model's parameter units; primary `V0` uses the volume unit
 above. Errors keep their reported meaning and appear only when supplied: a
@@ -141,6 +149,508 @@ Automatic selection for equilibrium calculations.
 
 </details>
 
+<a id="record-fe3s_thompson_2020_combined_300k_bm3"></a>
+
+## Thompson et al. (2020), combined 300 K BM3
+
+`fe3s_thompson_2020_combined_300k_bm3` · Executable
+
+Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_combined_300k_bm3)
+
+**Source check:** Coefficients from the combined 300 K row of Table 1 in the accepted manuscript. The abstract and text print the K0' error as 1, Table 1 as 0.1. The typeset article was not seen.
+
+| Component | Parameter | Value | Reported error | Fixed |
+| --- | --- | --- | --- | --- |
+| Primary | V0 | 377.0 | Not reported | Yes |
+| Primary | K0 | 126.0 | 2.0 | Not listed |
+| Primary | K0\_prime | 5.1 | 0.1 | Not listed |
+
+- **Record kind:** published
+- **Origin of the parameterization:** experimental
+- **Reference:**
+    - **Authors:** Thompson; Komabayashi; Breton; Suehiro; Glazyrin; Pakhomova; Ohishi
+    - **Year:** 2020
+    - **Title:** Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 534
+    - **Locator:** 116080
+    - **DOI:** 10.1016/j.epsl.2020.116080
+- **Reference temperature (K):** 300.0
+- **Validity:**
+    - **Pressure gpa:** \[0.0, 196.9\]
+    - **Notes:** The upper limit is the highest 300 K marker of Figure 3, from Kamada et al. (2014).
+- **Printed parameter errors:** confidence level not stated; used as 1 sigma
+
+Fit to four new points and the 300 K data of Seagle (2006), Chen (2007) and Kamada (2014), the first two with recalculated pressures. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.
+
+<details markdown="1">
+<summary>Source review</summary>
+
+- **Audit date:** 2026-12-26
+- **Verified fields:** equation; parameters; units; reference\_state; phase; published\_uncertainties; validity
+- **Primary source check:**
+    - **Access URL:** https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf
+    - **DOI:** 10.1016/j.epsl.2020.116080
+    - **Locations:** Table 1 (manuscript PDF page 32); Table 2 (page 33); Figures 3-5 (pages 36-38)
+    - **Finding:** Table 1 of the accepted manuscript gives V0 = 377.0 A^3 (fixed), K0 = 126(2) GPa and K0' = 5.1(1) for the combined 300 K data. The abstract and text print K0' = 5.1 +/- 1. The typeset article was not seen.
+- **Primary data check:**
+    - **Status:** plot\_only
+    - **Audit date:** 2026-12-26
+    - **Digitized dataset identifiers:** fe3s\_thompson\_2020\_figure3\_300k\_digitized
+    - **Source locations:** Figure 3 (manuscript PDF page 36)
+    - **Finding:** All 117 plotted 300 K markers were read from the vector figure: Kamada 71, Chen 23, Seagle 19 and four new points. The new P-V-T rows are in supplementary Table S1, which the open manuscript does not contain.
+- **Reported inconsistencies:**
+    - **Field:** parameters.K0\_prime.error
+    - **Table 1:** 0.1
+    - **Abstract and text:** 1
+    - **Resolution:** The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1.
+
+</details>
+
+<details markdown="1">
+<summary>Pressure calibration</summary>
+
+- **Status:** partially\_resolved
+- **Methods:**
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** NaCl-B2
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote a
+    - **Scope:** Seagle et al. (2006) 300 K data, recalculated by Thompson et al.
+    - **Notes:** The bundled record nacl\_b2\_fei\_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** Au
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote b
+    - **Scope:** Chen et al. (2007) 300 K data, recalculated by Thompson et al.
+    - **Reference eos record:** gold\_fei\_2007\_vinet\_2
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** not stated by Thompson et al.
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Discussion, manuscript lines 285-289
+    - **Scope:** Kamada et al. (2014) 300 K data
+    - **Notes:** The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** KCl-B2
+    - **Reference:**
+        - **Authors:** Tateno; Komabayashi; Hirose; Hirao; Ohishi
+        - **Year:** 2019
+        - **Source:** American Mineralogist
+        - **DOI:** 10.2138/am-2019-6779
+    - **Source location:** Methods, manuscript lines 178-192
+    - **Scope:** New data at 43-70 GPa
+    - **Notes:** Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** FeO (B1)
+    - **Reference:**
+        - **Authors:** Fischer; Campbell; Shofner; Lord; Dera; Prakapenka
+        - **Year:** 2011
+        - **Source:** Earth and Planetary Science Letters
+        - **DOI:** 10.1016/j.epsl.2011.02.025
+    - **Source location:** Methods, manuscript lines 175-192
+    - **Scope:** New data at 118-126 GPa
+- **Recalculation:**
+    - **Status:** not\_possible
+    - **Notes:** The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available.
+- **Audit date:** 2026-12-26
+
+</details>
+
+<details markdown="1">
+<summary>Parameter provenance</summary>
+
+- **Origin of the parameterization:** X-ray diffraction in a diamond anvil cell; Methods.
+- **V0:** Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).
+- **K0:** Table 1, combined 300 K row: 126(2) GPa.
+- **K0 prime:** Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1.
+- **Reference temperature (K):** Table 1, room-temperature rows; 300 K.
+
+</details>
+
+<a id="record-fe3s_thompson_2020_bm3_mgd"></a>
+
+## Thompson et al. (2020), BM3 + MGD
+
+`fe3s_thompson_2020_bm3_mgd` · Executable
+
+Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_bm3_mgd)
+
+**Source check:** Coefficients from Table 1 of the accepted manuscript (row with q fixed). The equation returns the six volumes of Table 2. The typeset article was not seen.
+
+| Component | Parameter | Value | Reported error | Fixed |
+| --- | --- | --- | --- | --- |
+| Primary | V0 | 377.0 | Not reported | Yes |
+| Primary | K0 | 126.0 | 2.0 | Yes |
+| Primary | K0\_prime | 5.1 | 0.1 | Yes |
+| Thermal | Tr | 300.0 | Not reported | Yes |
+| Thermal | theta0 | 417.0 | Not reported | Yes |
+| Thermal | gamma0 | 1.01 | 0.03 | Not listed |
+| Thermal | q | 1.0 | Not reported | Yes |
+| Thermal | n | 4.0 | Not reported | Yes |
+
+- **Record kind:** published
+- **Origin of the parameterization:** experimental
+- **Reference:**
+    - **Authors:** Thompson; Komabayashi; Breton; Suehiro; Glazyrin; Pakhomova; Ohishi
+    - **Year:** 2020
+    - **Title:** Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 534
+    - **Locator:** 116080
+    - **DOI:** 10.1016/j.epsl.2020.116080
+- **Reference temperature (K):** 300.0
+- **Validity:**
+    - **Pressure gpa:** \[0.0, 196.9\]
+    - **Temperature k:** \[300.0, 2530.0\]
+    - **Notes:** Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.; The upper temperature limit is the highest measured temperature.
+- **Printed parameter errors:** confidence level not stated; used as 1 sigma
+
+<details markdown="1">
+<summary>Thermal equation choices</summary>
+
+- **Debye temperature law:** integrated\_gruneisen
+- **Notes:** The Debye temperature is the value for hcp Fe, not a measurement on Fe3S.
+
+</details>
+
+The cold coefficients were fitted first to the combined 300 K data and held fixed in the thermal fit; their errors are from that first fit. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.
+
+<details markdown="1">
+<summary>Source review</summary>
+
+- **Audit date:** 2026-12-26
+- **Verified fields:** equation; parameters; units; reference\_state; phase; published\_uncertainties; validity
+- **Primary source check:**
+    - **Access URL:** https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf
+    - **DOI:** 10.1016/j.epsl.2020.116080
+    - **Locations:** Table 1 (manuscript PDF page 32); Table 2 (page 33); Figures 3-5 (pages 36-38)
+    - **Finding:** Table 1 gives gamma0 = 1.01(3) with q = 1 and theta0 = 417 K fixed, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. A variant with q free, gamma0 = 0.9(1) and q = 0.6(5) in Table 1 but 0.7 +/- 0.5 in the text, is not stored. This equation returns all six Table 2 volumes to the last printed digit. The typeset article was not seen.
+- **Primary data check:**
+    - **Status:** plot\_only
+    - **Audit date:** 2026-12-26
+    - **Digitized dataset identifiers:** fe3s\_thompson\_2020\_figures4\_5\_heated\_digitized
+    - **Source locations:** Figures 1, 4 and 5 (manuscript PDF)
+    - **Finding:** The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.
+- **Reported inconsistencies:**
+    - **Field:** parameters.K0\_prime.error
+    - **Table 1:** 0.1
+    - **Abstract and text:** 1
+    - **Resolution:** The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1.
+    - **Field:** Figure 5 vertical axis
+    - **Printed:** calculated minus observed
+    - **Resolution:** With the temperatures of Figure 1 the published equations return the plotted misfits within 0.25% as observed minus calculated; with the printed sign they differ by 4.9%. No stored value depends on it.
+
+</details>
+
+<details markdown="1">
+<summary>Pressure calibration</summary>
+
+- **Status:** partially\_resolved
+- **Methods:**
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** NaCl-B2
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote a
+    - **Scope:** Seagle et al. (2006) 300 K data, recalculated by Thompson et al.
+    - **Notes:** The bundled record nacl\_b2\_fei\_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** Au
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote b
+    - **Scope:** Chen et al. (2007) 300 K data, recalculated by Thompson et al.
+    - **Reference eos record:** gold\_fei\_2007\_vinet\_2
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** not stated by Thompson et al.
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Discussion, manuscript lines 285-289
+    - **Scope:** Kamada et al. (2014) 300 K data
+    - **Notes:** The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** KCl-B2
+    - **Reference:**
+        - **Authors:** Tateno; Komabayashi; Hirose; Hirao; Ohishi
+        - **Year:** 2019
+        - **Source:** American Mineralogist
+        - **DOI:** 10.2138/am-2019-6779
+    - **Source location:** Methods, manuscript lines 178-192
+    - **Scope:** New data at 43-70 GPa
+    - **Notes:** Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** FeO (B1)
+    - **Reference:**
+        - **Authors:** Fischer; Campbell; Shofner; Lord; Dera; Prakapenka
+        - **Year:** 2011
+        - **Source:** Earth and Planetary Science Letters
+        - **DOI:** 10.1016/j.epsl.2011.02.025
+    - **Source location:** Methods, manuscript lines 175-192
+    - **Scope:** New data at 118-126 GPa
+- **Recalculation:**
+    - **Status:** not\_possible
+    - **Notes:** The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available.
+- **Audit date:** 2026-12-26
+
+</details>
+
+<details markdown="1">
+<summary>Parameter provenance</summary>
+
+- **Origin of the parameterization:** X-ray diffraction in a diamond anvil cell; Methods.
+- **V0:** Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).
+- **K0:** Table 1, combined 300 K row: 126(2) GPa. Fixed in the thermal fit.
+- **K0 prime:** Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1. Fixed in the thermal fit.
+- **Reference temperature (K):** Table 1, room-temperature rows; 300 K.
+- **Gamma0:** Table 1: 1.01(3).
+- **Q:** Table 1: 1, fixed.
+- **Theta0:** Table 1: 417 K, fixed; from hcp Fe, Dewaele et al. (2006).
+- **N:** Four atoms per Fe3S formula unit.
+- **Tr:** 300 K, the reference of the cold fit.
+
+</details>
+
+<a id="record-fe3s_thompson_2020_bm3_linear_thermal"></a>
+
+## Thompson et al. (2020), BM3 + linear thermal pressure
+
+`fe3s_thompson_2020_bm3_linear_thermal` · Executable
+
+Reproduction: **reproduced** · [Reconstruction report](../reconstruction-reports/fe3s.md#record-fe3s_thompson_2020_bm3_linear_thermal)
+
+**Source check:** Coefficients from Table 1 of the accepted manuscript (high-temperature row with constant thermal-pressure slope). The typeset article was not seen.
+
+| Component | Parameter | Value | Reported error | Fixed |
+| --- | --- | --- | --- | --- |
+| Primary | V0 | 377.0 | Not reported | Yes |
+| Primary | K0 | 126.0 | 2.0 | Yes |
+| Primary | K0\_prime | 5.1 | 0.1 | Yes |
+| Thermal | Tr | 300.0 | Not reported | Yes |
+| Thermal | alpha\_KT | 0.0035 | 0.0001 | Not listed |
+
+- **Record kind:** published
+- **Origin of the parameterization:** experimental
+- **Reference:**
+    - **Authors:** Thompson; Komabayashi; Breton; Suehiro; Glazyrin; Pakhomova; Ohishi
+    - **Year:** 2020
+    - **Title:** Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 534
+    - **Locator:** 116080
+    - **DOI:** 10.1016/j.epsl.2020.116080
+- **Reference temperature (K):** 300.0
+- **Validity:**
+    - **Pressure gpa:** \[0.0, 196.9\]
+    - **Temperature k:** \[300.0, 2530.0\]
+    - **Notes:** Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.; The upper temperature limit is the highest measured temperature.
+- **Printed parameter errors:** confidence level not stated; used as 1 sigma
+
+Alternative thermal term fitted to the same heated data as the Mie-Gruneisen-Debye equation. The cold coefficients were fitted first and held fixed; the abstract and text give the K0' error as 1, ten times the Table 1 value stored here.
+
+<details markdown="1">
+<summary>Source review</summary>
+
+- **Audit date:** 2026-12-26
+- **Verified fields:** equation; parameters; units; reference\_state; phase; published\_uncertainties; validity
+- **Primary source check:**
+    - **Access URL:** https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf
+    - **DOI:** 10.1016/j.epsl.2020.116080
+    - **Locations:** Table 1 (manuscript PDF page 32); Table 2 (page 33); Figures 3-5 (pages 36-38)
+    - **Finding:** Table 1 gives alpha\*K\_T = 0.0035(1) GPa/K, constant, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. The typeset article was not seen.
+- **Primary data check:**
+    - **Status:** plot\_only
+    - **Audit date:** 2026-12-26
+    - **Digitized dataset identifiers:** fe3s\_thompson\_2020\_figures4\_5\_heated\_digitized
+    - **Source locations:** Figures 1, 4 and 5 (manuscript PDF)
+    - **Finding:** The 79 heated points were read from the vector figures: pressure and volume from Figure 4, temperature from Figure 1. The authors' table is in supplementary Table S1, which was not available.
+- **Reported inconsistencies:**
+    - **Field:** parameters.K0\_prime.error
+    - **Table 1:** 0.1
+    - **Abstract and text:** 1
+    - **Resolution:** The Table 1 value is stored. A refit of the 300 K markers of Figure 3 gives a standard error of 0.08, which supports 0.1.
+    - **Field:** Figure 5 vertical axis
+    - **Printed:** calculated minus observed
+    - **Resolution:** With the temperatures of Figure 1 the published equations return the plotted misfits within 0.25% as observed minus calculated; with the printed sign they differ by 4.9%. No stored value depends on it.
+
+</details>
+
+<details markdown="1">
+<summary>Pressure calibration</summary>
+
+- **Status:** partially\_resolved
+- **Methods:**
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** NaCl-B2
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote a
+    - **Scope:** Seagle et al. (2006) 300 K data, recalculated by Thompson et al.
+    - **Notes:** The bundled record nacl\_b2\_fei\_2007 is named here, not linked: a link would register NaCl-B2 as a pressure standard and open conversions between all its scales.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** Au
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Table 1, footnote b
+    - **Scope:** Chen et al. (2007) 300 K data, recalculated by Thompson et al.
+    - **Reference eos record:** gold\_fei\_2007\_vinet\_2
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** not stated by Thompson et al.
+    - **Reference:**
+        - **Authors:** Fei; Ricolleau; Frank; Mibe; Shen; Prakapenka
+        - **Year:** 2007
+        - **Source:** Proceedings of the National Academy of Sciences
+        - **DOI:** 10.1073/pnas.0609013104
+    - **Source location:** Discussion, manuscript lines 285-289
+    - **Scope:** Kamada et al. (2014) 300 K data
+    - **Notes:** The manuscript says the literature data are all based on the scales of Fei et al. (2007); the calibrant used by Kamada et al. was not checked at the source.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** KCl-B2
+    - **Reference:**
+        - **Authors:** Tateno; Komabayashi; Hirose; Hirao; Ohishi
+        - **Year:** 2019
+        - **Source:** American Mineralogist
+        - **DOI:** 10.2138/am-2019-6779
+    - **Source location:** Methods, manuscript lines 178-192
+    - **Scope:** New data at 43-70 GPa
+    - **Notes:** Which of the Tateno et al. fits was used is not stated. KCl temperatures were corrected for the gradient to the diamond.
+    - **Kind:** equation\_of\_state
+    - **Calibrant:** FeO (B1)
+    - **Reference:**
+        - **Authors:** Fischer; Campbell; Shofner; Lord; Dera; Prakapenka
+        - **Year:** 2011
+        - **Source:** Earth and Planetary Science Letters
+        - **DOI:** 10.1016/j.epsl.2011.02.025
+    - **Source location:** Methods, manuscript lines 175-192
+    - **Scope:** New data at 118-126 GPa
+- **Recalculation:**
+    - **Status:** not\_possible
+    - **Notes:** The calibrant volumes are in supplementary Table S1 and the cited papers, none of which was available.
+- **Audit date:** 2026-12-26
+
+</details>
+
+<details markdown="1">
+<summary>Parameter provenance</summary>
+
+- **Origin of the parameterization:** X-ray diffraction in a diamond anvil cell; Methods.
+- **V0:** Table 1: 377.0 A^3, fixed; the ambient volume of Fei et al. (2000).
+- **K0:** Table 1, combined 300 K row: 126(2) GPa. Fixed in the thermal fit.
+- **K0 prime:** Table 1, combined 300 K row: 5.1(1); the abstract and text print 5.1 +/- 1. Fixed in the thermal fit.
+- **Reference temperature (K):** Table 1, room-temperature rows; 300 K.
+- **Alpha kt:** Table 1, alpha0\*K0 column: 0.0035(1) GPa/K.
+- **Tr:** 300 K, the reference of the cold fit.
+
+</details>
+
+<a id="record-fe3s_valencia_2022_static_bm3"></a>
+
+## Valencia et al. (2022), static PBEsol, ferromagnetic BM3
+
+`fe3s_valencia_2022_static_bm3` · Executable
+
+Reproduction: **close** · [Reconstruction report](../reconstruction-reports/fe3s.md#record-fe3s_valencia_2022_static_bm3)
+
+**Source check:** Coefficients from the static row of Table 1 in the accepted manuscript, which gives no errors. The typeset article was not seen.
+
+| Component | Parameter | Value | Reported error | Fixed |
+| --- | --- | --- | --- | --- |
+| Primary | V0 | 339.0 | Not reported | Not listed |
+| Primary | K0 | 175.0 | Not reported | Not listed |
+| Primary | K0\_prime | 5.1 | Not reported | Not listed |
+
+- **Record kind:** published
+- **Origin of the parameterization:** theoretical
+- **Reference:**
+    - **Authors:** Valencia; De Moya; Morard; Allan; Pinilla
+    - **Year:** 2022
+    - **Title:** Ab initio study of structural, elastic and thermodynamic properties of Fe3S at high pressure: Implications for planetary cores
+    - **Source:** American Mineralogist
+    - **Volume:** 107
+    - **Locator:** 248-256
+    - **DOI:** 10.2138/am-2021-7268
+- **Reference temperature (K):** 0.0
+- **Coverage provenance:** theoretical
+- **Validity:**
+    - **Pressure gpa:** \[0.0, 50.0\]
+    - **Notes:** The paper treats Fe3S as ferromagnetic below 50 GPa and non-magnetic above.
+- **Printed parameter errors:** confidence level not stated; used as 1 sigma
+
+Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.
+
+<details markdown="1">
+<summary>Source review</summary>
+
+- **Audit date:** 2026-12-26
+- **Verified fields:** equation; parameters; units; phase; theoretical\_method
+- **Primary source check:**
+    - **Access URL:** https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf
+    - **DOI:** 10.2138/am-2021-7268
+    - **Locations:** Results, manuscript lines 127-130; Table 1 (manuscript line 633); Figure 2; Figure 6
+    - **Finding:** Table 1 gives the static ferromagnetic tetragonal phase V0 = 339.0 A^3 per unit cell, K0 = 175 GPa, K0' = 5.1, without errors. The table also gives a 300 K set, 346.0 A^3, 166 GPa, 5.2, which is not stored because it does not follow the paper's own 300 K curve in Figure 6: it lies 2.2 A^3 low at 200 GPa. The typeset article was not seen.
+- **Primary data check:**
+    - **Status:** plot\_only
+    - **Audit date:** 2026-12-26
+    - **Digitized dataset identifiers:** fe3s\_valencia\_2022\_figure2\_tetragonal\_fm\_digitized
+    - **Source locations:** Figure 2 (manuscript PDF page 29)
+    - **Finding:** The 16 ferromagnetic tetragonal energies were read from the raster Figure 2. The paper does not state which volumes it fitted.
+
+</details>
+
+<details markdown="1">
+<summary>Pressure calibration</summary>
+
+- **Status:** not\_applicable
+- **Methods:**
+    - **Kind:** ab\_initio
+    - **Source location:** Methods, manuscript lines 84-106
+    - **Scope:** static total-energy calculations
+- **Recalculation:**
+    - **Status:** not\_applicable
+    - **Notes:** No experimental pressure scale applies.
+- **Audit date:** 2026-12-26
+
+</details>
+
+<details markdown="1">
+<summary>Parameter provenance</summary>
+
+- **Origin of the parameterization:** Calculated static energies; Methods and Results.
+- **Equation:** Manuscript lines 127-130: third-order Birch-Murnaghan fit.
+- **V0:** Table 1, static row: 339.0 A^3 per unit cell of eight formula units.
+- **K0:** Table 1, static row: 175 GPa.
+- **K0 prime:** Table 1, static row: 5.1.
+- **Uncertainties:** None reported.
+- **Method:** VASP, PAW, PBEsol, 600 eV cutoff.
+
+</details>
+
 ## Observation datasets
 
 ### fe3s\_fei\_2000\_figure2\_digitized
@@ -162,3 +672,66 @@ Automatic selection for equilibrium calculations.
 
 [Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fe3s-fei-2000-figure2-digitized.csv)
 — SHA-256 `24da84d561d828293853457e213b5a0af97f13dc00d19e5dc74a962305902aec`.
+
+### fe3s\_thompson\_2020\_figure3\_300k\_digitized
+
+- **Description:** The 117 room-temperature markers of Figure 3: Kamada et al. (2014), Chen et al. (2007), Seagle et al. (2006) and four new points.
+- **Kind:** pressure\_volume\_digitized
+- **Reference:**
+    - **Authors:** Thompson; Komabayashi; Breton; Suehiro; Glazyrin; Pakhomova; Ohishi
+    - **Year:** 2020
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 534
+    - **Locator:** 116080
+    - **DOI:** 10.1016/j.epsl.2020.116080
+- **Source location:** Figure 3 (manuscript PDF page 36)
+- **Associated EOS records:** fe3s\_thompson\_2020\_combined\_300k\_bm3; fe3s\_thompson\_2020\_bm3\_mgd; fe3s\_thompson\_2020\_bm3\_linear\_thermal
+- **Uncertainty:**
+    - **Published error bars:** plotted, not transcribed
+    - **Scope:** The uncertainty columns are reading errors, not experimental errors.
+- **Notes:** The Seagle and Chen pressures are the values recalculated by Thompson et al., not those of the original papers. The marker at -0.06 GPa is the ambient point within reading error.
+
+[Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fe3s-thompson-2020-figure3-300k-vector-digitized.csv)
+— SHA-256 `cf20590bb93e4a1b869b512e1dd33c0321844a9173494d4ab86b08e7b5123b03`.
+
+### fe3s\_thompson\_2020\_figures4\_5\_heated\_digitized
+
+- **Description:** The 79 heated points of Figure 4 with their temperatures from Figure 1 and their plotted misfits to both thermal equations from Figure 5.
+- **Kind:** pressure\_volume\_temperature\_digitized
+- **Reference:**
+    - **Authors:** Thompson; Komabayashi; Breton; Suehiro; Glazyrin; Pakhomova; Ohishi
+    - **Year:** 2020
+    - **Source:** Earth and Planetary Science Letters
+    - **Volume:** 534
+    - **Locator:** 116080
+    - **DOI:** 10.1016/j.epsl.2020.116080
+- **Source location:** Figures 1, 4 and 5 (manuscript PDF)
+- **Associated EOS records:** fe3s\_thompson\_2020\_bm3\_mgd; fe3s\_thompson\_2020\_bm3\_linear\_thermal
+- **Uncertainty:**
+    - **Published error bars:** plotted, not transcribed
+    - **Scope:** The uncertainty columns are reading errors, not experimental errors.
+- **Notes:** The misfits are as plotted. The axis label says calculated minus observed, but the points are consistent only with the opposite sign.
+
+[Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fe3s-thompson-2020-figures4-5-heated-vector-digitized.csv)
+— SHA-256 `5214ddd26babaca71f87cb75e6a8bcd9f17f44f66a81a0fc111bd49269679bb6`.
+
+### fe3s\_valencia\_2022\_figure2\_tetragonal\_fm\_digitized
+
+- **Description:** The 16 calculated static energies of ferromagnetic tetragonal Fe3S in Figure 2.
+- **Kind:** energy\_volume\_digitized
+- **Reference:**
+    - **Authors:** Valencia; De Moya; Morard; Allan; Pinilla
+    - **Year:** 2022
+    - **Source:** American Mineralogist
+    - **Volume:** 107
+    - **Locator:** 248-256
+    - **DOI:** 10.2138/am-2021-7268
+- **Source location:** Figure 2 (manuscript PDF page 29)
+- **Associated EOS records:** fe3s\_valencia\_2022\_static\_bm3
+- **Uncertainty:**
+    - **Published error bars:** none plotted
+    - **Scope:** The uncertainty columns are reading errors.
+- **Notes:** Calculated values, not measurements. The absolute energy depends on the assumed centroid shift; energy differences do not.
+
+[Observation resource](https://github.com/CPrescher/peritheos/blob/main/peritheos/data/datasets/fe3s-valencia-2022-figure2-tetragonal-fm-digitized.csv)
+— SHA-256 `dc3adf60f4bf2253271cab9ccf52f3271851e26384787df4d7b7ea5171ebacf5`.

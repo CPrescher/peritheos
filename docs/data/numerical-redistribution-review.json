@@ -25968,6 +25968,598 @@
       "source_license_as_recorded": null,
       "provenance_type_as_recorded": "digitized_normalized_plot",
       "source_verification_scope": "Attributed numeric source observations/tokens and separately labelled digitized coordinates. Missing errors and uncertain specimen/normalization remain explicit."
+    },
+    {
+      "review_key": "pyrite/pyrite_thompson_2016_table_s1_pvt",
+      "material": "pyrite",
+      "dataset": "pyrite_thompson_2016_table_s1_pvt",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "623a569c7065e7031fa367ffe3fc91f1a7cefdddd2531becca7592865dd99c52",
+      "resource": {
+        "path": "datasets/pyrite-thompson-2016-table-s1.csv",
+        "sha256": "58992b469116dfe5a049ef6c58411dca85275c94e667a581757b2e3e8e1d9985",
+        "media_type": "text/csv"
+      },
+      "rows": 58,
+      "content_kind": "pressure_volume_temperature",
+      "columns": [
+        "sample_pattern",
+        "pressure_gpa",
+        "pressure_uncertainty_gpa",
+        "molar_volume_cm3_mol",
+        "molar_volume_uncertainty_cm3_mol",
+        "temperature_k",
+        "temperature_uncertainty_k"
+      ],
+      "text_content_profile": {
+        "sample_pattern": {
+          "distinct_values": 58,
+          "maximum_length": 7
+        }
+      },
+      "source_reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "source_location": "Supplemental Table S1, accepted manuscript pp. 22-23",
+      "source_license_as_recorded": "Source data reuse terms unspecified; see pyrite-compression.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": null,
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "pyrite/pyrite_merkel_2002_table1_ne1",
+      "material": "pyrite",
+      "dataset": "pyrite_merkel_2002_table1_ne1",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "694680a000518360fc012efe913fbb59655b3fad31d5267268f5cd6755c21bd4",
+      "resource": {
+        "path": "datasets/pyrite-merkel-2002-table1.csv",
+        "sha256": "655d18e136776369f6346459c8b7c16b5ef11a83d4d044a729ca4755017af1aa",
+        "media_type": "text/csv"
+      },
+      "rows": 8,
+      "content_kind": "pressure_volume",
+      "columns": [
+        "pressure_gpa",
+        "pressure_uncertainty_gpa",
+        "a_angstrom",
+        "a_uncertainty_angstrom",
+        "molar_volume_cm3_mol",
+        "molar_volume_uncertainty_cm3_mol",
+        "volume_ratio",
+        "volume_ratio_uncertainty"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Merkel, S.",
+          "Jephcoat, A. P.",
+          "Shu, J.",
+          "Mao, H.-K.",
+          "Gillet, P.",
+          "Hemley, R. J."
+        ],
+        "year": 2002,
+        "title": "Equation of state, elasticity, and shear strength of pyrite under high pressure",
+        "source": "Physics and Chemistry of Minerals",
+        "volume": "29",
+        "locator": "1-9",
+        "doi": "10.1007/s002690100207"
+      },
+      "source_location": "Table 1, p. 3",
+      "source_license_as_recorded": "Source data reuse terms unspecified; see pyrite-compression.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": null,
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fe09s_liquid/fe09s_liquid_shock_table",
+      "material": "fe09s_liquid",
+      "dataset": "fe09s_liquid_shock_table",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "0ad587c48a1e393e797f944259a84ad2e945a783807379bf2ef50b838e9d6d3c",
+      "resource": {
+        "path": "datasets/pyrrhotite-ahrens-1979-brown-1984-hugoniot.csv",
+        "sha256": "fd3ddb467c73501900acb4d014121878196141d32e9c13351e2adc598fea6e69",
+        "media_type": "text/csv"
+      },
+      "rows": 22,
+      "content_kind": "shock_hugoniot",
+      "columns": [
+        "shot",
+        "source",
+        "flyer_driver",
+        "projectile_velocity_km_s",
+        "projectile_velocity_km_s_error",
+        "rho0_g_cm3",
+        "rho0_g_cm3_error",
+        "us_km_s",
+        "us_km_s_error",
+        "up_km_s",
+        "up_km_s_error",
+        "up_km_s_error_us",
+        "pressure_gpa",
+        "pressure_gpa_error",
+        "pressure_gpa_error_us",
+        "density_g_cm3",
+        "density_g_cm3_error",
+        "density_g_cm3_error_us",
+        "fit_branch"
+      ],
+      "text_content_profile": {
+        "shot": {
+          "distinct_values": 22,
+          "maximum_length": 5
+        },
+        "source": {
+          "distinct_values": 2,
+          "maximum_length": 18
+        },
+        "flyer_driver": {
+          "distinct_values": 4,
+          "maximum_length": 7
+        },
+        "fit_branch": {
+          "distinct_values": 3,
+          "maximum_length": 6
+        }
+      },
+      "source_reference": {
+        "authors": [
+          "Brown",
+          "Ahrens",
+          "Shampine"
+        ],
+        "year": 1984,
+        "title": "Hugoniot data for pyrrhotite and the Earth's core",
+        "source": "Journal of Geophysical Research",
+        "volume": "89",
+        "issue": "B7",
+        "locator": "6041-6048",
+        "doi": "10.1029/JB089iB07p06041"
+      },
+      "source_location": "Ahrens (1979) Table 3, pages 987-988; Brown et al. (1984) Table 2, page 6043",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": null,
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fes_ii/fes_ii_ono_2008_figure2_digitized",
+      "material": "fes_ii",
+      "dataset": "fes_ii_ono_2008_figure2_digitized",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "9fc0363a13f098656850dcbd101899d6031b3d30f83aa549996bc1bda530f06a",
+      "resource": null,
+      "rows": 4,
+      "content_kind": "pressure_volume_digitized",
+      "columns": [
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "source_location": "Figure 2, FeS-II markers",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fes_vii_pmmn/fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "material": "fes_vii_pmmn",
+      "dataset": "fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "a52e32fa49e4dd533731a4d20c553b98c7813afcb0e4e0ffb981b1dddfb7d42f",
+      "resource": null,
+      "rows": 18,
+      "content_kind": "pressure_volume_digitized",
+      "columns": [
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Bazhanova",
+          "Roizen",
+          "Oganov"
+        ],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "source_location": "Figure 2c of arXiv:1703.01214v2",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "greigite/greigite_huang_2017_figure5_fim_sp_digitized",
+      "material": "greigite",
+      "dataset": "greigite_huang_2017_figure5_fim_sp_digitized",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "open_license_declared",
+      "source_status": "open_license_declared",
+      "declaration_sha256": "6f88ea688d7411f98c98b60162b7b798d301beb51b3e083a7a681a658095cba2",
+      "resource": null,
+      "rows": 10,
+      "content_kind": "pressure_volume_digitized",
+      "columns": [
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Huang",
+          "Kang",
+          "Wu",
+          "Niu",
+          "Qin"
+        ],
+        "year": 2017,
+        "title": "Pressure-induced structural and spin transitions of Fe3S4",
+        "source": "Scientific Reports",
+        "volume": "7",
+        "locator": "46334",
+        "doi": "10.1038/srep46334"
+      },
+      "source_location": "Figure 5, FIM-SP markers",
+      "source_license_as_recorded": "Source article CC BY 4.0; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fes/fes_ono_2008_figure2_fes_vi_digitized",
+      "material": "fes",
+      "dataset": "fes_ono_2008_figure2_fes_vi_digitized",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "40b26e1c85ea32561fb93e75907f30c70fc2cc66ae9c22070d3fa8e09e6bf50e",
+      "resource": null,
+      "rows": 6,
+      "content_kind": "pressure_volume_digitized",
+      "columns": [
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "source_location": "Figure 2, FeS-VI markers",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fes_liquid/fes_liquid_morard_2018_table1",
+      "material": "fes_liquid",
+      "dataset": "fes_liquid_morard_2018_table1",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "d825394e76403992a6b0beaeb54617040c234f76e9b0f62b9869943fe4c862b9",
+      "resource": null,
+      "rows": 2,
+      "content_kind": "pressure_volume_temperature",
+      "columns": [
+        "run",
+        "pressure_gpa",
+        "pressure_gpa_error",
+        "temperature_k",
+        "temperature_k_error",
+        "atomic_density_nm3",
+        "atomic_density_nm3_error",
+        "density_kg_m3",
+        "density_kg_m3_error",
+        "density_1900k_kg_m3",
+        "density_1900k_kg_m3_error"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Morard",
+          "Bouchet",
+          "Rivoldini",
+          "Antonangeli",
+          "Roberge",
+          "Boulard",
+          "Denoeud",
+          "Mezouar"
+        ],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "source_location": "Table 1, runs 25 and 48",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": null,
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fes_liquid/fes_liquid_morard_2018_figure9_velocity",
+      "material": "fes_liquid",
+      "dataset": "fes_liquid_morard_2018_figure9_velocity",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "c9f53c5efe454d29f2f1c02911688c3f6b28c476be7467854bdda55b3bde89e1",
+      "resource": null,
+      "rows": 4,
+      "content_kind": "sound_velocity_digitized",
+      "columns": [
+        "pressure_gpa",
+        "pressure_gpa_error",
+        "velocity_m_s",
+        "velocity_m_s_error"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Morard",
+          "Bouchet",
+          "Rivoldini",
+          "Antonangeli",
+          "Roberge",
+          "Boulard",
+          "Denoeud",
+          "Mezouar"
+        ],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "source_location": "Figure 9, Fe49S51 markers",
+      "source_license_as_recorded": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fe3s/fe3s_thompson_2020_figure3_300k_digitized",
+      "material": "fe3s",
+      "dataset": "fe3s_thompson_2020_figure3_300k_digitized",
+      "decision": "admit",
+      "basis": "restricted_source_numerical_assessment",
+      "rationale": "Digitized marker coordinates from figures of an accepted manuscript listed as CC BY-NC-ND, including points the authors replotted from three earlier primary studies. Physical coordinates, reading errors and series labels only; no figure artwork, page geometry or text. Admitted as a scoped numerical-content assessment; the source stays restricted and is not relicensed.",
+      "previous_source_status": "restricted_source",
+      "source_status": "restricted_source",
+      "declaration_sha256": "d4610067147fd129c79a2240af0cfc991d962cf034db4a628f102bcc9bd30175",
+      "resource": {
+        "path": "datasets/fe3s-thompson-2020-figure3-300k-vector-digitized.csv",
+        "sha256": "cf20590bb93e4a1b869b512e1dd33c0321844a9173494d4ab86b08e7b5123b03",
+        "media_type": "text/csv"
+      },
+      "rows": 117,
+      "content_kind": "pressure_volume_digitized",
+      "columns": [
+        "plot_order",
+        "source_series",
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3"
+      ],
+      "text_content_profile": {
+        "source_series": {
+          "distinct_values": 4,
+          "maximum_length": 22
+        }
+      },
+      "source_reference": {
+        "authors": [
+          "Thompson",
+          "Komabayashi",
+          "Breton",
+          "Suehiro",
+          "Glazyrin",
+          "Pakhomova",
+          "Ohishi"
+        ],
+        "year": 2020,
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "source_location": "Figure 3 (manuscript PDF page 36)",
+      "source_license_as_recorded": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fe3s/fe3s_thompson_2020_figures4_5_heated_digitized",
+      "material": "fe3s",
+      "dataset": "fe3s_thompson_2020_figures4_5_heated_digitized",
+      "decision": "admit",
+      "basis": "restricted_source_numerical_assessment",
+      "rationale": "Digitized marker coordinates from figures of an accepted manuscript listed as CC BY-NC-ND, including points the authors replotted from three earlier primary studies. Physical coordinates, reading errors and series labels only; no figure artwork, page geometry or text. Admitted as a scoped numerical-content assessment; the source stays restricted and is not relicensed.",
+      "previous_source_status": "restricted_source",
+      "source_status": "restricted_source",
+      "declaration_sha256": "b57d5a67ba172f5c1bcc535f58067f086a3f3781cfe0d6466f93954fbd0e3104",
+      "resource": {
+        "path": "datasets/fe3s-thompson-2020-figures4-5-heated-vector-digitized.csv",
+        "sha256": "5214ddd26babaca71f87cb75e6a8bcd9f17f44f66a81a0fc111bd49269679bb6",
+        "media_type": "text/csv"
+      },
+      "rows": 79,
+      "content_kind": "pressure_volume_temperature_digitized",
+      "columns": [
+        "plot_order",
+        "pressure_marker",
+        "temperature_k",
+        "temperature_bin_min_k",
+        "temperature_bin_max_k",
+        "pressure_gpa",
+        "volume_a3_conventional_cell",
+        "misfit_linear_thermal_percent",
+        "misfit_mgd_percent",
+        "pressure_digitization_uncertainty_gpa",
+        "volume_digitization_uncertainty_a3",
+        "misfit_digitization_uncertainty_percent",
+        "temperature_digitization_uncertainty_k"
+      ],
+      "text_content_profile": {
+        "pressure_marker": {
+          "distinct_values": 2,
+          "maximum_length": 3
+        }
+      },
+      "source_reference": {
+        "authors": [
+          "Thompson",
+          "Komabayashi",
+          "Breton",
+          "Suehiro",
+          "Glazyrin",
+          "Pakhomova",
+          "Ohishi"
+        ],
+        "year": 2020,
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "source_location": "Figures 1, 4 and 5 (manuscript PDF)",
+      "source_license_as_recorded": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
+    },
+    {
+      "review_key": "fe3s/fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+      "material": "fe3s",
+      "dataset": "fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+      "decision": "admit",
+      "basis": "numerical_facts_assessment",
+      "rationale": "Scoped assessment of the numerical transcription, ordinary run/source labels and contributor metadata. No article prose, original layout, figure artwork or page geometry is included. The source terms stay as recorded; this is not a new source permission.",
+      "previous_source_status": "limited_or_unspecified_source",
+      "source_status": "limited_or_unspecified_source",
+      "declaration_sha256": "a8c397147de21d550b8d7cdabec7e4ee0241f8cbac1f286a63bbecfd3c354abc",
+      "resource": {
+        "path": "datasets/fe3s-valencia-2022-figure2-tetragonal-fm-digitized.csv",
+        "sha256": "dc3adf60f4bf2253271cab9ccf52f3271851e26384787df4d7b7ea5171ebacf5",
+        "media_type": "text/csv"
+      },
+      "rows": 16,
+      "content_kind": "energy_volume_digitized",
+      "columns": [
+        "plot_order",
+        "volume_a3_formula_unit",
+        "energy_ev_formula_unit",
+        "volume_digitization_uncertainty_a3",
+        "energy_digitization_uncertainty_ev"
+      ],
+      "text_content_profile": {},
+      "source_reference": {
+        "authors": [
+          "Valencia",
+          "De Moya",
+          "Morard",
+          "Allan",
+          "Pinilla"
+        ],
+        "year": 2022,
+        "source": "American Mineralogist",
+        "volume": "107",
+        "locator": "248-256",
+        "doi": "10.2138/am-2021-7268"
+      },
+      "source_location": "Figure 2 (manuscript PDF page 29)",
+      "source_license_as_recorded": "Source data reuse terms unspecified; see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "provenance_type_as_recorded": "digitized_from_figure",
+      "source_verification_scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared."
     }
   ],
   "supporting_studies": [
@@ -26051,29 +26643,29 @@
     }
   ],
   "counts": {
-    "catalog_entries": 470,
+    "catalog_entries": 482,
     "previously_admitted": 44,
-    "newly_admitted": 421,
-    "admitted_total": 465,
+    "newly_admitted": 433,
+    "admitted_total": 477,
     "held_material_entries": 5,
     "held_by_basis": {
       "source_nc_nd": 1,
       "large_collection": 4
     },
     "new_admissions_by_basis": {
-      "numerical_facts_assessment": 377,
+      "numerical_facts_assessment": 387,
       "author_grant_and_numerical_facts": 3,
       "historical_numerical_compilation_assessment": 2,
       "primary_experiment_collection_assessment": 10,
       "verified_source_grant": 1,
       "independent_mathematical_evaluation": 4,
-      "restricted_source_numerical_assessment": 21,
+      "restricted_source_numerical_assessment": 23,
       "independent_source_graph": 1,
       "independent_thermodynamic_evaluation": 2
     },
     "admitted_supporting_entries": 2,
     "deferred_supporting_entries": 0,
-    "admitted_total_including_supporting": 467
+    "admitted_total_including_supporting": 479
   },
   "source_retrievals": [
     {
@@ -28247,6 +28839,29 @@
       "The processed regression tables span several upstream studies and preserve the author attribution; admission is a scoped numerical-content assessment, not an exemption for complete collections.",
       "Grossular tables are supporting upstream observations, not the unrecovered author project. Diagnostic estimated errors and Conrad allowances are excluded.",
       "Digitized data contain physical coordinates and selection labels, not the original figure or PDF-space geometry."
+    ]
+  },
+  "fe_s_dataset_review": {
+    "reviewed_on": "2026-12-26",
+    "reviewed_by": "Clemens Prescher",
+    "entries": [
+      "pyrite/pyrite_thompson_2016_table_s1_pvt",
+      "pyrite/pyrite_merkel_2002_table1_ne1",
+      "fe09s_liquid/fe09s_liquid_shock_table",
+      "fes_ii/fes_ii_ono_2008_figure2_digitized",
+      "fes_vii_pmmn/fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "greigite/greigite_huang_2017_figure5_fim_sp_digitized",
+      "fes/fes_ono_2008_figure2_fes_vi_digitized",
+      "fes_liquid/fes_liquid_morard_2018_table1",
+      "fes_liquid/fes_liquid_morard_2018_figure9_velocity",
+      "fe3s/fe3s_thompson_2020_figure3_300k_digitized",
+      "fe3s/fe3s_thompson_2020_figures4_5_heated_digitized",
+      "fe3s/fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
+    ],
+    "limits": [
+      "No open source-data grant is inferred for any table except the greigite states, whose article is CC BY 4.0.",
+      "The Thompson (2020) points come from a manuscript listed as CC BY-NC-ND; downstream distributors can exclude restricted_source entries.",
+      "Digitized tables hold physical coordinates and series labels, not figures or page geometry."
     ]
   }
 }

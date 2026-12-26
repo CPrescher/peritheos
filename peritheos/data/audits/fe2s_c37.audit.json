@@ -1,0 +1,91 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "fe2s_c37",
+  "records": {
+    "fe2s_c37_bazhanova_2017_bm3_1": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "source_location": "Section 2, pages 1026-1028",
+            "scope": "static total-energy calculations"
+          }
+        ],
+        "recalculation": {"status": "not_applicable", "notes": "No experimental pressure scale applies."},
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "source_reconstruction",
+            "scope": "source_equation",
+            "source_status": "source_reconstruction",
+            "basis": "The compression states are not published, so the coefficients cannot be refitted. The equation returns the 300 GPa cell of Table 1 and, with the paper's Fe and S equations, the pressure change of the plotted formation enthalpies within reading error.",
+            "qualifications": [
+              "The compression points, their pressures and the fit weights for Fe2S are not published.",
+              "Coefficient uncertainties and covariance are not published."
+            ],
+            "fit": {
+              "fit_kind": "source_curve_validation_only",
+              "selection": "The 300 GPa cell of Table 1 and the formation enthalpies of Figure 3a at 100, 200, 300 and 400 GPa.",
+              "fixed_parameters": [],
+              "comparison_scope": "source_equation",
+              "dataset_identifiers": [],
+              "reproduction_report": "docs/literature-reproductions/bazhanova-2017-fe2s.md"
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["equation", "parameters", "units", "reference_state", "phase", "validity"],
+          "primary_source_check": {
+            "access_url": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+            "doi": "10.3367/ufne.2017.03.038079",
+            "article_sha256": "fda902966dd9a568dc61a66cb6bd1828dbc879b84f2b83272bcf7b3573862fee",
+            "locations": [
+              "Section 2, pages 1026-1028",
+              "Table 1, page 1028",
+              "Figure 3b, page 1028",
+              "Table 3, page 1030",
+              "arXiv:1703.01214, Tables 1 and 3"
+            ],
+            "finding": "Table 3 (page 1030) prints V0 = 10.69 Å³/atom, K0 = 210.11 GPa and K0' = 4.74 for nonmagnetic Pnma Fe2S, a third-order Birch-Murnaghan static EOS. V0 is stored ×12 atoms per cell. The 300 GPa cell of Table 1 (page 1028) gives 299.76 GPa.",
+            "record_note": "Coefficients from Table 3; V0 converted from Å³/atom (×12). The Table 1 cell at 300 GPa gives 299.76 GPa with these coefficients."
+          },
+          "primary_data_check": {
+            "status": "parameterization_and_independent_table_checkpoints",
+            "audit_date": "2026-12-26",
+            "source_locations": ["Table 1", "Table 3", "Figure 2", "Figure 3a"],
+            "finding": "No energy-volume or pressure-volume states of Fe2S are tabulated or plotted. The 300 GPa cell of Table 1 and the formation enthalpies of Figure 3a check the equation but do not fix its coefficients."
+          },
+          "independent_refit": {
+            "classification": "published_checkpoint_parity_not_row_refit",
+            "method": "Direct evaluation and inversion of the published BM3 at the Table 1 cell.",
+            "parameters": {
+              "V300_table1_a3_per_cell": 80.518622,
+              "P_at_table1_volume_gpa": 299.761079,
+              "V_at_300_gpa_a3_per_cell": 80.504628
+            },
+            "finding": "The cell volume differs by 0.017% and the pressure by 0.24 GPa, within the 0.64 GPa effect of rounding V0 to 0.01 Å³/atom."
+          },
+          "unresolved": [
+            "The compression points, their pressures and the fit weights for Fe2S are not published.",
+            "Coefficient uncertainties and covariance are not published."
+          ]
+        },
+        "parameter_provenance": {
+          "determination_method": "Static PAW-GGA (PBE family) total energies from VASP, Section 2.",
+          "equation": "Section 2, page 1028: third-order Birch-Murnaghan equation of state; Table 3 caption.",
+          "V0": "Table 3: 10.69 Å³/atom, multiplied by 12 atoms per Z = 4 cell to 128.28 Å³.",
+          "K0": "Table 3: 210.11 GPa.",
+          "K0_prime": "Table 3: 4.74.",
+          "uncertainties": "No coefficient uncertainties or covariance are published.",
+          "reference_state": "Table 3 lists static equations of state; the zero-kelvin reference excludes zero-point motion."
+        }
+      }
+    }
+  }
+}

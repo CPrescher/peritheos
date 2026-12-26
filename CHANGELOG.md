@@ -1046,6 +1046,29 @@ All notable changes to Peritheos are documented here. The project follows
 
 ### Added
 
+- Added pyrite (FeS2) with the Thompson et al. (2016) Vinet and BM3 thermal
+  equations of state to 79 GPa and 2446 K, the Merkel et al. (2002) neon-medium
+  BM3 fit, and both primary data tables. All three fits are
+  reproduced. The Vinet record is the default.
+- Added static GGA equations of state of troilite, FeS-II, FeS-III, Pmmn FeS and
+  CsCl-type FeS (Ono et al., 2008), of Pmmn FeS and C37-type Fe2S (Bazhanova et
+  al., 2017) and of greigite (Huang et al., 2017). Refits to the plotted states
+  of FeS-II and Pmmn FeS (Bazhanova) are close; the other records are
+  `untested`, because their calculated states are not published. Troilite and
+  FeS-II carry a warning, because their calculated volumes are below the measured
+  ones. "FeS-VII" means the Pmmn phase in Ono et al. but the CsCl-type phase in
+  Sata et al.; they are separate materials.
+- Added liquid FeS at 1650 K (Morard et al., 2018) and the liquid-branch
+  Hugoniot of Fe0.9S (Brown et al., 1984) with the primary shot table. Refits
+  of both are close.
+- Added to Fe3S the 300 K, Mie-Grüneisen-Debye and linear thermal-pressure
+  equations of Thompson et al. (2020) and the static DFT equation of Valencia
+  et al. (2022), with the digitized points they are refitted to; and to FeS the
+  static GGA equation of FeS-VI (Ono et al., 2008). The Thompson equations are
+  reproduced, the two static ones are close. Default records are unchanged.
+- Repository tools: `scripts/apply_catalog_revision.py` takes `add_datasets`
+  requests and accepts `temperature_ref: 0` for an added static isothermal
+  record; `scripts/catalog_additions.py` records reviewed new materials.
 - A "How do I ...?" documentation page with complete, runnable answers for the
   first tasks: find a material, list and read records, P(V), V(P), thermal
   pressure, bulk modulus, comparing records, range checks, export, a

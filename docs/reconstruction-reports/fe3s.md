@@ -36,6 +36,10 @@ stays in EOSMAT and the ledger.
 | EOS record | Reproduction | Warning |
 | --- | --- | --- |
 | [Fei et al. (2000), BM3](#record-fe3s_fei_2000_bm3_1) | **close** |  |
+| [Thompson et al. (2020), combined 300 K BM3](#record-fe3s_thompson_2020_combined_300k_bm3) | **reproduced** |  |
+| [Thompson et al. (2020), BM3 + MGD](#record-fe3s_thompson_2020_bm3_mgd) | **reproduced** |  |
+| [Thompson et al. (2020), BM3 + linear thermal pressure](#record-fe3s_thompson_2020_bm3_linear_thermal) | **reproduced** |  |
+| [Valencia et al. (2022), static PBEsol, ferromagnetic BM3](#record-fe3s_valencia_2022_static_bm3) | **close** |  |
 
 <a id="record-fe3s_fei_2000_bm3_1"></a>
 
@@ -100,3 +104,245 @@ Both fits use the same 13 recovered audit input rows. **Volume coordinate:** vol
 ### More evidence
 
 - [Earlier detailed record investigation](../primary-eos-refits.md#investigation-fe3s_fei_2000_bm3_1).
+
+<a id="record-fe3s_thompson_2020_combined_300k_bm3"></a>
+
+## Thompson et al. (2020), combined 300 K BM3
+
+**reproduced** · `fe3s_thompson_2020_combined_300k_bm3` · `BM3` · [Coefficients and source](../material-summaries/fe3s.md#record-fe3s_thompson_2020_combined_300k_bm3)
+
+**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.
+
+- Fitted to digitized markers. The Seagle and Chen pressures are Thompson et al.'s recalculated values, not the original ones.
+
+### Method
+
+- **Dataset identifiers:** fe3s\_thompson\_2020\_figure3\_300k\_digitized
+- **Observations:** 117
+- **Fit kind:** independent\_300k\_pressure\_fit
+- **Selection:** All 300 K markers of Figure 3: Kamada (2014), Chen (2007), Seagle (2006) and four new points.
+- **Objective:** unweighted pressure residuals; source weights not stated
+- **Absolute sigma:** False
+- **Free parameters:** K0; K0\_prime
+- **Fixed parameters:** V0
+
+### Curves and residuals
+
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_combined_300k_bm3](figures/fe3s_thompson_2020_combined_300k_bm3-curves.svg#only-light)
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_combined_300k_bm3](figures/fe3s_thompson_2020_combined_300k_bm3-curves-dark.svg#only-dark)
+
+| Fit | Pressure RMS error (GPa) |
+| --- | ---: |
+| Original / source fit | 2.58 |
+| Reconstruction / refit | 2.43 |
+
+Both fits use the same 117 recovered audit input rows. **Volume coordinate:** volume\_a3\_conventional\_cell. **Row selection:** all rows.
+
+### Coefficients
+
+![Source/target and reconstructed central values for fe3s_thompson_2020_combined_300k_bm3](figures/fe3s_thompson_2020_combined_300k_bm3.svg#only-light)
+![Source/target and reconstructed central values for fe3s_thompson_2020_combined_300k_bm3](figures/fe3s_thompson_2020_combined_300k_bm3-dark.svg#only-dark)
+
+| Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
+| --- | --- | --- | --- | --- | --- |
+| K0 | 126.0 | 2.0 | 125.3 | 1.7 | Free |
+| K0\_prime | 5.10 | 0.10 | 5.08 | 0.08 | Free |
+
+<details markdown="1">
+<summary>Recorded diagnostics, covariance and additional protocol</summary>
+
+- **Observed pressure range gpa:** -0.064; 196.924
+- **Degrees of freedom:** 115
+- **Solver success:** True
+- **Rmse gpa:** 2.4264
+- **Published rmse gpa:** 2.57706
+- **Reproduction report:** docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md
+
+</details>
+
+### More evidence
+
+- [Supporting source report: fe3s-thompson-2020-valencia-2022](../literature-reproductions/fe3s-thompson-2020-valencia-2022.md).
+
+<a id="record-fe3s_thompson_2020_bm3_mgd"></a>
+
+## Thompson et al. (2020), BM3 + MGD
+
+**reproduced** · `fe3s_thompson_2020_bm3_mgd` · `BM3` · [Coefficients and source](../material-summaries/fe3s.md#record-fe3s_thompson_2020_bm3_mgd)
+
+**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.
+
+- Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.
+
+### Method
+
+- **Dataset identifiers:** fe3s\_thompson\_2020\_figures4\_5\_heated\_digitized
+- **Observations:** 79
+- **Fit kind:** thermal\_pressure\_fit
+- **Selection:** All 79 heated markers of Figure 4.
+- **Objective:** unweighted pressure residuals; source weights not stated
+- **Absolute sigma:** False
+- **Free parameters:** gamma0
+- **Fixed parameters:** V0; K0; K0\_prime; Tr; theta0; q; n
+
+### Curves and residuals
+
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_bm3_mgd](figures/fe3s_thompson_2020_bm3_mgd-curves.svg#only-light)
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_bm3_mgd](figures/fe3s_thompson_2020_bm3_mgd-curves-dark.svg#only-dark)
+
+| Fit | Pressure RMS error (GPa) |
+| --- | ---: |
+| Original / source fit | 1.51 |
+| Reconstruction / refit | 1.5 |
+
+Both fits use the same 79 recovered audit input rows. **Volume coordinate:** volume\_a3\_conventional\_cell. **Row selection:** all rows.
+
+### Coefficients
+
+![Source/target and reconstructed central values for fe3s_thompson_2020_bm3_mgd](figures/fe3s_thompson_2020_bm3_mgd.svg#only-light)
+![Source/target and reconstructed central values for fe3s_thompson_2020_bm3_mgd](figures/fe3s_thompson_2020_bm3_mgd-dark.svg#only-dark)
+
+| Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
+| --- | --- | --- | --- | --- | --- |
+| gamma0 | 1.01 | 0.03 | 1.00 | 0.03 | Free |
+
+<details markdown="1">
+<summary>Recorded diagnostics, covariance and additional protocol</summary>
+
+- **Columns:**
+    - **Pressure:** pressure\_gpa
+    - **Temperature:** temperature\_k
+    - **Volume:** volume\_a3\_conventional\_cell
+- **Observed pressure range gpa:** 44.299; 126.363
+- **Observed temperature range k:** 1305.6; 2526.4
+- **Degrees of freedom:** 78
+- **Solver success:** True
+- **Rmse gpa:** 1.50432
+- **Published rmse gpa:** 1.50557
+- **Reproduction report:** docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md
+
+</details>
+
+### More evidence
+
+- [Supporting source report: fe3s-thompson-2020-valencia-2022](../literature-reproductions/fe3s-thompson-2020-valencia-2022.md).
+
+<a id="record-fe3s_thompson_2020_bm3_linear_thermal"></a>
+
+## Thompson et al. (2020), BM3 + linear thermal pressure
+
+**reproduced** · `fe3s_thompson_2020_bm3_linear_thermal` · `BM3` · [Coefficients and source](../material-summaries/fe3s.md#record-fe3s_thompson_2020_bm3_linear_thermal)
+
+**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets both the recorded combined-two-sigma comparison and parameter-specific numerical similarity screen. Error conventions and fit qualifications remain applicable.
+
+- Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated.
+
+### Method
+
+- **Dataset identifiers:** fe3s\_thompson\_2020\_figures4\_5\_heated\_digitized
+- **Observations:** 79
+- **Fit kind:** thermal\_pressure\_fit
+- **Selection:** All 79 heated markers of Figure 4.
+- **Objective:** unweighted pressure residuals; source weights not stated
+- **Absolute sigma:** False
+- **Free parameters:** alpha\_KT
+- **Fixed parameters:** V0; K0; K0\_prime; Tr
+
+### Curves and residuals
+
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_bm3_linear_thermal](figures/fe3s_thompson_2020_bm3_linear_thermal-curves.svg#only-light)
+![Original/source and refitted curves with pressure residuals for fe3s_thompson_2020_bm3_linear_thermal](figures/fe3s_thompson_2020_bm3_linear_thermal-curves-dark.svg#only-dark)
+
+| Fit | Pressure RMS error (GPa) |
+| --- | ---: |
+| Original / source fit | 1.51 |
+| Reconstruction / refit | 1.51 |
+
+Both fits use the same 79 recovered audit input rows. **Volume coordinate:** volume\_a3\_conventional\_cell. **Row selection:** all rows.
+
+### Coefficients
+
+![Source/target and reconstructed central values for fe3s_thompson_2020_bm3_linear_thermal](figures/fe3s_thompson_2020_bm3_linear_thermal.svg#only-light)
+![Source/target and reconstructed central values for fe3s_thompson_2020_bm3_linear_thermal](figures/fe3s_thompson_2020_bm3_linear_thermal-dark.svg#only-dark)
+
+| Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
+| --- | --- | --- | --- | --- | --- |
+| alpha\_KT | 0.00350 | 0.00010 | 0.00343 | 0.00011 | Free |
+
+<details markdown="1">
+<summary>Recorded diagnostics, covariance and additional protocol</summary>
+
+- **Columns:**
+    - **Pressure:** pressure\_gpa
+    - **Temperature:** temperature\_k
+    - **Volume:** volume\_a3\_conventional\_cell
+- **Observed pressure range gpa:** 44.299; 126.363
+- **Observed temperature range k:** 1305.6; 2526.4
+- **Degrees of freedom:** 78
+- **Solver success:** True
+- **Rmse gpa:** 1.51056
+- **Published rmse gpa:** 1.51472
+- **Reproduction report:** docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md
+
+</details>
+
+### More evidence
+
+- [Supporting source report: fe3s-thompson-2020-valencia-2022](../literature-reproductions/fe3s-thompson-2020-valencia-2022.md).
+
+<a id="record-fe3s_valencia_2022_static_bm3"></a>
+
+## Valencia et al. (2022), static PBEsol, ferromagnetic BM3
+
+**close** · `fe3s_valencia_2022_static_bm3` · `BM3` · [Coefficients and source](../material-summaries/fe3s.md#record-fe3s_valencia_2022_static_bm3)
+
+**Scope:** Comparison with the source parameterization. **Basis:** Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.
+
+- Fitted to all 16 plotted ferromagnetic states, as the text describes. The paper treats Fe3S as non-magnetic above 50 GPa; the states below 50 GPa alone give V0 = 339.2, K0 = 173 and K0' = 5.1. The paper does not state the volume range.
+
+### Method
+
+- **Dataset identifiers:** fe3s\_valencia\_2022\_figure2\_tetragonal\_fm\_digitized
+- **Observations:** 16
+- **Fit kind:** static\_energy\_volume
+- **Selection:** All 16 ferromagnetic tetragonal markers of Figure 2.
+- **Objective:** unweighted energy residuals; source weights not stated
+- **Absolute sigma:** False
+- **Free parameters:** V0; K0; K0\_prime
+- **Fixed parameters:** None declared
+
+### Curves and residuals
+
+![Source and refit curves with native-coordinate residuals for fe3s_valencia_2022_static_bm3](figures/fe3s_valencia_2022_static_bm3-curves.svg#only-light)
+![Source and refit curves with native-coordinate residuals for fe3s_valencia_2022_static_bm3](figures/fe3s_valencia_2022_static_bm3-curves-dark.svg#only-dark)
+
+| Output / replay scope | Points | Residual units | Source RMS | Refit RMS |
+| --- | ---: | --- | ---: | ---: |
+| Calculated energies of ferromagnetic Fe₃S | 16 | meV per Fe₃S | 31.2 | 8.01 |
+
+Energies are relative to the fitted minimum. The published equation prints no reference energy; its curve is shifted to the mean energy of the plotted states.
+
+### Coefficients
+
+![Source/target and reconstructed central values for fe3s_valencia_2022_static_bm3](figures/fe3s_valencia_2022_static_bm3.svg#only-light)
+![Source/target and reconstructed central values for fe3s_valencia_2022_static_bm3](figures/fe3s_valencia_2022_static_bm3-dark.svg#only-dark)
+
+| Parameter | Source / target | Source error | Reconstruction | Reconstruction error | Fit role |
+| --- | --- | --- | --- | --- | --- |
+| V0 | 339 | Not reported | 338.43 | 0.22 | Free |
+| K0 | 175 | Not reported | 173.0 | 1.8 | Free |
+| K0\_prime | 5.1 | Not reported | 5.74 | 0.13 | Free |
+
+<details markdown="1">
+<summary>Recorded diagnostics, covariance and additional protocol</summary>
+
+- **Degrees of freedom:** 12
+- **Solver success:** True
+- **Reproduction report:** docs/literature-reproductions/fe3s-thompson-2020-valencia-2022.md
+
+</details>
+
+### More evidence
+
+- [Earlier detailed record investigation](../primary-eos-refits.md#investigation-fe3s_valencia_2022_static_bm3).
+- [Supporting source report: fe3s-thompson-2020-valencia-2022](../literature-reproductions/fe3s-thompson-2020-valencia-2022.md).

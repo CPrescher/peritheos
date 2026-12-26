@@ -58,9 +58,11 @@ fe084si016_hcp,Fe–9 wt% Si (hcp),Fe0.84Si0.16,hcp,top-level phase field,HEXAGO
 fe088sio3_bridgmanite,Bridgmanite A-site-deficient,Fe0.88SiO3,ferric-iron-stabilized Pbnm bridgmanite,top-level phase field,ORTHORHOMBIC,Pbnm,4,isothermal,1,peritheos/data/materials/fe088sio3_bridgmanite.eosmat
 fe093o_rhombohedral,Fe0.93O (rhombohedrally distorted B1),Fe0.93O,"rhombohedrally distorted B1 Fe0.93O, equivalent hexagonal cell",top-level phase field,TRIGONAL,,3,isothermal,1,peritheos/data/materials/fe093o_rhombohedral.eosmat
 fe09ni01_hcp,Fe0.9Ni0.1 alloy (hcp),Fe0.9Ni0.1,hcp,top-level phase field,HEXAGONAL,P63/mmc,2,isothermal;thermal,21,peritheos/data/materials/fe09ni01_hcp.eosmat
+fe09s_liquid,Liquid Fe0.9S (shocked pyrrhotite),Fe0.9S,liquid Fe0.9S on the pyrrhotite Hugoniot,top-level phase field,,,1,hugoniot,1,peritheos/data/materials/fe09s_liquid.eosmat
 fe2o3,Fe2O3,Fe2O3,Fe2O3,material name plus crystal structure,HEXAGONAL,R-3c,6,isothermal,1,peritheos/data/materials/fe2o3.eosmat
+fe2s_c37,Iron sulfide Fe2S (C37),Fe2S,Co2Si-type (C37) orthorhombic,top-level phase field,ORTHORHOMBIC,Pnma,4,isothermal,1,peritheos/data/materials/fe2s_c37.eosmat
 fe3o4,Fe3O4,Fe3O4,"magnetite, cubic inverse-spinel Fd-3m",top-level phase field,CUBIC,Fd-3m,8,isothermal,1,peritheos/data/materials/fe3o4.eosmat
-fe3s,Fe3S,Fe3S,Fe3S,material name plus crystal structure,TETRAGONAL,I-4,8,isothermal,1,peritheos/data/materials/fe3s.eosmat
+fe3s,Fe3S,Fe3S,Fe3S,material name plus crystal structure,TETRAGONAL,I-4,8,isothermal;thermal,5,peritheos/data/materials/fe3s.eosmat
 fe_bearing_al_phase_d,Fe-bearing Al-phase D,Al1.53Fe0.22Si0.86O6H3.33,"partially cation-ordered Fe-bearing Al-phase D, P63 22 structural model",top-level phase field,HEXAGONAL,P63 22,1,isothermal,2,peritheos/data/materials/fe_bearing_al_phase_d.eosmat
 fe_fcc,Iron (fcc),Fe,fcc,top-level phase field,CUBIC,Fm-3m,4,thermal,1,peritheos/data/materials/fe_fcc.eosmat
 feh2,FeH2,FeH2,FeH2,material name plus crystal structure,TETRAGONAL,I4/mmm,4,isothermal,1,peritheos/data/materials/feh2.eosmat
@@ -69,8 +71,13 @@ feo,Wüstite B1,FeO,Wüstite B1,material name plus crystal structure,CUBIC,Fm-3m
 feo_b8_2,FeO (B8),FeO,FeO (B8),material name plus crystal structure,HEXAGONAL,P63/mmc,2,thermal,1,peritheos/data/materials/feo_b8_2.eosmat
 ferropericlase_fe27,Ferropericlase B1 cation-deficient Fe27,Mg0.725Fe0.268O,"cation-deficient rocksalt ferropericlase, cubic Fm-3m",top-level phase field,CUBIC,Fm-3m,4,isothermal,1,peritheos/data/materials/ferropericlase_fe27.eosmat
 ferrous_ringwoodite,Ferrous ringwoodite (Fe2SiO4),Fe2SiO4,"gamma spinel, Fe endmember",top-level phase field,CUBIC,Fd-3m,8,isothermal,1,peritheos/data/materials/ferrous_ringwoodite.eosmat
-fes,FeS-VI,FeS,FeS-VI,material name plus crystal structure,ORTHORHOMBIC,Pnma,4,isothermal,1,peritheos/data/materials/fes.eosmat
+fes,FeS-VI,FeS,FeS-VI,material name plus crystal structure,ORTHORHOMBIC,Pnma,4,isothermal,2,peritheos/data/materials/fes.eosmat
+fes_b2,"FeS (CsCl-type, B2)",FeS,"CsCl-type, B2, non-magnetic, Pm-3m",top-level phase field,CUBIC,Pm-3m,1,isothermal,1,peritheos/data/materials/fes_b2.eosmat
+fes_ii,FeS-II (MnP-type),FeS,"FeS-II, antiferromagnetic MnP-type, Pnma",top-level phase field,ORTHORHOMBIC,Pnma,4,isothermal,1,peritheos/data/materials/fes_ii.eosmat
+fes_iii,FeS-III (monoclinic),FeS,"FeS-III, monoclinic, P21/a",top-level phase field,MONOCLINIC,P21/a,12,isothermal,1,peritheos/data/materials/fes_iii.eosmat
+fes_liquid,Liquid FeS,FeS,FeS liquid,top-level phase field,,,1,isothermal,1,peritheos/data/materials/fes_liquid.eosmat
 fes_vi,Iron sulfide FeS-VI,FeS,nonmagnetic MnP-type FeS-VI,top-level phase field,ORTHORHOMBIC,Pnma,4,thermal,1,peritheos/data/materials/fes_vi.eosmat
+fes_vii_pmmn,FeS-VII (Pmmn),FeS,"FeS-VII of Ono et al. (2008), non-magnetic, Pmmn",top-level phase field,ORTHORHOMBIC,Pmmn,2,isothermal,2,peritheos/data/materials/fes_vii_pmmn.eosmat
 fesi_b2,FeSi (B2; Peritheos refits),FeSi,b2,top-level phase field,CUBIC,Pm-3m,1,thermal,2,peritheos/data/materials/fesi_b2.eosmat
 fesi_b20,FeSi (B20),FeSi,b20,top-level phase field,CUBIC,P213,4,isothermal,2,peritheos/data/materials/fesi_b20.eosmat
 fesio3_bridgmanite,Bridgmanite high-spin antiferromagnetic,FeSiO3,"orthorhombic perovskite (Pv), high-spin antiferromagnetic",top-level phase field,ORTHORHOMBIC,,4,isothermal,2,peritheos/data/materials/fesio3_bridgmanite.eosmat
@@ -82,6 +89,7 @@ geo2_rutile,GeO2,GeO2,GeO2,material name plus crystal structure,TETRAGONAL,P42/m
 goethite,Goethite,FeOOH,Goethite,material name plus crystal structure,ORTHORHOMBIC,Pbnm,4,thermal,1,peritheos/data/materials/goethite.eosmat
 gold,Gold,Au,Gold,material name plus crystal structure,CUBIC,Fm-3m,4,isothermal;thermal,23,peritheos/data/materials/gold.eosmat
 graphite,Graphite,C,Graphite,material name plus crystal structure,HEXAGONAL,P63/mmc,4,isothermal,1,peritheos/data/materials/graphite.eosmat
+greigite,Greigite,Fe3S4,"greigite, cubic inverse-spinel Fd-3m",top-level phase field,CUBIC,Fd-3m,8,isothermal,1,peritheos/data/materials/greigite.eosmat
 grossular,Grossular,Ca3Al2Si3O12,cubic grossular garnet endmember,top-level phase field,CUBIC,Ia-3d,8,thermal,1,peritheos/data/materials/grossular.eosmat
 hydrous_silica_cacl2_nisr_2017,Hydrous silica CaCl2 type (Nisr 2017),Si0.954O2H0.184,CaCl2-type hydrous silica; Si-O framework assignment,top-level phase field,ORTHORHOMBIC,Pnnm,2,isothermal,1,peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat
 hydrous_stishovite_nisr_2017,Hydrous stishovite (Nisr 2017),Si0.954O2H0.184,"stishovite, rutile-type hydrous silica",top-level phase field,TETRAGONAL,P42/mnm,2,isothermal,1,peritheos/data/materials/hydrous_stishovite_nisr_2017.eosmat
@@ -190,6 +198,7 @@ phase_h,Phase H,MgSiO4H2,ordered model-1 phase H,top-level phase field,MONOCLINI
 platinum,Platinum,Pt,Platinum,material name plus crystal structure,CUBIC,Fm-3m,4,isothermal;thermal,21,peritheos/data/materials/platinum.eosmat
 praseodymium_dioxide,Praseodymium dioxide (fluorite),PrO2,Praseodymium dioxide (fluorite),material name plus crystal structure,CUBIC,Fm-3m,4,isothermal,1,peritheos/data/materials/praseodymium_dioxide.eosmat
 pseudowollastonite,Pseudowollastonite,CaSiO3,monoclinic pseudowollastonite,top-level phase field,MONOCLINIC,C2/c,12,isothermal,1,peritheos/data/materials/pseudowollastonite.eosmat
+pyrite,Pyrite,FeS2,cubic pyrite-type FeS2,top-level phase field,CUBIC,Pa-3,4,thermal;isothermal,3,peritheos/data/materials/pyrite.eosmat
 pyrope,Pyrope,Mg3Al2Si3O12,Pyrope,material name plus crystal structure,CUBIC,Ia-3d,8,isothermal;thermal,2,peritheos/data/materials/pyrope.eosmat
 qandilite,Synthetic qandilite (Lv 2016),Mg2.00Ti1.00O4,cubic inverse spinel,top-level phase field,CUBIC,F d -3 m:2,8,isothermal,2,peritheos/data/materials/qandilite.eosmat
 rbbr,Rubidium bromide (B2),RbBr,"B2 (CsCl-type), cubic Pm-3m",top-level phase field,CUBIC,Pm-3m,1,thermal,1,peritheos/data/materials/rbbr.eosmat
@@ -223,6 +232,7 @@ tho2_cotunnite,Thorium dioxide (cotunnite type),ThO2,cotunnite,top-level phase f
 thorianite,Thorianite,ThO2,fluorite,top-level phase field,CUBIC,Fm-3m,4,thermal,1,peritheos/data/materials/thorianite.eosmat
 titanium_alpha,Titanium (alpha),Ti,Titanium (alpha),material name plus crystal structure,HEXAGONAL,P63/mmc,2,isothermal,1,peritheos/data/materials/titanium_alpha.eosmat
 titanium_omega,Titanium (omega),Ti,Titanium (omega),material name plus crystal structure,HEXAGONAL,P6/mmm,3,isothermal,1,peritheos/data/materials/titanium_omega.eosmat
+troilite,Troilite (FeS-I),FeS,"troilite, FeS-I, P-62c",top-level phase field,HEXAGONAL,P-62c,12,isothermal,1,peritheos/data/materials/troilite.eosmat
 tungsten,Tungsten,W,Tungsten,material name plus crystal structure,CUBIC,Im-3m,2,isothermal;thermal,7,peritheos/data/materials/tungsten.eosmat
 vanadium_bcc,Vanadium (bcc),V,bcc,top-level phase field,CUBIC,Im-3m,2,thermal,1,peritheos/data/materials/vanadium_bcc.eosmat
 wadsleyite,Wadsleyite,Mg2SiO4,Wadsleyite,material name plus crystal structure,ORTHORHOMBIC,Imma,8,thermal,1,peritheos/data/materials/wadsleyite.eosmat

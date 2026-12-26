@@ -8,7 +8,7 @@ are independent diagnostics and never overwrite a library record.
 
 ## Outcome
 
-The campaign covers all **688** EOS records. **358** achieve numerical parity under their stated comparison criteria, **73** are numerically similar, **18** have a source reconstruction without an independent EOS refit, **[61](#parity-not-achieved)** do not achieve parity, **178** cannot be directly refitted, and **0** attempts failed before comparison.
+The campaign covers all **706** EOS records. **364** achieve numerical parity under their stated comparison criteria, **79** are numerically similar, **20** have a source reconstruction without an independent EOS refit, **[61](#parity-not-achieved)** do not achieve parity, **182** cannot be directly refitted, and **0** attempts failed before comparison.
 
 `parity` normally means all free coefficients agree within two combined standard
 uncertainties and also meet the numerical similarity limits. This prevents an
@@ -315,6 +315,10 @@ use `--check` in continuous integration to detect stale generated files.
 | [`fe2o3_schouwink_2011_bm2_1`](https://doi.org/10.2138/am.2011.3775) | `hematite_schouwink_2011_table1_compression` | 10 | `V0` 301.88 → 301.549; `K0` 207 → 218.391 | 0.633926/0.341597 | parity |
 | [`fe3o4_mao_1974_bm3_1`](https://doi.org/10.1029/JB079i008p01165) | `magnetite_mao_1974_table3_compression` | 13 | `K0` 183 → 183.355 | 1.26707/1.26642 | parity |
 | [`fe3s_fei_2000_bm3_1`](https://doi.org/10.2138/am-2000-11-1229) | `fe3s_fei_2000_figure2_digitized` | 13 | `V0` 377 → 379.841; `K0` 150 → 143.483 | 0.992076/0.212793 | [similar](#investigation-fe3s_fei_2000_bm3_1) |
+| [`fe3s_thompson_2020_combined_300k_bm3`](https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf) | `fe3s_thompson_2020_figure3_300k_digitized` | 117 | `K0` 126 → 125.279; `K0_prime` 5.1 → 5.0802 | 2.57706/2.4264 | parity — Fitted to digitized markers. The Seagle and Chen pressures are Thompson et al.'s recalculated values, not the original ones. |
+| [`fe3s_thompson_2020_bm3_mgd`](https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf) | `fe3s_thompson_2020_figures4_5_heated_digitized` | 79 | `gamma0` 1.01 → 0.998801 | 1.50557/1.50432 | parity — Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated. |
+| [`fe3s_thompson_2020_bm3_linear_thermal`](https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf) | `fe3s_thompson_2020_figures4_5_heated_digitized` | 79 | `alpha_KT` 0.0035 → 0.00343025 | 1.51472/1.51056 | parity — Temperatures are read from Figure 1 and paired with the Figure 4 points by marker, temperature bin and pressure. The cold coefficients are held at the published values, as in the paper; its weights are not stated. |
+| [`fe3s_valencia_2022_static_bm3`](https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf) | `fe3s_valencia_2022_figure2_tetragonal_fm_digitized` | 16 | `V0` 339 → 338.426; `K0` 175 → 173.026; `K0_prime` 5.1 → 5.73891 | —/— | [similar](#investigation-fe3s_valencia_2022_static_bm3) — Fitted to all 16 plotted ferromagnetic states, as the text describes. The paper treats Fe3S as non-magnetic above 50 GPa; the states below 50 GPa alone give V0 = 339.2, K0 = 173 and K0' = 5.1. The paper does not state the volume range. |
 | [`fe_bearing_al_phase_d_criniti_2023_bm3_1`](https://doi.org/10.2138/am-2022-8559) | `fe_bearing_al_phase_d_criniti_2023_table1_compression` | 26 | `V0` 83.68 → 83.6254; `K0` 166.3 → 174.699; `K0_prime` 4.46 → 3.69804 | 1.02478/0.168559 | [similar](#investigation-fe_bearing_al_phase_d_criniti_2023_bm3_1) |
 | [`fe_bearing_al_phase_d_criniti_2023_vinet_2`](https://doi.org/10.2138/am-2022-8559) | `fe_bearing_al_phase_d_criniti_2023_table1_compression` | 26 | `V0` 83.68 → 83.6313; `K0` 165.5 → 173.773; `K0_prime` 4.62 → 3.81875 | 0.962766/0.165687 | [similar](#investigation-fe_bearing_al_phase_d_criniti_2023_vinet_2) |
 | [`fe_fcc_campbell_2009_bm3_mgd`](https://doi.org/10.1016/j.epsl.2009.07.022) | `feo_campbell_2009_table_s2_pvt` | 15 | `rt_eos.K0` 133 → 116.554; `gamma0` 1.95 → 2.03958; `q` 1.6 → 1.58052 | 0.796118/0.448145 | [parity_not_achieved](#investigation-fe_fcc_campbell_2009_bm3_mgd) — Conditional reproduction, not an exact recovery of the unpublished regression protocol. Campbell specifies least squares but no residual variable, weights, covariance, or final row mask. The main diagnostic uses equal pressure-residual weights and simultaneous fitting of the three Table 1 free parameters. Fe/FeO main fits use current-study Table S2 only: Seagle contributes 81 recoverable V-T pairs but no individual pressures or NaCl observations. Separate sensitivities reconstruct 65 hcp-calibrated pressures using benchmark-checked Seagle (2006), compare its conflicting reference volumes, and optionally retain 16 unresolved rows as nominal-isobar estimates. A separate protocol audit adds 14 conditional fcc pressures from Funamori/Boehler/Basinski, leaving only two missing-iron-volume rows without individual pressures. The exact historical fcc reduction and combined regression remain unresolved. These are derived pressures, not original row-level pressure data. The published Fe/FeO records are deferred from the executable catalog because the combined-data mismatch remains unresolved. No refitted coefficients replace the source records. See literature-reproductions/campbell-2009-buffers.md. |
@@ -329,6 +333,7 @@ use `--check` in continuous integration to detect stale generated files.
 | [`ferropericlase_fe27_jacobsen_2002_bm3_1`](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2001JB000490) | `ferropericlase_fe27_jacobsen_2002_table5_compression` | 10 | `V0` 76.336 → 76.3373; `K0` 158.4 → 158.131; `K0_prime` 5.49 → 5.56113 | 0.00573835/0.0054451 | parity |
 | [`ferrous_ringwoodite_finger_1979_bm2_ambient_cell_reconstruction`](https://hazen.carnegiescience.edu/sites/default/files/043-FH-SiSpinels.pdf) | `ferrous_ringwoodite_finger_1979_table2` | 2 | `K0` 196 → 196.218 | 0.101687/0.101627 | parity — Derived ambient-cell reconstruction: published BM2 K0=196(6) GPa, Kprime=4 and measured V0=558.7(2) A3 are preserved. Conditional equal-pressure-residual K0 check uses only the two compressed states, with V0 fixed. Refit covariance is residual-scaled with one degree of freedom and omits V0/coordinate/calibration uncertainty. Original author objective and fitted intercept are not recovered. The ambient row is archived as the reference constraint; no thermal EOS is accepted. |
 | [`fes_ono_2006_bm3_1`](https://doi.org/10.2138/am.2006.2347) | `fes_ono_2006_table1_compression` | 8 | `V0` 99.5 → 99.4532; `K0` 156 → 156.159 | 1.07899/0.0622987 | parity |
+| [`fes_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `fes_ono_2008_figure2_fes_vi_digitized` | 6 | `V0` 96.24 → 96.2135; `K0` 175.7 → 170.985; `K0_prime` 4.39 → 4.58978 | 0.422069/0.0145913 | [similar](#investigation-fes_ono_2008_gga_bm3) |
 | [`fes_vi_morard_2026_bm3_mgd`](https://doi.org/10.1103/h4pj-rvxx) | `fes_morard_2026_author_without_additional_cold_pvt` | 167 | `eos.V0` 102.289 → 102.095; `eos.K0` 115.5 → 115.439; `eos.K0_prime` 4.99 → 4.9917; `thermal.gamma0` 2.42 → 2.46418 | 1.9161/1.63361 | parity — Published BM3-MGD coefficients accepted unchanged on parameter agreement, following the 2026-10-19 maintainer decision. The confirmed selected author input has 21 literature cold and 146 thermal rows, excluding all 11 unsuitable quenched rows. Weighted and equal-weight cold-then-thermal EosFit fits recover all three cold coefficients within published error widths; equal-weight gamma0 is inside the published width and the weighted gamma0 interval overlaps it. Actual distributed-GUI fits agree closely with the console. Reconstruction remains classified similar: source error confidence and cross-fit covariance are unspecified and thermal errors condition on fixed cold coefficients. The staged weighted GUI thermal replay has RMS 1.63 GPa, maximum 5.29 GPa, and 12/146 rows outside +/-3 GPa. This residual-reporting discrepancy does not block use; exact original author-workflow reproduction is not claimed. See docs/literature-reproductions/fes-gui-replay.md and docs/literature-reproductions/fes-eosfit-direct.md. |
 | [`fesi_b2_fischer_2014_bm3_refit`](https://doi.org/10.1002/2013JB010898) | `fischer_2014_table_s2_pvt` | 114 | `rt_eos.K0` 230.948 → 230.948; `gamma0` 2.60912 → 2.60912; `q` 1.72883 → 1.72882 | 2.40747/2.40747 | parity — Stored Peritheos refit reproduction using all 114 single-phase B2 rows and physical n=2 per FeSi formula. Parity compares against independently fitted Peritheos coefficients, not Fischer's published B2 parameters, which remain withheld. Unweighted pressure residuals; V0, K0-prime and theta0 are conditional fixed assumptions. Full covariance, weighting/reference sensitivities and pressure-block holdouts are in the [Fischer audit](literature-reproductions/fischer-2014-fesi.md). No validated core extrapolation. |
 | [`fesi_b2_fischer_2014_vinet_refit`](https://doi.org/10.1002/2013JB010898) | `fischer_2014_table_s2_pvt` | 114 | `rt_eos.K0` 236.437 → 236.437; `gamma0` 2.35512 → 2.35512; `q` 1.41684 → 1.41684 | 2.35912/2.35912 | parity — Stored Peritheos refit reproduction using all 114 single-phase B2 rows and physical n=2 per FeSi formula. Parity compares against independently fitted Peritheos coefficients, not Fischer's published B2 parameters, which remain withheld. Unweighted pressure residuals; V0, K0-prime and theta0 are conditional fixed assumptions. Full covariance, weighting/reference sensitivities and pressure-block holdouts are in the [Fischer audit](literature-reproductions/fischer-2014-fesi.md). No validated core extrapolation. |
@@ -794,8 +799,21 @@ use `--check` in continuous integration to detect stale generated files.
 | [`zirconium_omega_mchardy_2026_vinet_1`](https://doi.org/10.1103/zp3m-kjpc) | `zirconium_omega_mchardy_2026_table_s7_compression` | 41 | `K0` 98 → 98.1333; `K0_prime` 3.6 → 3.57075 | 0.440459/0.411512 | parity |
 | [`cementite_ono_mibe_2010_bm3`](https://doi.org/10.1016/j.pepi.2010.03.008) | `cementite_ono_mibe_2010_table1` | 5 | — | 0.410153/— | source_reconstruction — Original experimental BM3 at 300 K, restricted to the below-35-GPa fit (last measured fit point 34.3 GPa). V0=155.4(2) A^3 is adopted from the measured Table 1 ambient cell and checked against Figure 4; the paper does not explicitly state its V0 fitting constraint. K0=167 GPa and K0_prime=6.7 are the original Table 3 values, without reported coefficient errors. Source-equation agreement is checked at graphical resolution; the separate fixed-anchor equal-pressure refit is diagnostic, not coefficient parity or recovery of author weights. Original pressures and all 14 measurements are preserved. No Litasov recalibration, 0 K DFT branch, high-pressure magnetic transition model or thermal extrapolation is substituted. Use original experimental curve within 300 K and 0-34.3 GPa; ambient anchor adoption and unavailable author fit details remain explicit. |
 | [`cementite_nonmagnetic_hu_2019_linear_hugoniot`](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2019GL084545) | `cementite_hu_2019_table1_hugoniot` | 6 | `c0` 4.627 → 4.6282; `s` 1.614 → 1.61907 | —/0.0313787 km/s | parity — Published six-shot linear Us-up relation retained, with conditional coefficient agreement within both reported error widths under an equal-Us-weight diagnostic. Source confidence, covariance and exact fitting weights are unspecified; this is not recovered author-workflow or uncertainty parity. The published empirical principal Hugoniot is retained over its full experimental range, 85.6-245 GPa. Possible melting at higher pressures; density data do not resolve the phase state. All six shots remain data and source-fit inputs. Mean porous precursor density 7.525(0.010) g/cm3 is explicitly adopted as the common path normalization; individual measured initial densities remain unchanged. V0 is a mass-equivalent bulk volume including approximately 2% porosity, not a diffraction lattice volume or the Sata nonmagnetic V0. The 300 K reference is conventional precursor normalization, not measured shock temperature. The separate thermal reduction and the 7.982 g/cm3 Gruneisen reference are not installed as this Hugoniot. Retain the published experimental Hugoniot over 85.6-245 GPa for the porous precursor. Possible melting at higher pressures; density data do not resolve the phase state. |
+| [`fe09s_liquid_brown_1984_linear_hugoniot`](https://authors.library.caltech.edu/records/a9hbr-hg715) | `fe09s_liquid_shock_table` | 5 | `c0` 3.865 → 3.86536; `s` 1.351 → 1.35136 | —/0.0127001 km/s | [similar](#investigation-fe09s_liquid_brown_1984_linear_hugoniot) |
+| [`fe2s_c37_bazhanova_2017_bm3_1`](https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf) | `parameterization_and_independent_table_checkpoints` | — | — | —/— | source_reconstruction — The compression states are not published, so the coefficients cannot be refitted. The equation returns the 300 GPa cell of Table 1 and, with the paper's Fe and S equations, the pressure change of the plotted formation enthalpies within reading error. |
+| [`fes_b2_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `parameterization_and_plot_only` | — | — | —/— | not_refittable — The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit. |
+| [`fes_ii_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `fes_ii_ono_2008_figure2_digitized` | 4 | `V0` 109.57 → 109.439; `K0` 73.1 → 73.4525; `K0_prime` 0.94 → 1.01369 | 0.0721242/0.00626306 | [similar](#investigation-fes_ii_ono_2008_gga_bm3) |
+| [`fes_iii_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `parameterization_and_plot_only` | — | — | —/— | not_refittable — The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.006 Å³ per FeS; that is not independent data for a refit. |
+| [`fes_liquid_morard_2018_1650k_vinet`](https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf) | `fes_liquid_morard_2018_figure9_velocity, fes_liquid_morard_2018_table1` | 6 | `K0` 16.5 → 16.7917; `K0_prime` 6.21 → 6.27605 | —/— | [similar](#investigation-fes_liquid_morard_2018_1650k_vinet) — The temperatures of the velocity runs are not published in the sources read; 1900 K is the temperature printed on the figures. At 1650 K the same fit gives K0 = 14.9 GPa and K0' = 6.6. The thermal law is inferred from the paper's Figure 10. |
+| [`fes_vii_pmmn_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `parameterization_and_plot_only` | — | — | —/— | not_refittable — The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit. |
+| [`fes_vii_pmmn_bazhanova_2017_gga_bm3`](https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf) | `fes_vii_pmmn_bazhanova_2017_figure2c_digitized` | 18 | `V0` 46.84 → 47.0394; `K0` 170.02 → 163.133; `K0_prime` 4.5 → 4.57338 | 0.976991/0.127617 | [similar](#investigation-fes_vii_pmmn_bazhanova_2017_gga_bm3) |
+| [`greigite_huang_2017_gga_u_bm3`](https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/) | `greigite_huang_2017_figure5_fim_sp_digitized` | 10 | — | —/— | source_reconstruction — The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published. |
 | [`grossular_angel_2022_bm3_q_compromise_debye`](https://doi.org/10.1007/s00410-022-01918-5) | `not_available` | — | — | —/— | not_refittable — All 52 Gwanmesia rows and the other recovered source tables are available separately. Original Thiéblot measurement errors, exact author volume normalization/anchors, assigned coordinate errors, Isaak expansion specimen processing and original joint-fit confidence/covariance remain unresolved. Diagnostic estimates are not source errors. |
+| [`pyrite_thompson_2016_vinet_debye_quadratic`](https://www.osti.gov/servlets/purl/1338345) | `pyrite_thompson_2016_table_s1_pvt, pyrite_merkel_2002_table1_ne1` | 66 | `rt_eos.K0` 139.7 → 139.931; `rt_eos.K0_prime` 5.69 → 5.63121; `q` 2.04 → 1.91907 | 1.29799/— | parity — Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither. |
+| [`pyrite_thompson_2016_bm3_debye_quadratic`](https://www.osti.gov/servlets/purl/1338345) | `pyrite_thompson_2016_table_s1_pvt, pyrite_merkel_2002_table1_ne1` | 66 | `rt_eos.K0` 140.2 → 140.634; `rt_eos.K0_prime` 5.52 → 5.44754; `q` 2.14 → 2.02172 | 1.3705/— | parity — Staged: K0 and K0' on the 20 rows at room temperature (12 of Table S1, 8 of Merkel run NE1), then q on the 46 heated rows with the printed K0, K0', gamma0, theta0 and A2 held. Effective variance from the reported P, V and T errors. The staging and weights are assumed; the paper states neither. |
+| [`pyrite_merkel_2002_bm3`](https://repository.geologyscience.ru/server/api/core/bitstreams/115b0705-243f-4bc8-bc13-35b5632f60e2/content) | `pyrite_merkel_2002_table1_ne1` | 8 | `K0` 133.5 → 134.225; `K0_prime` 5.73 → 5.68101 | 0.506929/— | parity — V0 fixed at the ambient 5.417 Å cell; effective pressure-volume variance. The paper does not state its weights. |
 | [`pyrope_angel_2022_bm3_q_compromise_debye`](https://doi.org/10.1007/s00410-022-01918-5) | `pyrope_angel_2022_author_pvt, pyrope_angel_2022_author_pkt` | 194 | `rt_eos.K0` 169.339 → 169.34; `rt_eos.K0_prime` 4.55314 → 4.5529; `theta0` 771.096 → 770.866; `gamma0` 1.1847 → 1.18464; `scale_sinogeikin_2000_ks` 0.97828 → 0.978234 | —/0.31174 | parity — All 194 author-processed observations, assigned P/T/value errors and scale groups are recovered. Original upstream reductions, calibration covariance and all exclusion decisions are not reconstructed. The comparison uses the published EOS snapshot; Ross's later final log and its EosFit replay are separately compared in docs/literature-reproductions/pyrope-author-input-replay.md. Neither snapshot replaces the published coefficients or covariance. The independent pressure-residual IRLS replay uses precise modulus inversion and local derivative effective variances. EosFit uses finite one-error displacements and approximate modulus inversion; the small parameter/error/chi-square differences are documented, not bitwise identity. Refit errors are conditional local standard errors rescaled by reduced chi-square with effective coordinate weights frozen at the solution. Printed source errors retain their original convention; raw calibration/systematic uncertainty and shared-data cross-fit covariance remain unknown. V0, Tr, n and volume scales are fixed; only the 15 high-pressure Sinogeikin–Bass (2000) modulus points share the refined scale. The two ambient points are unscaled. The nuisance scale is not a new EOS coefficient. Numerical parameter agreement and processed-input replay do not establish complete raw-study author-workflow reproduction, experimental accuracy or a recommendation/default change. |
+| [`troilite_ono_2008_gga_bm3`](https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf) | `parameterization_and_plot_only` | — | — | —/— | not_refittable — The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit. |
 
 ## Composite reconstructions
 
@@ -969,7 +987,7 @@ is retained in the machine-readable ledger.
 
 ## Detailed non-parity investigations
 
-The following **134** sections cover every completed refit that does not meet the strict `parity` definition. `similar` means
+The following **140** sections cover every completed refit that does not meet the strict `parity` definition. `similar` means
 the difference is numerically acceptable or covered by combined
 uncertainty; `parity_not_achieved` means at least one coefficient is
 outside both tests, a dedicated partial-source reconstruction does
@@ -1724,6 +1742,28 @@ A section without an **Assessment and likely origin** list has no record-specifi
 - The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
 - The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
 
+<a id="investigation-fe3s_valencia_2022_static_bm3"></a>
+
+### `fe3s_valencia_2022_static_bm3`
+
+**Classification:** `similar`. **Model:** `BM3`. **Data:** `fe3s_valencia_2022_figure2_tetragonal_fm_digitized` with 16 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `V0` | 339 | 338.426 ± 0.218195 | 0.17% | — | yes |
+| `K0` | 175 | 173.026 ± 1.81356 | 1.13% | — | yes |
+| `K0_prime` | 5.1 | 5.73891 ± 0.12974 | 12.53% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: not reported; source-declared range: not reported; fit kind: `static_energy_volume`; objective: `unweighted energy residuals; source weights not stated`; published/refit pressure RMSE: —/— GPa; reduced chi-square: —; free parameters: `V0, K0, K0_prime`; source-fixed parameters: `none`.
+
+**Source/data scope.** The 16 ferromagnetic tetragonal energies were read from the raster Figure 2. The paper does not state which volumes it fitted.
+
+**Registered source-fit note.** Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `V0`, `K0`, `K0_prime`. The point estimates nevertheless meet the numerical criterion.
+- The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
+
 <a id="investigation-fe_bearing_al_phase_d_criniti_2023_bm3_1"></a>
 
 ### `fe_bearing_al_phase_d_criniti_2023_bm3_1`
@@ -1805,6 +1845,30 @@ A section without an **Assessment and likely origin** list has no record-specifi
 **Registered source-fit note.** Equation (5) and Table 1: 295 K BM3-MGD fitted to this study's and Seagle et al. (2008) data; molar V0 stored per Z = 4 cell. The source identifies the oxide as stoichiometric B1 Fe1.00O with metallic Fe (not Fe0.94O, rhombohedral wustite or B8), per the Stolen-Grønvold model-B field (above 5 GPa at 900 K, boundary slope below -120 K/GPa), not a per-row assay.
 
 **Assessment and likely origin.**
+- The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
+
+<a id="investigation-fes_ono_2008_gga_bm3"></a>
+
+### `fes_ono_2008_gga_bm3`
+
+**Classification:** `similar`. **Model:** `BM3`. **Data:** `fes_ono_2008_figure2_fes_vi_digitized` with 6 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `V0` | 96.24 | 96.2135 ± 0.178772 | 0.03% | — | yes |
+| `K0` | 175.7 | 170.985 ± 4.60241 | 2.68% | — | yes |
+| `K0_prime` | 4.39 | 4.58978 ± 0.123194 | 4.55% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: 13.17-113.43 GPa; source-declared range: not reported; fit kind: `isothermal_pv`; objective: `errors_in_variables`; published/refit pressure RMSE: 0.422069/0.0145913 GPa; reduced chi-square: 0.179629; free parameters: `V0, K0, K0_prime`; source-fixed parameters: `none`.
+
+**Source/data scope.** The six calculated states were read from Figure 2; they are not tabulated.
+
+**Registered source-fit note.** Static 0 K calculation of non-magnetic FeS-VI, independent of the diamond-anvil fit of Ono and Kikegawa (2006).
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `V0`, `K0`, `K0_prime`. The point estimates nevertheless meet the numerical criterion.
+- The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
+- The lowest checked pressure is 13.17 GPa while V0 is free, so the ambient reference volume and correlated elastic coefficients are extrapolated rather than directly anchored.
 - The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
 
 <a id="investigation-geo2_rutile_hazen_1981_bm3_1"></a>
@@ -3701,6 +3765,93 @@ A section without an **Assessment and likely origin** list has no record-specifi
 - The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
 - The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
 
+<a id="investigation-fe09s_liquid_brown_1984_linear_hugoniot"></a>
+
+### `fe09s_liquid_brown_1984_linear_hugoniot`
+
+**Classification:** `similar`. **Model:** `LinearUsUpHugoniot`. **Data:** `fe09s_liquid_shock_table` with 5 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `c0` | 3.865 | 3.86536 ± 0.0592432 | 0.01% | — | yes |
+| `s` | 1.351 | 1.35136 ± 0.0130878 | 0.03% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: not reported; source-declared range: not reported; fit kind: `linear_us_up_hugoniot`; objective: `shock_velocity_residuals`; published/refit pressure RMSE: —/— GPa; reduced chi-square: 0.00026882; free parameters: `c0, s`; source-fixed parameters: `V0, rho0, P0`.
+
+**Source/data scope.** All final shock states of both tables are transcribed. The rows used for the two lines satisfy the Rankine-Hugoniot relations within rounding; shots 381, 376, 360 and 385 do not.
+
+**Registered source-fit note.** Linear Us-up fit to the five highest-pressure shots on natural pyrrhotite. V0 and rho0 describe the crystalline starting pyrrhotite, not the liquid at zero pressure. The source infers melting between 100 and 150 GPa from the break in the Us-up data.
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `c0`, `s`. The point estimates nevertheless meet the numerical criterion.
+
+<a id="investigation-fes_ii_ono_2008_gga_bm3"></a>
+
+### `fes_ii_ono_2008_gga_bm3`
+
+**Classification:** `similar`. **Model:** `BM3`. **Data:** `fes_ii_ono_2008_figure2_digitized` with 4 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `V0` | 109.57 | 109.439 ± 0.236382 | 0.12% | — | yes |
+| `K0` | 73.1 | 73.4525 ± 7.16002 | 0.48% | — | yes |
+| `K0_prime` | 0.94 | 1.01369 ± 1.55193 | 7.84% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: -0.116-6.801 GPa; source-declared range: not reported; fit kind: `isothermal_pv`; objective: `errors_in_variables`; published/refit pressure RMSE: 0.0721242/0.00626306 GPa; reduced chi-square: 0.00433091; free parameters: `V0, K0, K0_prime`; source-fixed parameters: `none`.
+
+**Source/data scope.** The four calculated states were read from Figure 2; they are not tabulated.
+
+**Registered source-fit note.** Static 0 K calculation, not a 300 K fit; the paper reports calculated volumes below the measured ones, so measured volumes give wrong pressures. Table 2 lists its calculated 105.00 Å³ cell at 4 GPa, but Figure 2 and these coefficients place it near 3 GPa.
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `V0`, `K0`, `K0_prime`. The point estimates nevertheless meet the numerical criterion.
+- The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
+- The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
+
+<a id="investigation-fes_liquid_morard_2018_1650k_vinet"></a>
+
+### `fes_liquid_morard_2018_1650k_vinet`
+
+**Classification:** `similar`. **Model:** `Vinet`. **Data:** `fes_liquid_morard_2018_figure9_velocity, fes_liquid_morard_2018_table1` with 6 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `K0` | 16.5 | 16.7917 ± 0.704346 | 1.77% | yes | yes |
+| `K0_prime` | 6.21 | 6.27605 ± 0.292345 | 1.06% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: not reported; source-declared range: not reported; fit kind: `liquid_velocity_density`; objective: `velocity and density residuals weighted by the plotted and printed errors`; published/refit pressure RMSE: —/— GPa; reduced chi-square: 3.7419; free parameters: `K0, K0_prime`; source-fixed parameters: `V0`.
+
+**Source/data scope.** Two FeS densities are tabulated and four sound velocities plotted. The temperatures of the velocity runs are not published in the sources read.
+
+**Registered source-fit note.** Only the 1650 K reference isotherm; the source adds thermal expansion through an Anderson-Grüneisen relation that is not stored. Published V0 = 11.8 cm³/mol is per mole of atoms; stored per FeS formula unit (×2). V0 is a literature zero-pressure density corrected to 1650 K.
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `K0_prime`. The point estimates nevertheless meet the numerical criterion.
+
+<a id="investigation-fes_vii_pmmn_bazhanova_2017_gga_bm3"></a>
+
+### `fes_vii_pmmn_bazhanova_2017_gga_bm3`
+
+**Classification:** `similar`. **Model:** `BM3`. **Data:** `fes_vii_pmmn_bazhanova_2017_figure2c_digitized` with 18 selected observations.
+
+| Parameter | Published | Refit ± 1σ | Relative difference | Within combined 2σ | Numerical limit |
+|---|---:|---:|---:|:---:|:---:|
+| `V0` | 46.84 | 47.0394 ± 0.132605 | 0.43% | — | yes |
+| `K0` | 170.02 | 163.133 ± 3.60192 | 4.05% | — | yes |
+| `K0_prime` | 4.5 | 4.57338 ± 0.039562 | 1.63% | — | yes |
+
+**Fit diagnostics.** Observed pressure range: 24.945-450.233 GPa; source-declared range: not reported; fit kind: `isothermal_pv`; objective: `errors_in_variables`; published/refit pressure RMSE: 0.976991/0.127617 GPa; reduced chi-square: 0.583027; free parameters: `V0, K0, K0_prime`; source-fixed parameters: `none`.
+
+**Source/data scope.** The 18 calculated states of the printed 25-450 GPa fit interval were read from Figure 2c; they are not tabulated.
+
+**Registered source-fit note.** Static 0 K calculation of non-magnetic Pmmn FeS. Published V0 = 11.71 Å³ per atom; stored per cell of four atoms. The calculated structure is not stable on decompression to 20 GPa.
+
+**Assessment and likely origin.**
+- Strict uncertainty parity cannot be established because a source or refit uncertainty is unavailable for `V0`, `K0`, `K0_prime`. The point estimates nevertheless meet the numerical criterion.
+- The observations are digitized from a plot. Marker resolution, overlap, axis calibration, and unavailable source regression weights limit the strength of any coefficient-level conclusion.
+- The lowest checked pressure is 24.945 GPa while V0 is free, so the ambient reference volume and correlated elastic coefficients are extrapolated rather than directly anchored.
+- The refit reduces pressure RMSE by more than a factor of two. That gap is too large to attribute only to solver precision and prioritizes a source row-selection, pressure-scale, weighting, or model-convention difference.
+
 ## Direct refit unavailable
 
 - `akimotoite_karki_2002_1000k_bm4_3`: The fitted coefficients and plotted curve are published, but the numerical free-energy-volume grid is unavailable.
@@ -3880,7 +4031,11 @@ A section without an **Assessment and likely origin** list has no record-specifi
 - `tungsten_sakai_2025_rydberg_stacey_1`: Conditional measured-pair subset regressions are replayable. The complete source multi-stage regression and uncertainty remain unreproduced; subset coefficient differences do not establish failure of the full published fit.
 - `vanadium_bcc_crichton_2016_bm3_thermal`: Only a temperature-binned subset is plotted. The exact 62 P-V-T observations, their errors, and simultaneous NaCl/Au lattice readings were not recovered. A 29-point nominal-temperature proxy fit is diagnostic only; the 24 digitized curve checkpoints independently test the published parameterization.
 - `wollastonite_sagatova_2021_gga_300k_vinet`: Relative-volume curves are plotted in Figure 6; calculated P-V points are not tabulated.
+- `fes_b2_ono_2008_gga_bm3`: The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit.
+- `fes_iii_ono_2008_gga_bm3`: The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.006 Å³ per FeS; that is not independent data for a refit.
+- `fes_vii_pmmn_ono_2008_gga_bm3`: The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.
 - `grossular_angel_2022_bm3_q_compromise_debye`: All 52 Gwanmesia rows and the other recovered source tables are available separately. Original Thiéblot measurement errors, exact author volume normalization/anchors, assigned coordinate errors, Isaak expansion specimen processing and original joint-fit confidence/covariance remain unresolved. Diagnostic estimates are not source errors.
+- `troilite_ono_2008_gga_bm3`: The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.024 Å³ per FeS; that is not independent data for a refit.
 
 The complete machine-readable diagnostics, including selected columns,
 fit objective, coefficient errors, relative differences, solver status,

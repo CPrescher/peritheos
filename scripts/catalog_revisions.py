@@ -4,9 +4,16 @@
 content of a bundled material made after the audit split: an added EOS record
 (``add_record``), set or corrected structured record fields
 (``set_fields``), records reassessed after their reproduction code changed
-(``reassess``: refit-ledger rows and derived assessments only) or a named
-default record (``set_default``). ``scripts/apply_catalog_revision.py``
-writes it; this module reads it for the historical checks.
+(``reassess``: refit-ledger rows and derived assessments only), a named
+default record (``set_default``) or appended dataset declarations
+(``add_datasets``). ``scripts/apply_catalog_revision.py`` writes it; this
+module reads it for the historical checks.
+
+An ``add_datasets`` revision appends complete dataset declarations after the
+material's existing ones and changes no record. ``scientific.added_datasets``
+holds the fingerprint of each declaration in the scientific snapshot,
+including the bytes of its resource file; reversal removes a dataset only
+where that fingerprint matches.
 
 A default record is named by the material's ``default_records`` map in the
 v5 files and by per-record ``default`` / ``default_for`` flags in the
@@ -108,8 +115,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = "docs/data/catalog-revisions.json"
 SCHEMA = "peritheos.catalog-revisions.v1"
 #: Revision kinds this ledger can express. ``remove_record`` and other
-#: material-level fields (structure, datasets) are not supported yet.
-KINDS = ("add_record", "set_fields", "reassess", "set_default")
+#: material-level fields (structure) are not supported yet.
+KINDS = ("add_record", "set_fields", "reassess", "set_default", "add_datasets")
 #: Per-record default flags of a pre-split file; a bundled v5 file holds the
 #: same selection in its material ``default_records`` map.
 DEFAULT_FLAGS = ("default", "default_for")
@@ -529,6 +536,26 @@ def _set_default(
         material.pop("default_records", None)
 
 
+def _change_datasets(operation: Mapping, material: dict | None) -> None:
+    """Append one dataset declaration, or remove the last one."""
+    if material is None:
+        # Datasets are outside the records (see ``_set_default``).
+        return
+    datasets = material.get("datasets")
+    if not isinstance(datasets, list):
+        raise ValueError("a dataset revision needs a material with datasets")
+    names = [d["identifier"] for d in datasets]
+    if operation["op"] == "add_dataset":
+        dataset = copy.deepcopy(operation["dataset"])
+        if dataset["identifier"] in names:
+            raise ValueError(f"Dataset {dataset['identifier']!r} already exists")
+        datasets.append(dataset)
+    elif not names or names[-1] != operation["dataset"]:
+        raise ValueError(f"Dataset {operation['dataset']!r} is not the last dataset")
+    else:
+        del datasets[-1]
+
+
 def apply_operations(
     records: list,
     operations: Iterable[Mapping],
@@ -546,7 +573,8 @@ def apply_operations(
     ``set_default`` operation changes the ``default_records`` map of
     ``material`` (the document holding ``records``; without it the document
     view has nothing to change) or, in the reference view, the records'
-    default flags.
+    default flags. ``add_dataset`` and ``remove_dataset`` change the
+    ``datasets`` of ``material`` and leave the snapshot's records as they are.
     """
     if view not in ("document", "reference", "snapshot"):
         raise ValueError(f"Unknown view {view!r}")
@@ -556,6 +584,9 @@ def apply_operations(
         kind = operation["op"]
         if kind == "set_default":
             _set_default(records, operation, view, material)
+        elif kind in ("add_dataset", "remove_dataset"):
+            if view != "snapshot":
+                _change_datasets(operation, material)
         elif kind == "add_record":
             record = _view_record(operation["record"], view)
             if any(r.get("identifier") == record["identifier"] for r in records):
@@ -634,6 +665,10 @@ def reverse_operations(forward: list[dict]) -> list[dict]:
         elif operation["op"] == "add_record":
             result.append(
                 {"op": "remove_record", "record": operation["record"]["identifier"]}
+            )
+        elif operation["op"] == "add_dataset":
+            result.append(
+                {"op": "remove_dataset", "dataset": operation["dataset"]["identifier"]}
             )
         elif operation["op"] == "set":
             inverse = {
@@ -750,7 +785,9 @@ def _walk_back(data: bytes, material: str, revisions: list[dict], layout) -> byt
                 f"Catalog revision {revision['id']} does not follow its successor"
             )
         document = json.loads(data)
-        apply_operations(document["eos_records"], revision["reverse"], "reference")
+        apply_operations(
+            document["eos_records"], revision["reverse"], "reference", document
+        )
         data = format_eosmat(document, layout=layout).encode("utf-8")
         if _sha(data) != revision["reference_sha256"]["before"]:
             raise ValueError(
@@ -782,6 +819,18 @@ def prior_revision_snapshot(snapshot: dict, root: Path | None = None) -> dict | 
             continue
         records = document["eos_records"]
         current = fingerprint(records)
+        added = {
+            name: digest
+            for revision in revisions
+            for name, digest in revision["scientific"].get("added_datasets", {}).items()
+        }
+        present = [d["identifier"] for d in document["datasets"]]
+        if (
+            added
+            and not set(added) & set(present)
+            and current == revisions[0]["scientific"]["records_before"]
+        ):
+            continue  # Already the snapshot before the first revision.
         if current == revisions[-1]["scientific"]["records_after"]:
             pass
         elif current == revisions[0]["scientific"]["records_before"]:
@@ -805,6 +854,18 @@ def prior_revision_snapshot(snapshot: dict, root: Path | None = None) -> dict | 
                         raise ValueError(
                             f"Catalog revision {revision['id']} added record changed"
                         )
+                elif operation["op"] == "remove_dataset":
+                    dataset = document["datasets"][-1] if document["datasets"] else {}
+                    name = operation["dataset"]
+                    if (
+                        dataset.get("identifier") != name
+                        or fingerprint(dataset) != added[name]
+                    ):
+                        raise ValueError(
+                            f"Catalog revision {revision['id']} added dataset changed"
+                        )
+                    del document["datasets"][-1]
+                    changed = True
             apply_operations(records, revision["reverse"], "snapshot")
             if fingerprint(records) != scientific["records_before"]:
                 raise ValueError(
@@ -885,6 +946,22 @@ def _field_failures(revision: Mapping[str, Any]) -> list[str]:
     ]
     if sorted(scientific.get("added_records") or {}) != sorted(added):
         failures.append(f"{name}: added_records does not name the added records")
+    datasets = [
+        o["dataset"]["identifier"]
+        for o in revision.get("forward", [])
+        if o.get("op") == "add_dataset"
+    ]
+    digests = scientific.get("added_datasets") or {}
+    if (
+        (revision.get("kind") == "add_datasets") != bool(datasets)
+        or (datasets and len(revision["forward"]) != len(datasets))
+        or sorted(digests) != sorted(datasets)
+        or not all(digest(v) for v in digests.values())
+    ):
+        failures.append(
+            f"{name}: an add_datasets revision holds only add_dataset operations "
+            "and one added_datasets fingerprint for each"
+        )
     for path, pair in (revision.get("files") or {}).items():
         if not all(digest(pair.get(k)) for k in ("before", "after")):
             failures.append(f"{name}: files.{path} is malformed")
