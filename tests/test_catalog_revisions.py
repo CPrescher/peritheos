@@ -463,6 +463,120 @@ def test_add_record_derives_its_content_and_undoes_exactly(repo):
     assert _tree(repo) == before
 
 
+def test_a_static_isothermal_record_may_state_zero_kelvin(pristine):
+    record = {
+        "parameters": {},
+        "temperature_ref": 0,
+        "determination_method": "theoretical",
+    }
+    tool._check_record(record, "static", complete=True)
+    thermal = {**record, "thermal": {"model": "DebyeThermalPressure", "parameters": {}}}
+    measured = {**record, "determination_method": "experimental"}
+    shock = {**record, "model": "LinearUsUpHugoniot"}
+    for refused, complete in (
+        (record, False),
+        (thermal, True),
+        (measured, True),
+        (shock, True),
+    ):
+        with pytest.raises(tool.Refused, match="temperature_ref must be a positive"):
+            tool._check_record(refused, "static", complete=complete)
+    with pytest.raises(tool.Refused, match="temperature_ref must be a positive"):
+        tool._check_record({**record, "temperature_ref": -1}, "static", complete=True)
+
+
+def dataset_request(root: Path, revision: str = "t-datasets") -> dict:
+    """Two declarations for siderite, one of them with a resource file."""
+    content = b"pressure_gpa\n1.0\n"
+    (root / "peritheos/data/datasets/t-siderite.csv").write_bytes(content)
+    column = {
+        "name": "pressure_gpa",
+        "quantity": "pressure",
+        "unit": "GPa",
+        "role": "value",
+    }
+    base = {
+        "kind": "pressure_volume",
+        "description": "Test table.",
+        "reference": {"authors": ["Test"], "year": 2026, "source": "Test"},
+        "source_location": "none",
+        "columns": [column],
+    }
+    return {
+        **_common(revision, SIDERITE, "add_datasets"),
+        "datasets": [
+            {
+                "identifier": "t_inline",
+                **base,
+                "rows": [[1.0]],
+                "used_by_eos_records": [_records(root, SIDERITE)[0]["identifier"]],
+            },
+            {
+                "identifier": "t_file",
+                **base,
+                "resource": {
+                    "path": "datasets/t-siderite.csv",
+                    "sha256": _sha(content),
+                    "media_type": "text/csv",
+                },
+                "used_by_eos_records": [],
+            },
+        ],
+    }
+
+
+def test_added_datasets_change_no_record_and_undo_exactly(repo):
+    request = dataset_request(repo)
+    before = _tree(repo)
+    records = _records(repo, SIDERITE)
+    apply(repo, request)
+    path = repo / f"peritheos/data/materials/{SIDERITE}.eosmat"
+    names = [d["identifier"] for d in json.loads(path.read_bytes())["datasets"]]
+    assert names[-2:] == ["t_inline", "t_file"]
+    assert _records(repo, SIDERITE) == records
+    assert_history(repo, [SIDERITE])
+    revision = read_ledger(repo)["revisions"][-1]
+    assert set(revision["scientific"]["added_datasets"]) == {"t_inline", "t_file"}
+    # The recorded fingerprint covers the bytes of the resource file.
+    resource = repo / "peritheos/data/datasets/t-siderite.csv"
+    content = resource.read_bytes()
+    resource.write_bytes(b"pressure_gpa\n2.0\n")
+    with pytest.raises(ValueError, match="added dataset changed"):
+        prior_revision_snapshot(scientific_snapshot(repo), repo)
+    resource.write_bytes(content)
+    undo(repo, request["id"])
+    assert _tree(repo) == before
+
+
+@pytest.mark.parametrize(
+    "change, reason",
+    [
+        (lambda d: d[1]["resource"].update(sha256="0" * 64), "resource"),
+        (lambda d: d[1]["resource"].update(path="../outside.csv"), "resource"),
+        (lambda d: d[1].update(resource="datasets/t-siderite.csv"), "resource"),
+        (
+            lambda d: d[1]["resource"].update(path=f"materials/{SIDERITE}.eosmat"),
+            "resource",
+        ),
+        (
+            lambda d: d[1].update(
+                columns=[*d[1]["columns"], {**d[1]["columns"][0], "name": "second"}]
+            ),
+            "resource",
+        ),
+        (lambda d: d[0].update(used_by_eos_records=["nothing"]), "unknown_record"),
+        (lambda d: d[0].update(identifier="t_file"), "request"),
+        (lambda d: d.clear(), "request"),
+    ],
+)
+def test_a_dataset_request_is_checked_against_the_files(repo, change, reason):
+    request = dataset_request(repo)
+    change(request["datasets"])
+    with pytest.raises(tool.Refused) as error:
+        tool.plan_revision(request, repo, derived=False)
+    assert error.value.reason == reason
+
+
 def test_set_a_snapshot_field_and_a_fixed_flag_on_two_materials(repo, monkeypatch):
     before = _tree(repo)
 

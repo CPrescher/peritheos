@@ -1,0 +1,184 @@
+{
+  "format_version": 5,
+  "identifier": "fes_liquid",
+  "name": "Liquid FeS",
+  "formula": "FeS",
+  "phase": "FeS liquid",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 1,
+  "default_records": {"equilibrium": "fes_liquid_morard_2018_1650k_vinet"},
+  "eos_records": [
+    {
+      "identifier": "fes_liquid_morard_2018_1650k_vinet",
+      "label": "Morard et al. (2018), liquid FeS 1650 K Vinet",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for K0', so it could not be tested against twice the combined error.",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 2 (page 1776); V0 converted from 11.8 cm³ per mole of atoms. Table 1 densities and the Figure 10 curve confirm that basis.",
+        "audit": "../audits/fes_liquid.audit.json#fes_liquid_morard_2018_1650k_vinet"
+      },
+      "model": "Vinet",
+      "temperature_ref": 1650,
+      "parameters": {
+        "V0": {"value": 39.1887219853, "error": null},
+        "K0": {"value": 16.5, "error": 0.5},
+        "K0_prime": {"value": 6.21, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 8.0],
+        "pressure_basis": "reported_qualitatively",
+        "notes": [
+          "The authors give 0-8 GPa for the Fe-FeS solution model and warn against extrapolation.",
+          "Their own FeS densities are at 2.6 and 5.2 GPa."
+        ]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Only the 1650 K reference isotherm; the source adds thermal expansion through an Anderson-Grüneisen relation that is not stored. Published V0 = 11.8 cm³/mol is per mole of atoms; stored per FeS formula unit (×2). V0 is a literature zero-pressure density corrected to 1650 K.",
+      "fit_datasets": ["fes_liquid_morard_2018_figure9_velocity", "fes_liquid_morard_2018_table1"],
+      "reference": {
+        "authors": ["Morard", "Bouchet", "Rivoldini", "Antonangeli", "Roberge", "Boulard", "Denoeud", "Mezouar"],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "equation_kind": "isothermal",
+      "volume_basis": {"kind": "formula_units", "formula_units": 1.0, "molar_mass_g_mol": 87.905},
+      "sample_composition": "Liquid FeS (50 at% S)."
+    }
+  ],
+  "aliases": ["molten iron sulfide", "FeS melt"],
+  "cell_contents": "Volumes are per FeS formula unit; no crystallographic cell is implied.",
+  "atom_sites": [],
+  "peaks": [],
+  "notes": "A non-crystalline material. The format's cell volume is used as a one-formula-unit volume.",
+  "datasets": [
+    {
+      "identifier": "fes_liquid_morard_2018_table1",
+      "kind": "pressure_volume_temperature",
+      "description": "The two liquid FeS (50 at% S) densities of Table 1, as measured and as corrected to 1900 K by the authors.",
+      "source_location": "Table 1, runs 25 and 48",
+      "source_url": "https://doi.org/10.2138/am-2018-6405",
+      "reference": {
+        "authors": ["Morard", "Bouchet", "Rivoldini", "Antonangeli", "Roberge", "Boulard", "Denoeud", "Mezouar"],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "columns": [
+        {"name": "run", "quantity": "experiment_identifier", "unit": "1", "role": "flag"},
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "pressure_gpa_error",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {"name": "temperature_k", "quantity": "temperature", "unit": "K", "role": "value"},
+        {
+          "name": "temperature_k_error",
+          "quantity": "temperature",
+          "unit": "K",
+          "role": "uncertainty",
+          "of": "temperature_k"
+        },
+        {"name": "atomic_density_nm3", "quantity": "atomic_number_density", "unit": "1/nm^3", "role": "value"},
+        {
+          "name": "atomic_density_nm3_error",
+          "quantity": "atomic_number_density",
+          "unit": "1/nm^3",
+          "role": "uncertainty",
+          "of": "atomic_density_nm3"
+        },
+        {"name": "density_kg_m3", "quantity": "density", "unit": "kg/m^3", "role": "value"},
+        {
+          "name": "density_kg_m3_error",
+          "quantity": "density",
+          "unit": "kg/m^3",
+          "role": "uncertainty",
+          "of": "density_kg_m3"
+        },
+        {"name": "density_1900k_kg_m3", "quantity": "density_corrected_to_1900_k", "unit": "kg/m^3", "role": "value"},
+        {
+          "name": "density_1900k_kg_m3_error",
+          "quantity": "density_corrected_to_1900_k",
+          "unit": "kg/m^3",
+          "role": "uncertainty",
+          "of": "density_1900k_kg_m3"
+        }
+      ],
+      "rows": [
+        [25, 5.2, 0.6, 1870, 170, 59.8, 3, 4360, 220, 4340, 220],
+        [48, 2.6, 0.6, 1770, 170, 57.3, 3, 4180, 220, 4100, 220]
+      ],
+      "notes": "Only the FeS composition is transcribed; the other Table 1 rows are sulfur-poorer liquids. The meaning of the error widths is not stated.",
+      "used_by_eos_records": ["fes_liquid_morard_2018_1650k_vinet"],
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights."
+    },
+    {
+      "identifier": "fes_liquid_morard_2018_figure9_velocity",
+      "kind": "sound_velocity_digitized",
+      "description": "The four sound velocities of liquid Fe49S51 of Nishida et al. (2016), as plotted by Morard et al.",
+      "reference": {
+        "authors": ["Morard", "Bouchet", "Rivoldini", "Antonangeli", "Roberge", "Boulard", "Denoeud", "Mezouar"],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "source_location": "Figure 9, Fe49S51 markers",
+      "source_url": "https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf",
+      "license": "Source data reuse license unspecified; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "pressure_gpa_error",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {"name": "velocity_m_s", "quantity": "sound_velocity", "unit": "m/s", "role": "value"},
+        {
+          "name": "velocity_m_s_error",
+          "quantity": "sound_velocity",
+          "unit": "m/s",
+          "role": "uncertainty",
+          "of": "velocity_m_s"
+        }
+      ],
+      "rows": [
+        [2.7, 0.2, 2829.7, 10.0],
+        [3.8, 0.2, 3039.8, 10.0],
+        [5.4, 0.2, 3219.9, 10.0],
+        [6.401, 0.2, 3389.9, 10.0]
+      ],
+      "used_by_eos_records": ["fes_liquid_morard_2018_1650k_vinet"],
+      "uncertainty": {
+        "published_error_bars": "one bar in the figure legend",
+        "scope": "The errors are that legend bar. Reading errors are 0.01 GPa and 2 m/s."
+      },
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres from the vector paths of the PDF; linear axes fitted to the ticks.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "The run temperatures are not plotted. The original table is in Nishida et al. (2016), Phys. Earth Planet. Inter. 257, 230, which was not opened."
+    }
+  ]
+}

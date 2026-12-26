@@ -72,9 +72,11 @@ after later audits; repository-relative `report_path` links work offline.
 | [Bridgmanite A-site-deficient](fe088sio3_bridgmanite.md) | 1 |  |  |  | 1 |  |
 | [Fe0.93O (rhombohedrally distorted B1)](fe093o_rhombohedral.md) | 1 | 1 |  |  |  |  |
 | [Fe0.9Ni0.1 alloy (hcp)](fe09ni01_hcp.md) | 21 | 1 |  | 16 | 4 | 5 |
+| [Liquid Fe0.9S (shocked pyrrhotite)](fe09s_liquid.md) | 1 |  | 1 |  |  | 1 |
 | [Fe2O3](fe2o3.md) | 1 | 1 |  |  |  |  |
+| [Iron sulfide Fe2S (C37)](fe2s_c37.md) | 1 |  |  |  | 1 |  |
 | [Fe3O4](fe3o4.md) | 1 | 1 |  |  |  |  |
-| [Fe3S](fe3s.md) | 1 |  | 1 |  |  |  |
+| [Fe3S](fe3s.md) | 5 | 3 | 2 |  |  |  |
 | [Fe-bearing Al-phase D](fe_bearing_al_phase_d.md) | 2 |  | 2 |  |  |  |
 | [Iron (fcc)](fe_fcc.md) | 1 |  |  | 1 |  |  |
 | [FeH2](feh2.md) | 1 | 1 |  |  |  |  |
@@ -83,8 +85,13 @@ after later audits; repository-relative `report_path` links work offline.
 | [FeO (B8)](feo_b8_2.md) | 1 | 1 |  |  |  |  |
 | [Ferropericlase B1 cation-deficient Fe27](ferropericlase_fe27.md) | 1 | 1 |  |  |  |  |
 | [Ferrous ringwoodite (Fe2SiO4)](ferrous_ringwoodite.md) | 1 | 1 |  |  |  |  |
-| [FeS-VI](fes.md) | 1 | 1 |  |  |  |  |
+| [FeS-VI](fes.md) | 2 | 1 | 1 |  |  |  |
+| [FeS (CsCl-type, B2)](fes_b2.md) | 1 |  |  |  | 1 |  |
+| [FeS-II (MnP-type)](fes_ii.md) | 1 |  | 1 |  |  | 1 |
+| [FeS-III (monoclinic)](fes_iii.md) | 1 |  |  |  | 1 |  |
+| [Liquid FeS](fes_liquid.md) | 1 |  | 1 |  |  |  |
 | [Iron sulfide FeS-VI](fes_vi.md) | 1 | 1 |  |  |  |  |
+| [FeS-VII (Pmmn)](fes_vii_pmmn.md) | 2 |  | 1 |  | 1 |  |
 | [FeSi (B2; Peritheos refits)](fesi_b2.md) | 2 | 2 |  |  |  |  |
 | [FeSi (B20)](fesi_b20.md) | 2 | 2 |  |  |  |  |
 | [Bridgmanite high-spin antiferromagnetic](fesio3_bridgmanite.md) | 2 |  |  |  | 2 |  |
@@ -96,6 +103,7 @@ after later audits; repository-relative `report_path` links work offline.
 | [Goethite](goethite.md) | 1 |  |  | 1 |  | 1 |
 | [Gold](gold.md) | 23 | 15 |  | 2 | 6 | 1 |
 | [Graphite](graphite.md) | 1 | 1 |  |  |  |  |
+| [Greigite](greigite.md) | 1 |  |  |  | 1 |  |
 | [Grossular](grossular.md) | 1 |  |  |  | 1 |  |
 | [Hydrous silica CaCl2 type (Nisr 2017)](hydrous_silica_cacl2_nisr_2017.md) | 1 | 1 |  |  |  |  |
 | [Hydrous stishovite (Nisr 2017)](hydrous_stishovite_nisr_2017.md) | 1 | 1 |  |  |  |  |
@@ -204,6 +212,7 @@ after later audits; repository-relative `report_path` links work offline.
 | [Platinum](platinum.md) | 21 | 9 |  | 4 | 8 | 1 |
 | [Praseodymium dioxide (fluorite)](praseodymium_dioxide.md) | 1 | 1 |  |  |  |  |
 | [Pseudowollastonite](pseudowollastonite.md) | 1 |  |  |  | 1 |  |
+| [Pyrite](pyrite.md) | 3 | 3 |  |  |  |  |
 | [Pyrope](pyrope.md) | 2 | 2 |  |  |  |  |
 | [Synthetic qandilite (Lv 2016)](qandilite.md) | 2 | 2 |  |  |  |  |
 | [Rubidium bromide (B2)](rbbr.md) | 1 | 1 |  |  |  |  |
@@ -237,6 +246,7 @@ after later audits; repository-relative `report_path` links work offline.
 | [Thorianite](thorianite.md) | 1 | 1 |  |  |  |  |
 | [Titanium (alpha)](titanium_alpha.md) | 1 | 1 |  |  |  |  |
 | [Titanium (omega)](titanium_omega.md) | 1 | 1 |  |  |  |  |
+| [Troilite (FeS-I)](troilite.md) | 1 |  |  |  | 1 | 1 |
 | [Tungsten](tungsten.md) | 7 | 5 |  |  | 2 |  |
 | [Vanadium (bcc)](vanadium_bcc.md) | 1 |  |  |  | 1 |  |
 | [Wadsleyite](wadsleyite.md) | 1 |  |  | 1 |  | 1 |
@@ -248,9 +258,9 @@ after later audits; repository-relative `report_path` links work offline.
 | [Zirconium (alpha)](zirconium_alpha.md) | 1 | 1 |  |  |  |  |
 | [Zirconium (beta)](zirconium_beta.md) | 1 | 1 |  |  |  |  |
 | [Zirconium (omega)](zirconium_omega.md) | 1 | 1 |  |  |  |  |
-| **All materials** | **688** | **358** | **73** | **61** | **196** | **34** |
+| **All materials** | **706** | **364** | **79** | **61** | **202** | **37** |
 
-495 of 495 records with a stored coefficient or objective comparison have curve/residual plots, including 3 explicitly partial replays listed below.
+507 of 507 records with a stored coefficient or objective comparison have curve/residual plots, including 3 explicitly partial replays listed below.
 
 ## Partial replays
 

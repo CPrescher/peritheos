@@ -1,7 +1,7 @@
 {
   "schema": "peritheos.optional-datasets.v1",
   "reviewed_on": "2026-11-05",
-  "scope": "Explicit source grants and separately bound numerical assessments: 451 admitted material entries. Includes a new partial primary-source calibration graph and new relative NNO pressure integral, not regenerated absolute Campbell tables or the held S8 compilation. All five original holds remain. No source permission or scientific qualification is broadened. Also admits two Barker supporting-study entries through a separately bound study namespace. Material count 451 and five original material-entry holds remain; total selection 453. Garnet addition: the current source selection adds 14 tables (465 material entries; 467 including supporting studies), without changing the original five holds or original source licenses.",
+  "scope": "Explicit source grants and separately bound numerical assessments: 451 admitted material entries. Includes a new partial primary-source calibration graph and new relative NNO pressure integral, not regenerated absolute Campbell tables or the held S8 compilation. All five original holds remain. No source permission or scientific qualification is broadened. Also admits two Barker supporting-study entries through a separately bound study namespace. Material count 451 and five original material-entry holds remain; total selection 453. Garnet addition: the current source selection adds 14 tables (465 material entries; 467 including supporting studies), without changing the original five holds or original source licenses. Fe-S addition (2026-12-26): twelve tables of pyrite, FeS phases, Fe0.9S, greigite and Fe3S (477 material entries; 479 including supporting studies); the five holds and all source terms are unchanged.",
   "datasets": [
     {
       "material": "al_bearing_phase_d",
@@ -4978,11 +4978,131 @@
       "scope": "Attributed numeric source observations/tokens and separately labelled digitized coordinates. Missing errors and uncertain specimen/normalization remain explicit.",
       "redistribution_basis": "numerical_facts_assessment",
       "review_key": "grossular/grossular_thieblot_1998_angel_2022_figure4"
+    },
+    {
+      "material": "pyrite",
+      "dataset": "pyrite_thompson_2016_table_s1_pvt",
+      "declaration_sha256": "623a569c7065e7031fa367ffe3fc91f1a7cefdddd2531becca7592865dd99c52",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#pyrite/pyrite_thompson_2016_table_s1_pvt",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "pyrite/pyrite_thompson_2016_table_s1_pvt"
+    },
+    {
+      "material": "pyrite",
+      "dataset": "pyrite_merkel_2002_table1_ne1",
+      "declaration_sha256": "694680a000518360fc012efe913fbb59655b3fad31d5267268f5cd6755c21bd4",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#pyrite/pyrite_merkel_2002_table1_ne1",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "pyrite/pyrite_merkel_2002_table1_ne1"
+    },
+    {
+      "material": "fe09s_liquid",
+      "dataset": "fe09s_liquid_shock_table",
+      "declaration_sha256": "0ad587c48a1e393e797f944259a84ad2e945a783807379bf2ef50b838e9d6d3c",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fe09s_liquid/fe09s_liquid_shock_table",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fe09s_liquid/fe09s_liquid_shock_table"
+    },
+    {
+      "material": "fes_ii",
+      "dataset": "fes_ii_ono_2008_figure2_digitized",
+      "declaration_sha256": "9fc0363a13f098656850dcbd101899d6031b3d30f83aa549996bc1bda530f06a",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fes_ii/fes_ii_ono_2008_figure2_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fes_ii/fes_ii_ono_2008_figure2_digitized"
+    },
+    {
+      "material": "fes_vii_pmmn",
+      "dataset": "fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "declaration_sha256": "a52e32fa49e4dd533731a4d20c553b98c7813afcb0e4e0ffb981b1dddfb7d42f",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fes_vii_pmmn/fes_vii_pmmn_bazhanova_2017_figure2c_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fes_vii_pmmn/fes_vii_pmmn_bazhanova_2017_figure2c_digitized"
+    },
+    {
+      "material": "greigite",
+      "dataset": "greigite_huang_2017_figure5_fim_sp_digitized",
+      "declaration_sha256": "6f88ea688d7411f98c98b60162b7b798d301beb51b3e083a7a681a658095cba2",
+      "source_status": "open_license_declared",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#greigite/greigite_huang_2017_figure5_fim_sp_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "greigite/greigite_huang_2017_figure5_fim_sp_digitized"
+    },
+    {
+      "material": "fes",
+      "dataset": "fes_ono_2008_figure2_fes_vi_digitized",
+      "declaration_sha256": "40b26e1c85ea32561fb93e75907f30c70fc2cc66ae9c22070d3fa8e09e6bf50e",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fes/fes_ono_2008_figure2_fes_vi_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fes/fes_ono_2008_figure2_fes_vi_digitized"
+    },
+    {
+      "material": "fes_liquid",
+      "dataset": "fes_liquid_morard_2018_table1",
+      "declaration_sha256": "d825394e76403992a6b0beaeb54617040c234f76e9b0f62b9869943fe4c862b9",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fes_liquid/fes_liquid_morard_2018_table1",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fes_liquid/fes_liquid_morard_2018_table1"
+    },
+    {
+      "material": "fes_liquid",
+      "dataset": "fes_liquid_morard_2018_figure9_velocity",
+      "declaration_sha256": "c9f53c5efe454d29f2f1c02911688c3f6b28c476be7467854bdda55b3bde89e1",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fes_liquid/fes_liquid_morard_2018_figure9_velocity",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fes_liquid/fes_liquid_morard_2018_figure9_velocity"
+    },
+    {
+      "material": "fe3s",
+      "dataset": "fe3s_thompson_2020_figure3_300k_digitized",
+      "declaration_sha256": "d4610067147fd129c79a2240af0cfc991d962cf034db4a628f102bcc9bd30175",
+      "source_status": "restricted_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fe3s/fe3s_thompson_2020_figure3_300k_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "restricted_source_numerical_assessment",
+      "review_key": "fe3s/fe3s_thompson_2020_figure3_300k_digitized"
+    },
+    {
+      "material": "fe3s",
+      "dataset": "fe3s_thompson_2020_figures4_5_heated_digitized",
+      "declaration_sha256": "b57d5a67ba172f5c1bcc535f58067f086a3f3781cfe0d6466f93954fbd0e3104",
+      "source_status": "restricted_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fe3s/fe3s_thompson_2020_figures4_5_heated_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "restricted_source_numerical_assessment",
+      "review_key": "fe3s/fe3s_thompson_2020_figures4_5_heated_digitized"
+    },
+    {
+      "material": "fe3s",
+      "dataset": "fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+      "declaration_sha256": "a8c397147de21d550b8d7cdabec7e4ee0241f8cbac1f286a63bbecfd3c354abc",
+      "source_status": "limited_or_unspecified_source",
+      "rights_evidence": "docs/data/numerical-redistribution-review.json#fe3s/fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+      "scope": "Attributed source observations or separately labelled digitized coordinates; uncertainty meaning and limits stay as declared.",
+      "redistribution_basis": "numerical_facts_assessment",
+      "review_key": "fe3s/fe3s_valencia_2022_figure2_tetragonal_fm_digitized"
     }
   ],
   "redistribution_review": {
     "path": "docs/data/numerical-redistribution-review.json",
-    "sha256": "14611cb923ce95b8d31f0db08494c184da1542c8fd54b69f220b8e8acd7ef21c"
+    "sha256": "6257f90a7db19fb2da37136010384f2e811154f8d4903377f90e8aeb5320b673"
   },
   "study_datasets": [
     {

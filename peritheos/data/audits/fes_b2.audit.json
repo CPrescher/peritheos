@@ -1,0 +1,73 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "fes_b2",
+  "records": {
+    "fes_b2_ono_2008_gga_bm3": {
+      "pressure_calibration": {
+        "status": "not_applicable",
+        "methods": [
+          {
+            "kind": "ab_initio",
+            "reference": {
+              "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+              "year": 2008,
+              "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+              "source": "Earth and Planetary Science Letters",
+              "volume": "272",
+              "locator": "481-487",
+              "doi": "10.1016/j.epsl.2008.05.017"
+            },
+            "source_location": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U.",
+            "scope": "static 0 K GGA energy-volume calculation"
+          }
+        ],
+        "recalculation": {
+          "status": "not_applicable",
+          "notes": "No experimental pressure calibration applies to a static first-principles model."
+        },
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "not_refittable",
+            "scope": "parameter_agreement",
+            "source_status": "not_refittable",
+            "basis": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit.",
+            "fit": {
+              "fixed_parameters": [],
+              "dataset_identifiers": []
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["composition", "phase", "equation", "parameters", "units", "reference_state", "theoretical_method"],
+          "primary_source_check": {
+            "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+            "doi": "10.1016/j.epsl.2008.05.017",
+            "locations": ["Section 2.1", "Section 3.2", "Table 3", "Figure 4"],
+            "finding": "Table 3 gives the static GGA BM3 of the metastable CsCl-type phase.",
+            "record_note": "Coefficients from Table 3, 'Cal. (this study)'; the paper prints no errors."
+          },
+          "primary_data_check": {
+            "status": "parameterization_and_plot_only",
+            "audit_date": "2026-12-26",
+            "source_locations": ["Table 3", "Figure 4"],
+            "finding": "The calculated states are neither tabulated nor plotted. Figure 4 draws the fitted curve, which follows the Table 3 coefficients within 0.046 Å³ per FeS; that is not independent data for a refit."
+          }
+        },
+        "parameter_provenance": {
+          "determination_method": "Static GGA calculation of non-magnetic CsCl-type FeS, Pm-3m; all three coefficients come from one fit to calculated states.",
+          "equation": "Section 3.2: the pressure-volume data were fitted to a third-order Birch-Murnaghan equation of state.",
+          "V0": "Table 3: 23.15 A3 per cubic cell (Z = 1), as plotted in Figure 4.",
+          "K0": "Table 3, 'Cal. (this study)': 172.5 GPa; no error printed.",
+          "K0_prime": "Table 3, 'Cal. (this study)': 4.54; no error printed.",
+          "model": "Section 2.1: VASP PAW, GGA (Wang and Perdew 1991), 600 eV cutoff, static 0 K structure relaxation; no Hubbard U."
+        }
+      }
+    }
+  }
+}

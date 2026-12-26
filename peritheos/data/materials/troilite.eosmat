@@ -1,0 +1,81 @@
+{
+  "format_version": 5,
+  "identifier": "troilite",
+  "name": "Troilite (FeS-I)",
+  "formula": "FeS",
+  "phase": "troilite, FeS-I, P-62c",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 12,
+  "default_records": {"equilibrium": "troilite_ono_2008_gga_bm3"},
+  "eos_records": [
+    {
+      "identifier": "troilite_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "check": {
+        "reproduction": "untested",
+        "compared": "none",
+        "warning": "Not recommended for quantitative use.",
+        "warning_reason": "The calculated zero-pressure volume is about 6% below the measured ambient cell.",
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 3, 'Cal. (this study)'; the printed V0 is for 24 FeS, twice the conventional cell. No errors are printed.",
+        "audit": "../audits/troilite.audit.json#troilite_ono_2008_gga_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 341.4, "error": null},
+        "K0": {"value": 65.2, "error": null},
+        "K0_prime": {"value": -1.28, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 3.0],
+        "pressure_basis": "theoretical",
+        "notes": ["The range is the extent of the troilite curve in Figure 4; the fit interval is not printed."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static 0 K calculation, not a 300 K fit; its V0 is about 6% below the measured ambient cell, so measured volumes give wrong pressures. Published V0 = 682.80 Å³ for 24 FeS; stored per 12 FeS. The negative K0' makes extrapolation above the stated range unsafe.",
+      "reference": {
+        "authors": ["Ono", "Oganov", "Brodholt", "Vočadlo", "Wood", "Lyakhov", "Glass", "Côté", "Price"],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "equation_kind": "isothermal"
+    }
+  ],
+  "aliases": ["FeS-I", "FeS I"],
+  "cell_contents": "Twelve FeS (24 atoms) in the conventional hexagonal cell, a superstructure of NiAs-type FeS.",
+  "symmetry": "HEXAGONAL",
+  "space_group": "P-62c",
+  "space_group_number": 190,
+  "lattice": {"a": 5.963, "b": 5.963, "c": 11.754, "alpha": 90.0, "beta": 90.0, "gamma": 120.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "12i", "x": 0.3787, "y": 0.0553, "z": 0.123, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "2a", "x": 0.0, "y": 0.0, "z": 0.0, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "4f", "x": 0.33333, "y": 0.66667, "z": 0.0208, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "6h", "x": 0.6648, "y": 0.9959, "z": 0.25, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "Stoichiometric FeS at ambient conditions; FeS-II replaces it above about 3 GPa. Cell and coordinates are the 294 K, ambient-pressure refinement of King and Prewitt (1982). The static GGA record has a smaller V0 than this measured cell.",
+  "source": {
+    "structure_reference": {
+      "authors": ["King", "Prewitt"],
+      "year": 1982,
+      "title": "High-pressure and high-temperature polymorphism of iron sulfides (FeS)",
+      "source": "Acta Crystallographica Section B",
+      "volume": "38",
+      "locator": "1877-1887",
+      "doi": "10.1107/S0567740882007523"
+    },
+    "structure_location": "COD 9007650, transcribed from AMCSD 0009769 (sample at 294 K, 0.0001 GPa); the article itself was not opened",
+    "structure_url": "https://www.crystallography.net/cod/9007650.cif",
+    "structure_cif_sha256": "519b2e6fd271df6cc3d240bd31867fcfce8c8908b11f4b51e3caa4e93847df37"
+  }
+}

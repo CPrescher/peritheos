@@ -8365,6 +8365,26 @@
         ]
       ]
     },
+    "fe09s_liquid": {
+      "before_sha256": "c0f87f88736c94e79408a5b2e861d4e47a9dcdb05377922fc5a0dd3a908d09c8",
+      "after_record_sha256": "aaaf0a1c34fa3b6a24b6be3ef43c779962ee8a8bb0707fb84958cd68511561d3",
+      "after_audit_sha256": "e7ad1075364879d1281590bb0dce7007dedff0036c0f0c73894f5a530255a3c0",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "hugoniot"
+          }
+        ]
+      ],
+      "object_orders": []
+    },
     "fe2o3": {
       "before_sha256": "6491132b83befa378612accbe59422e98893fa3da0b325193d4bfa4ee592595a",
       "after_record_sha256": "d6a045acffbc3715243fdd447d2dd83c10975b3dee7272ab5c3ad47f1a80b10d",
@@ -8419,6 +8439,26 @@
           }
         ]
       ]
+    },
+    "fe2s_c37": {
+      "before_sha256": "22383241acde9a81d49c7e90bf4f338bd4b9400b030529f1ca2c45329ef0d807",
+      "after_record_sha256": "3e221228656ce8942cd05820fe2a8d3314939c47c5737b8801aa162212a5f03b",
+      "after_audit_sha256": "4341707c494f5cba1be8525d9e4e735f6bd122e4d9575acee2cd4bf25a29779c",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
     },
     "fe3o4": {
       "before_sha256": "ac0d649f9629834c458b321e4565496c29840555334b0cc0f0d13dab8ba1cd80",
@@ -8486,10 +8526,16 @@
     },
     "fe3s": {
       "before_sha256": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
-      "after_record_sha256": "f7d9bcb213007cbbdc328f6ace1cd5884a4e1777b1a6f72fb507d48259f7a0d3",
-      "after_audit_sha256": "04dbe3737dce8166332a37606c233253bcfd2887e05ccccde50c4dc7247e9f65",
+      "catalog_revision_sha256": "2bcad4a3222ba94567a110ce82cf0a15453e3b4800a817927e6fa1e570f377d8",
+      "catalog_revision_content_sha256": "eda873c8272a12cba759ddf4de75d2c9843131860bc03f336cc0f57e6a741ffe",
+      "after_record_sha256": "0b4e83fe0addbb0b5b47c8c4e7f31e03f7f5a18fa7a97741d81283e015da949e",
+      "after_audit_sha256": "1d4c70049a2b966f35214d29a01c181943011a441b8c17037432c05c4f0a13f6",
       "added_check": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4
       ],
       "generic_notes": [
         [
@@ -9199,10 +9245,13 @@
     },
     "fes": {
       "before_sha256": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
-      "after_record_sha256": "c0306d63b2047b80a9c548db68f0f961d6b9eb8f8ee9b296ad12abd15abb5049",
-      "after_audit_sha256": "88bc6a0ab20a7a4127bc513aa3437e6031432c9edb117ec94fc04fc3c6480c5f",
+      "catalog_revision_sha256": "7e7ba9bf3961dded3b82ef04dcc9b611fb099847dc7d2a1867f76c002bdb1419",
+      "catalog_revision_content_sha256": "e32e37d7069d8320f19b5ad35a029b791160f84b27502e32888f3412cc9b8195",
+      "after_record_sha256": "cb9dd16859d2d989c0b9a449c6401348f42905de7a890025c1c2dc701c1664d8",
+      "after_audit_sha256": "c6b0c2825ad58560295a776c8610bfb7e0fb6ebaad9efe033952e05cd8f811eb",
       "added_check": [
-        0
+        0,
+        1
       ],
       "generic_notes": [
         [
@@ -9252,6 +9301,86 @@
           }
         ]
       ]
+    },
+    "fes_b2": {
+      "before_sha256": "6f52d4b3cf12716ae88d248ee5b642e3bf02c5c4916b27f188418544ad0582ca",
+      "after_record_sha256": "efef5c47224e5b9ad730bb410caeb2c6b0657aeb39238eca6fb4d9ba5b1f9c56",
+      "after_audit_sha256": "5f727e22ea2776b5b79bc653cfc609b26c3bcf916c66a7f3cf10394c742aabc8",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
+    },
+    "fes_ii": {
+      "before_sha256": "bccac63fd9019e6a50a248e5dc200c83ceb2d7995bc5af889cfe15fa8987cebb",
+      "after_record_sha256": "685000fb33d307e4737f212df50269bbef4bd88b046450496d8930addc8943c5",
+      "after_audit_sha256": "530ee26078d94b3aa68eb7dc0ae694387c5db310cbb81dae31b496f81896b047",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
+    },
+    "fes_iii": {
+      "before_sha256": "09a0c7d40dbd987e6c072491218b276772dfb0c35dbb697811d98ebbf055a17c",
+      "after_record_sha256": "c68854601025ff5acb1e05686f20c7b16b3b89764378d52094b7d4681c7db54f",
+      "after_audit_sha256": "94db27960b10e7154985090acecbfcd4c776c175843f16b7d9d3991f06777692",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
+    },
+    "fes_liquid": {
+      "before_sha256": "6d5963c3acef109b6ac47c32aba66b19d096e541b98ae6d6c34f3c10f6c2a7ee",
+      "after_record_sha256": "345c4d96cc9285b8320333cc0528bdc237e19c72383161f2ca08087c3967e65b",
+      "after_audit_sha256": "fc9f508ca75bcfa53ad25ba41b73b11f54bb5532368b2241f6f24d203b1a7b02",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
     },
     "fes_vi": {
       "before_sha256": "d3bb727f1367cc1d8a0a7855ae85911e711f8b656cbee7463f358fac3a4e22a5",
@@ -9304,6 +9433,27 @@
           }
         ]
       ]
+    },
+    "fes_vii_pmmn": {
+      "before_sha256": "68b3755905b982dc8381c5127dcb2d9637d3687375203717e1742683d64a4eb9",
+      "after_record_sha256": "4f4f319b8f4f899cc968468fd53f776e55022c90263ad5aa0448475da89cc1ea",
+      "after_audit_sha256": "9e209149e770eba28e32a8e3d6f2624b63d4573616ecfeae91f98a7c75f47558",
+      "added_check": [
+        0,
+        1
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
     },
     "fesi_b2": {
       "before_sha256": "58e29b3256e5acef5fcd91b7807cd0034c00951c2c93dca99fada373f889d9a7",
@@ -10796,6 +10946,26 @@
           }
         ]
       ]
+    },
+    "greigite": {
+      "before_sha256": "5ada53131d84f74b2b3d04c1304977eb00b78b3b6fc069287d36bba3569ecb84",
+      "after_record_sha256": "a9cf3f66177fca3394c59bdfb0212fa8dc82fde43ab4a1f19a09170fac4d9f0e",
+      "after_audit_sha256": "3a0e6c0e3459f99f5b8f0e7330327a7da89082f6970bbd42d87d61a1762796a3",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
     },
     "grossular": {
       "before_sha256": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
@@ -25721,6 +25891,28 @@
         ]
       ]
     },
+    "pyrite": {
+      "before_sha256": "7a5a3ec05ad57dbda687f6e9fbc7420720a29008cc300219930bf3b108eb612c",
+      "after_record_sha256": "0c651737e8e909fa0717d9231f378f5f8b150fe942039ba2e69272a77272b1b6",
+      "after_audit_sha256": "4c35f53638c1c67adf622bee9cc1b61c808a50b0b391812876aaabbb210b7c5b",
+      "added_check": [
+        0,
+        1,
+        2
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
+    },
     "pyrope": {
       "before_sha256": "a44a0c49c7194c8664f043a94bcb4df39b1abd9efeb20d04c6fa18167b600e28",
       "catalog_revision_sha256": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e",
@@ -29004,6 +29196,26 @@
           }
         ]
       ]
+    },
+    "troilite": {
+      "before_sha256": "a1274dcab55b962d0c4cc0c9c5853bbc726e16c7b07279a2613fee6139646136",
+      "after_record_sha256": "d962d43f46d7e6f9eaa7eefe4801bc82449999775e8f7c8c6edf2d7198a31b20",
+      "after_audit_sha256": "ee5843759eccb15f8f47c5abc48326c020f79e87ea226832aebc958d51a1f48f",
+      "added_check": [
+        0
+      ],
+      "generic_notes": [],
+      "generic_qualifications": [],
+      "added_default_records": true,
+      "default_flags": [
+        [
+          0,
+          {
+            "default_for": "equilibrium"
+          }
+        ]
+      ],
+      "object_orders": []
     },
     "tungsten": {
       "before_sha256": "383bb4f5e2c62ad64de3ceb249945499641f66f9146937e7e78b639c52599061",

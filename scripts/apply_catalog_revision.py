@@ -36,8 +36,16 @@ One request file (JSON) describes one revision of one material, of one kind:
     scientific snapshot do not change; the pre-split reference changes the
     default flags of the two records (``scripts/catalog_revisions.py``).
 
-``remove_record`` and other material-level fields (structure, datasets) are
-not supported. Request format::
+``add_datasets``
+    append dataset declarations (``"datasets": [...]``) to the material. No
+    record changes. A bundled resource file must already be in
+    ``peritheos/data/datasets`` with the declared sha256. A declaration may
+    name records in ``used_by_eos_records`` only once they exist. The
+    redistribution review (``docs/data/numerical-redistribution-review.json``)
+    of each dataset is a separate maintainer step.
+
+``remove_record`` and other material-level fields (structure) are not
+supported. Request format::
 
     {"id": "<date>-<material>-<what>", "material": "<material>",
      "kind": "set_fields", "date": "YYYY-MM-DD",
@@ -53,6 +61,7 @@ not supported. Request format::
     # reassess: "records": ["<record id>", ...] instead of "changes"
     # set_default: "default": {"category": "equilibrium",
     #                          "expected": null, "record": "<record id>"}
+    # add_datasets: "datasets": [{<declaration>}, ...] instead of "changes"
 
 ``rights`` is required for every revision because the rights review
 (``docs/data/eos-structure-rights-policy.json``) pins the whole reviewed
@@ -125,7 +134,9 @@ from peritheos._eosmat_audit import (  # noqa: E402
     merge_audit,
 )
 from peritheos._eosmat_format import format_audit, format_eosmat  # noqa: E402
+from peritheos.datasets import Dataset  # noqa: E402
 from peritheos.eosmat import validate_eosmat_document  # noqa: E402
+from peritheos.errors import DatasetError  # noqa: E402
 from scripts.catalog_revisions import (  # noqa: E402
     ABSENT,
     DATA_SPAN_FIELDS,
@@ -185,6 +196,7 @@ KIND_KEYS = {
     "set_fields": "changes",
     "reassess": "records",
     "set_default": "default",
+    "add_datasets": "datasets",
 }
 #: Optional request key: the exact changes of the ``check`` headline fields
 #: (:data:`HEADLINE_FIELDS`) a revision causes on existing records,
@@ -508,6 +520,24 @@ def check_request(request: Any) -> None:
         if ACKNOWLEDGE_WARNING in request and not _text(request[ACKNOWLEDGE_WARNING]):
             raise Refused(
                 "request", f"{ACKNOWLEDGE_WARNING} must be the record's check.warning"
+            )
+    elif kind == "add_datasets":
+        datasets = request["datasets"]
+        if (
+            not isinstance(datasets, list)
+            or not datasets
+            or not all(
+                isinstance(d, dict)
+                and isinstance(d.get("identifier"), str)
+                and _RECORD_ID.match(d["identifier"])
+                for d in datasets
+            )
+            or len({d["identifier"] for d in datasets}) != len(datasets)
+        ):
+            raise Refused(
+                "request",
+                "datasets must be a non-empty list of declarations with distinct "
+                "lower_snake_case identifiers",
             )
     elif not isinstance(request["record"], dict):
         raise Refused("request", "record must be an object")
@@ -1407,8 +1437,22 @@ def _check_record(
     reference = record.get("temperature_ref")
     if reference is None or not temperatures:
         return
-    if not (_number(reference) and reference > 0):
-        raise Refused("value", f"{where}: temperature_ref must be a positive number")
+    # An added static (athermal, 0 K) isothermal record states 0
+    # (docs/eosmat-reference.md).
+    static = (
+        reference == 0
+        and complete
+        and not _thermal(record)
+        and record.get("determination_method") in ("theoretical", "hybrid")
+        and record.get("equation_kind") != "hugoniot"
+        and "Hugoniot" not in str(record.get("model"))
+    )
+    if not (_number(reference) and (reference > 0 or static)):
+        raise Refused(
+            "value",
+            f"{where}: temperature_ref must be a positive number, or 0 for an added "
+            "static isothermal record",
+        )
     thermal = record.get("thermal") if isinstance(record.get("thermal"), dict) else {}
     tr = (thermal.get("parameters") or {}).get("Tr")
     if isinstance(tr, dict) and _number(tr.get("value")) and tr["value"] != reference:
@@ -2129,11 +2173,52 @@ def _revised_default_binding(binding: dict, flags: list[list]) -> dict:
     return dict(items[:position] + [(REVISED_DEFAULT_FLAGS, flags)] + items[position:])
 
 
+def _check_resource(name: str, resource: Any, base: Path) -> None:
+    """The declared file lies in ``peritheos/data/datasets`` unchanged."""
+    if not isinstance(resource, dict):
+        raise Refused("resource", f"{name}: resource must be an object")
+    path = (base / str(resource.get("path"))).resolve()
+    if base / "datasets" not in path.parents or not path.is_file():
+        raise Refused("resource", f"{name}: {resource.get('path')} is not bundled")
+    if _sha(path.read_bytes()) != resource.get("sha256"):
+        raise Refused("resource", f"{name}: the file differs from its sha256")
+
+
+def _new_datasets(datasets: list[dict], document: dict, root: Path) -> list[dict]:
+    """The operations of an ``add_datasets`` request, checked against the files."""
+    names = {
+        d["identifier"]
+        for path in (root / "peritheos/data/materials").glob("*.eosmat")
+        for d in json.loads(path.read_bytes()).get("datasets", [])
+    }
+    records = {r["identifier"] for r in document["eos_records"]}
+    base = (root / "peritheos/data").resolve()
+    for dataset in datasets:
+        name = dataset["identifier"]
+        if name in names:
+            raise Refused("identifier_taken", f"{name} is already a catalog dataset")
+        unknown = sorted(set(dataset.get("used_by_eos_records") or []) - records)
+        if unknown:
+            raise Refused(
+                "unknown_record", f"{name}: {unknown} are not in the material"
+            )
+        resource = dataset.get("resource")
+        if resource is not None:
+            _check_resource(name, resource, base)
+        try:
+            table = Dataset.from_mapping(dataset, resource_root=base)
+        except (DatasetError, TypeError, ValueError) as error:
+            raise Refused("resource", f"{name}: unreadable table: {error}") from error
+        if not len(table):
+            raise Refused("resource", f"{name}: the table has no rows")
+    return [{"op": "add_dataset", "dataset": copy.deepcopy(d)} for d in datasets]
+
+
 def _apply_to_files(document: dict, sidecar: dict, operations: list[dict]) -> None:
     """Apply operations to a record file and sidecar (audit paths: sidecar)."""
     material = str(document["identifier"])
     for operation in operations:
-        if operation["op"] == "set_default":
+        if operation["op"] in ("set_default", "add_dataset", "remove_dataset"):
             apply_operations(
                 document["eos_records"], [operation], "document", material=document
             )
@@ -2540,6 +2625,8 @@ def _revised_binding(
                     del result["check_text"]
             if result.get("superseded_record_text") == []:
                 del result["superseded_record_text"]
+        elif operation["op"] in ("add_dataset", "remove_dataset"):
+            continue  # Appended last; the binding names no dataset by position.
         elif operation["before_present"] != operation["after_present"]:
             # A recorded key order of the node must name the new key set.
             parent = ["eos_records", order.index(operation["record"])]
@@ -2617,6 +2704,17 @@ def _material_records(snapshot: dict, material: str) -> list:
     return []
 
 
+def _material_datasets(snapshot: dict, material: str) -> list:
+    for document in snapshot["documents"]:
+        if document["identifier"] == material:
+            return document["datasets"]
+    return []
+
+
+def _added_datasets(operations: list[dict]) -> list[str]:
+    return [o["dataset"]["identifier"] for o in operations if o["op"] == "add_dataset"]
+
+
 def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> Plan:
     """Compute and verify one revision in a staging copy; write nothing.
 
@@ -2655,6 +2753,10 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
             raise Refused("unknown_record", f"{unknown} are not in the material")
         forward = []
         touched = list(request["records"])
+    elif kind == "add_datasets":
+        forward = _new_datasets(request["datasets"], document, root)
+        _apply_to_files(document, sidecar, forward)
+        touched = []
     elif kind == "set_default":
         forward = _set_default(request, document, binding, reference_before)
         touched = []
@@ -2825,7 +2927,12 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
         # and recovery from the new files through the revised binding agree.
         reference_document = json.loads(reference_before)
         try:
-            apply_operations(reference_document["eos_records"], forward, "reference")
+            apply_operations(
+                reference_document["eos_records"],
+                forward,
+                "reference",
+                reference_document,
+            )
         except ValueError as error:
             raise Refused(
                 "not_bindable",
@@ -2840,7 +2947,9 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
             _check_default_reference(reference_document, merged_after)
         # The undo walks the reference back byte for byte (prior_revision_bytes).
         reference_back = json.loads(reference_after)
-        apply_operations(reference_back["eos_records"], reverse, "reference")
+        apply_operations(
+            reference_back["eos_records"], reverse, "reference", reference_back
+        )
         if format_eosmat(reference_back, layout=layout).encode("utf-8") != (
             reference_before
         ):
@@ -2937,6 +3046,17 @@ def plan_revision(request: dict, root: Path = ROOT, *, derived: bool = True) -> 
                         for r in _material_records(snapshot_after, material)
                         if r["identifier"] in _added(forward)
                     },
+                    **(
+                        {
+                            "added_datasets": {
+                                d["identifier"]: fingerprint(d)
+                                for d in _material_datasets(snapshot_after, material)
+                                if d["identifier"] in _added_datasets(forward)
+                            }
+                        }
+                        if kind == "add_datasets"
+                        else {}
+                    ),
                     "catalog_before": fingerprint(snapshot_before),
                     "catalog_after": fingerprint(snapshot_after),
                 },
@@ -3273,7 +3393,7 @@ def _provisional_lineage(
     """Bind staged files to a provisional revision of ``forward``."""
     reference = json.loads(reference_before)
     try:
-        apply_operations(reference["eos_records"], forward, "reference")
+        apply_operations(reference["eos_records"], forward, "reference", reference)
     except ValueError as error:
         raise Refused("not_bindable", str(error)) from None
     layout = LAYOUTS[binding.get("layout")]
@@ -3371,12 +3491,19 @@ def _check_snapshot(
     before: dict, after: dict, material: str, forward: list[dict]
 ) -> None:
     """The scientific snapshot changes by exactly the operations."""
+    added = _added_datasets(forward)
+    datasets = _material_datasets(after, material)
+    if [d["identifier"] for d in datasets[len(datasets) - len(added) :]] != added:
+        raise Refused("undeclared_change", "the added datasets are not the last ones")
 
     def rest(snapshot: dict) -> dict:
         result = copy.deepcopy(snapshot)
         for document in result["documents"]:
             if document["identifier"] == material:
                 document.pop("eos_records")
+                document["datasets"] = [
+                    d for d in document["datasets"] if d["identifier"] not in added
+                ]
         return result
 
     if fingerprint(rest(before)) != fingerprint(rest(after)):
@@ -3589,6 +3716,14 @@ def _show(
     old = {r["identifier"]: r for r in before["eos_records"]}
     new = {r["identifier"]: r for r in after["eos_records"]}
     lines = []
+    for operation in revision["forward"]:
+        if operation["op"] == "add_dataset":
+            dataset = operation["dataset"]
+            resource = dataset.get("resource") or {}
+            lines.append(
+                f"Dataset {dataset['identifier']} (added): "
+                f"{dataset.get('source_location')}, {resource.get('path', 'inline')}"
+            )
     for identifier in touched:
         record = new[identifier]
         if identifier in old:
@@ -3825,6 +3960,12 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
         records = _material_records(scientific_snapshot(stage), material)
         if fingerprint(records) != revision["scientific"]["records_before"]:
             raise Refused("not_exact", "the scientific snapshot would not return")
+        gone = set(_added_datasets(revision["forward"]))
+        if gone & {
+            d["identifier"]
+            for d in _material_datasets(scientific_snapshot(stage), material)
+        }:
+            raise Refused("not_exact", "an added dataset would remain")
         failures = verify_ledger(stage) + verify_text_revisions(stage)
         if failures:
             raise Refused("lineage", "; ".join(failures))
@@ -3834,6 +3975,7 @@ def plan_undo(revision_id: str, root: Path = ROOT, *, derived: bool = True) -> P
         f"Undo {revision_id} ({revision['kind']}) of {material}"
         + ("" if unchanged else "; later text revisions of the material are kept"),
         *(f"  removes record {i}" for i in added),
+        *(f"  removes dataset {i}" for i in _added_datasets(revision["forward"])),
         *(
             f"  default_records.{o['category']} returns to " + json.dumps(o["after"])
             for o in revision["reverse"]

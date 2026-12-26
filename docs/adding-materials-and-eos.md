@@ -403,6 +403,15 @@ binding there that recovers your inline file byte for byte. It refuses a file
 that is not canonically formatted or whose split would change anything else.
 Run `python scripts/split_eosmat_audits.py --verify` afterwards.
 
+Once the new records have their refit-ledger rows, source-audit entries and
+manifest counts, record the maintainer's review with
+`python scripts/catalog_additions.py REQUEST.json` (repository only). It pins
+the new materials in the rights policy and stores their fingerprints in
+`docs/data/catalog-material-additions.json`, which the historical checks use.
+The request names the materials, the reason and the reviewer's own rights
+statement; the script docstring shows the format. Bundled data tables also
+need entries in `docs/data/numerical-redistribution-review.json`.
+
 ### Changing a bundled material
 
 `python scripts/split_eosmat_audits.py --add` refuses a material that is
@@ -416,7 +425,7 @@ no longer be verified. Use the repository tool for the kind of change:
 | `label`, `notes`, `validity.notes`, `thermal.notes`; the material's top-level `notes`; a dataset's `description` and `notes` (the tool rebinds the declaration hashes in the redistribution review, the optional-dataset policy and the observation views) | `python scripts/apply_record_text.py` ([record text standard](record-text-standard.md#6-applying-a-rewrite)) |
 | `record_note`, `warning_reason`, coded `usage_recommendation` | `python scripts/apply_check_text.py` |
 | Every generated `check.why` line, after the library changes its wording | `python scripts/apply_check_text.py --refresh-why` (only `why` may change) |
-| Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record | `python scripts/apply_catalog_revision.py` |
+| Add an EOS record to an existing material; set or correct the fields listed below; name the material's default record; append dataset declarations | `python scripts/apply_catalog_revision.py` |
 | Re-derive existing records' refit-ledger rows, assessments and `check` after their reproduction code changed | `python scripts/apply_catalog_revision.py` with `"kind": "reassess"` |
 | Move records that still state the legacy `experimental_*` ranges and `pressure_range_status` to the single `validity` range, with the data span in `range_evidence` (enforcement unchanged) | `python scripts/migrate_single_range.py` (`--check` first; it refuses a record it cannot move losslessly) |
 
@@ -636,7 +645,10 @@ without `check`, with these blocks (unknown keys are refused):
   (optionally with `pressure_range_status` and a `validity` object);
 - `pressure_calibration` with `status` (`resolved`, `partially_resolved`,
   `not_applicable` or `unresolved`), `methods`, `recalculation.status` and
-  `audit_date`;
+  `audit_date`. A `reference_eos_record` in `methods` also registers that equation's
+  material as a pressure standard, which connects all its records in the
+  calibration graph. Link a calibrant that is not a standard yet only when
+  that is intended; otherwise give its `reference` alone;
 - `evidence.scientific_validation` with `status` (`primary_source_validated`,
   `not_reproduced` or `deferred`), `audit_date` and
   `primary_source_check.finding`, plus what the refit validator reads, such as
@@ -648,6 +660,18 @@ record's row of the registered refit ledger with
 `scripts/validate_primary_eos_refits.py`'s own function for that material,
 derives `evidence.reproduction.assessment` (status and scope included) from
 it and generates `check`. The material's `default_records` does not change.
+
+A static first-principles record states `"temperature_ref": 0`; the tool takes
+0 only for an added isothermal record without a thermal model.
+
+Dataset declarations are added to an existing material with
+`"kind": "add_datasets"` and `"datasets": [...]` instead of `"changes"`. Put
+each resource file and its `*.LICENSE.md` in `peritheos/data/datasets` first;
+the tool checks the declared sha256. Add the records first, because
+`used_by_eos_records` may only name records the material already has. The
+tables are appended and no record changes; the undo removes them exactly.
+Each new dataset also needs its own entry in
+`docs/data/numerical-redistribution-review.json`, which a maintainer decides.
 
 A maintainer's choice of default record uses `"kind": "set_default"` and
 `"default"` instead of `"changes"`: the category (`equilibrium` or

@@ -1,0 +1,155 @@
+{
+  "format_version": 5,
+  "identifier": "greigite",
+  "name": "Greigite",
+  "formula": "Fe3S4",
+  "phase": "greigite, cubic inverse-spinel Fd-3m",
+  "units": {"pressure": "GPa", "temperature": "K", "volume": "angstrom^3/conventional_unit_cell"},
+  "formula_units_per_cell": 8,
+  "default_records": {"equilibrium": "greigite_huang_2017_gga_u_bm3"},
+  "eos_records": [
+    {
+      "identifier": "greigite_huang_2017_gga_u_bm3",
+      "label": "Huang et al. (2017), static GGA+U BM3",
+      "check": {
+        "reproduction": "untested",
+        "compared": "source_equation",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 1, row FIM-SP; V0 converted from Å³ per formula unit (×8).",
+        "audit": "../audits/greigite.audit.json#greigite_huang_2017_gga_u_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0,
+      "parameters": {
+        "V0": {"value": 966.4, "error": null},
+        "K0": {"value": 56.6, "error": null},
+        "K0_prime": {"value": 3.8, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "parameter_covariance": null,
+      "validity": {
+        "pressure_gpa": [0.0, 3.4],
+        "pressure_basis": "theoretical",
+        "notes": ["Calculated stability range; above it the source predicts the denser Cr3S4-type phase."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static DFT calculation for the ferrimagnetic inverse spinel, without thermal or zero-point pressure. Published V0 = 120.8 Å³ per formula unit; stored per conventional cell (×8).",
+      "fit_datasets": ["greigite_huang_2017_figure5_fim_sp_digitized"],
+      "reference": {
+        "authors": ["Huang", "Kang", "Wu", "Niu", "Qin"],
+        "year": 2017,
+        "title": "Pressure-induced structural and spin transitions of Fe3S4",
+        "source": "Scientific Reports",
+        "volume": "7",
+        "locator": "46334",
+        "doi": "10.1038/srep46334"
+      },
+      "equation_kind": "isothermal",
+      "volume_basis": {"kind": "formula_units", "formula_units": 8.0, "molar_mass_g_mol": 295.775},
+      "sample_composition": "Stoichiometric Fe3S4 model crystal, ferrimagnetic high-spin inverse spinel."
+    }
+  ],
+  "aliases": ["Fe3S4 thiospinel"],
+  "cell_contents": "Eight Fe3S4 formula units (56 atoms) in the conventional cubic cell.",
+  "symmetry": "CUBIC",
+  "space_group": "Fd-3m",
+  "space_group_number": 227,
+  "lattice": {"a": 9.887, "b": 9.887, "c": 9.887, "alpha": 90.0, "beta": 90.0, "gamma": 90.0},
+  "atom_sites": [
+    {"element": "Fe", "wyckoff": "8a", "x": 0.125, "y": 0.125, "z": 0.125, "occupancy": 1.0},
+    {"element": "Fe", "wyckoff": "16d", "x": 0.5, "y": 0.5, "z": 0.5, "occupancy": 1.0},
+    {"element": "S", "wyckoff": "32e", "x": 0.2505, "y": 0.2505, "z": 0.2505, "occupancy": 1.0}
+  ],
+  "peaks": [],
+  "notes": "The structure is measured, the EOS calculated. Lattice from the room-temperature Rietveld refinement of Le Pape et al. (2026). The sulfur coordinate is derived from their printed tetrahedral Fe-S distance and cell edge, not refined there. Origin choice 2.",
+  "datasets": [
+    {
+      "identifier": "greigite_huang_2017_figure5_fim_sp_digitized",
+      "kind": "pressure_volume_digitized",
+      "description": "The ten calculated states of the ferrimagnetic inverse spinel (FIM-SP) in Figure 5.",
+      "reference": {
+        "authors": ["Huang", "Kang", "Wu", "Niu", "Qin"],
+        "year": 2017,
+        "title": "Pressure-induced structural and spin transitions of Fe3S4",
+        "source": "Scientific Reports",
+        "volume": "7",
+        "locator": "46334",
+        "doi": "10.1038/srep46334"
+      },
+      "source_location": "Figure 5, FIM-SP markers",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/",
+      "license": "Source article CC BY 4.0; CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        }
+      ],
+      "rows": [
+        [-0.093, 968, 0.06, 0.8],
+        [0.448, 960, 0.06, 0.8],
+        [0.877, 952, 0.02, 0.8],
+        [1.382, 944, 0.02, 0.8],
+        [1.918, 936, 0.02, 0.8],
+        [2.472, 928, 0.02, 0.8],
+        [3.052, 920, 0.02, 0.8],
+        [3.663, 912, 0.02, 0.8],
+        [4.28, 904, 0.02, 0.8],
+        [4.931, 896, 0.02, 0.8]
+      ],
+      "used_by_eos_records": ["greigite_huang_2017_gga_u_bm3"],
+      "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are estimated reading errors."},
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres from the published 675-pixel image; linear axes fitted to the ticks. Volumes as read lie within 0.1 Å³ of integers per formula unit and are stored as those integers times eight.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "Calculated values, not measurements. The pressures are probably derived from the authors' own Birch-Murnaghan fit."
+    }
+  ],
+  "source": {
+    "structure_reference": {
+      "authors": [
+        "Le Pape",
+        "Baptiste",
+        "Radtke",
+        "Cabaret",
+        "Aufort",
+        "Brest",
+        "Baya",
+        "Elkaim",
+        "Ona-Nguema",
+        "Juillot",
+        "Morin"
+      ],
+      "year": 2026,
+      "title": "Mackinawite transformation into greigite at room temperature under anoxic and acidic conditions: a corrosion pathway?",
+      "source": "European Journal of Mineralogy",
+      "volume": "38",
+      "locator": "135-152",
+      "doi": "10.5194/ejm-38-135-2026"
+    },
+    "structure_location": "Table 2, page 141, Rietveld refinement of sample FeS-pH-: a = 9.887(3) Å, d(Fe-S) = 2.1491(7) Å tetrahedral and 2.466(1) Å octahedral",
+    "article_url": "https://ejm.copernicus.org/articles/38/135/2026/"
+  }
+}

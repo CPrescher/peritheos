@@ -38,6 +38,187 @@
         "locator": "1830-1833",
         "doi": "10.2138/am-2000-11-1229"
       }
+    },
+    {
+      "identifier": "fe3s_thompson_2020_combined_300k_bm3",
+      "label": "Thompson et al. (2020), combined 300 K BM3",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from the combined 300 K row of Table 1 in the accepted manuscript. The abstract and text print the K0' error as 1, Table 1 as 0.1. The typeset article was not seen.",
+        "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_combined_300k_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 300.0,
+      "parameters": {
+        "V0": {"value": 377.0, "error": null, "fixed": true},
+        "K0": {"value": 126.0, "error": 2.0},
+        "K0_prime": {"value": 5.1, "error": 0.1}
+      },
+      "parameter_error_confidence": null,
+      "validity": {
+        "pressure_gpa": [0.0, 196.9],
+        "notes": ["The upper limit is the highest 300 K marker of Figure 3, from Kamada et al. (2014)."]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Fit to four new points and the 300 K data of Seagle (2006), Chen (2007) and Kamada (2014), the first two with recalculated pressures. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "fit_datasets": ["fe3s_thompson_2020_figure3_300k_digitized"],
+      "reference": {
+        "authors": ["Thompson", "Komabayashi", "Breton", "Suehiro", "Glazyrin", "Pakhomova", "Ohishi"],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      }
+    },
+    {
+      "identifier": "fe3s_thompson_2020_bm3_mgd",
+      "label": "Thompson et al. (2020), BM3 + MGD",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 1 of the accepted manuscript (row with q fixed). The equation returns the six volumes of Table 2. The typeset article was not seen.",
+        "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_bm3_mgd"
+      },
+      "model": "BM3",
+      "temperature_ref": 300.0,
+      "parameters": {
+        "V0": {"value": 377.0, "error": null, "fixed": true},
+        "K0": {"value": 126.0, "error": 2.0, "fixed": true},
+        "K0_prime": {"value": 5.1, "error": 0.1, "fixed": true}
+      },
+      "thermal": {
+        "model": "MieGruneisenDebye",
+        "parameters": {
+          "Tr": {"value": 300.0, "error": null, "fixed": true},
+          "theta0": {"value": 417.0, "error": null, "fixed": true},
+          "gamma0": {"value": 1.01, "error": 0.03},
+          "q": {"value": 1.0, "error": null, "fixed": true},
+          "n": {"value": 4.0, "error": null, "fixed": true}
+        },
+        "debye_temperature_law": "integrated_gruneisen",
+        "notes": "The Debye temperature is the value for hcp Fe, not a measurement on Fe3S."
+      },
+      "parameter_error_confidence": null,
+      "validity": {
+        "pressure_gpa": [0.0, 196.9],
+        "temperature_k": [300.0, 2530.0],
+        "notes": [
+          "Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.",
+          "The upper temperature limit is the highest measured temperature."
+        ]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "The cold coefficients were fitted first to the combined 300 K data and held fixed in the thermal fit; their errors are from that first fit. The abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "fit_datasets": ["fe3s_thompson_2020_figures4_5_heated_digitized"],
+      "reference": {
+        "authors": ["Thompson", "Komabayashi", "Breton", "Suehiro", "Glazyrin", "Pakhomova", "Ohishi"],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      }
+    },
+    {
+      "identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+      "label": "Thompson et al. (2020), BM3 + linear thermal pressure",
+      "check": {
+        "reproduction": "reproduced",
+        "compared": "published_fit",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from Table 1 of the accepted manuscript (high-temperature row with constant thermal-pressure slope). The typeset article was not seen.",
+        "audit": "../audits/fe3s.audit.json#fe3s_thompson_2020_bm3_linear_thermal"
+      },
+      "model": "BM3",
+      "temperature_ref": 300.0,
+      "parameters": {
+        "V0": {"value": 377.0, "error": null, "fixed": true},
+        "K0": {"value": 126.0, "error": 2.0, "fixed": true},
+        "K0_prime": {"value": 5.1, "error": 0.1, "fixed": true}
+      },
+      "thermal": {
+        "model": "LinearThermalPressure",
+        "parameters": {
+          "Tr": {"value": 300.0, "error": null, "fixed": true},
+          "alpha_KT": {"value": 0.0035, "error": 0.0001}
+        }
+      },
+      "parameter_error_confidence": null,
+      "validity": {
+        "pressure_gpa": [0.0, 196.9],
+        "temperature_k": [300.0, 2530.0],
+        "notes": [
+          "Heated data cover 44-70 and 122-126 GPa; elsewhere only 300 K data support the equation.",
+          "The upper temperature limit is the highest measured temperature."
+        ]
+      },
+      "determination_method": "experimental",
+      "record_kind": "published",
+      "notes": "Alternative thermal term fitted to the same heated data as the Mie-Gruneisen-Debye equation. The cold coefficients were fitted first and held fixed; the abstract and text give the K0' error as 1, ten times the Table 1 value stored here.",
+      "fit_datasets": ["fe3s_thompson_2020_figures4_5_heated_digitized"],
+      "reference": {
+        "authors": ["Thompson", "Komabayashi", "Breton", "Suehiro", "Glazyrin", "Pakhomova", "Ohishi"],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      }
+    },
+    {
+      "identifier": "fe3s_valencia_2022_static_bm3",
+      "label": "Valencia et al. (2022), static PBEsol, ferromagnetic BM3",
+      "check": {
+        "reproduction": "close",
+        "compared": "published_fit",
+        "why": "All coefficients are within the agreement limit; the paper gives no error for V0, K0 and K0', so they could not be tested against twice the combined error.",
+        "warning": null,
+        "source_check": "verified",
+        "source_checked_on": "2026-12-26",
+        "source_note": "Coefficients from the static row of Table 1 in the accepted manuscript, which gives no errors. The typeset article was not seen.",
+        "audit": "../audits/fe3s.audit.json#fe3s_valencia_2022_static_bm3"
+      },
+      "model": "BM3",
+      "temperature_ref": 0.0,
+      "parameters": {
+        "V0": {"value": 339.0, "error": null},
+        "K0": {"value": 175.0, "error": null},
+        "K0_prime": {"value": 5.1, "error": null}
+      },
+      "parameter_error_confidence": null,
+      "validity": {
+        "pressure_gpa": [0.0, 50.0],
+        "pressure_basis": "theoretical",
+        "notes": ["The paper treats Fe3S as ferromagnetic below 50 GPa and non-magnetic above."]
+      },
+      "determination_method": "theoretical",
+      "record_kind": "published",
+      "notes": "Static density-functional calculation without lattice vibrations. Its zero-pressure volume is about 10% smaller than the measured one, so it is not a substitute for the experimental equations.",
+      "fit_datasets": ["fe3s_valencia_2022_figure2_tetragonal_fm_digitized"],
+      "reference": {
+        "authors": ["Valencia", "De Moya", "Morard", "Allan", "Pinilla"],
+        "year": 2022,
+        "title": "Ab initio study of structural, elastic and thermodynamic properties of Fe3S at high pressure: Implications for planetary cores",
+        "source": "American Mineralogist",
+        "volume": "107",
+        "locator": "248-256",
+        "doi": "10.2138/am-2021-7268"
+      }
     }
   ],
   "symmetry": "TETRAGONAL",
@@ -242,6 +423,192 @@
         "quality_control": {"published_bm3_rms_pressure_residual_gpa": 0.9921, "published_bm3_max_abs_pressure_residual_gpa": 1.9745},
         "digitized_on": "2026-09-04"
       }
+    },
+    {
+      "identifier": "fe3s_thompson_2020_figure3_300k_digitized",
+      "kind": "pressure_volume_digitized",
+      "description": "The 117 room-temperature markers of Figure 3: Kamada et al. (2014), Chen et al. (2007), Seagle et al. (2006) and four new points.",
+      "reference": {
+        "authors": ["Thompson", "Komabayashi", "Breton", "Suehiro", "Glazyrin", "Pakhomova", "Ohishi"],
+        "year": 2020,
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "source_location": "Figure 3 (manuscript PDF page 36)",
+      "source_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+      "license": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "plot_order", "quantity": "index", "unit": "dimensionless", "role": "value"},
+        {"name": "source_series", "quantity": "source", "unit": "dimensionless", "role": "value"},
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        }
+      ],
+      "resource": {
+        "path": "datasets/fe3s-thompson-2020-figure3-300k-vector-digitized.csv",
+        "sha256": "cf20590bb93e4a1b869b512e1dd33c0321844a9173494d4ab86b08e7b5123b03",
+        "media_type": "text/csv"
+      },
+      "used_by_eos_records": ["fe3s_thompson_2020_combined_300k_bm3", "fe3s_thompson_2020_bm3_mgd", "fe3s_thompson_2020_bm3_linear_thermal"],
+      "uncertainty": {
+        "published_error_bars": "plotted, not transcribed",
+        "scope": "The uncertainty columns are reading errors, not experimental errors."
+      },
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres (centroids for triangles) from the vector paths of the manuscript PDF; axes calibrated on the frame.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "The Seagle and Chen pressures are the values recalculated by Thompson et al., not those of the original papers. The marker at -0.06 GPa is the ambient point within reading error."
+    },
+    {
+      "identifier": "fe3s_thompson_2020_figures4_5_heated_digitized",
+      "kind": "pressure_volume_temperature_digitized",
+      "description": "The 79 heated points of Figure 4 with their temperatures from Figure 1 and their plotted misfits to both thermal equations from Figure 5.",
+      "reference": {
+        "authors": ["Thompson", "Komabayashi", "Breton", "Suehiro", "Glazyrin", "Pakhomova", "Ohishi"],
+        "year": 2020,
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "source_location": "Figures 1, 4 and 5 (manuscript PDF)",
+      "source_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+      "license": "Source manuscript CC BY-NC-ND (OpenAlex); see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "plot_order", "quantity": "index", "unit": "dimensionless", "role": "value"},
+        {"name": "pressure_marker", "quantity": "calibrant", "unit": "dimensionless", "role": "value"},
+        {"name": "temperature_k", "quantity": "temperature", "unit": "K", "role": "value"},
+        {"name": "temperature_bin_min_k", "quantity": "temperature", "unit": "K", "role": "value"},
+        {"name": "temperature_bin_max_k", "quantity": "temperature", "unit": "K", "role": "value"},
+        {"name": "pressure_gpa", "quantity": "pressure", "unit": "GPa", "role": "value"},
+        {
+          "name": "volume_a3_conventional_cell",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "value"
+        },
+        {
+          "name": "misfit_linear_thermal_percent",
+          "quantity": "relative_pressure_misfit",
+          "unit": "percent",
+          "role": "value"
+        },
+        {"name": "misfit_mgd_percent", "quantity": "relative_pressure_misfit", "unit": "percent", "role": "value"},
+        {
+          "name": "pressure_digitization_uncertainty_gpa",
+          "quantity": "pressure",
+          "unit": "GPa",
+          "role": "uncertainty",
+          "of": "pressure_gpa"
+        },
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/conventional_unit_cell",
+          "role": "uncertainty",
+          "of": "volume_a3_conventional_cell"
+        },
+        {
+          "name": "misfit_digitization_uncertainty_percent",
+          "quantity": "relative_pressure_misfit",
+          "unit": "percent",
+          "role": "uncertainty",
+          "of": "misfit_mgd_percent"
+        },
+        {
+          "name": "temperature_digitization_uncertainty_k",
+          "quantity": "temperature",
+          "unit": "K",
+          "role": "uncertainty",
+          "of": "temperature_k"
+        }
+      ],
+      "resource": {
+        "path": "datasets/fe3s-thompson-2020-figures4-5-heated-vector-digitized.csv",
+        "sha256": "5214ddd26babaca71f87cb75e6a8bcd9f17f44f66a81a0fc111bd49269679bb6",
+        "media_type": "text/csv"
+      },
+      "used_by_eos_records": ["fe3s_thompson_2020_bm3_mgd", "fe3s_thompson_2020_bm3_linear_thermal"],
+      "uncertainty": {
+        "published_error_bars": "plotted, not transcribed",
+        "scope": "The uncertainty columns are reading errors, not experimental errors."
+      },
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker centres (centroids for triangles) from the vector paths of the manuscript PDF; axes calibrated on the frames. Figure 4 and 5 markers are paired by drawing order, marker and pressure. Figure 1 temperatures are paired by marker, temperature bin and pressure (within 0.13 GPa); near-equal pressures follow the drawing order.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "The misfits are as plotted. The axis label says calculated minus observed, but the points are consistent only with the opposite sign."
+    },
+    {
+      "identifier": "fe3s_valencia_2022_figure2_tetragonal_fm_digitized",
+      "kind": "energy_volume_digitized",
+      "description": "The 16 calculated static energies of ferromagnetic tetragonal Fe3S in Figure 2.",
+      "reference": {
+        "authors": ["Valencia", "De Moya", "Morard", "Allan", "Pinilla"],
+        "year": 2022,
+        "source": "American Mineralogist",
+        "volume": "107",
+        "locator": "248-256",
+        "doi": "10.2138/am-2021-7268"
+      },
+      "source_location": "Figure 2 (manuscript PDF page 29)",
+      "source_url": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+      "license": "Source data reuse terms unspecified; see fe3s-thompson-2020-valencia-2022.LICENSE.md. CC0-1.0 covers only contributor-held transcription, normalization, metadata and arrangement rights.",
+      "columns": [
+        {"name": "plot_order", "quantity": "index", "unit": "dimensionless", "role": "value"},
+        {"name": "volume_a3_formula_unit", "quantity": "volume", "unit": "angstrom^3/formula_unit", "role": "value"},
+        {"name": "energy_ev_formula_unit", "quantity": "energy", "unit": "eV/formula_unit", "role": "value"},
+        {
+          "name": "volume_digitization_uncertainty_a3",
+          "quantity": "volume",
+          "unit": "angstrom^3/formula_unit",
+          "role": "uncertainty",
+          "of": "volume_a3_formula_unit"
+        },
+        {
+          "name": "energy_digitization_uncertainty_ev",
+          "quantity": "energy",
+          "unit": "eV/formula_unit",
+          "role": "uncertainty",
+          "of": "energy_ev_formula_unit"
+        }
+      ],
+      "resource": {
+        "path": "datasets/fe3s-valencia-2022-figure2-tetragonal-fm-digitized.csv",
+        "sha256": "dc3adf60f4bf2253271cab9ccf52f3271851e26384787df4d7b7ea5171ebacf5",
+        "media_type": "text/csv"
+      },
+      "used_by_eos_records": ["fe3s_valencia_2022_static_bm3"],
+      "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are reading errors."},
+      "provenance": {
+        "type": "digitized_from_figure",
+        "method": "Marker outlines and connecting line fitted to the embedded raster image, leaving out pixels covered by the other series; axes calibrated on the ticks.",
+        "digitized_on": "2026-12-26"
+      },
+      "notes": "Calculated values, not measurements. The absolute energy depends on the assumed centroid shift; energy differences do not."
     }
   ],
   "source": {

@@ -88,6 +88,9 @@ file lists and qualifications control; a family name is not a blanket grant.
 | Fe7C3 Prescher author inputs and fit export | [Author-declared CC BY 4.0; Table S4 separate](datasets/iron-carbide-fe7c3-prescher-2015-author-inputs.LICENSE.md) |
 | MgO Tange input recovery | [COD CC0 and LASL public-domain inputs](datasets/mgo-tange-2009-redistributable-inputs.LICENSE.md) |
 | Phase E | [Unspecified source terms; contributor CC0](datasets/phase-e-crichton-ross-2000.LICENSE.md) |
+| Fe3S digitized figure points | [Thompson manuscript CC BY-NC-ND, Valencia terms unspecified; contributor CC0](datasets/fe3s-thompson-2020-valencia-2022.LICENSE.md) |
+| Pyrite compression tables | [Unspecified source terms; contributor CC0](datasets/pyrite-compression.LICENSE.md) |
+| Pyrrhotite shock table | [Unspecified source terms; contributor CC0](datasets/pyrrhotite-ahrens-1979-brown-1984-hugoniot.LICENSE.md) |
 | Rubidium halide Farla supplement | [Source CC BY 4.0 and contributor scope](datasets/rubidium-halides-farla-2025.LICENSE.md) |
 | New primary-resource lineage graph and NNO pressure integral | [Contributor-held output CC0; partial reconstruction and source caveats](datasets/independent-lineage-buffers.LICENSE.md) |
 | Barker liquid comparison and selected figure coordinates | [Numerical-content assessment; source copyright retained](datasets/argon-barker-1987.LICENSE.md) |

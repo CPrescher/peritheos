@@ -2,8 +2,8 @@
   "schema": "peritheos.eos-structure-rights-review.v1",
   "reviewed_on": "2026-11-08",
   "baseline_commit": "62f147dea8f1bfa8272a1409dc806c2b9d3d678f",
-  "policy_sha256": "99f89dd206fe9509812c04dc5e8a98bb6afa2f86e919b41efe0902333012b420",
-  "catalog_scientific_sha256": "1bff7800ebe6800275373b40580d69150a4aedd6ce176dc48b8a9ddb99f87187",
+  "policy_sha256": "e8fd78c9cdcb81acfc7cb187ad13a00c9302e4531a8423df477a6773d6ff7adb",
+  "catalog_scientific_sha256": "ffb46eb06d32376e2e35b03b3b2a02f2abbcd55fa58546e1edebc93750ca7d51",
   "scope": "A rights/provenance review of current EOS parameters and structural/diffraction components, not a new source license or a distribution exclusion policy.",
   "limits": [
     "Assessment concerns the existing normalized numerical records and cited lineage; no fresh transcription or legal clearance of every original publication is claimed.",
@@ -15,17 +15,17 @@
     "The ten inherited arrays were subsequently replaced by independent calculations. Original arrays/full records remain private with hashes; generated intensity patterns are not measurements. Six COD CIFs and an independently authored ideal model have explicit CC0 declarations. FeH2 and two SnO2 inputs remain scoped numerical-content assessments without a separate publication grant."
   ],
   "counts": {
-    "materials": 235,
-    "eos_records": 688,
-    "structural_components": 235,
-    "eos_source_groups": 273,
+    "materials": 245,
+    "eos_records": 706,
+    "structural_components": 245,
+    "eos_source_groups": 282,
     "migration_records": 144,
     "assessments": {
       "cod_source_and_numerical_changes": 5,
       "independently_calculated_pattern": 10,
-      "no_structural_values": 36,
-      "numerical_parameter_assessment": 681,
-      "numerical_structure_assessment": 184,
+      "no_structural_values": 38,
+      "numerical_parameter_assessment": 699,
+      "numerical_structure_assessment": 192,
       "thermodynamic_collection_review_required": 7
     }
   },
@@ -203,9 +203,11 @@
     "peritheos/data/materials/fe088sio3_bridgmanite.eosmat": "03d702a07f9fd5df268b4cca7f39474dbcd20dd285ffe387a20935c2a83ca8a1",
     "peritheos/data/materials/fe093o_rhombohedral.eosmat": "3242d068098311cf15e968bdc691ac6039bf6735fff9a70c5d236772c90af24e",
     "peritheos/data/materials/fe09ni01_hcp.eosmat": "8582b1a1cd6673107fafd9862f4552873c9b02f3f4ae770a3147f3cca2e7e223",
+    "peritheos/data/materials/fe09s_liquid.eosmat": "c0f87f88736c94e79408a5b2e861d4e47a9dcdb05377922fc5a0dd3a908d09c8",
     "peritheos/data/materials/fe2o3.eosmat": "6491132b83befa378612accbe59422e98893fa3da0b325193d4bfa4ee592595a",
+    "peritheos/data/materials/fe2s_c37.eosmat": "22383241acde9a81d49c7e90bf4f338bd4b9400b030529f1ca2c45329ef0d807",
     "peritheos/data/materials/fe3o4.eosmat": "ac0d649f9629834c458b321e4565496c29840555334b0cc0f0d13dab8ba1cd80",
-    "peritheos/data/materials/fe3s.eosmat": "7757bf9b2ca98c80f5b7e8a11bc6b4f344b8554dcd78301b14efa2eb35d23c10",
+    "peritheos/data/materials/fe3s.eosmat": "2bcad4a3222ba94567a110ce82cf0a15453e3b4800a817927e6fa1e570f377d8",
     "peritheos/data/materials/fe_bearing_al_phase_d.eosmat": "a281d9832b7364f524655cf0a910153419c8dc1fa55ccbd3dfd18d963c263367",
     "peritheos/data/materials/fe_fcc.eosmat": "9e9efe9b6c20f63584e624e581750e895ec67733aec06d97adf0626773fe231c",
     "peritheos/data/materials/feh2.eosmat": "d2505255422dbb06e4852147c2e7e1c922a9b75a0786d1d3314596a29ea807dd",
@@ -214,8 +216,13 @@
     "peritheos/data/materials/feo_b8_2.eosmat": "9f1be4305abdde5b1e47d0f10d092a174d8a5866dbdb69c41805c497ef73f238",
     "peritheos/data/materials/ferropericlase_fe27.eosmat": "b50a846dcb8dbcdfc97ecd95b325fcb0b8e9e0257862b212955f8c7443af5f2d",
     "peritheos/data/materials/ferrous_ringwoodite.eosmat": "68083ae20b534b7f57b027805f2d83ff44fd1dfe87e1920aee029b50a6f19e86",
-    "peritheos/data/materials/fes.eosmat": "f1baf114d619bdfaa2d093cd3ebf234ad9b60f4c846e7f310bc1d33b48ad1df5",
+    "peritheos/data/materials/fes.eosmat": "7e7ba9bf3961dded3b82ef04dcc9b611fb099847dc7d2a1867f76c002bdb1419",
+    "peritheos/data/materials/fes_b2.eosmat": "6f52d4b3cf12716ae88d248ee5b642e3bf02c5c4916b27f188418544ad0582ca",
+    "peritheos/data/materials/fes_ii.eosmat": "bccac63fd9019e6a50a248e5dc200c83ceb2d7995bc5af889cfe15fa8987cebb",
+    "peritheos/data/materials/fes_iii.eosmat": "09a0c7d40dbd987e6c072491218b276772dfb0c35dbb697811d98ebbf055a17c",
+    "peritheos/data/materials/fes_liquid.eosmat": "6d5963c3acef109b6ac47c32aba66b19d096e541b98ae6d6c34f3c10f6c2a7ee",
     "peritheos/data/materials/fes_vi.eosmat": "d3bb727f1367cc1d8a0a7855ae85911e711f8b656cbee7463f358fac3a4e22a5",
+    "peritheos/data/materials/fes_vii_pmmn.eosmat": "68b3755905b982dc8381c5127dcb2d9637d3687375203717e1742683d64a4eb9",
     "peritheos/data/materials/fesi_b2.eosmat": "c7f798488bcbab280aa50ec4210f0450ddc2c2335df44f9f844ad4c84491f849",
     "peritheos/data/materials/fesi_b20.eosmat": "ad92a7a53b1bfb1b8696cfccbe27a607eff06f60c1a4de74efec73631ea79279",
     "peritheos/data/materials/fesio3_bridgmanite.eosmat": "da38488fe1f5ac7a1d599fb32a1a8bac41f0c5d7b2307c5a670c7efea44d2a02",
@@ -227,6 +234,7 @@
     "peritheos/data/materials/goethite.eosmat": "e08637a1fc4e71718c059042cc5553f60ac843d96a0a8ce376829d08d7a5d8d7",
     "peritheos/data/materials/gold.eosmat": "f8779feaf56468e2d1008616c2f2fdc47e1f5f99348eff0332a5d649f3b8ef6b",
     "peritheos/data/materials/graphite.eosmat": "047575d489710ef8b26d2cc5e5c09d84211e03c6f843c635d9c72972dee8d5f2",
+    "peritheos/data/materials/greigite.eosmat": "5ada53131d84f74b2b3d04c1304977eb00b78b3b6fc069287d36bba3569ecb84",
     "peritheos/data/materials/grossular.eosmat": "9b9826055d7a1374ca88409e75de3284cecf6d71c3c0ec18e7cc5f638777be50",
     "peritheos/data/materials/hydrous_silica_cacl2_nisr_2017.eosmat": "1802d6f805cc15b11da3fe25f9f16657354eee6f193648ced8b756d39c39c37c",
     "peritheos/data/materials/hydrous_stishovite_nisr_2017.eosmat": "69387db8d67bb595389c2b0c324db4b20b8c20635b65d4e2deba06eb3a5623aa",
@@ -335,6 +343,7 @@
     "peritheos/data/materials/platinum.eosmat": "afe9d11264cdeab657c3b21d4cfe6683adb5edcad270510c62398bf7867d2ab9",
     "peritheos/data/materials/praseodymium_dioxide.eosmat": "44b95ad839ec1b40667e0b7bdfce3ffc48bb792657127436eef7f12c736a5132",
     "peritheos/data/materials/pseudowollastonite.eosmat": "3a7bcb290433113474936fc3ed4423e413b6b9341425461ecea5ef77a23bfce6",
+    "peritheos/data/materials/pyrite.eosmat": "7a5a3ec05ad57dbda687f6e9fbc7420720a29008cc300219930bf3b108eb612c",
     "peritheos/data/materials/pyrope.eosmat": "09f556c1a8c89cf0bf3047e24031fd810f965eab9443617e0005bee604a6d10e",
     "peritheos/data/materials/qandilite.eosmat": "f2fbf76a0ae6dab94d537446cbed9d1ada2ded36df60d62855add4c11edfa75a",
     "peritheos/data/materials/rbbr.eosmat": "6121881f6386a1033f0286a7197580477ea443414481533afc0a6738dabf9102",
@@ -368,6 +377,7 @@
     "peritheos/data/materials/thorianite.eosmat": "fbee5255b5d65362675701ce3f900337fad89448978d237d05734d7f94e80bd0",
     "peritheos/data/materials/titanium_alpha.eosmat": "c865e248a793a7afc68163844b767f12c59be37d67c7bb7cab5114fbeb645ee5",
     "peritheos/data/materials/titanium_omega.eosmat": "dfbeef3f6004964955e8230a4a58c23b535787fdd1594b45adb6619a91062a3c",
+    "peritheos/data/materials/troilite.eosmat": "a1274dcab55b962d0c4cc0c9c5853bbc726e16c7b07279a2613fee6139646136",
     "peritheos/data/materials/tungsten.eosmat": "383bb4f5e2c62ad64de3ceb249945499641f66f9146937e7e78b639c52599061",
     "peritheos/data/materials/vanadium_bcc.eosmat": "670c940ee40e34b4d6d9ca4f4ab43bf4a10c616361989b0df4c7b5b4150d5ec2",
     "peritheos/data/materials/wadsleyite.eosmat": "62a3ca6e375a3a3fddf1ae43634303d46f99592fe8b91d4c1d751f3cfd539c1c",
@@ -7586,6 +7596,53 @@
       "legacy_source_comparison": null
     },
     {
+      "key": "eos/fe09s_liquid/fe09s_liquid_brown_1984_linear_hugoniot",
+      "kind": "eos",
+      "material": "fe09s_liquid",
+      "identifier": "fe09s_liquid_brown_1984_linear_hugoniot",
+      "evidence": "peritheos/data/materials/fe09s_liquid.eosmat#/eos_records/0",
+      "source_sha256": "fc7e5b7998ba3a508d9b0628c8ea7b87a7642a5c410a0c510e80fbbc443146b3",
+      "runtime_sha256": "700f424e1d4c5108fd66bc229034901f1534ae30604f4e225afff28949af69ea",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Brown",
+          "Ahrens",
+          "Shampine"
+        ],
+        "year": 1984,
+        "title": "Hugoniot data for pyrrhotite and the Earth's core",
+        "source": "Journal of Geophysical Research",
+        "volume": "89",
+        "issue": "B7",
+        "locator": "6041-6048",
+        "doi": "10.1029/JB089iB07p06041"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe09s_liquid.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "92991807b7f6cd2089fff0c129093ab68a0c99b5ff5f2e80db4e6a1625c30768",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fe09s_liquid",
+      "kind": "structure_and_diffraction",
+      "material": "fe09s_liquid",
+      "identifier": "fe09s_liquid",
+      "evidence": "peritheos/data/materials/fe09s_liquid.eosmat#/",
+      "source_sha256": "cb23937971d1508a1b009791a82aba51ce86e1106d9445c63706a9ef6a4ab9ab",
+      "runtime_sha256": "cb23937971d1508a1b009791a82aba51ce86e1106d9445c63706a9ef6a4ab9ab",
+      "assessment": "no_structural_values",
+      "source_license": "No new source grant established by this review",
+      "site_count": 0,
+      "peak_count": 0,
+      "provenance_sha256": "832edfa511d385f7647d0f5bf9a505adcfa9aeeebd0b697aa550279b1afef073",
+      "provenance_fields": [
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
       "key": "eos/fe2o3/fe2o3_schouwink_2011_bm2_1",
       "kind": "eos",
       "material": "fe2o3",
@@ -7635,6 +7692,54 @@
       "peak_count": 0,
       "provenance_sha256": "51af5b3fe961a2307225f8ae0084af6473c4897413d0fbd08587d988d90eece0",
       "provenance_fields": [
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fe2s_c37/fe2s_c37_bazhanova_2017_bm3_1",
+      "kind": "eos",
+      "material": "fe2s_c37",
+      "identifier": "fe2s_c37_bazhanova_2017_bm3_1",
+      "evidence": "peritheos/data/materials/fe2s_c37.eosmat#/eos_records/0",
+      "source_sha256": "39c8857e96187e8cbdd204dc68ac7cb3b2a19a0daf34616e6a1c27fdea7a336e",
+      "runtime_sha256": "d5bc3445bf28130dd3378bdd98b4a5e04ea78eafabccf97f65d348b469e13bef",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Bazhanova",
+          "Roizen",
+          "Oganov"
+        ],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "issue": "10",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe2s_c37.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "de56275d05182531a060cde040b9321ce982bd6b894d5234d68d2f189f3d97dc",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fe2s_c37",
+      "kind": "structure_and_diffraction",
+      "material": "fe2s_c37",
+      "identifier": "fe2s_c37",
+      "evidence": "peritheos/data/materials/fe2s_c37.eosmat#/",
+      "source_sha256": "e58453eb96f08a48202c07eb6363d97f49a0b55d9c7c0820b5b541470fe0b69d",
+      "runtime_sha256": "e58453eb96f08a48202c07eb6363d97f49a0b55d9c7c0820b5b541470fe0b69d",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 3,
+      "peak_count": 0,
+      "provenance_sha256": "dc9e91362f4e338150d9f4bc3f802dbea33128695d988f249ee6a1dc500af6e2",
+      "provenance_fields": [
+        "source",
         "notes"
       ],
       "cod_id": null,
@@ -7725,6 +7830,128 @@
         "commit": "5a8bfd81d10bfab3499039603380aae34576d60a",
         "file": "fe3s.json"
       }
+    },
+    {
+      "key": "eos/fe3s/fe3s_thompson_2020_combined_300k_bm3",
+      "kind": "eos",
+      "material": "fe3s",
+      "identifier": "fe3s_thompson_2020_combined_300k_bm3",
+      "evidence": "peritheos/data/materials/fe3s.eosmat#/eos_records/1",
+      "source_sha256": "bd2a9a9bbb9262f6df598a23368d5be2efd31f319adb4234f731a282ebf0860d",
+      "runtime_sha256": "fb5edde1a7ddf65f1f1050d4a66db0c537bf508fd24295767599845fa05ce9db",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Thompson",
+          "Komabayashi",
+          "Breton",
+          "Suehiro",
+          "Glazyrin",
+          "Pakhomova",
+          "Ohishi"
+        ],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe3s.eosmat#/eos_records/1/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "d21bc83711bfaa1fa7824768ea08fb3a656d0cbe8ff881dcb7d521d42db0797b",
+      "migration_source": null
+    },
+    {
+      "key": "eos/fe3s/fe3s_thompson_2020_bm3_mgd",
+      "kind": "eos",
+      "material": "fe3s",
+      "identifier": "fe3s_thompson_2020_bm3_mgd",
+      "evidence": "peritheos/data/materials/fe3s.eosmat#/eos_records/2",
+      "source_sha256": "b653bf136212685167618dae12c37b4a12ac6e0d43822df0a3f1670f120f7a5f",
+      "runtime_sha256": "0fad353e32d29478729a2503a57308e7fdc6777119976f79b88f5b98193f135b",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Thompson",
+          "Komabayashi",
+          "Breton",
+          "Suehiro",
+          "Glazyrin",
+          "Pakhomova",
+          "Ohishi"
+        ],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe3s.eosmat#/eos_records/2/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "8eb3d5213ee6d7b19dc356e006aad8410e2792607296a7bed14697c348034401",
+      "migration_source": null
+    },
+    {
+      "key": "eos/fe3s/fe3s_thompson_2020_bm3_linear_thermal",
+      "kind": "eos",
+      "material": "fe3s",
+      "identifier": "fe3s_thompson_2020_bm3_linear_thermal",
+      "evidence": "peritheos/data/materials/fe3s.eosmat#/eos_records/3",
+      "source_sha256": "3ab403c182b8ec29cf172efb2c362a4af3022eef11310f77804d66cdbca444d1",
+      "runtime_sha256": "af4b1a023cf9167b87a6f297cb9ef92781c23ce09d1db1b4402a6a2259042c85",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Thompson",
+          "Komabayashi",
+          "Breton",
+          "Suehiro",
+          "Glazyrin",
+          "Pakhomova",
+          "Ohishi"
+        ],
+        "year": 2020,
+        "title": "Compression experiments to 126 GPa and 2500 K and thermal equation of state of Fe3S: Implications for sulphur in the Earth's core",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "534",
+        "locator": "116080",
+        "doi": "10.1016/j.epsl.2020.116080"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe3s.eosmat#/eos_records/3/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "30521912ab050f7e98890e13301f029ee5078f38da9902c0a5273ac1c9d4a3fb",
+      "migration_source": null
+    },
+    {
+      "key": "eos/fe3s/fe3s_valencia_2022_static_bm3",
+      "kind": "eos",
+      "material": "fe3s",
+      "identifier": "fe3s_valencia_2022_static_bm3",
+      "evidence": "peritheos/data/materials/fe3s.eosmat#/eos_records/4",
+      "source_sha256": "a3c482cf5cfb98c38356ed60a06eca44e6c4737b4c54dc8d4658ba4944fee09a",
+      "runtime_sha256": "f65e1f2163527ed6f8e7a35d5f4dfb8c907dea846afcf3a8c55d4e22475218f3",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Valencia",
+          "De Moya",
+          "Morard",
+          "Allan",
+          "Pinilla"
+        ],
+        "year": 2022,
+        "title": "Ab initio study of structural, elastic and thermodynamic properties of Fe3S at high pressure: Implications for planetary cores",
+        "source": "American Mineralogist",
+        "volume": "107",
+        "locator": "248-256",
+        "doi": "10.2138/am-2021-7268"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fe3s.eosmat#/eos_records/4/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "a32d81480b480c002e4469734993f599fbc07e937eff8beb156c235b14f2f8da",
+      "migration_source": null
     },
     {
       "key": "structure/fe3s",
@@ -8339,6 +8566,39 @@
       }
     },
     {
+      "key": "eos/fes/fes_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "fes",
+      "identifier": "fes_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/fes.eosmat#/eos_records/1",
+      "source_sha256": "786890744bd97b9f837e25f91a0067057ba34cad1688a631c25e5333234d2d06",
+      "runtime_sha256": "09942f5ea84e058910007f03d5a7034be04ff6fe0f82ecfa485dea7892f06324",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes.eosmat#/eos_records/1/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "58d78ff6a37b2a1f934f1179229cbfa51007114ab6dba1f3549fea964ac08078",
+      "migration_source": null
+    },
+    {
       "key": "structure/fes",
       "kind": "structure_and_diffraction",
       "material": "fes",
@@ -8351,6 +8611,216 @@
       "site_count": 2,
       "peak_count": 0,
       "provenance_sha256": "698d66a4891a8625057ba8232302934baa563f99d115b243412b70d9d2b70776",
+      "provenance_fields": [
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fes_b2/fes_b2_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "fes_b2",
+      "identifier": "fes_b2_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/fes_b2.eosmat#/eos_records/0",
+      "source_sha256": "3ffdadc21d7b471141dbd230f522c98d69c8f4eb1d18a6e7e4c386d2e0f8e426",
+      "runtime_sha256": "9877a1ad079caad2c671a8559cedf88dd117320d405c63f5c500a572033b14d4",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_b2.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "5621b3bf5d1dbae8e73a072e01fffdc5a5155d7f3b1beec23be9d1ba8b6352bf",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fes_b2",
+      "kind": "structure_and_diffraction",
+      "material": "fes_b2",
+      "identifier": "fes_b2",
+      "evidence": "peritheos/data/materials/fes_b2.eosmat#/",
+      "source_sha256": "d8bd538e10aeaae54a6914b26ff4ca7b6e9be44a818fcaf56a530fd27e191969",
+      "runtime_sha256": "d8bd538e10aeaae54a6914b26ff4ca7b6e9be44a818fcaf56a530fd27e191969",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 2,
+      "peak_count": 0,
+      "provenance_sha256": "830afd8be756cd729eded0b29d2e1d799c61d9def8c640373630629edc4a46e6",
+      "provenance_fields": [
+        "source",
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fes_ii/fes_ii_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "fes_ii",
+      "identifier": "fes_ii_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/fes_ii.eosmat#/eos_records/0",
+      "source_sha256": "78451246d442f635b09b59557583ac8314b83c3e88c55ece953259215893e936",
+      "runtime_sha256": "6f72cb870b35e167e27fbdb732402c46e7f473ead175c565621f02fbd682ab4e",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_ii.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "15c9b9846e1e14237c64cf7755b0a6b3764045d4ef5b78450808ce046066faaf",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fes_ii",
+      "kind": "structure_and_diffraction",
+      "material": "fes_ii",
+      "identifier": "fes_ii",
+      "evidence": "peritheos/data/materials/fes_ii.eosmat#/",
+      "source_sha256": "7fd39b50580742106089f30c8a844194fc05d818e201c732fbad1bd30ea3b73f",
+      "runtime_sha256": "7fd39b50580742106089f30c8a844194fc05d818e201c732fbad1bd30ea3b73f",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 2,
+      "peak_count": 0,
+      "provenance_sha256": "90655fa941c602498dbba5553c1b1787e1f2d602f6c2a9ce7373611441299dac",
+      "provenance_fields": [
+        "source",
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fes_iii/fes_iii_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "fes_iii",
+      "identifier": "fes_iii_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/fes_iii.eosmat#/eos_records/0",
+      "source_sha256": "a72b329297959488afccc9a8cc816bbba4c657ef7dc1e0e8e17826a872aa99fe",
+      "runtime_sha256": "371f9cc286eb1f184848401a5ff4efca8614fe7da70285be20a186c11338c78b",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_iii.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "4a9dcecb14bcc59ca8e7df4db25b460ef31654ff33fda4b03b0c5d3b8fa6411e",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fes_iii",
+      "kind": "structure_and_diffraction",
+      "material": "fes_iii",
+      "identifier": "fes_iii",
+      "evidence": "peritheos/data/materials/fes_iii.eosmat#/",
+      "source_sha256": "514f3b2addaa59a7321ddcd398da865d3bdeb0a9e03dcdeefa689c571a5cef01",
+      "runtime_sha256": "514f3b2addaa59a7321ddcd398da865d3bdeb0a9e03dcdeefa689c571a5cef01",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 6,
+      "peak_count": 0,
+      "provenance_sha256": "f118c16b243a60d7a37d4b41b537ade64118258752c8b4d717b1a85426556eff",
+      "provenance_fields": [
+        "source",
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fes_liquid/fes_liquid_morard_2018_1650k_vinet",
+      "kind": "eos",
+      "material": "fes_liquid",
+      "identifier": "fes_liquid_morard_2018_1650k_vinet",
+      "evidence": "peritheos/data/materials/fes_liquid.eosmat#/eos_records/0",
+      "source_sha256": "6e129222427a9a3e4bf87769e24b42563f92da03a157304b7aabfbbb33322d95",
+      "runtime_sha256": "7a5fae74bf36c05d3764708b5ae3e58e98b071e372782931a330584adcf10c1e",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Morard",
+          "Bouchet",
+          "Rivoldini",
+          "Antonangeli",
+          "Roberge",
+          "Boulard",
+          "Denoeud",
+          "Mezouar"
+        ],
+        "year": 2018,
+        "title": "Liquid properties in the Fe-FeS system under moderate pressure: Tool box to model small planetary cores",
+        "source": "American Mineralogist",
+        "volume": "103",
+        "locator": "1770-1779",
+        "doi": "10.2138/am-2018-6405"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_liquid.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "17a182ea9c38f6fd44b569f70b964c530affaf062b5c9b1e39dc428465394848",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fes_liquid",
+      "kind": "structure_and_diffraction",
+      "material": "fes_liquid",
+      "identifier": "fes_liquid",
+      "evidence": "peritheos/data/materials/fes_liquid.eosmat#/",
+      "source_sha256": "c4dc1e9e2b8853b1522567d065a9f2f36070afdf1ba770bdd48a7e2e6de9db46",
+      "runtime_sha256": "c4dc1e9e2b8853b1522567d065a9f2f36070afdf1ba770bdd48a7e2e6de9db46",
+      "assessment": "no_structural_values",
+      "source_license": "No new source grant established by this review",
+      "site_count": 0,
+      "peak_count": 0,
+      "provenance_sha256": "296cd38854f22f9f8de78571a189da9208b12ea26883fd758009ece52a0c0b06",
       "provenance_fields": [
         "notes"
       ],
@@ -8401,6 +8871,86 @@
       "site_count": 2,
       "peak_count": 0,
       "provenance_sha256": "139f30fb6b428487cc84db6bf7f3d002e4935b95686e0c0a419e709a7be9012b",
+      "provenance_fields": [
+        "source",
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/fes_vii_pmmn/fes_vii_pmmn_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "fes_vii_pmmn",
+      "identifier": "fes_vii_pmmn_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/fes_vii_pmmn.eosmat#/eos_records/0",
+      "source_sha256": "c6393cf7fbdc15f92ce1d23024175414c4db67eea28305db523ced8522677e2e",
+      "runtime_sha256": "dc31c98b065a76ab4f711ec0dcc7d4d140fc1eabb594310cd12c0ed493a4640f",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_vii_pmmn.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "4fa75fc39df55cc3791f0437f945763a3b3e43a8cdf6ed8c4150efdf53908be6",
+      "migration_source": null
+    },
+    {
+      "key": "eos/fes_vii_pmmn/fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "kind": "eos",
+      "material": "fes_vii_pmmn",
+      "identifier": "fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "evidence": "peritheos/data/materials/fes_vii_pmmn.eosmat#/eos_records/1",
+      "source_sha256": "842710316c950e193bc9a206826ee13b4243c4521eb94ad5bfe40ae9ad665312",
+      "runtime_sha256": "c006f2f1e9962598531c67a865d753151cc331e2db952c65c3c738217b81b1ad",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Bazhanova",
+          "Roizen",
+          "Oganov"
+        ],
+        "year": 2017,
+        "title": "High-pressure behavior of the Fe-S system and composition of the Earth's inner core",
+        "source": "Physics-Uspekhi",
+        "volume": "60",
+        "locator": "1025-1032",
+        "doi": "10.3367/UFNe.2017.03.038079"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/fes_vii_pmmn.eosmat#/eos_records/1/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "5127c1187a2e4554fd9ebda7a6b03350d5f6830076ee77effcc84a27e234dfab",
+      "migration_source": null
+    },
+    {
+      "key": "structure/fes_vii_pmmn",
+      "kind": "structure_and_diffraction",
+      "material": "fes_vii_pmmn",
+      "identifier": "fes_vii_pmmn",
+      "evidence": "peritheos/data/materials/fes_vii_pmmn.eosmat#/",
+      "source_sha256": "24af9390d717ff90e9f343dc17677119fe690529a249d97f8f21345e57a8fcef",
+      "runtime_sha256": "24af9390d717ff90e9f343dc17677119fe690529a249d97f8f21345e57a8fcef",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 2,
+      "peak_count": 0,
+      "provenance_sha256": "1e3479512a60052941aadf9d1dec2911b7816e72202f307c0a11045b5c15e446",
       "provenance_fields": [
         "source",
         "notes"
@@ -9727,6 +10277,55 @@
       "peak_count": 0,
       "provenance_sha256": "ced3deaf71dad1e6e5fd339d63be18f4f8fa5f0f125dfe42830dd972b22f63e4",
       "provenance_fields": [
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/greigite/greigite_huang_2017_gga_u_bm3",
+      "kind": "eos",
+      "material": "greigite",
+      "identifier": "greigite_huang_2017_gga_u_bm3",
+      "evidence": "peritheos/data/materials/greigite.eosmat#/eos_records/0",
+      "source_sha256": "64c88d4774fb4b96d5c24eabb6e54403e290e6de4b9542f7345c36b91bae150c",
+      "runtime_sha256": "b42464411589643ae4461d89ccc533023523f764db408b83e17dce7c47165f34",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Huang",
+          "Kang",
+          "Wu",
+          "Niu",
+          "Qin"
+        ],
+        "year": 2017,
+        "title": "Pressure-induced structural and spin transitions of Fe3S4",
+        "source": "Scientific Reports",
+        "volume": "7",
+        "locator": "46334",
+        "doi": "10.1038/srep46334"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/greigite.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "fcf2b8ce3525c0da617bf3dd87207a62a92de4b095e610a6a8afe069e6312775",
+      "migration_source": null
+    },
+    {
+      "key": "structure/greigite",
+      "kind": "structure_and_diffraction",
+      "material": "greigite",
+      "identifier": "greigite",
+      "evidence": "peritheos/data/materials/greigite.eosmat#/",
+      "source_sha256": "eb30d812f1c0e8321d7359ac13d3eece809e74f51d6874dd7ae06689ccde392b",
+      "runtime_sha256": "eb30d812f1c0e8321d7359ac13d3eece809e74f51d6874dd7ae06689ccde392b",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 3,
+      "peak_count": 0,
+      "provenance_sha256": "24bd4546cf48330c79bb9e087896963cd8c76da91ba18ef8c83e4208df6f3823",
+      "provenance_fields": [
+        "source",
         "notes"
       ],
       "cod_id": null,
@@ -21849,6 +22448,118 @@
       "legacy_source_comparison": null
     },
     {
+      "key": "eos/pyrite/pyrite_thompson_2016_vinet_debye_quadratic",
+      "kind": "eos",
+      "material": "pyrite",
+      "identifier": "pyrite_thompson_2016_vinet_debye_quadratic",
+      "evidence": "peritheos/data/materials/pyrite.eosmat#/eos_records/0",
+      "source_sha256": "827606368f9de376bd56c8813b0947cbf9b3684b1da32e41c389fa80cea7207b",
+      "runtime_sha256": "6bfcbcc25e58ee33a508c046b2218f7f9dd3a8dd1cbf8881d9f54b71cfef263b",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/pyrite.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "956c044d454af69bc69fad8b20c11be7c139c45723a2db70b546e03fd48460c1",
+      "migration_source": null
+    },
+    {
+      "key": "eos/pyrite/pyrite_thompson_2016_bm3_debye_quadratic",
+      "kind": "eos",
+      "material": "pyrite",
+      "identifier": "pyrite_thompson_2016_bm3_debye_quadratic",
+      "evidence": "peritheos/data/materials/pyrite.eosmat#/eos_records/1",
+      "source_sha256": "1abe8e00814db92c4d731b8f70297d13b6a666bec690b557fa029ef3356633af",
+      "runtime_sha256": "e582ecec2eba4c8f98d5f7d2e2385d8ff604a2765f6f4df5f4c69116bc157cf0",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Thompson, E. C.",
+          "Chidester, B. A.",
+          "Fischer, R. A.",
+          "Myers, G. I.",
+          "Heinz, D. L.",
+          "Prakapenka, V. B.",
+          "Campbell, A. J."
+        ],
+        "year": 2016,
+        "title": "Equation of state of pyrite to 80 GPa and 2400 K",
+        "source": "American Mineralogist",
+        "volume": "101",
+        "locator": "1046-1051",
+        "doi": "10.2138/am-2016-5527"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/pyrite.eosmat#/eos_records/1/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "bafbeb693550879beb2a29b685c468c01a195ab74b1aba0475373aae4032dee6",
+      "migration_source": null
+    },
+    {
+      "key": "eos/pyrite/pyrite_merkel_2002_bm3",
+      "kind": "eos",
+      "material": "pyrite",
+      "identifier": "pyrite_merkel_2002_bm3",
+      "evidence": "peritheos/data/materials/pyrite.eosmat#/eos_records/2",
+      "source_sha256": "06caf0fd28d6aaa9db6dcee12cc22a0c834cb0cc4195d18d9befc7093632b603",
+      "runtime_sha256": "bcf44a3c006fa647ca811730692a6d838e4f9195769f0bfe5cb87406319adced",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Merkel, S.",
+          "Jephcoat, A. P.",
+          "Shu, J.",
+          "Mao, H.-K.",
+          "Gillet, P.",
+          "Hemley, R. J."
+        ],
+        "year": 2002,
+        "title": "Equation of state, elasticity, and shear strength of pyrite under high pressure",
+        "source": "Physics and Chemistry of Minerals",
+        "volume": "29",
+        "locator": "1-9",
+        "doi": "10.1007/s002690100207"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/pyrite.eosmat#/eos_records/2/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "3c9799509defd91a0232f421e4ad116ec08ea75ed77409588d82d6c0f4aaa417",
+      "migration_source": null
+    },
+    {
+      "key": "structure/pyrite",
+      "kind": "structure_and_diffraction",
+      "material": "pyrite",
+      "identifier": "pyrite",
+      "evidence": "peritheos/data/materials/pyrite.eosmat#/",
+      "source_sha256": "da628b88865ea5da3efe99a1a1cfcc190694dd3fca13fdd342ccdde0a2a7a409",
+      "runtime_sha256": "da628b88865ea5da3efe99a1a1cfcc190694dd3fca13fdd342ccdde0a2a7a409",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 2,
+      "peak_count": 0,
+      "provenance_sha256": "7c65c4e2739a0d287ee04eab3b38ff805b2f2e767969538c83b99723185e01cb",
+      "provenance_fields": [
+        "source",
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
       "key": "eos/pyrope/pyrope_milani_2015_bm3_1",
       "kind": "eos",
       "material": "pyrope",
@@ -24570,6 +25281,59 @@
       "peak_count": 0,
       "provenance_sha256": "7effb10758bd1b19f7f61ad6ca7d2c41e3b376a6ceee1d9f0c81fea1a90dfb76",
       "provenance_fields": [
+        "notes"
+      ],
+      "cod_id": null,
+      "legacy_source_comparison": null
+    },
+    {
+      "key": "eos/troilite/troilite_ono_2008_gga_bm3",
+      "kind": "eos",
+      "material": "troilite",
+      "identifier": "troilite_ono_2008_gga_bm3",
+      "evidence": "peritheos/data/materials/troilite.eosmat#/eos_records/0",
+      "source_sha256": "c64c70973dea456a3f7182bd5278bd9f11c40f00ca4ad5c523bc2773b565a3d9",
+      "runtime_sha256": "7e5e85389833ef8a4a67ad0f0fb8205b4a665d6472852aa416f6b8adf4f43ac3",
+      "assessment": "numerical_parameter_assessment",
+      "source_license": "No new source grant established by this review",
+      "reference": {
+        "authors": [
+          "Ono",
+          "Oganov",
+          "Brodholt",
+          "Vočadlo",
+          "Wood",
+          "Lyakhov",
+          "Glass",
+          "Côté",
+          "Price"
+        ],
+        "year": 2008,
+        "title": "High-pressure phase transformations of FeS: Novel phases at conditions of planetary cores",
+        "source": "Earth and Planetary Science Letters",
+        "volume": "272",
+        "locator": "481-487",
+        "doi": "10.1016/j.epsl.2008.05.017"
+      },
+      "parameter_provenance_pointer": "peritheos/data/materials/troilite.eosmat#/eos_records/0/evidence/parameter_provenance",
+      "parameter_provenance_sha256": "fe948fdbf832ad8435f47e06cc55eb9ba72eb9eadeb6ad3413cec99937f3f3dd",
+      "migration_source": null
+    },
+    {
+      "key": "structure/troilite",
+      "kind": "structure_and_diffraction",
+      "material": "troilite",
+      "identifier": "troilite",
+      "evidence": "peritheos/data/materials/troilite.eosmat#/",
+      "source_sha256": "31d65a5086b2acb492ba9d1b0f99e53b6bbccd33b9f87af5d14c75317fec0751",
+      "runtime_sha256": "31d65a5086b2acb492ba9d1b0f99e53b6bbccd33b9f87af5d14c75317fec0751",
+      "assessment": "numerical_structure_assessment",
+      "source_license": "No new source grant established by this review",
+      "site_count": 4,
+      "peak_count": 0,
+      "provenance_sha256": "d0561d090719247bc0934b6a5e325941fbe333b8c0c6f46ca6408fd0cbf7ac75",
+      "provenance_fields": [
+        "source",
         "notes"
       ],
       "cod_id": null,

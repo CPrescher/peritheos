@@ -39,8 +39,9 @@ def _record_fields(record: dict, entry: dict) -> dict:
     """Snapshot fields of one record; ``thermal.notes`` at its stored original."""
     fields = {key: record.get(key) for key in RECORD_FIELDS}
     # A record in the single-range form keeps its data span in the audit
-    # block range_evidence; it is the same value the legacy fields held.
-    evidence = entry.get("range_evidence", {})
+    # block range_evidence; it is the same value the legacy fields held. A new
+    # inline-evidence file states that block in the record until it is split.
+    evidence = entry.get("range_evidence") or record.get("range_evidence") or {}
     for name, legacy in (
         ("data_pressure_gpa", "experimental_pressure_range_gpa"),
         ("data_temperature_k", "experimental_temperature_range_k"),
@@ -162,6 +163,12 @@ def assert_snapshot_lineage(
     from scripts.catalog_revisions import prior_revision_snapshot
 
     previous = None if _revisions_checked else prior_revision_snapshot(snapshot)
+    if not _revisions_checked:
+        # Materials added since then are removed where their recorded
+        # fingerprints match (scripts/catalog_additions.py).
+        from scripts.catalog_additions import prior_additions_snapshot
+
+        previous = prior_additions_snapshot(previous or snapshot) or previous
     if previous is not None:
         assert_snapshot_lineage(previous, historical_sha256, _revisions_checked=True)
         return

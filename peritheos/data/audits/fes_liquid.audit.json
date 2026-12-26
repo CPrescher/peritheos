@@ -1,0 +1,123 @@
+{
+  "format": "peritheos.eosmat-audit",
+  "format_version": 5,
+  "material": "fes_liquid",
+  "records": {
+    "fes_liquid_morard_2018_1650k_vinet": {
+      "pressure_calibration": {
+        "status": "partially_resolved",
+        "methods": [
+          {
+            "kind": "equation_of_state",
+            "reference": {
+              "authors": ["Utsumi", "Weidner", "Liebermann"],
+              "year": 1998,
+              "title": "Volume measurement of MgO at high pressures and high temperatures",
+              "source": "Geophysical Monograph",
+              "volume": "101",
+              "locator": "327-333",
+              "doi": "10.1029/GM101p0327"
+            },
+            "source_location": "Experimental methods",
+            "scope": "MgO capsule volumes for the density runs; the sound velocities of Nishida et al. (2016) carry their own scale."
+          }
+        ],
+        "recalculation": {"status": "missing_calibrant_observations", "notes": "No marker volumes are published for the FeS runs."},
+        "audit_date": "2026-12-26"
+      },
+      "evidence": {
+        "reproduction": {
+          "assessment": {
+            "status": "similar",
+            "scope": "parameter_agreement",
+            "source_status": "similar",
+            "basis": "Every compared free coefficient meets either the recorded combined-two-sigma comparison or parameter-specific numerical similarity screen; the audit does not classify the complete comparison as parity.",
+            "qualifications": [
+              "The temperatures of the velocity runs are not published in the sources read; 1900 K is the temperature printed on the figures. At 1650 K the same fit gives K0 = 14.9 GPa and K0' = 6.6. The thermal law is inferred from the paper's Figure 10.",
+              "Table 2 does not define its symbols Υ and Q; the curves of Figure 10 fit Υ as the Grüneisen parameter and Q as its volume exponent. The thermal part is not stored.",
+              "The meaning of the 0.5 GPa error is not stated.",
+              "K'T0 has no error and is not marked as fixed or fitted."
+            ],
+            "parameters": [
+              {
+                "parameter": "K0",
+                "published": 16.5,
+                "published_error": 0.5,
+                "refit": 16.79076300575324,
+                "refit_error": 0.7031653513790612,
+                "difference": 0.29076300575324154,
+                "relative_difference": 0.017622000348681305,
+                "similar": true,
+                "within_combined_2sigma": true
+              },
+              {
+                "parameter": "K0_prime",
+                "published": 6.21,
+                "published_error": null,
+                "refit": 6.276433147455742,
+                "refit_error": 0.2918079876519826,
+                "difference": 0.0664331474557418,
+                "relative_difference": 0.010697769316544575,
+                "similar": true,
+                "within_combined_2sigma": null
+              }
+            ],
+            "fit": {
+              "fit_kind": "liquid_velocity_density",
+              "objective": "velocity and density residuals weighted by the plotted and printed errors",
+              "selection": "Four plotted Fe49S51 sound velocities and both Table 1 densities, all at 1900 K.",
+              "absolute_sigma": false,
+              "free_parameters": ["K0", "K0_prime"],
+              "fixed_parameters": ["V0"],
+              "observations": 6,
+              "degrees_of_freedom": 4,
+              "solver_success": true,
+              "reduced_chi_square": 3.7418995036841074,
+              "dataset_identifiers": ["fes_liquid_morard_2018_figure9_velocity", "fes_liquid_morard_2018_table1"],
+              "reproduction_report": "docs/literature-reproductions/fe-s-phases.md"
+            }
+          }
+        },
+        "scientific_validation": {
+          "status": "primary_source_validated",
+          "audit_date": "2026-12-26",
+          "verified_fields": ["equation", "parameters", "units", "reference_state", "volume_basis"],
+          "primary_source_check": {
+            "access_url": "https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf",
+            "doi": "10.2138/am-2018-6405",
+            "locations": ["Table 1", "Table 2, page 1776", "Figure 10, page 1777"],
+            "finding": "Table 2 prints a mole-of-atoms volume: read per mole of FeS, it would give 7.45 g/cm3 at zero pressure, against about 3.6 g/cm3 on the 1900 K curve of Figure 10.",
+            "record_note": "Coefficients from Table 2 (page 1776); V0 converted from 11.8 cm³ per mole of atoms. Table 1 densities and the Figure 10 curve confirm that basis."
+          },
+          "primary_data_check": {
+            "status": "partial",
+            "audit_date": "2026-12-26",
+            "dataset_identifiers": ["fes_liquid_morard_2018_table1"],
+            "digitized_dataset_identifiers": ["fes_liquid_morard_2018_figure9_velocity"],
+            "source_locations": ["Table 1", "Figure 9"],
+            "finding": "Two FeS densities are tabulated and four sound velocities plotted. The temperatures of the velocity runs are not published in the sources read."
+          },
+          "independent_refit": {
+            "classification": "published_checkpoint_parity_not_row_refit",
+            "method": "The Table 2 coefficients, expanded to 1900 K, against the authors' FeS density and velocity curves of Figure 10 between 1 and 7 GPa.",
+            "parameters": {"max_density_difference_kg_m3": 1, "max_velocity_difference_m_s": 1},
+            "finding": "Both curves are returned if the thermal expansion decreases as exp[-K0'(1 - V/V0)] and the Grüneisen parameter is 1. This reading of Table 2 is inferred from the curves."
+          },
+          "unresolved": [
+            "Table 2 does not define its symbols Υ and Q; the curves of Figure 10 fit Υ as the Grüneisen parameter and Q as its volume exponent. The thermal part is not stored.",
+            "The meaning of the 0.5 GPa error is not stated.",
+            "K'T0 has no error and is not marked as fixed or fitted."
+          ]
+        },
+        "parameter_provenance": {
+          "determination_method": "Fit to in situ X-ray densities and literature sound velocities.",
+          "equation": "Table 2 caption: Vinet compression with Anderson-Grüneisen expansion.",
+          "V0": "Table 2: 11.8 cm3/mol of atoms after Nagamori, corrected to 1650 K; times 2 and divided by NA.",
+          "K0": "Table 2: 16.5 (0.5) GPa.",
+          "K0_prime": "Table 2: 6.21.",
+          "uncertainties": "Only K0 has a printed error."
+        }
+      }
+    }
+  }
+}

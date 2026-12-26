@@ -14,13 +14,13 @@ A missing thermal EOS is a coverage gap, not a defect in a static record.
 
 | Measure | Count |
 |---|---:|
-| Stored material documents | 235 |
-| Stored EOS records | 688 |
-| Executable materials | 232 |
-| Executable EOS records, including references and qualified explicit-selection records | 685 |
-| Source EOS choices in normal discovery | 633 |
+| Stored material documents | 245 |
+| Stored EOS records | 706 |
+| Executable materials | 242 |
+| Executable EOS records, including references and qualified explicit-selection records | 703 |
+| Source EOS choices in normal discovery | 651 |
 | Published pressure-scale reference variants | 52 |
-| Materials with an executable thermal EOS | 66 |
+| Materials with an executable thermal EOS | 68 |
 | Executable records with parameter covariance | 21 |
 | Executable records with known parameter-error confidence | 120 |
 
@@ -30,32 +30,32 @@ A missing thermal EOS is a coverage gap, not a defect in a static record.
 |---|---:|
 | `deferred` | 3 |
 | `not_reproduced` | 18 |
-| `primary_source_validated` | 667 |
+| `primary_source_validated` | 685 |
 
 ## Executable equation kinds
 
 | Status | Records |
 |---|---:|
-| `hugoniot` | 4 |
-| `isothermal` | 542 |
-| `thermal` | 139 |
+| `hugoniot` | 5 |
+| `isothermal` | 555 |
+| `thermal` | 143 |
 
 ## Pressure-calibration provenance of executable records
 
 | Status | Records |
 |---|---:|
-| `not_applicable` | 164 |
-| `partially_resolved` | 194 |
+| `not_applicable` | 175 |
+| `partially_resolved` | 200 |
 | `resolved` | 240 |
-| `unresolved` | 87 |
+| `unresolved` | 88 |
 
 ## Observation pressure-recalculation readiness
 
 | Status | Records |
 |---|---:|
-| `missing_calibrant_observations` | 200 |
-| `not_applicable` | 161 |
-| `not_possible` | 127 |
+| `missing_calibrant_observations` | 204 |
+| `not_applicable` | 172 |
+| `not_possible` | 130 |
 | `ready` | 136 |
 | `reference_eos_not_bundled` | 54 |
 | `reference_model_not_supported` | 7 |
@@ -72,11 +72,11 @@ of records missing from that ledger. No scientific classifications are changed h
 
 | Outcome | Records |
 |---|---:|
-| `not_refittable` | 178 |
-| `parity` | 358 |
+| `not_refittable` | 182 |
+| `parity` | 364 |
 | `parity_not_achieved` | 61 |
-| `similar` | 73 |
-| `source_reconstruction` | 18 |
+| `similar` | 79 |
+| `source_reconstruction` | 20 |
 
 **Catalog records absent from the refit ledger:** none.
 
@@ -154,9 +154,11 @@ Multiple temperature slices do not imply a continuous thermal EOS.
 | `fe088sio3_bridgmanite` | Fe0.88SiO3 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `fe093o_rhombohedral` | Fe0.93O | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `fe09ni01_hcp` | Fe0.9Ni0.1 | 21 | 21 | 16 | 5 | 0 | 5 | 0 | 1 |
+| `fe09s_liquid` | Fe0.9S | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 1 |
 | `fe2o3` | Fe2O3 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `fe2s_c37` | Fe2S | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `fe3o4` | Fe3O4 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
-| `fe3s` | Fe3S | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `fe3s` | Fe3S | 5 | 5 | 3 | 2 | 0 | 0 | 0 | 4 |
 | `fe_bearing_al_phase_d` | Al1.53Fe0.22Si0.86O6H3.33 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | `fe_fcc` | Fe | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 4 |
 | `feh2` | FeH2 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -165,8 +167,13 @@ Multiple temperature slices do not imply a continuous thermal EOS.
 | `feo_b8_2` | FeO | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 2 |
 | `ferropericlase_fe27` | Mg0.725Fe0.268O | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `ferrous_ringwoodite` | Fe2SiO4 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
-| `fes` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `fes` | FeS | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 2 |
+| `fes_b2` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `fes_ii` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `fes_iii` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `fes_liquid` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2 |
 | `fes_vi` | FeS | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 5 |
+| `fes_vii_pmmn` | FeS | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | `fesi_b2` | FeSi | 2 | 2 | 0 | 2 | 0 | 0 | 0 | 1 |
 | `fesi_b20` | FeSi | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | `fesio3_bridgmanite` | FeSiO3 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
@@ -178,6 +185,7 @@ Multiple temperature slices do not imply a continuous thermal EOS.
 | `goethite` | FeOOH | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | `gold` | Au | 23 | 23 | 14 | 9 | 0 | 1 | 0 | 30 |
 | `graphite` | C | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `greigite` | Fe3S4 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `grossular` | Ca3Al2Si3O12 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 12 |
 | `hydrous_silica_cacl2_nisr_2017` | Si0.954O2H0.184 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2 |
 | `hydrous_stishovite_nisr_2017` | Si0.954O2H0.184 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 2 |
@@ -286,6 +294,7 @@ Multiple temperature slices do not imply a continuous thermal EOS.
 | `platinum` | Pt | 21 | 21 | 13 | 8 | 0 | 1 | 0 | 17 |
 | `praseodymium_dioxide` | PrO2 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `pseudowollastonite` | CaSiO3 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `pyrite` | FeS2 | 3 | 3 | 1 | 2 | 0 | 0 | 0 | 2 |
 | `pyrope` | Mg3Al2Si3O12 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 3 |
 | `qandilite` | Mg2.00Ti1.00O4 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | `rbbr` | RbBr | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 2 |
@@ -319,6 +328,7 @@ Multiple temperature slices do not imply a continuous thermal EOS.
 | `thorianite` | ThO2 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | `titanium_alpha` | Ti | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `titanium_omega` | Ti | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| `troilite` | FeS | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `tungsten` | W | 7 | 7 | 6 | 1 | 0 | 0 | 0 | 4 |
 | `vanadium_bcc` | V | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 2 |
 | `wadsleyite` | Mg2SiO4 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |

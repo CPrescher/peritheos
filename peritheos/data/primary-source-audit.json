@@ -9,10 +9,10 @@
     "deferred_behavior": "retained for interchange; rejected by Material.from_eosmat"
   },
   "summary": {
-    "records": 688,
+    "records": 706,
     "deferred": 3,
     "not_reproduced": 18,
-    "primary_source_validated": 667
+    "primary_source_validated": 685
   },
   "records": [
     {
@@ -3996,6 +3996,83 @@
       }
     },
     {
+      "material": "fe3s",
+      "file": "fe3s.eosmat",
+      "record": "fe3s_thompson_2020_combined_300k_bm3",
+      "label": "Thompson et al. (2020), combined 300 K BM3",
+      "doi": "10.1016/j.epsl.2020.116080",
+      "status": "primary_source_validated",
+      "note": "Table 1 of the accepted manuscript gives V0 = 377.0 A^3 (fixed), K0 = 126(2) GPa and K0' = 5.1(1) for the combined 300 K data. The abstract and text print K0' = 5.1 +/- 1. The typeset article was not seen.",
+      "primary_source_check": {
+        "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+        "doi": "10.1016/j.epsl.2020.116080",
+        "locations": [
+          "Table 1 (manuscript PDF page 32)",
+          "Table 2 (page 33)",
+          "Figures 3-5 (pages 36-38)"
+        ],
+        "finding": "Table 1 of the accepted manuscript gives V0 = 377.0 A^3 (fixed), K0 = 126(2) GPa and K0' = 5.1(1) for the combined 300 K data. The abstract and text print K0' = 5.1 +/- 1. The typeset article was not seen."
+      }
+    },
+    {
+      "material": "fe3s",
+      "file": "fe3s.eosmat",
+      "record": "fe3s_thompson_2020_bm3_mgd",
+      "label": "Thompson et al. (2020), BM3 + MGD",
+      "doi": "10.1016/j.epsl.2020.116080",
+      "status": "primary_source_validated",
+      "note": "Table 1 gives gamma0 = 1.01(3) with q = 1 and theta0 = 417 K fixed, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. A variant with q free, gamma0 = 0.9(1) and q = 0.6(5) in Table 1 but 0.7 +/- 0.5 in the text, is not stored. This equation returns all six Table 2 volumes to the last printed digit. The typeset article was not seen.",
+      "primary_source_check": {
+        "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+        "doi": "10.1016/j.epsl.2020.116080",
+        "locations": [
+          "Table 1 (manuscript PDF page 32)",
+          "Table 2 (page 33)",
+          "Figures 3-5 (pages 36-38)"
+        ],
+        "finding": "Table 1 gives gamma0 = 1.01(3) with q = 1 and theta0 = 417 K fixed, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. A variant with q free, gamma0 = 0.9(1) and q = 0.6(5) in Table 1 but 0.7 +/- 0.5 in the text, is not stored. This equation returns all six Table 2 volumes to the last printed digit. The typeset article was not seen."
+      }
+    },
+    {
+      "material": "fe3s",
+      "file": "fe3s.eosmat",
+      "record": "fe3s_thompson_2020_bm3_linear_thermal",
+      "label": "Thompson et al. (2020), BM3 + linear thermal pressure",
+      "doi": "10.1016/j.epsl.2020.116080",
+      "status": "primary_source_validated",
+      "note": "Table 1 gives alpha*K_T = 0.0035(1) GPa/K, constant, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. The typeset article was not seen.",
+      "primary_source_check": {
+        "access_url": "https://www.pure.ed.ac.uk/ws/files/128732638/Tetsuya.pdf",
+        "doi": "10.1016/j.epsl.2020.116080",
+        "locations": [
+          "Table 1 (manuscript PDF page 32)",
+          "Table 2 (page 33)",
+          "Figures 3-5 (pages 36-38)"
+        ],
+        "finding": "Table 1 gives alpha*K_T = 0.0035(1) GPa/K, constant, on fixed cold coefficients V0 = 377.0 A^3, K0 = 126 GPa, K0' = 5.1. The typeset article was not seen."
+      }
+    },
+    {
+      "material": "fe3s",
+      "file": "fe3s.eosmat",
+      "record": "fe3s_valencia_2022_static_bm3",
+      "label": "Valencia et al. (2022), static PBEsol, ferromagnetic BM3",
+      "doi": "10.2138/am-2021-7268",
+      "status": "primary_source_validated",
+      "note": "Table 1 gives the static ferromagnetic tetragonal phase V0 = 339.0 A^3 per unit cell, K0 = 175 GPa, K0' = 5.1, without errors. The table also gives a 300 K set, 346.0 A^3, 166 GPa, 5.2, which is not stored because it does not follow the paper's own 300 K curve in Figure 6: it lies 2.2 A^3 low at 200 GPa. The typeset article was not seen.",
+      "primary_source_check": {
+        "access_url": "https://research-information.bris.ac.uk/ws/files/287293941/7268PinillaPreprint.pdf",
+        "doi": "10.2138/am-2021-7268",
+        "locations": [
+          "Results, manuscript lines 127-130",
+          "Table 1 (manuscript line 633)",
+          "Figure 2",
+          "Figure 6"
+        ],
+        "finding": "Table 1 gives the static ferromagnetic tetragonal phase V0 = 339.0 A^3 per unit cell, K0 = 175 GPa, K0' = 5.1, without errors. The table also gives a 300 K set, 346.0 A^3, 166 GPa, 5.2, which is not stored because it does not follow the paper's own 300 K curve in Figure 6: it lies 2.2 A^3 low at 200 GPa. The typeset article was not seen."
+      }
+    },
+    {
       "material": "fe_bearing_al_phase_d",
       "file": "fe_bearing_al_phase_d.eosmat",
       "record": "fe_bearing_al_phase_d_criniti_2023_bm3_1",
@@ -4261,6 +4338,29 @@
           "orthorhombic FeS VI constrained BM3 fit"
         ],
         "doi": "10.2138/am.2006.2347"
+      }
+    },
+    {
+      "material": "fes",
+      "file": "fes.eosmat",
+      "record": "fes_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of FeS-VI. The calculated cells of Table 2 (78.52 A3 at 56 GPa) and Table 4 (68.193 A3 at 130 GPa) give 56.04 and 129.95 GPa. Six calculated points digitized from Figure 2 and refitted give V0 = 96.2 A3, K0 = 172 GPa and K0' = 4.6.",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4",
+          "Table 2",
+          "Figure 2",
+          "Table 4"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of FeS-VI. The calculated cells of Table 2 (78.52 A3 at 56 GPa) and Table 4 (68.193 A3 at 130 GPa) give 56.04 and 129.95 GPa. Six calculated points digitized from Figure 2 and refitted give V0 = 96.2 A3, K0 = 172 GPa and K0' = 4.6."
       }
     },
     {
@@ -13783,6 +13883,272 @@
         ],
         "finding": "Constant theta0 and gamma/V, BM3 reference at 298 K, fixed molar V0 and 20 atoms per formula unit. Official EOS tokens and all 59x59 covariance entries retained in the source file."
       }
+    },
+    {
+      "material": "fe09s_liquid",
+      "file": "fe09s_liquid.eosmat",
+      "record": "fe09s_liquid_brown_1984_linear_hugoniot",
+      "label": "Brown et al. (1984), liquid Fe0.9S Hugoniot",
+      "doi": "10.1029/jb089ib07p06041",
+      "status": "primary_source_validated",
+      "note": "Figure 3 prints Us = 3.865 + 1.351 up and rho0 = 4.613 +/- 0.010 Mg/m3 for the liquid. Fitting shots LGG19, 298, 299, 300 and 307 reproduces every printed digit; their mean density is 4.6126.",
+      "primary_source_check": {
+        "access_url": "https://authors.library.caltech.edu/records/a9hbr-hg715",
+        "doi": "10.1029/jb089ib07p06041",
+        "locations": [
+          "Table 1, page 6042",
+          "Table 2, page 6043",
+          "Figure 3 and Results, page 6044",
+          "Ahrens (1979), Table 3, pages 987-988"
+        ],
+        "finding": "Figure 3 prints Us = 3.865 + 1.351 up and rho0 = 4.613 +/- 0.010 Mg/m3 for the liquid. Fitting shots LGG19, 298, 299, 300 and 307 reproduces every printed digit; their mean density is 4.6126."
+      },
+      "usage_recommendation": "qualified_use"
+    },
+    {
+      "material": "fe2s_c37",
+      "file": "fe2s_c37.eosmat",
+      "record": "fe2s_c37_bazhanova_2017_bm3_1",
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "doi": "10.3367/ufne.2017.03.038079",
+      "status": "primary_source_validated",
+      "note": "Table 3 (page 1030) prints V0 = 10.69 Å³/atom, K0 = 210.11 GPa and K0' = 4.74 for nonmagnetic Pnma Fe2S, a third-order Birch-Murnaghan static EOS. V0 is stored ×12 atoms per cell. The 300 GPa cell of Table 1 (page 1028) gives 299.76 GPa.",
+      "primary_source_check": {
+        "access_url": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+        "doi": "10.3367/ufne.2017.03.038079",
+        "article_sha256": "fda902966dd9a568dc61a66cb6bd1828dbc879b84f2b83272bcf7b3573862fee",
+        "locations": [
+          "Section 2, pages 1026-1028",
+          "Table 1, page 1028",
+          "Figure 3b, page 1028",
+          "Table 3, page 1030",
+          "arXiv:1703.01214, Tables 1 and 3"
+        ],
+        "finding": "Table 3 (page 1030) prints V0 = 10.69 Å³/atom, K0 = 210.11 GPa and K0' = 4.74 for nonmagnetic Pnma Fe2S, a third-order Birch-Murnaghan static EOS. V0 is stored ×12 atoms per cell. The 300 GPa cell of Table 1 (page 1028) gives 299.76 GPa."
+      }
+    },
+    {
+      "material": "fes_b2",
+      "file": "fes_b2.eosmat",
+      "record": "fes_b2_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of the metastable CsCl-type phase.",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of the metastable CsCl-type phase."
+      }
+    },
+    {
+      "material": "fes_ii",
+      "file": "fes_ii.eosmat",
+      "record": "fes_ii_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3. The 105.00 A3 cell of Table 2 is labelled 4 GPa; Figure 2 plots it at 2.9 GPa (digitized) and the coefficients give 3.17 GPa. The pressure label is a contradiction within the paper and does not change the coefficients.",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4",
+          "Table 2",
+          "Figure 2"
+        ],
+        "finding": "Table 3 gives the static GGA BM3. The 105.00 A3 cell of Table 2 is labelled 4 GPa; Figure 2 plots it at 2.9 GPa (digitized) and the coefficients give 3.17 GPa. The pressure label is a contradiction within the paper and does not change the coefficients."
+      },
+      "usage_recommendation": "not_recommended_for_quantitative_use"
+    },
+    {
+      "material": "fes_iii",
+      "file": "fes_iii.eosmat",
+      "record": "fes_iii_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of FeS-III. With the paper's FeS-II and FeS-VI coefficients it reproduces the printed volume reductions of 5.8% at 7 GPa and 1.0% at 40 GPa.",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of FeS-III. With the paper's FeS-II and FeS-VI coefficients it reproduces the printed volume reductions of 5.8% at 7 GPa and 1.0% at 40 GPa."
+      }
+    },
+    {
+      "material": "fes_liquid",
+      "file": "fes_liquid.eosmat",
+      "record": "fes_liquid_morard_2018_1650k_vinet",
+      "label": "Morard et al. (2018), liquid FeS 1650 K Vinet",
+      "doi": "10.2138/am-2018-6405",
+      "status": "primary_source_validated",
+      "note": "Table 2 prints a mole-of-atoms volume: read per mole of FeS, it would give 7.45 g/cm3 at zero pressure, against about 3.6 g/cm3 on the 1900 K curve of Figure 10.",
+      "primary_source_check": {
+        "access_url": "https://publi2-as.oma.be/record/4006/files/Morard2018nx00.pdf",
+        "doi": "10.2138/am-2018-6405",
+        "locations": [
+          "Table 1",
+          "Table 2, page 1776",
+          "Figure 10, page 1777"
+        ],
+        "finding": "Table 2 prints a mole-of-atoms volume: read per mole of FeS, it would give 7.45 g/cm3 at zero pressure, against about 3.6 g/cm3 on the 1900 K curve of Figure 10."
+      }
+    },
+    {
+      "material": "fes_vii_pmmn",
+      "file": "fes_vii_pmmn.eosmat",
+      "record": "fes_vii_pmmn_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of Pmmn FeS. The 130 GPa cell of Table 4 (33.184 A3) gives 130.90 GPa with these coefficients. The printed 3.7% volume reduction at 135 GPa is contradicted by Table 3 (2.5%) and by the Table 4 cells (2.7% at 130 GPa).",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4",
+          "Table 4"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of Pmmn FeS. The 130 GPa cell of Table 4 (33.184 A3) gives 130.90 GPa with these coefficients. The printed 3.7% volume reduction at 135 GPa is contradicted by Table 3 (2.5%) and by the Table 4 cells (2.7% at 130 GPa)."
+      }
+    },
+    {
+      "material": "fes_vii_pmmn",
+      "file": "fes_vii_pmmn.eosmat",
+      "record": "fes_vii_pmmn_bazhanova_2017_gga_bm3",
+      "label": "Bazhanova et al. (2017), static GGA BM3",
+      "doi": "10.3367/ufne.2017.03.038079",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of Pmmn FeS and its footnote the 25-450 GPa interval. The 300 GPa cell of Table 1 (27.638 A3) gives 299.89 GPa with these coefficients. The journal article and arXiv version 2 print the same values.",
+      "primary_source_check": {
+        "access_url": "https://ufn.ru/ufn17/ufn17_10/ufn1710d.pdf",
+        "doi": "10.3367/UFNe.2017.03.038079",
+        "locations": [
+          "Computational method",
+          "Table 1",
+          "Table 3 and footnote"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of Pmmn FeS and its footnote the 25-450 GPa interval. The 300 GPa cell of Table 1 (27.638 A3) gives 299.89 GPa with these coefficients. The journal article and arXiv version 2 print the same values."
+      }
+    },
+    {
+      "material": "greigite",
+      "file": "greigite.eosmat",
+      "record": "greigite_huang_2017_gga_u_bm3",
+      "label": "Huang et al. (2017), static GGA+U BM3",
+      "doi": "10.1038/srep46334",
+      "status": "primary_source_validated",
+      "note": "Table 1 labels its volumes per formula unit; with Z = 8 the cell is 966.4 Å3, close to measured greigite cells of 960-967 Å3.",
+      "primary_source_check": {
+        "access_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/",
+        "doi": "10.1038/srep46334",
+        "locations": [
+          "Table 1, row FIM-SP",
+          "Results",
+          "Methods",
+          "Figure 5"
+        ],
+        "finding": "Table 1 labels its volumes per formula unit; with Z = 8 the cell is 966.4 Å3, close to measured greigite cells of 960-967 Å3."
+      }
+    },
+    {
+      "material": "pyrite",
+      "file": "pyrite.eosmat",
+      "record": "pyrite_thompson_2016_vinet_debye_quadratic",
+      "label": "Thompson et al. (2016), Vinet, Debye + anharmonic",
+      "doi": "10.2138/am-2016-5527",
+      "status": "primary_source_validated",
+      "note": "Read in the accepted manuscript deposited at OSTI; the published journal pages could not be opened. Table 1 row 1a is stored. The abstract prints a third set, KT = 141.2(18) GPa, KT' = 5.56(24), gamma0 = 1.41 and q = 2.06(27), that matches neither Table 1 row. The staged refits recover Table 1.",
+      "primary_source_check": {
+        "access_url": "https://www.osti.gov/servlets/purl/1338345",
+        "doi": "10.2138/am-2016-5527",
+        "locations": [
+          "Equations, accepted manuscript pp. 7-9",
+          "Table 1 row 1a, p. 21",
+          "Table 2, p. 21",
+          "Supplemental Table S1, pp. 22-23"
+        ],
+        "finding": "Read in the accepted manuscript deposited at OSTI; the published journal pages could not be opened. Table 1 row 1a is stored. The abstract prints a third set, KT = 141.2(18) GPa, KT' = 5.56(24), gamma0 = 1.41 and q = 2.06(27), that matches neither Table 1 row. The staged refits recover Table 1."
+      }
+    },
+    {
+      "material": "pyrite",
+      "file": "pyrite.eosmat",
+      "record": "pyrite_thompson_2016_bm3_debye_quadratic",
+      "label": "Thompson et al. (2016), BM3, Debye + anharmonic",
+      "doi": "10.2138/am-2016-5527",
+      "status": "primary_source_validated",
+      "note": "Read in the accepted manuscript deposited at OSTI; the published journal pages could not be opened. Table 1 row 1b is stored. The abstract prints a third set, KT = 141.2(18) GPa, KT' = 5.56(24), gamma0 = 1.41 and q = 2.06(27), that matches neither Table 1 row. The staged refits recover Table 1.",
+      "primary_source_check": {
+        "access_url": "https://www.osti.gov/servlets/purl/1338345",
+        "doi": "10.2138/am-2016-5527",
+        "locations": [
+          "Equations, accepted manuscript pp. 7-9",
+          "Table 1 row 1b, p. 21",
+          "Table 2, p. 21",
+          "Supplemental Table S1, pp. 22-23"
+        ],
+        "finding": "Read in the accepted manuscript deposited at OSTI; the published journal pages could not be opened. Table 1 row 1b is stored. The abstract prints a third set, KT = 141.2(18) GPa, KT' = 5.56(24), gamma0 = 1.41 and q = 2.06(27), that matches neither Table 1 row. The staged refits recover Table 1."
+      }
+    },
+    {
+      "material": "pyrite",
+      "file": "pyrite.eosmat",
+      "record": "pyrite_merkel_2002_bm3",
+      "label": "Merkel et al. (2002), BM3, neon medium",
+      "doi": "10.1007/s002690100207",
+      "status": "primary_source_validated",
+      "note": "Read in a copy of the published article. Table 4 gives the BM3 fit of run NE1 with V0 fixed to its zero-pressure value; p. 9 names it as the paper's result. V0 is the cube of the stated zero-pressure lattice constant 5.417(5) Å and agrees with the V/V0 column of Table 1.",
+      "primary_source_check": {
+        "access_url": "https://repository.geologyscience.ru/server/api/core/bitstreams/115b0705-243f-4bc8-bc13-35b5632f60e2/content",
+        "doi": "10.1007/s002690100207",
+        "locations": [
+          "Zero-pressure lattice constant, p. 2",
+          "Table 1, p. 3",
+          "Table 4, p. 3",
+          "Conclusion, p. 9"
+        ],
+        "finding": "Read in a copy of the published article. Table 4 gives the BM3 fit of run NE1 with V0 fixed to its zero-pressure value; p. 9 names it as the paper's result. V0 is the cube of the stated zero-pressure lattice constant 5.417(5) Å and agrees with the V/V0 column of Table 1."
+      }
+    },
+    {
+      "material": "troilite",
+      "file": "troilite.eosmat",
+      "record": "troilite_ono_2008_gga_bm3",
+      "label": "Ono et al. (2008), static GGA BM3",
+      "doi": "10.1016/j.epsl.2008.05.017",
+      "status": "primary_source_validated",
+      "note": "Table 3 gives the static GGA BM3 of troilite. Its printed volume is twice the conventional cell, established from Figure 4 and from the King and Prewitt row of the same table (723.84 A3, twice their 361.95 A3 cell).",
+      "primary_source_check": {
+        "access_url": "https://uspex-team.org/static/file/FeS-EPSL-paper-2008.pdf",
+        "doi": "10.1016/j.epsl.2008.05.017",
+        "locations": [
+          "Section 2.1",
+          "Section 3.2",
+          "Table 3",
+          "Figure 4"
+        ],
+        "finding": "Table 3 gives the static GGA BM3 of troilite. Its printed volume is twice the conventional cell, established from Figure 4 and from the King and Prewitt row of the same table (723.84 A3, twice their 361.95 A3 cell)."
+      },
+      "usage_recommendation": "not_recommended_for_quantitative_use"
     }
   ]
 }

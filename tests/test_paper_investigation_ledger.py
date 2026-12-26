@@ -4,6 +4,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from tests.catalog_state import added_records
+
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT_PATH = ROOT / "peritheos" / "data" / "primary-source-audit.json"
 NONPRODUCTION_PATH = ROOT / "docs" / "data" / "nonproduction-paper-investigations.json"
@@ -13,14 +15,17 @@ LEDGER_PATH = ROOT / "docs" / "paper-investigation-ledger.md"
 def test_paper_investigation_ledger_is_complete_and_current():
     audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))["records"]
     nonproduction = json.loads(NONPRODUCTION_PATH.read_text(encoding="utf-8"))["papers"]
-    paper_keys = {
-        ("doi", row["doi"].lower())
-        if row.get("doi")
-        else ("url", row["primary_source_check"]["access_url"])
-        for row in audit
-    }
 
-    assert len(paper_keys) == 273
+    def key(row):
+        if row.get("doi"):
+            return ("doi", row["doi"].lower())
+        return ("url", row["primary_source_check"]["access_url"])
+
+    paper_keys = {key(row) for row in audit}
+
+    # Papers of the records curated before the catalog revision ledger.
+    added = added_records()
+    assert len({key(row) for row in audit if row["record"] not in added}) == 273
     assert len(nonproduction) >= 41
     assert {row["outcome"] for row in nonproduction} == {
         "withheld_unreproduced",
