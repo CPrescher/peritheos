@@ -106,10 +106,10 @@ Static DFT calculation for the ferrimagnetic inverse spinel, without thermal or 
     - **Finding:** Table 1 labels its volumes per formula unit; with Z = 8 the cell is 966.4 Å3, close to measured greigite cells of 960-967 Å3.
 - **Primary data check:**
     - **Status:** plot\_only
-    - **Audit date:** 2026-12-26
+    - **Audit date:** 2026-12-27
     - **Digitized dataset identifiers:** greigite\_huang\_2017\_figure5\_fim\_sp\_digitized
     - **Source locations:** Table 1; Figure 5
-    - **Finding:** The ten FIM-SP states were read from Figure 5. Their pressures probably come from the authors' own fit. The calculated energies are not published.
+    - **Finding:** The ten FIM-SP states were read from the vector paths of Figure 5. All 36 plotted states of the four phases lie on their Table 1 equations within coefficient rounding, and each phase fits one equation to 0.004 GPa, the drawing resolution. The pressures therefore come from the authors' own fit. The supplement holds the choice of U, structure drawings and a charge-density map, but no energies.
 - **Independent refit:**
     - **Classification:** published\_checkpoint\_parity\_not\_row\_refit
     - **Method:** Equal-enthalpy pressures and volume steps between the four equations of Table 1.
@@ -119,7 +119,7 @@ Static DFT calculation for the ferrimagnetic inverse spinel, without thermal or 
         - **Calculated volume steps percent:** \[9.7, 4.99, 3.29\]
         - **Published volume steps percent:** \[9.7, 5.1, 3.1\]
     - **Finding:** The three printed transition pressures are reproduced within the rounding of Table 1.
-- **Unresolved:** No coefficient errors or covariance are published.; The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.; The k-point and U-value tests are in a supplement that was not opened.
+- **Unresolved:** No coefficient errors or covariance are published.; The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.
 
 </details>
 
@@ -169,6 +169,6 @@ Static DFT calculation for the ferrimagnetic inverse spinel, without thermal or 
 - **Uncertainty:**
     - **Published error bars:** none plotted
     - **Scope:** The uncertainty columns are estimated reading errors.
-- **Notes:** Calculated values, not measurements. The pressures are probably derived from the authors' own Birch-Murnaghan fit.
+- **Notes:** Calculated values, not measurements. The pressures are derived from the authors' own Birch-Murnaghan fit.
 
 10 rows embedded in the EOSMAT source.

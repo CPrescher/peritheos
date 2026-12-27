@@ -87,8 +87,16 @@ def test_greigite_plotted_states_and_stored_values():
     outcome = audit.ledger_outcome(document["eos_records"][0])
     assert outcome["status"] == "source_reconstruction"
     fit = outcome["source_equation_check"]["plotted_states"]["parameters"]
-    assert fit["V0"] == pytest.approx(966.4, abs=1)
-    assert fit["K0"] == pytest.approx(56.6, abs=2)
+    assert fit["V0"] == pytest.approx(966.4, abs=0.1)
+    assert fit["K0"] == pytest.approx(56.6, abs=0.3)
+
+
+def test_greigite_plotted_pressures_follow_the_source_equations():
+    phases = audit.greigite_figure_5()
+    assert sum(p["observations"] for p in phases.values()) == 36
+    for phase in phases.values():
+        assert (phase["table_1_difference_gpa"] < phase["rounding_gpa"]).all()
+        assert phase["refit_rmse_gpa"] < 0.005
 
 
 def test_greigite_transitions_and_structure():

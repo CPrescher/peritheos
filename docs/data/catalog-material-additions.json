@@ -5,7 +5,7 @@
     {
       "id": "2026-12-26-fe-s-phases",
       "date": "2026-12-26",
-      "reason": "Adds published equations of state for Fe-S phases the catalog lacked: pyrite, five FeS polymorphs, C37-type Fe2S, greigite, and FeS and Fe0.9S liquids.",
+      "reason": "Adds published equations of state for Fe-S phases the catalog lacked: pyrite, five FeS polymorphs, C37-type Fe2S, greigite, and FeS and Fe0.9S liquids. The greigite states of Figure 5 were read again from the journal PDF on 2026-12-27.",
       "rights": {
         "reviewed_by": "Clemens Prescher",
         "date": "2026-12-26",
@@ -13,7 +13,7 @@
       },
       "catalog_scientific_sha256": {
         "before": "c6fcc31920a6a0acb0027ce36f1ebd2d3aab181a810f43633c3208d7a8e93f95",
-        "after": "ffb46eb06d32376e2e35b03b3b2a02f2abbcd55fa58546e1edebc93750ca7d51"
+        "after": "f78c40aaf04c5758b06b1b416459c62b5858d52dd6d3e602c16df34000f9cceb"
       },
       "materials": {
         "fe09s_liquid": {
@@ -132,7 +132,7 @@
           }
         },
         "greigite": {
-          "scientific_sha256": "aea91e1182c80e958a260915832d6e0cbde24a76967444ea2f7bc1f571471dc7",
+          "scientific_sha256": "5106aed7777194b7374a3641b2d48ecd85eff1ccc4203400c2b766ee06a32cfa",
           "records": {
             "greigite_huang_2017_gga_u_bm3": {
               "validation": "primary_source_validated",
@@ -197,7 +197,7 @@
           }
         }
       },
-      "content_sha256": "2821cee5f5fb2bbb23b230db6fc01a65d0f2989ff5ef2119464ce27309cd4cad"
+      "content_sha256": "b79b81696d4942996705b39bebfbc969459c724d76322d777071337c832f9ec5"
     }
   ]
 }

@@ -8,6 +8,7 @@ velocities. Greigite is checked against its plotted states and transitions.
 from __future__ import annotations
 
 import csv
+import itertools
 import json
 import math
 from pathlib import Path
@@ -52,6 +53,16 @@ FE3S4 = {
     "FIM-CS": (-40.48, 110.2, 46.6, 3.9),
     "FM1-CS": (-40.07, 98.7, 86.9, 5.0),
     "FM2-CS": (-39.64, 92.7, 118.6, 5.0),
+}
+# Figure 5: largest volume per formula unit (A3; the states step down by 1 A3) and
+# pressures (GPa) read from the vector paths of the PDF. FIM-SP is in the catalog.
+FIGURE_5 = {
+    "FIM-CS": (
+        104,
+        (3.037, 3.613, 4.212, 4.832, 5.485, 6.181, 6.900, 7.651, 8.445, 9.272, 10.142),
+    ),
+    "FM1-CS": (92, (7.314, 8.684, 10.143, 11.691, 13.329, 15.086, 16.947, 18.943)),
+    "FM2-CS": (84, (15.012, 17.350, 19.851, 22.516, 25.360, 28.413, 31.659)),
 }
 # Transition: phases, printed pressure (GPa), printed volume step (percent).
 FE3S4_STEPS = (
@@ -202,7 +213,8 @@ def greigite_transitions() -> list[dict]:
 def greigite_marker_fit() -> dict:
     """BM3 through the ten plotted FIM-SP states (volume per conventional cell).
 
-    The plotted pressures are probably derivatives of the authors' own fit.
+    Circular: ``greigite_figure_5`` shows that the plotted pressures are
+    derivatives of the authors' own fit.
     """
     data = dataset("greigite", "greigite_huang_2017_figure5_fim_sp_digitized")
     p, v = data["pressure_gpa"], data["volume_a3_conventional_cell"]
@@ -217,6 +229,35 @@ def greigite_marker_fit() -> dict:
         "rmse_gpa": float(np.sqrt(np.mean(fit.fun**2))),
         "published_rmse_gpa": float(np.sqrt(np.mean((bm3(v, *source) - p) ** 2))),
     }
+
+
+def greigite_figure_5() -> dict[str, dict]:
+    """Scatter of the plotted states of each phase about Table 1 and one BM3.
+
+    ``rounding_gpa`` is the largest pressure change the rounding of the
+    Table 1 coefficients allows at each state.
+    """
+    data = dataset("greigite", "greigite_huang_2017_figure5_fim_sp_digitized")
+    states = {"FIM-SP": (data["volume_a3_conventional_cell"] / 8, data["pressure_gpa"])}
+    for phase, (largest, pressures) in FIGURE_5.items():
+        states[phase] = (largest - np.arange(len(pressures)), np.array(pressures))
+    result = {}
+    for phase, (v, p) in states.items():
+        source = np.array(FE3S4[phase][1:])
+        fit = least_squares(
+            lambda c, v=v, p=p: bm3(v, *c) - p, source, x_scale=source, xtol=1e-12
+        )
+        corners = [
+            np.abs(bm3(v, *(source + 0.05 * np.array(sign))) - bm3(v, *source))
+            for sign in itertools.product((-1, 1), repeat=3)
+        ]
+        result[phase] = {
+            "observations": len(p),
+            "table_1_difference_gpa": np.abs(p - bm3(v, *source)),
+            "rounding_gpa": np.max(corners, axis=0),
+            "refit_rmse_gpa": float(np.sqrt(np.mean(fit.fun**2))),
+        }
+    return result
 
 
 def liquid_outcome(record) -> dict:
@@ -268,7 +309,7 @@ def greigite_outcome(record) -> dict:
         "observations": fit["observations"],
         "selection": "The ten FIM-SP states of Figure 5.",
         "source_equation_check": {"plotted_states": fit, "transitions": steps},
-        "qualification": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.",
+        "qualification": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures come from the authors' own fit, so refitting them is circular; the calculated energies are not published.",
         "reproduction_report": REPORT,
     }
 
@@ -321,6 +362,16 @@ def reproduce() -> dict:
         "fes_liquid_k0_prime_fixed": liquid_fit(k0_prime=LIQUID[2]),
         "greigite_transitions": greigite_transitions(),
         "greigite_plotted_states": greigite_marker_fit(),
+        "greigite_figure_5": {
+            phase: {
+                "observations": item["observations"],
+                "largest_table_1_difference_gpa": float(
+                    item["table_1_difference_gpa"].max()
+                ),
+                "refit_rmse_gpa": item["refit_rmse_gpa"],
+            }
+            for phase, item in greigite_figure_5().items()
+        },
     }
 
 

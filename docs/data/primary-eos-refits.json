@@ -62395,10 +62395,10 @@
       "material_identifier": "greigite",
       "model": "BM3",
       "observations": 10,
-      "primary_data_finding": "The ten FIM-SP states were read from Figure 5. Their pressures probably come from the authors' own fit. The calculated energies are not published.",
+      "primary_data_finding": "The ten FIM-SP states were read from the vector paths of Figure 5. All 36 plotted states of the four phases lie on their Table 1 equations within coefficient rounding, and each phase fits one equation to 0.004 GPa, the drawing resolution. The pressures therefore come from the authors' own fit. The supplement holds the choice of U, structure drawings and a charge-density map, but no energies.",
       "primary_data_status": "plot_only",
       "primary_source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5389354/",
-      "qualification": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.",
+      "qualification": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures come from the authors' own fit, so refitting them is circular; the calculated energies are not published.",
       "record_identifier": "greigite_huang_2017_gga_u_bm3",
       "reproduction_report": "docs/literature-reproductions/fe-s-phases.md",
       "selection": "The ten FIM-SP states of Figure 5.",
@@ -62406,16 +62406,16 @@
         "plotted_states": {
           "observations": 10,
           "parameters": {
-            "K0": 55.5967000808049,
-            "K0_prime": 4.0466084438671635,
-            "V0": 966.8237697904221
+            "K0": 56.42951802601831,
+            "K0_prime": 3.8917046221417366,
+            "V0": 966.3341598691965
           },
-          "published_rmse_gpa": 0.022010146879655662,
-          "rmse_gpa": 0.01843495382041999,
+          "published_rmse_gpa": 0.00692540539860712,
+          "rmse_gpa": 0.003821310177646388,
           "standard_errors": {
-            "K0": 0.974018855212988,
-            "K0_prime": 0.4184891133884127,
-            "V0": 0.27739984634263
+            "K0": 0.19916664185488653,
+            "K0_prime": 0.08508864329235083,
+            "V0": 0.05533366149748863
           }
         },
         "transitions": [
