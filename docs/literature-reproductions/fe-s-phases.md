@@ -64,10 +64,23 @@ transitions.
 | FIM-CS to FM1-CS | 8.5 | 8.61 | 5.1% | 4.99% |
 | FM1-CS to FM2-CS | 17 | 16.80 | 3.1% | 3.29% |
 
-A fit to the ten FIM-SP states of Figure 5 gives 966.8(3) Å³, 55.6(1.0) GPa and
-4.0(4), against 966.4, 56.6 and 3.8. The plotted pressures probably come from the
-authors' own fit, and the calculated energies are not published. The record
-therefore stays `untested`.
+The authors fitted energies, which they do not publish; the supplement holds the
+choice of U, structure drawings and a charge-density map. Figure 5 plots volume
+against pressure. Its markers were read from the vector paths of the journal PDF,
+to about 0.01 GPa.
+
+| Phase | States | Largest difference from Table 1 (GPa) | Scatter about one fitted equation (GPa) |
+|---|---|---|---|
+| FIM-SP | 10 | 0.013 | 0.004 |
+| FIM-CS | 11 | 0.039 | 0.003 |
+| FM1-CS | 8 | 0.050 | 0.004 |
+| FM2-CS | 7 | 0.081 | 0.003 |
+
+Every difference is within the rounding of the Table 1 coefficients, and the
+scatter is the drawing resolution. The plotted pressures therefore come from the
+authors' own fit. Refitting the FIM-SP states returns it, 966.33(6) Å³, 56.4(2) GPa
+and 3.89(9) against 966.4, 56.6 and 3.8, but tests nothing. The record stays
+`untested`.
 
 The structure is measured, not calculated: the cell edge is from
 [Le Pape et al. (2026)](https://doi.org/10.5194/ejm-38-135-2026), and the sulfur

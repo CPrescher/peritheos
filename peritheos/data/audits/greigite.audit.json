@@ -22,11 +22,10 @@
             "status": "source_reconstruction",
             "scope": "source_equation",
             "source_status": "source_reconstruction",
-            "basis": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.",
+            "basis": "The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures come from the authors' own fit, so refitting them is circular; the calculated energies are not published.",
             "qualifications": [
               "No coefficient errors or covariance are published.",
-              "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.",
-              "The k-point and U-value tests are in a supplement that was not opened."
+              "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%."
             ],
             "fit": {
               "fit_kind": "source_curve_validation_only",
@@ -52,10 +51,10 @@
           },
           "primary_data_check": {
             "status": "plot_only",
-            "audit_date": "2026-12-26",
+            "audit_date": "2026-12-27",
             "digitized_dataset_identifiers": ["greigite_huang_2017_figure5_fim_sp_digitized"],
             "source_locations": ["Table 1", "Figure 5"],
-            "finding": "The ten FIM-SP states were read from Figure 5. Their pressures probably come from the authors' own fit. The calculated energies are not published."
+            "finding": "The ten FIM-SP states were read from the vector paths of Figure 5. All 36 plotted states of the four phases lie on their Table 1 equations within coefficient rounding, and each phase fits one equation to 0.004 GPa, the drawing resolution. The pressures therefore come from the authors' own fit. The supplement holds the choice of U, structure drawings and a charge-density map, but no energies."
           },
           "independent_refit": {
             "classification": "published_checkpoint_parity_not_row_refit",
@@ -70,8 +69,7 @@
           },
           "unresolved": [
             "No coefficient errors or covariance are published.",
-            "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.",
-            "The k-point and U-value tests are in a supplement that was not opened."
+            "The text gives the volume collapse as 9.7% and, in one sentence, 9.1%."
           ]
         },
         "parameter_provenance": {

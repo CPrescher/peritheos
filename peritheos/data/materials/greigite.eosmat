@@ -106,25 +106,25 @@
         }
       ],
       "rows": [
-        [-0.093, 968, 0.06, 0.8],
-        [0.448, 960, 0.06, 0.8],
-        [0.877, 952, 0.02, 0.8],
-        [1.382, 944, 0.02, 0.8],
-        [1.918, 936, 0.02, 0.8],
-        [2.472, 928, 0.02, 0.8],
-        [3.052, 920, 0.02, 0.8],
-        [3.663, 912, 0.02, 0.8],
-        [4.28, 904, 0.02, 0.8],
-        [4.931, 896, 0.02, 0.8]
+        [-0.094, 968, 0.01, 0.1],
+        [0.368, 960, 0.01, 0.1],
+        [0.874, 952, 0.01, 0.1],
+        [1.381, 944, 0.01, 0.1],
+        [1.917, 936, 0.01, 0.1],
+        [2.468, 928, 0.01, 0.1],
+        [3.048, 920, 0.01, 0.1],
+        [3.659, 912, 0.01, 0.1],
+        [4.284, 904, 0.01, 0.1],
+        [4.939, 896, 0.01, 0.1]
       ],
       "used_by_eos_records": ["greigite_huang_2017_gga_u_bm3"],
       "uncertainty": {"published_error_bars": "none plotted", "scope": "The uncertainty columns are estimated reading errors."},
       "provenance": {
         "type": "digitized_from_figure",
-        "method": "Marker centres from the published 675-pixel image; linear axes fitted to the ticks. Volumes as read lie within 0.1 Å³ of integers per formula unit and are stored as those integers times eight.",
-        "digitized_on": "2026-12-26"
+        "method": "Marker centres from the vector paths of the journal PDF; linear axes fitted to the ticks. Volumes as read lie within 0.02 Å³ of integers per formula unit and are stored as those integers times eight.",
+        "digitized_on": "2026-12-27"
       },
-      "notes": "Calculated values, not measurements. The pressures are probably derived from the authors' own Birch-Murnaghan fit."
+      "notes": "Calculated values, not measurements. The pressures are derived from the authors' own Birch-Murnaghan fit."
     }
   ],
   "source": {

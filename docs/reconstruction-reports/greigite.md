@@ -24,11 +24,10 @@ Every record is also listed by identifier in the
 
 **untested** (source calculation reconstructed) · `greigite_huang_2017_gga_u_bm3` · `BM3` · [Coefficients and source](../material-summaries/greigite.md#record-greigite_huang_2017_gga_u_bm3)
 
-**Scope:** Reconstruction of a source equation or calculation. **Basis:** The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures probably come from the authors' own fit, so this is not an independent refit; the calculated energies are not published.
+**Scope:** Reconstruction of a source equation or calculation. **Basis:** The plotted states and the three printed transition pressures agree with Table 1. The plotted pressures come from the authors' own fit, so refitting them is circular; the calculated energies are not published.
 
 - No coefficient errors or covariance are published.
 - The text gives the volume collapse as 9.7% and, in one sentence, 9.1%.
-- The k-point and U-value tests are in a supplement that was not opened.
 
 ### Method
 
